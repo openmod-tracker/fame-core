@@ -1,0 +1,21 @@
+package de.dlr.fame.communication.transfer;
+
+import de.dlr.fame.communication.transfer.ComponentCollector;
+import de.dlr.fame.communication.transfer.ComponentProvider;
+import de.dlr.fame.communication.transfer.Portable;
+
+/**
+ * Dummy object for testing of {@link Portable}
+ * 
+ * @author Christoph Schimeczek, Marc Deissenroth
+ */
+public class DummyPortableEmpty implements Portable {
+
+	/** adds no components */
+	@Override
+	public void addComponentsTo(ComponentCollector collector) {}
+
+	/** Does nothing */
+	@Override
+	public void populate(ComponentProvider provider) {}
+}

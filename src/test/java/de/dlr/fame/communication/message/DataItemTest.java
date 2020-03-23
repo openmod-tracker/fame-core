@@ -1,0 +1,53 @@
+package de.dlr.fame.communication.message;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+import java.lang.reflect.Constructor;
+import java.util.HashMap;
+import org.junit.Test;
+import de.dlr.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.fame.testUtils.AccessPrivates;
+
+/** 
+ * Tests for {@link DataItem}
+ * 
+ * @author Christoph Schimeczek
+ */
+public class DataItemTest {
+	private class Dummy {
+		@SuppressWarnings("unused")
+		public Dummy() {}
+	}
+
+	@Test
+	public void testMapIdsToConstructorsFail() {
+		DummyDataItem ddi = new DummyDataItem();
+		@SuppressWarnings("unchecked")
+		HashMap<Class<?>, Integer> map = (HashMap<Class<?>, Integer>) AccessPrivates.getPrivateFieldOf("mapClassToId", ddi);
+		map.put(Dummy.class, -1);
+		try {
+			AccessPrivates.callMethodOfClassXOnY("mapIdsToConstructors", DataItem.class, ddi);
+			fail("Exception expected");
+		} catch (RuntimeException e) {
+			assertEquals("Cannot find Constructor for DataItem de.dlr.fame.communication.message.DataItemTest$Dummy", e.getMessage());
+		}
+		map.remove(Dummy.class);
+	}
+	
+	@Test
+	public void testMapIdToConstructorFail() throws NoSuchMethodException, SecurityException {
+		DummyDataItem ddi = new DummyDataItem();
+		@SuppressWarnings("unchecked")
+		HashMap<Integer, Constructor<?>> map = (HashMap<Integer, Constructor<?>>) AccessPrivates.getPrivateFieldOf("mapIdToConstructor", ddi);		
+		Constructor<?> constructor = Dummy.class.getConstructor(DataItemTest.class);
+		map.put(-1, constructor);
+		ProtoDataItem data = ProtoDataItem.newBuilder().setDataTypeId(-1).build();
+		try {
+			AccessPrivates.callMethodOfClassXOnY("constructFromDataAndId", DataItem.class, ddi, data, -1);
+			fail("Exception expected");
+		} catch (RuntimeException e) {
+			assertEquals("Cannot create DataItem " + constructor.getName(), e.getMessage());
+		}
+		map.remove(-1);
+	}
+}

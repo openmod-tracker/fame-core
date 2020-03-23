@@ -1,0 +1,11 @@
+outputPath: "./result/"
+outputFilePrefix: "FameCore"
+
+agentPackages:
+   - "myAgents"
+
+messagePackages:
+   - "myMessageTypes"
+   
+portablePackages:
+   - "myPortables"

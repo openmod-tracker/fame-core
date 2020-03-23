@@ -1,0 +1,80 @@
+package de.dlr.fame.communication;
+
+import java.util.ArrayList;
+import org.apache.log4j.Logger;
+import de.dlr.fame.agent.Agent;
+import de.dlr.fame.communication.Constants.MessageContext;
+import de.dlr.fame.communication.message.ChannelAdmin;
+import de.dlr.fame.communication.message.ChannelAdmin.Topic;
+import de.dlr.fame.communication.message.DataItem;
+import de.dlr.fame.service.PostOffice;
+
+/**
+ * Multiplies messages to a List of subscribers
+ * 
+ * @author Ulrich Frey, Christoph Schimeczek
+ */
+public class Channel {
+	private static Logger logger = Logger.getLogger(Channel.class);
+	private final ArrayList<Long> subscribers = new ArrayList<>();
+	private final Agent owner;
+	private final MessageContext context;
+
+	/** Constructs a {@link Channel} */
+	public Channel(Agent owner, MessageContext context) {
+		this.owner = owner;
+		this.context = context;
+	}
+
+	/**
+	 * Subscribes specified agent to this channel; the agent will receive all subsequent published messages until
+	 * {@link #unsubscribe(long)} is called; issues a warning if agent has already subscribed to this channel
+	 * 
+	 * @param agentId
+	 *          ID of the subscribing agent
+	 */
+	public void subscribe(long agentId) {
+		if (!subscribers.contains(agentId)) {
+			subscribers.add(agentId);
+		} else {
+			logger.warn("Agent " + agentId + " has already subscribed to " + this);
+		}
+	}
+
+	/**
+	 * Unsubscribes specified agent from this channel; the agent will no longer receive messages published here; if the
+	 * agent hasn't {@link #subscribe(long) subscribed} to this channel, a warning is issued
+	 */
+	public void unsubscribe(long agentId) {
+		if (!subscribers.remove(agentId)) {
+			logger.warn("Unable to unsubscribe agent " + agentId + " from " + this + ":: Agent hasn't subscribed.");
+		}
+	}
+	
+	/**
+	 * Send given {@link DataItem}s to all subscribers of this {@link Channel}
+	 * 
+	 * @param dataItems to be published to all subscribers
+	 */
+	public void publish(DataItem... dataItems) {
+		PostOffice postOffice = owner.getPostOffice();
+		long senderId = owner.getId();
+		for (long receiverId : subscribers) {
+			postOffice.sendMessage(senderId, receiverId, null, dataItems);
+		}
+	}
+	
+	/** Emits close message to all subscribers; removes all subscribers from list */
+	public void close() {
+		PostOffice postOffice = owner.getPostOffice();
+		for (Long receiverId : subscribers) {
+			postOffice.sendMessage(owner.getId(), receiverId, null, new ChannelAdmin(Topic.CLOSE, context));
+		}
+		subscribers.clear();
+	}
+	
+	@Override
+	public String toString() {
+		return "Channel(" + owner.getId() + ", " + context + ")";
+	}	
+}

@@ -1,0 +1,224 @@
+package de.dlr.fame.agent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import org.apache.log4j.Logger;
+import de.dlr.fame.communication.Channel;
+import de.dlr.fame.communication.Constants.MessageContext;
+import de.dlr.fame.communication.Contract;
+import de.dlr.fame.communication.message.ContractData;
+import de.dlr.fame.communication.message.DataItem;
+import de.dlr.fame.communication.message.Message;
+import de.dlr.fame.communication.transfer.Portable;
+import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.fame.service.PostOffice;
+import de.dlr.fame.service.Scheduler;
+import de.dlr.fame.service.output.BufferManager;
+import de.dlr.fame.service.output.OutputBuffer;
+import de.dlr.fame.time.TimeStamp;
+
+/**
+ * Abstract representation of an autonomous agent in the simulation
+ * 
+ * @author Christoph Schimeczek, Marc Deissenroth
+ */
+public abstract class Agent {
+	public static final String ERROR_UNHANDLED_MESSAGE = "Message could not by handled: ";
+	public static enum WarmUpStatus {
+		INCOMPLETE, COMPLETED
+	};
+
+	protected static Logger logger = Logger.getLogger(Agent.class);
+	private long id;
+	private Scheduler scheduler;
+	private PostOffice postOffice;
+	private OutputBuffer outputBuffer;
+	private final ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
+	private final ChannelManager channelManager = new ChannelManager(this);
+	private final ActionManager actionManager = new ActionManager();
+	private final MessageManager messageManager = new MessageManager();
+	protected final ContractManager contractManager;
+
+	/** Construct an agent from the specified {@link AgentDao} data access object */
+	public Agent(InputParameters param) {
+		this.id = param.getId();
+		this.contractManager = new ContractManager(id);
+	}
+
+	/**
+	 * Returns unique ID of this agent
+	 * 
+	 * @return unique ID of this agent
+	 */
+	public long getId() {
+		return id;
+	}
+
+	/** adds a {@link Contract} to this {@link Agent}'s list of Contracts */
+	public void addContract(Contract contract) {
+		contractManager.addContract(contract);
+		messageManager.registerContract(contract);
+	}
+
+	/** Stores given value of the specified type in the agent's associated {@link OutputBuffer} */
+	protected void store(Enum<?> type, double value) {
+		outputBuffer.store(type, value);
+	}
+
+	/** Links calling {@link Scheduler} to this agent */
+	public void setScheduler(Scheduler scheduler) {
+		this.scheduler = scheduler;
+	}
+
+	/** Links calling {@link PostOffice} to this agent */
+	public void setPostOffice(PostOffice postOffice) {
+		this.postOffice = postOffice;
+	}
+
+	/** Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager} */
+	public void createOutputBuffer(BufferManager bufferManager) {
+		outputBuffer = bufferManager.createBuffer(getClass(), id);
+	}
+
+	/** Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp} */
+	public final void executeActions(ArrayList<Enum<?>> reasons) {
+		TimeStamp currentTime = scheduler.getCurrentTime();
+		for (Enum<?> reason : reasons) {
+			ArrayList<Message> inputMessages = messageManager.getMessagesForReason(reason, currentTime);
+			List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
+			BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(reason);
+			if (action == null) {
+				String errorMessage = "No action for reason " + reason + " in " + this;
+				logger.fatal(errorMessage);
+				throw new RuntimeException(errorMessage);
+			}
+			logger.debug(currentTime + ":: " + this + " executes contract action.");
+			action.accept(inputMessages, contractsToFulfil);
+		}
+		nextPlannedActions.addAll(contractManager.updateAndGetNextContractActions(currentTime));
+		transmitPlannedActionsToScheduler(currentTime);
+	}
+
+	/** Reports given list of planned actions to {@link Scheduler}; issues a warning if no actions reported */
+	private void transmitPlannedActionsToScheduler(TimeStamp currentTime) {
+		if (nextPlannedActions.size() == 0) {
+			logger.info(currentTime + ":: Action of " + this + " schedules no direct subsequent action.");
+		} else {
+			for (PlannedAction plannedAction : nextPlannedActions) {
+				scheduler.addSingleActionAt(this, plannedAction.getTimeStamp(), plannedAction.getSchedulingReasons());
+			}
+			nextPlannedActions.clear();
+		}
+	}
+
+	/**
+	 * Called by {@link PostOffice} to deliver a {@link Message} to this agent; <br>
+	 * {@link Channel} (un-)subscriptions are handled by the {@link ChannelManager}; <br>
+	 * Messages regarding active {@link Contract}s are handled by the {@link MessageManager}
+	 */
+	public final void receive(Message message) {
+		message = channelManager.handleMessage(message);
+		message = messageManager.handleMessage(message);
+		if (message != null) {
+			logger.error(ERROR_UNHANDLED_MESSAGE);
+		}
+	}
+
+	/** Dispatches a {@link Message} to the {@link PostOffice}. */
+	protected void sendMessageTo(long receiverId, DataItem... dataItems) {
+		postOffice.sendMessage(id, receiverId, null, dataItems);
+	}
+
+	/** Dispatches a {@link Message} to the {@link PostOffice}. */
+	protected void sendMessageTo(long receiverId, Portable portable, DataItem... dataItems) {
+		postOffice.sendMessage(id, receiverId, portable, dataItems);
+	}
+
+	/**
+	 * fulfills the given {@link Contract} by sending a Contract-{@link Message} to the receiver of the given contract, by adding to the specified
+	 * {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after the current time
+	 */
+	protected final void fulfilNext(Contract contract, DataItem... dataItems) {
+		fulfilNext(contract, null, dataItems);
+	}
+
+	/**
+	 * fulfills the given {@link Contract} by sending a {@link Message} to the receiver of the given contract, by adding to the specified
+	 * {@link DataItem}s and {@link Portable} a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after the current
+	 * time
+	 */
+	protected final void fulfilNext(Contract contract, Portable portable, DataItem... dataItems) {
+		DataItem[] extendedItems = new DataItem[dataItems.length + 1];
+		extendedItems[0] = contract.fulfilAfter(now());
+		System.arraycopy(dataItems, 0, extendedItems, 1, dataItems.length);
+		sendMessageTo(contract.getReceiverId(), portable, extendedItems);
+	}
+
+	public PostOffice getPostOffice() {
+		return postOffice;
+	}
+
+	/** Creates a new {@link Channel} for the given {@link MessageContext} */
+	protected void openChannel(MessageContext context) {
+		channelManager.openChannel(context);
+	}
+
+	/** If a {@link Channel} exists for the specified {@link MessageContext}, it is closed and clients informed */
+	protected void closeChannel(MessageContext context) {
+		channelManager.closeChannel(context);
+	}
+
+	/**
+	 * <b> Warning: functionality is missing </b> publishes the given message on the channel associated with the {@link MessageContext} of the specified
+	 * {@link AgentMessage message}
+	 */
+	protected void publish(MessageContext context, DataItem... dataItems) {
+		// TODO Implement functionality of publishing via channel
+		throw new RuntimeException("Publish via channel not implemented!");
+	}
+
+	@Override
+	public String toString() {
+		return "Agent(" + getClass().getSimpleName() + ", " + id + ")";
+	}
+
+	/**
+	 * Executes warm-up functionalities at the beginning of the simulation.<br>
+	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
+	 * In order to create agent-specific warm-up behaviour override function {@link #warmUp(TimeStamp)}.
+	 * 
+	 * @param initialTime first time step to be considered by the simulation
+	 * 
+	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed<br>
+	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required
+	 */
+	public final WarmUpStatus executeWarmUp(TimeStamp initialTime) {
+		nextPlannedActions.addAll(contractManager.scheduleDeliveriesBeginningAt(initialTime));
+		WarmUpStatus needsFurtherWarmUp = warmUp(initialTime);
+		transmitPlannedActionsToScheduler(initialTime);
+		return needsFurtherWarmUp;
+	}
+
+	/**
+	 * <b>Override</b> this method to define agent-specific warm-up. <br>
+	 * Executes warm-up functionalities at the beginning of the simulation.
+	 * 
+	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed --> this method is not called again;<br>
+	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required --> this method is called again after exchanging messages with all
+	 *         other {@link Agent}s
+	 */
+	protected WarmUpStatus warmUp(TimeStamp initialTime) {
+		return WarmUpStatus.COMPLETED;
+	}
+
+	/** @return the {@link TimeStamp} of the current time as defined by the scheduler */
+	protected final TimeStamp now() {
+		return scheduler.getCurrentTime();
+	}
+
+	/** Returns an {@link ActionBuilder} to define a new scheduled action */
+	protected final ActionBuilder newAction() {
+		return new ActionBuilder(contractManager, actionManager, messageManager);
+	}
+}

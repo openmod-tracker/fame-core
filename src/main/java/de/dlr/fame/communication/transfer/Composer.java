@@ -1,0 +1,139 @@
+package de.dlr.fame.communication.transfer;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
+import org.apache.log4j.Logger;
+import de.dlr.fame.agent.exception.MissingSeriesException;
+import de.dlr.fame.protobuf.Agent.NestedItem;
+import de.dlr.fame.protobuf.Agent.NestedItem.Builder;
+import de.dlr.fame.communication.message.Message;
+import de.dlr.fame.data.TimeSeries;
+import de.dlr.fame.service.TimeSeriesProvider;
+import de.dlr.fame.setup.Setup;
+import de.dlr.fame.util.Util;
+
+/**
+ * Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
+ * 
+ * @author Christoph Schimeczek
+ */
+public class Composer {
+	static Logger logger = Logger.getLogger(Composer.class);
+	public static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
+	public static final String INIT_FAIL = "Could not instantiate - ensure default constructor exists for ";
+	private final int maxHierarchyDepth;
+	private final DataUidManager dataUidManager;
+	private final TimeSeriesProvider timeSeriesProvider;
+
+	public Composer(Setup setup, TimeSeriesProvider timeSeriesProvider) {
+		maxHierarchyDepth = setup.getMaxPortableHierarchyDepth();
+		dataUidManager = new DataUidManager(setup);
+		this.timeSeriesProvider = timeSeriesProvider;
+	}
+
+	/**
+	 * Decomposes any given {@link Object} implementing the {@link Portable}-interface and returns a {@link NestedItem}
+	 * ready to be transported in a {@link Message} to any Agent
+	 * 
+	 * @return {@link NestedItem} containing all data necessary to construct the given Object using
+	 *         {@link #compose(NestedItem)}
+	 */
+	public NestedItem decompose(Portable item) {
+		int typeId = dataUidManager.getTypeIdOfClass(item.getClass());
+		Builder builder = NestedItem.newBuilder().setDataTypeId(typeId);
+		decompose(0, builder, item);
+		return builder.build();
+	}
+
+	/**
+	 * Recursive function to decompose a {@link Portable} item by adding all its components and primitives to the given
+	 * {@link Builder}
+	 */
+	private void decompose(int depth, Builder parentBuilder, Portable parentItem) {
+		ensureDepthBelowMax(depth);
+		ComponentCollector collector = new ComponentCollector(parentBuilder);
+		parentItem.addComponentsTo(collector);
+		for (Portable subComponent : collector.getSubComponents()) {
+			int subTypeId = dataUidManager.getTypeIdOfClass(subComponent.getClass());
+			Builder subComponentBuilder = NestedItem.newBuilder().setDataTypeId(subTypeId);
+			decompose(depth + 1, subComponentBuilder, subComponent);
+			parentBuilder.addComponent(subComponentBuilder);
+		}
+	}
+
+	/**
+	 * Ensures that the given depth is equal to or lower than {@link #maxHierarchyDepth}
+	 * 
+	 * @throws RuntimeException
+	 *           if depth exceeds {@link #maxHierarchyDepth}
+	 */
+	private void ensureDepthBelowMax(int depth) {
+		if (depth > maxHierarchyDepth) {
+			throw Util.logFatalException(logger, MAX_DEPTH_EXCEEDED);
+		}
+	}
+
+	/**
+	 * Returns a {@link Portable} object composed from the given {@link NestedItem}, including all relevant components and
+	 * primitive data
+	 */
+	public Portable compose(NestedItem item) {
+		ComponentProvider componentProvider = new ComponentProvider();
+		componentProvider.setPrimitives(item);
+		componentProvider.setTimeSeriesArray(fetchTimeSeries(item.getTimeSeriesIdList()));
+		componentProvider.setComponentArray(getComponentsFor(item.getComponentList()));
+		Constructor<? extends Portable> constructor = dataUidManager.getConstructorById(item.getDataTypeId());
+		return readyInstance(constructor, componentProvider);
+	}
+
+	/** @return List of {@link TimeSeries} which entries are specified in the given List of TimeSeries-ids */
+	private List<TimeSeries> fetchTimeSeries(List<Integer> timeSeriesIdList) {
+		ArrayList<TimeSeries> timeSeriesList = new ArrayList<>(timeSeriesIdList.size());
+		for (int timeSeriesId : timeSeriesIdList) {
+			TimeSeries timeSeries;
+			try {
+				timeSeries = timeSeriesProvider.getSeriesById(timeSeriesId);
+			} catch (MissingSeriesException e) {
+				throw Util.logFatalException(logger, e.getMessage());
+			}
+			timeSeriesList.add(timeSeries);
+		}
+		return timeSeriesList;
+	}
+
+	/** @return {@link List} of {@link Portable} components composed from the given list of {@link NestedItem}s */
+	private List<Portable> getComponentsFor(List<NestedItem> nestedComponents) {
+		ArrayList<Portable> components = new ArrayList<>();
+		for (NestedItem component : nestedComponents) {
+			components.add(compose(component));
+		}
+		return components;
+	}
+
+	/**
+	 * Creates and {@link Portable#populate(ComponentProvider) populates} a {@link Portable} object using given
+	 * {@link ComponentProvider} filled with all required components and {@link Primitive}s
+	 * 
+	 * @return created {@link Portable} object
+	 */
+	private Portable readyInstance(Constructor<? extends Portable> constructor, ComponentProvider componentProvider) {
+		Portable instance = instantiate(constructor);
+		instance.populate(componentProvider);
+		return instance;
+	}
+
+	/** @return new instance of given class type */
+	private Portable instantiate(Constructor<? extends Portable> constructor) {
+		try {
+			return constructor.newInstance();
+		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+			throw Util.logFatalException(logger, INIT_FAIL + constructor.getDeclaringClass().getSimpleName());
+		}
+	}
+
+	public int getIdOfDataType(Class<? extends Portable> classType) {
+		return dataUidManager.getTypeIdOfClass(classType);
+	}
+}
