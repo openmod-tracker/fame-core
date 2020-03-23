@@ -1,6 +1,6 @@
 # FAME-Core
 
-Core Java library of FAME
+Core Java library of FAME. Please visit the [FAME-Wiki](https://gitlab.com/fame2/fame-wiki/-/wikis/home) to get an explanation of FAME and its components.
 
 ## Installation instructions
 ### Prerequisites
