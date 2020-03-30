@@ -2,6 +2,7 @@ package de.dlr.fame.agent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.function.BiConsumer;
 import org.apache.log4j.Logger;
 import de.dlr.fame.communication.Channel;
@@ -13,6 +14,7 @@ import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.communication.transfer.Portable;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.service.PostOffice;
+import de.dlr.fame.service.RandomNumberGeneratorProvider;
 import de.dlr.fame.service.Scheduler;
 import de.dlr.fame.service.output.BufferManager;
 import de.dlr.fame.service.output.OutputBuffer;
@@ -25,6 +27,7 @@ import de.dlr.fame.time.TimeStamp;
  */
 public abstract class Agent {
 	public static final String ERROR_UNHANDLED_MESSAGE = "Message could not by handled: ";
+
 	public static enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
 	};
@@ -34,6 +37,7 @@ public abstract class Agent {
 	private Scheduler scheduler;
 	private PostOffice postOffice;
 	private OutputBuffer outputBuffer;
+	private RandomNumberGeneratorProvider rngProvider;
 	private final ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
@@ -74,6 +78,10 @@ public abstract class Agent {
 	/** Links calling {@link PostOffice} to this agent */
 	public void setPostOffice(PostOffice postOffice) {
 		this.postOffice = postOffice;
+	}
+
+	public void setRngProvider(RandomNumberGeneratorProvider rngProvider) {
+		this.rngProvider = rngProvider;
 	}
 
 	/** Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager} */
@@ -188,7 +196,8 @@ public abstract class Agent {
 	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * In order to create agent-specific warm-up behaviour override function {@link #warmUp(TimeStamp)}.
 	 * 
-	 * @param initialTime first time step to be considered by the simulation
+	 * @param initialTime
+	 *          first time step to be considered by the simulation
 	 * 
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed<br>
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required
@@ -217,8 +226,20 @@ public abstract class Agent {
 		return scheduler.getCurrentTime();
 	}
 
-	/** Returns an {@link ActionBuilder} to define a new scheduled action */
+	/** @return an {@link ActionBuilder} to define a new scheduled action */
 	protected final ActionBuilder newAction() {
 		return new ActionBuilder(contractManager, actionManager, messageManager);
+	}
+
+	/**
+	 * Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this function. The seeds are
+	 * generated based on the simulation seed specified in the config file and the agent's UUID. Thus, the sequence of returned number generators is
+	 * identical for every execution of the simulation with the same simulation seed - regardless of the number of computational nodes that are used to
+	 * run the simulation.
+	 * 
+	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation nodes
+	 */
+	protected final Random getNextRandomNumberGenerator() {
+		return rngProvider.getNewRandomNumberGeneratorForAgent(id);
 	}
 }
