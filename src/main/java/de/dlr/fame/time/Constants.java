@@ -19,16 +19,16 @@ public final class Constants {
 	static final ZonedDateTime START_IN_REAL_TIME = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC+01:00"));
 	static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-	static final int SECONDS_PER_MINUTE = 60;
-	static final int MINUTES_PER_HOUR = 60;
-	static final int HOURS_PER_DAY = 24;
-	static final int DAYS_PER_WEEK = 7;
-	static final int DAYS_PER_YEAR = 365;
-	static final int MONTHS_PER_YEAR = 12;
+	public static final int SECONDS_PER_MINUTE = 60;
+	public static final int MINUTES_PER_HOUR = 60;
+	public static final int HOURS_PER_DAY = 24;
+	public static final int DAYS_PER_WEEK = 7;
+	public static final int DAYS_PER_YEAR = 365;
+	public static final int MONTHS_PER_YEAR = 12;
 
-	static final int HOURS_PER_WEEK = HOURS_PER_DAY * DAYS_PER_WEEK;
+	public static final int HOURS_PER_WEEK = HOURS_PER_DAY * DAYS_PER_WEEK;
 	public static final int HOURS_PER_NORM_YEAR = HOURS_PER_DAY * DAYS_PER_YEAR;
-	static final int HOURS_PER_NORM_MONTH = HOURS_PER_NORM_YEAR / MONTHS_PER_YEAR;
+	public static final int HOURS_PER_NORM_MONTH = HOURS_PER_NORM_YEAR / MONTHS_PER_YEAR;
 
 	static final long STEPS_PER_MINUTE = STEPS_PER_SECOND * SECONDS_PER_MINUTE;
 	public static final long STEPS_PER_HOUR = STEPS_PER_MINUTE * MINUTES_PER_HOUR;
