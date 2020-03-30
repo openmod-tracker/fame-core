@@ -25,9 +25,10 @@ public final class AgentBuilder extends Service {
 	private final Notary notary;
 	private HashMap<String, Class<?>> mapOfAgentClasses = new HashMap<>();
 	private TimeSeriesProvider timeSeriesProvider;
+	private RandomNumberGeneratorProvider rngProvider;
 
 	AgentBuilder(MpiManager mpi, Scheduler scheduler, PostOffice postOffice, OutputManager outputManager,
-		Notary notary, List<String> agentPackages, TimeSeriesProvider timeSeriesProvider) {
+		Notary notary, List<String> agentPackages, TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider) {
 		super(mpi);
 		this.scheduler = scheduler;
 		this.postOffice = postOffice;
@@ -35,6 +36,7 @@ public final class AgentBuilder extends Service {
 		this.notary = notary;
 		this.mapOfAgentClasses = mapAgentTypesToNames(agentPackages);
 		this.timeSeriesProvider = timeSeriesProvider;
+		this.rngProvider = rngProvider;
 	}
 
 	/** Uses {@link Reflection} to map all detected {@link Agent}-types in the specified packages to their simple name */
@@ -66,6 +68,7 @@ public final class AgentBuilder extends Service {
 		outputManager.connectAgentToOutputBuffer(agent);
 		scheduler.registerAgent(agent);
 		notary.registerAgent(agent);
+		agent.setRngProvider(rngProvider);
 	}
 
 	/**
