@@ -2,7 +2,6 @@ package de.dlr.fame.service;
 
 import java.util.HashMap;
 import java.util.Random;
-import de.dlr.fame.protobuf.Input.InputData.Config;
 
 /**
  * Provides random number generators based on the agent's id and the simulations seed
@@ -14,8 +13,8 @@ public class RandomNumberGeneratorProvider {
 	private final long randomSeed;
 	private HashMap<Long, Integer> callsByAgentId = new HashMap<>();
 
-	RandomNumberGeneratorProvider(Config config) {
-		randomSeed = config.getRandomSeed();
+	RandomNumberGeneratorProvider(Long randomSeed) {
+		this.randomSeed = randomSeed;
 	}
 
 	/**

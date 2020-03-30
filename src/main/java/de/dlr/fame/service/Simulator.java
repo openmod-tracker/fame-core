@@ -39,7 +39,9 @@ public class Simulator {
 
 		output.setOutputParameters(inputManager.getOutputParameters(), setup);
 		scheduler.initialise(inputManager.getConfig());
-		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(inputManager.getConfig());
+		
+		long randomSeed = inputManager.getConfig().getRandomSeed();
+		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
 
 		List<String> agentPackages = setup.getAgentPackages();
 		Notary notary = new Notary(mpiManager, agentPackages);

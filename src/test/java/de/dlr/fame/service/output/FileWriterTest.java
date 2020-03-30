@@ -25,7 +25,7 @@ import de.dlr.fame.testUtils.AccessPrivates;
 
 public class FileWriterTest {
 	private final String illegalPath = "KK:/illegal/path/";
-	public static final String workingPath = "./src/test/toBeDeleted";
+	public static final String workingPath = "./src/test/resources/toBeDeleted";
 	private final String fileNamePrefix = "test";
 	private FileWriter fileWriter;
 

@@ -30,6 +30,7 @@ public class AgentBuilderTest {
 	private PostOffice mockPostoffice;
 	private OutputManager mockOutputmanager;
 	private MpiManager mockMpiManager;
+	private RandomNumberGeneratorProvider mockRngProvider;
 	private Notary contractManager;
 	private TimeSeriesProvider timeSeriesProvider;
 
@@ -41,8 +42,9 @@ public class AgentBuilderTest {
 		this.mockMpiManager = mock(MpiManager.class);
 		this.contractManager = mock(Notary.class);
 		this.timeSeriesProvider = mock(TimeSeriesProvider.class);
+		this.mockRngProvider = mock(RandomNumberGeneratorProvider.class);
 		this.agentBuilder = new AgentBuilder(mockMpiManager, mockScheduler, mockPostoffice, mockOutputmanager,
-			contractManager, new ArrayList<>(), timeSeriesProvider);
+			contractManager, new ArrayList<>(), timeSeriesProvider, mockRngProvider);
 	}
 
 	@Test

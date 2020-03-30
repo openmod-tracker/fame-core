@@ -38,8 +38,9 @@ public class SimulationSetup {
 		
 		ArrayList<String> agentPackages = new ArrayList<>();
 		Notary contractManager = new Notary(mpiManager, agentPackages);
+		
 		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, mock(Scheduler.class), postOffice, mock(OutputManager.class),
-			contractManager, agentPackages, timeSeriesProvider);
+			contractManager, agentPackages, timeSeriesProvider, mock(RandomNumberGeneratorProvider.class));
 
 		assertCorrectConfig(input.getConfig());
 		assertCorrectOutputParameters(input.getOutputParameters());
