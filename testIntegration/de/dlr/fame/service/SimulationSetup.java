@@ -1,6 +1,5 @@
 package de.dlr.fame.service;
 
-import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -36,11 +35,8 @@ public class SimulationSetup {
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 		
-		ArrayList<String> agentPackages = new ArrayList<>();
-		Notary contractManager = new Notary(mpiManager, agentPackages);
-		
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, mock(Scheduler.class), postOffice, mock(OutputManager.class),
-			contractManager, agentPackages, timeSeriesProvider, mock(RandomNumberGeneratorProvider.class));
+		ArrayList<String> agentPackages = new ArrayList<>();		
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries());
 
 		assertCorrectConfig(input.getConfig());
 		assertCorrectOutputParameters(input.getOutputParameters());
@@ -50,8 +46,10 @@ public class SimulationSetup {
 			postOffice);
 		assertCorrectLocalAgents(localAgents);
 
+		
+		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());
 		// Assert Correct Contracts!
-		contractManager.setInitialContracts(input.getContractPrototypes());
+		notary.setInitialContracts(input.getContractPrototypes());
 
 		mpi.finalize();
 	}

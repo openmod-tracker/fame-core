@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -26,31 +25,23 @@ import de.dlr.fame.testUtils.AccessPrivates;
 
 public class AgentBuilderTest {
 	private AgentBuilder agentBuilder;
-	private Scheduler mockScheduler;
-	private PostOffice mockPostoffice;
-	private OutputManager mockOutputmanager;
 	private MpiManager mockMpiManager;
-	private RandomNumberGeneratorProvider mockRngProvider;
-	private Notary contractManager;
-	private TimeSeriesProvider timeSeriesProvider;
+	private Logger mockedLogger;
 
 	@Before
 	public void beforeEachTest() {
-		this.mockScheduler = mock(Scheduler.class);
-		this.mockPostoffice = mock(PostOffice.class);
-		this.mockOutputmanager = mock(OutputManager.class);
 		this.mockMpiManager = mock(MpiManager.class);
-		this.contractManager = mock(Notary.class);
-		this.timeSeriesProvider = mock(TimeSeriesProvider.class);
-		this.mockRngProvider = mock(RandomNumberGeneratorProvider.class);
-		this.agentBuilder = new AgentBuilder(mockMpiManager, mockScheduler, mockPostoffice, mockOutputmanager,
-			contractManager, new ArrayList<>(), timeSeriesProvider, mockRngProvider);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		this.mockedLogger = mock(Logger.class);
+		AccessPrivates.setPrivateField("logger", agentBuilder, mockedLogger);
 	}
 
 	@Test
 	public void testBuildAgentOnThisProcess() {
 		when(mockMpiManager.getRank()).thenReturn(1);
 		when(mockMpiManager.getProcessCount()).thenReturn(5);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 11));
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 21));
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 1));
@@ -78,7 +69,7 @@ public class AgentBuilderTest {
 	@Test
 	public void testGetConstructorFor() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = (Constructor<?>) AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder,
-			AgentDummy.class);
+				AgentDummy.class);
 		assertEquals(AgentDummy.class.getConstructor(InputParameters.class), constructor);
 	}
 
@@ -89,7 +80,7 @@ public class AgentBuilderTest {
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
 			assertEquals("Constructor (InputParameters) not found for class " + ChannelManager.class.getSimpleName(),
-				e.getMessage());
+					e.getMessage());
 		}
 	}
 
@@ -124,17 +115,14 @@ public class AgentBuilderTest {
 	public void testCreateAgentsFromConfig() {
 		when(mockMpiManager.getRank()).thenReturn(0);
 		when(mockMpiManager.getProcessCount()).thenReturn(2);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		
 		List<AgentDao> agentConfigs = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			AgentDao dao = AgentDao.newBuilder().setId((long) i).setClassName("AgentDummy").build();
 			agentConfigs.add(dao);
 		}
-		Logger mockedLogger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", agentBuilder, mockedLogger);
 		agentBuilder.createAgentsFromConfig(agentConfigs);
-		verify(mockPostoffice, times(5)).registerAgent(any());
-		verify(mockScheduler, times(5)).registerAgent(any());
-		verify(mockOutputmanager, times(5)).connectAgentToOutputBuffer(any());
 		verify(mockedLogger, times(5)).info(anyString());
 	}
 }
