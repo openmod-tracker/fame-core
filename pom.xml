@@ -91,7 +91,7 @@
     <dependency>
       <groupId>de.dlr.fame</groupId>
       <artifactId>protobuffers</artifactId>
-      <version>0.1</version>
+      <version>0.1.1</version>
     </dependency>
   </dependencies>
 </project>
