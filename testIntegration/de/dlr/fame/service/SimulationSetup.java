@@ -58,7 +58,6 @@ public class SimulationSetup {
 		assert 0L == config.getStartTime() : "Wrong StartTime";
 		assert 84600L == config.getStopTime() : "Wrong StopTime";
 		assert 1L == config.getRandomSeed() : "Wrong RandomSeed";
-		assert 24 == config.getForecastPeriodInHours() : "Wrong ForecastPeriodInHours";
 	}
 
 	private static void assertCorrectOutputParameters(OutputParameters outputParameters) {
