@@ -16,6 +16,7 @@ import de.dlr.fame.agent.exception.WrongFieldTypeException;
 import de.dlr.fame.data.TimeSeries;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao.Field;
+import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class InputParametersTest {
@@ -29,6 +30,7 @@ public class InputParametersTest {
 	private Map<Integer, TimeSeries> mapOfTimeSeries;
 	private List<Field> inputFields = new ArrayList<>();
 	private List<TimeSeries> mockedSeries = new ArrayList<>();
+	private LocalServices mockedServices = mock(LocalServices.class);
 	private InputParameters inputParameters;
 
 	@Before
@@ -48,7 +50,7 @@ public class InputParametersTest {
 		mockedSeries.add(mock(TimeSeries.class));
 		mapOfTimeSeries.put(0, mockedSeries.get(0));
 		mapOfTimeSeries.put(1, mockedSeries.get(1));
-		this.inputParameters = new InputParameters(agentDao, mapOfTimeSeries);
+		this.inputParameters = new InputParameters(agentDao, mapOfTimeSeries, mockedServices);
 	}
 	
 	@Test

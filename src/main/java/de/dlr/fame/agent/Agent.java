@@ -73,16 +73,6 @@ public abstract class Agent {
 		outputBuffer.store(type, value);
 	}
 
-//	/** Links calling {@link Scheduler} to this agent */
-//	public void setScheduler(Scheduler scheduler) {
-//		this.scheduler = scheduler;
-//	}
-//
-//	/** Links calling {@link PostOffice} to this agent */
-//	public void setPostOffice(PostOffice postOffice) {
-//		this.postOffice = postOffice;
-//	}
-
 	/** Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager} */
 	public void createOutputBuffer(BufferManager bufferManager) {
 		outputBuffer = bufferManager.createBuffer(getClass(), id);

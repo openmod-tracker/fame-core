@@ -27,11 +27,13 @@ public class AgentBuilderTest {
 	private AgentBuilder agentBuilder;
 	private MpiManager mockMpiManager;
 	private Logger mockedLogger;
+	private LocalServices mockedServices;
 
 	@Before
 	public void beforeEachTest() {
 		this.mockMpiManager = mock(MpiManager.class);
-		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		this.mockedServices = mock(LocalServices.class);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
 		this.mockedLogger = mock(Logger.class);
 		AccessPrivates.setPrivateField("logger", agentBuilder, mockedLogger);
 	}
@@ -40,7 +42,7 @@ public class AgentBuilderTest {
 	public void testBuildAgentOnThisProcess() {
 		when(mockMpiManager.getRank()).thenReturn(1);
 		when(mockMpiManager.getProcessCount()).thenReturn(5);
-		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, null);
 		
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 11));
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 21));
@@ -115,7 +117,7 @@ public class AgentBuilderTest {
 	public void testCreateAgentsFromConfig() {
 		when(mockMpiManager.getRank()).thenReturn(0);
 		when(mockMpiManager.getProcessCount()).thenReturn(2);
-		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null);
+		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
 		
 		List<AgentDao> agentConfigs = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {

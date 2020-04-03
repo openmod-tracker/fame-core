@@ -55,7 +55,6 @@ public class SchedulerTest {
 	public void testRegisterAgent() {
 		Agent mockAgent = mock(Agent.class);
 		scheduler.registerAgent(mockAgent);
-		verify(mockAgent).setScheduler(scheduler);
 		@SuppressWarnings("unchecked")
 		ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("agentsForWarmUp",
 				scheduler);

@@ -13,7 +13,7 @@ import de.dlr.fame.agent.Agent.WarmUpStatus;
 import de.dlr.fame.communication.Constants.MessageContext;
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.fame.service.PostOffice;
+import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.service.Scheduler;
 import de.dlr.fame.service.output.OutputBuffer;
 import de.dlr.fame.testUtils.AccessPrivates;
@@ -32,7 +32,7 @@ public class AgentTest {
 		public boolean warmedUp = false;
 
 		public DummyAgent(AgentDao dao) {
-			super(new InputParameters(dao, null));
+			super(new InputParameters(dao, null, mock(LocalServices.class)));
 		}
 
 		@Override
@@ -43,7 +43,6 @@ public class AgentTest {
 	}
 
 	private DummyAgent agent;
-	private PostOffice mockPostOffice;
 	private ChannelManager mockChannelManager;
 	private ContractManager mockContractManager;
 	private ActionManager mockActionManager;
@@ -55,8 +54,6 @@ public class AgentTest {
 	public void setup() {
 		AgentDao agentDao = AgentDao.newBuilder().setId(id).setClassName("DummyAgent").build();
 		this.agent = new DummyAgent(agentDao);
-		mockPostOffice = mock(PostOffice.class);
-		agent.setPostOffice(mockPostOffice);
 		this.mockChannelManager = mock(ChannelManager.class);
 		AccessPrivates.setPrivateField("channelManager", agent, mockChannelManager);
 		logger = mock(Logger.class);
@@ -72,13 +69,6 @@ public class AgentTest {
 	@Test
 	public void testToString() {
 		assertEquals("Agent(DummyAgent, " + id + ")", agent.toString());
-	}
-
-	@Test
-	public void testSetGetPostOffice() {
-		PostOffice mockPostOffice = mock(PostOffice.class);
-		agent.setPostOffice(mockPostOffice);
-		assertEquals(mockPostOffice, agent.getPostOffice());
 	}
 
 	@Test
@@ -107,14 +97,6 @@ public class AgentTest {
 	}
 
 	@Test
-	public void testSetScheduler() {
-		Scheduler mockScheduler = mock(Scheduler.class);
-		agent.setScheduler(mockScheduler);
-		Scheduler foundScheduler = (Scheduler) AccessPrivates.getPrivateFieldOf("scheduler", agent);
-		assertEquals(mockScheduler, foundScheduler);
-	}
-
-	@Test
 	public void testExecuteWarmUpAndReportNeed() {
 		TimeStamp currentTime = new TimeStamp(0);
 		assertEquals(WarmUpStatus.COMPLETED, agent.executeWarmUp(currentTime));
@@ -138,7 +120,7 @@ public class AgentTest {
 		nextPlannedActions.add(action);
 
 		Scheduler mockScheduler = mock(Scheduler.class);
-		agent.setScheduler(mockScheduler);
+		AccessPrivates.setPrivateFinalField("scheduler", agent, mockScheduler);
 		AccessPrivates.callMethodOfClassXOnY("transmitPlannedActionsToScheduler", Agent.class, agent, timeStamp);
 		verify(mockScheduler).addSingleActionAt(agent, action.getTimeStamp(), action.getSchedulingReasons());
 		assertTrue(nextPlannedActions.isEmpty());
