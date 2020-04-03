@@ -1,6 +1,5 @@
 package de.dlr.fame.service;
 
-import java.util.List;
 import de.dlr.fame.agent.Agent;
 
 /**
@@ -52,18 +51,11 @@ public class LocalServices {
 		return rngProvider;
 	}
 
-	void registerAgents(List<Agent> localAgents) {
-		for (Agent agent : localAgents) {
-			registerAgent(agent);
-		}
-	}
-
-	/** registers agent at {@link Scheduler}, {@link PostOffice} and {@link OutputManager} */
-	private void registerAgent(Agent agent) {
+	/** registers agent at {@link Scheduler}, {@link PostOffice}, {@link OutputManager}, {@link Notary} */
+	public void registerAgent(Agent agent) {
 		postOffice.registerAgent(agent);
 		outputManager.connectAgentToOutputBuffer(agent);
 		scheduler.registerAgent(agent);
 		notary.registerLocalAgent(agent);
-		agent.setRngProvider(rngProvider);
 	}
 }

@@ -44,16 +44,14 @@ public class Simulator {
 		
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
-		
-		List<String> agentPackages = setup.getAgentPackages();
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries());
-		List<Agent> localAgents = agentBuilder.createAgentsFromConfig(inputManager.getAgentConfigs());
 
+		List<String> agentPackages = setup.getAgentPackages();
 		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
-		
 		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider, rngProvider);
-		localServices.registerAgents(localAgents);
-		
+
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
+		agentBuilder.createAgentsFromConfig(inputManager.getAgentConfigs());
+
 		notary.setInitialContracts(inputManager.getContractPrototypes());
 	}
 

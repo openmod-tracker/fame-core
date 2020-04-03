@@ -2,7 +2,6 @@ package de.dlr.fame.service;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +25,14 @@ public final class AgentBuilder {
 	private HashMap<String, Class<?>> mapOfAgentClasses = new HashMap<>();
 	private final int processCount;
 	private final int processRank;
+	private final LocalServices localServices;
 
-	AgentBuilder(MpiManager mpiManager, List<String> agentPackages, Map<Integer, TimeSeries> mapOfSeries) {
+	AgentBuilder(MpiManager mpiManager, List<String> agentPackages, Map<Integer, TimeSeries> mapOfSeries, LocalServices localServices) {
 		processCount = mpiManager.getProcessCount();
 		processRank = mpiManager.getRank();
 		this.mapOfTimeSeries = mapOfSeries;
 		this.mapOfAgentClasses = mapAgentTypesToNames(agentPackages);
+		this.localServices = localServices;
 	}
 
 	/** Uses {@link Reflection} to map all detected {@link Agent}-types in the specified packages to their simple name */
@@ -45,18 +46,15 @@ public final class AgentBuilder {
 	 * 
 	 * @return List of newly created, local {@link Agent}s 
 	 */
-	List<Agent> createAgentsFromConfig(List<AgentDao> agentConfigs) {
-		List<Agent> localAgents = new ArrayList<>();
+	void createAgentsFromConfig(List<AgentDao> agentConfigs) {
 		for (int agentCount = 0; agentCount < agentConfigs.size(); agentCount++) {
 			AgentDao agentConfig = agentConfigs.get(agentCount);
 			if (!buildAgentOnThisProcess(agentCount)) {
 				continue;
 			}
 			Agent agent = createAgentFromConfig(agentConfig);
-			localAgents.add(agent);
 			logger.info(agent + " created.");
 		}
-		return localAgents;
 	}
 
 	/**
@@ -97,7 +95,7 @@ public final class AgentBuilder {
 	/** Instantiates a class using the given {@link Constructor} with the specified argument {@link AgentDao} */
 	private Agent instantiate(Constructor<?> constructor, AgentDao agentConfig) {
 		try {
-			InputParameters inputParameters = new InputParameters(agentConfig, mapOfTimeSeries);
+			InputParameters inputParameters = new InputParameters(agentConfig, mapOfTimeSeries, localServices);
 			return (Agent) constructor.newInstance(inputParameters);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 			e.printStackTrace();

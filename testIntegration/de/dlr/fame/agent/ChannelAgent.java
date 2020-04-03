@@ -15,7 +15,7 @@ public class ChannelAgent extends Agent {
 	private int numerOfSentMessages = 0;
 	
 	public ChannelAgent(AgentDao dao) {
-		super(new InputParameters(dao, null));
+		super(new InputParameters(dao, null, null));
 	}
 
 	protected void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {

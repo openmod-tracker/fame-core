@@ -9,6 +9,7 @@ import de.dlr.fame.agent.exception.WrongFieldTypeException;
 import de.dlr.fame.data.TimeSeries;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao.Field;
+import de.dlr.fame.service.LocalServices;
 
 /**
  * Combines raw input data of {@link Agent agents} from protobuf
@@ -24,13 +25,15 @@ public class InputParameters {
 	};
 
 	private final AgentDao agentDao;
+	private final LocalServices localServices;
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
 	private final List<Field> inputFields;
 
-	public InputParameters(AgentDao agentDao, Map<Integer, TimeSeries> mapOfTimeSeries) {
+	public InputParameters(AgentDao agentDao, Map<Integer, TimeSeries> mapOfTimeSeries, LocalServices localServices) {
 		this.agentDao = agentDao;
 		this.mapOfTimeSeries = mapOfTimeSeries;
 		this.inputFields = agentDao.getFieldList();
+		this.localServices = localServices;
 	}
 
 	/**
@@ -191,5 +194,9 @@ public class InputParameters {
 
 	public long getId() {
 		return agentDao.getId();
+	}
+	
+	public LocalServices getLocalServices() {
+		return localServices;
 	}
 }
