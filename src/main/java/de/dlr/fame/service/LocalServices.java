@@ -18,7 +18,6 @@ public class LocalServices {
 
 	public LocalServices(Scheduler scheduler, PostOffice postOffice, OutputManager outputManager, Notary notary,
 			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider) {
-		super();
 		this.scheduler = scheduler;
 		this.postOffice = postOffice;
 		this.outputManager = outputManager;

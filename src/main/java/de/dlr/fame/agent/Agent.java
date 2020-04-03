@@ -49,6 +49,7 @@ public abstract class Agent {
 		id = param.getId();
 		contractManager = new ContractManager(id);
 		localServices = param.getLocalServices();
+		localServices.registerAgent(this);
 		scheduler = localServices.getScheduler();
 		postOffice = localServices.getPostOffice();
 	}
