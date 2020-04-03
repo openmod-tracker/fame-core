@@ -35,8 +35,7 @@ public class ServiceTest {
 			.setConfig(Config.newBuilder()
 				.setStartTime(0L)
 				.setStopTime(1L)
-				.setRandomSeed(0L)
-				.setForecastPeriodInHours(24))
+				.setRandomSeed(0L))
 			.build();
 		Bundle bundle = service.createBundleForInput(data);
 		InputData result = bundle.getMessage(0).getInput();

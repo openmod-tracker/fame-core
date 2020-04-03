@@ -5,8 +5,6 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,7 +35,7 @@ public class PostOfficeTest {
 
 	public class DummyAgent extends Agent {
 		public DummyAgent(AgentDao dao) {
-			super(new InputParameters(dao, null));
+			super(new InputParameters(dao, null, mock(LocalServices.class)));
 		}
 	}
 
@@ -141,7 +139,6 @@ public class PostOfficeTest {
 		postOffice.registerAgent(mockAgent);
 		postOffice.registerAgent(mockAgent);
 
-		verify(mockAgent, times(3)).setPostOffice(postOffice);
 		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
 			postOffice);
 		assertTrue(localAgents.containsKey(11L));

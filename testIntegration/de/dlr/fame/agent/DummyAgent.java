@@ -1,9 +1,11 @@
 package de.dlr.fame.agent;
 
+import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.communication.message.Signal;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.service.MessageTransfer;
 import de.dlr.fame.time.TimeStamp;
 
@@ -12,7 +14,7 @@ public class DummyAgent extends Agent {
 	private int numerOfSentMessages = 0;
 	
 	public DummyAgent(AgentDao dao) {
-		super(new InputParameters(dao, null));
+		super(new InputParameters(dao, null, mock(LocalServices.class)));
 	}
 
 	protected void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {

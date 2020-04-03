@@ -97,7 +97,6 @@ public class PostOffice extends Service {
 
 	/** register an {@link Agent} at this {@link PostOffice} */
 	void registerAgent(Agent agent) {
-		agent.setPostOffice(this);
 		Long agentId = agent.getId();
 		localAgents.put(agentId, agent);
 		processIdByAgent.put(agentId, mpi.getRank());

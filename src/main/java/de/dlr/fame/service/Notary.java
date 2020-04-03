@@ -7,6 +7,7 @@ import org.apache.log4j.Logger;
 import de.dlr.fame.agent.Agent;
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.communication.Product;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.util.Reflection;
@@ -21,7 +22,7 @@ import de.dlr.fame.util.Reflection.ReflectionType;
 public class Notary extends Service {
 	public static final String AGENT_NOT_FOUND = "Contracted Agent not configured - AgentID: ";
 	public static final String NO_PRODUCTS_FOUND = "Could not find any products for class: ";
-	
+
 	private static Logger logger = Logger.getLogger(Notary.class);
 	private final HashMap<Long, Class<?>> allAgentClasses = new HashMap<>();
 	private final ArrayList<Agent> localAgents = new ArrayList<>();
@@ -29,15 +30,23 @@ public class Notary extends Service {
 	private final ArrayList<Class<?>> instantiableAgents;
 
 	/** Constructs a new {@link Notary} */
-	public Notary(MpiManager mpi, List<String> agentPackages) {
+	public Notary(MpiManager mpi, List<String> agentPackages, List<AgentDao> agentConfigs) {
 		super(mpi);
 		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackages);
 		this.instantiableAgents = reflection.findAllInstantiableChildClassesOf(Agent.class);
 		this.instantiableAgentProducts = reflection.findEnumHierarchyAnnotatedWithForSubtypes(Product.class, Agent.class);
+		registerAllAgents(agentConfigs);
+	}
+
+	/** registers all agents by Id and ClassName of this simulation - necessary match Products by agent-Id only */
+	private void registerAllAgents(List<AgentDao> agentConfigs) {
+		for (AgentDao agentConfig : agentConfigs) {
+			storeAgentClassAndId(agentConfig.getId(), agentConfig.getClassName());
+		}
 	}
 
 	/** registers a new {@link Agent} by Id and {@link Class#getSimpleName() SimpleName} of its class */
-	public void reportAgentClass(long agentId, String className) {
+	void storeAgentClassAndId(long agentId, String className) {
 		for (Class<?> agentClass : instantiableAgents) {
 			if (agentClass.getSimpleName().equals(className)) {
 				allAgentClasses.put(agentId, agentClass);
@@ -48,7 +57,7 @@ public class Notary extends Service {
 	}
 
 	/** register a local {@link Agent} managed by this {@link Notary} */
-	public void registerAgent(Agent agent) {
+	public void registerLocalAgent(Agent agent) {
 		localAgents.add(agent);
 	}
 
@@ -61,8 +70,7 @@ public class Notary extends Service {
 	}
 
 	/**
-	 * Ensures that all referenced {@link Agent}s in the given List of {@link ProtoContract}s have been reported for this
-	 * simulation
+	 * Ensures that all referenced {@link Agent}s in the given List of {@link ProtoContract}s have been reported for this simulation
 	 * 
 	 * @throws RuntimeException
 	 *           if any contracted sending or receiving agent is not reported
@@ -107,7 +115,7 @@ public class Notary extends Service {
 
 	private Enum<?> getEnumOfProduct(String productName, Class<?> classOfSender) {
 		if (!instantiableAgentProducts.containsKey(classOfSender)) {
-			throw Util.logFatalException(logger,  NO_PRODUCTS_FOUND + classOfSender.getSimpleName());
+			throw Util.logFatalException(logger, NO_PRODUCTS_FOUND + classOfSender.getSimpleName());
 		}
 		for (Enum<?> product : instantiableAgentProducts.get(classOfSender)) {
 			if (productName.equals(product.name())) {
@@ -129,7 +137,7 @@ public class Notary extends Service {
 
 	/** adds the given {@link Contract} to the specified HashMap of Contracts for the given agentId */
 	private void addContractToListOfAgent(HashMap<Long, ArrayList<Contract>> contractMap, Contract contract,
-		long agentId) {
+			long agentId) {
 		if (!contractMap.containsKey(agentId)) {
 			contractMap.put(agentId, new ArrayList<>());
 		}

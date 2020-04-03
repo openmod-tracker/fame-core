@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,14 +36,14 @@ public class NotaryTest {
 	@Before
 	public void setup() {
 		this.mockMpiManager = mock(MpiManager.class);
-		this.notary = new Notary(mockMpiManager, agentPackages);
+		this.notary = new Notary(mockMpiManager, agentPackages, new ArrayList<AgentDao>());
 		this.spyOnAllAgentClasses = (HashMap<Long, Class<?>>) AccessPrivates.getPrivateFieldOf("allAgentClasses", notary);
 	}
 
 	@Test
 	public void testReportAgentClass() {
 		long agentId = 27L;
-		notary.reportAgentClass(agentId, "AgentDummy");
+		notary.storeAgentClassAndId(agentId, "AgentDummy");
 		@SuppressWarnings("unchecked")
 		HashMap<Long, Class<?>> agentClasses = (HashMap<Long, Class<?>>) AccessPrivates.getPrivateFieldOf("allAgentClasses",
 			notary);
@@ -53,7 +54,7 @@ public class NotaryTest {
 	@Test
 	public void testReportAgentClassFail() {
 		try {
-			notary.reportAgentClass(0L, "NoAgentClass");
+			notary.storeAgentClassAndId(0L, "NoAgentClass");
 			fail("Exception exptected.");
 		} catch (RuntimeException e) {
 			assertEquals("Could not find agent class of name:NoAgentClass", e.getMessage());
@@ -63,7 +64,7 @@ public class NotaryTest {
 	@Test
 	public void testRegisterAgent() {
 		Agent mockedAgent = mock(Agent.class);
-		notary.registerAgent(mockedAgent);
+		notary.registerLocalAgent(mockedAgent);
 		@SuppressWarnings("unchecked")
 		ArrayList<Agent> agents = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("localAgents", notary);
 		assertTrue(agents.contains(mockedAgent));
@@ -275,10 +276,10 @@ public class NotaryTest {
 		localAgents.add(mockedAgent2);
 		AccessPrivates.setPrivateField("localAgents", notary, localAgents);
 
-		notary.reportAgentClass(0L, "AgentDummy");
-		notary.reportAgentClass(1L, "AgentDummy");
-		notary.reportAgentClass(2L, "AgentDummy");
-		notary.reportAgentClass(3L, "AgentDummy");
+		notary.storeAgentClassAndId(0L, "AgentDummy");
+		notary.storeAgentClassAndId(1L, "AgentDummy");
+		notary.storeAgentClassAndId(2L, "AgentDummy");
+		notary.storeAgentClassAndId(3L, "AgentDummy");
 
 		ArrayList<ProtoContract> initialContracts = new ArrayList<>();
 		initialContracts.add(ProtoContract.newBuilder().setSenderId(0L).setReceiverId(1L)

@@ -43,7 +43,6 @@ public class Scheduler extends Service {
 
 	/** register an {@link Agent} at this {@link Scheduler} */
 	void registerAgent(Agent agent) {
-		agent.setScheduler(this);
 		agentsForWarmUp.add(agent);
 	}
 

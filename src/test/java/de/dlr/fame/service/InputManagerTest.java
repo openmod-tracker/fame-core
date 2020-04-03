@@ -82,8 +82,7 @@ public class InputManagerTest {
 			.setConfig(InputData.Config.newBuilder()
 				.setStartTime(0L)
 				.setStopTime(0L)
-				.setRandomSeed(0L)
-				.setForecastPeriodInHours(0))
+				.setRandomSeed(0L))
 			.addContract(ContractTest.getContractBuilder(1L, 2L, "ProductA", 3L, 4L, 5L))
 			.addContract(ContractTest.getContractBuilder(6L, 7L, "ProductB", 8L, 9L, 10L))
 			.build();
@@ -144,7 +143,7 @@ public class InputManagerTest {
 	
 	private Config createConfig(long start, long stop, long seed, int forecast) {
 		return Config.newBuilder()
-		 .setStartTime(start).setStopTime(stop).setRandomSeed(seed).setForecastPeriodInHours(forecast)
+		 .setStartTime(start).setStopTime(stop).setRandomSeed(seed)
 		 .build();
 	}	
 }

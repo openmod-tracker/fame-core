@@ -44,8 +44,7 @@ public class SchedulerTest {
 	public void beforeEachTest() {
 		mockedMpi = mock(MpiManager.class);
 		scheduler = new Scheduler(mockedMpi);
-		Config config = Config.newBuilder().setStartTime(0L).setStopTime(10L).setRandomSeed(0).setForecastPeriodInHours(24)
-				.build();
+		Config config = Config.newBuilder().setStartTime(0L).setStopTime(10L).setRandomSeed(0).build();
 		scheduler.initialise(config);
 		spyOnSchedule = spy((Schedule) AccessPrivates.getPrivateFieldOf("schedule", scheduler));
 		AccessPrivates.setPrivateField("schedule", scheduler, spyOnSchedule);
@@ -56,7 +55,6 @@ public class SchedulerTest {
 	public void testRegisterAgent() {
 		Agent mockAgent = mock(Agent.class);
 		scheduler.registerAgent(mockAgent);
-		verify(mockAgent).setScheduler(scheduler);
 		@SuppressWarnings("unchecked")
 		ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("agentsForWarmUp",
 				scheduler);

@@ -18,15 +18,17 @@ import de.dlr.fame.setup.Setup;
 public class Simulator {
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = Logger.getLogger(Simulator.class);
-	private final MpiManager mpiManager;
-	private final OutputManager output;
+	private final boolean processIsRoot;
+	private final OutputManager outputManager;
 	private final Scheduler scheduler;
 	private final PostOffice postOffice;
 
-	/** setup of simulation */
+	/** sets up a simulation */
 	public Simulator(MpiFacade mpi, String inputFileName) {
-		mpiManager = new MpiManager(mpi);
-		output = new OutputManager(mpiManager);
+		MpiManager mpiManager = new MpiManager(mpi);
+		processIsRoot = mpiManager.isRoot();
+		
+		outputManager = new OutputManager(mpiManager);
 		scheduler = new Scheduler(mpiManager);
 		
 		Setup setup = loadAndDistributeSetup(mpiManager);
@@ -37,17 +39,19 @@ public class Simulator {
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		output.setOutputParameters(inputManager.getOutputParameters(), setup);
+		outputManager.setOutputParameters(inputManager.getOutputParameters(), setup);
 		scheduler.initialise(inputManager.getConfig());
 		
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
 
 		List<String> agentPackages = setup.getAgentPackages();
-		Notary notary = new Notary(mpiManager, agentPackages);
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, scheduler, postOffice, output, notary, agentPackages, timeSeriesProvider, rngProvider);
+		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
+		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider, rngProvider);
 
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
 		agentBuilder.createAgentsFromConfig(inputManager.getAgentConfigs());
+
 		notary.setInitialContracts(inputManager.getContractPrototypes());
 	}
 
@@ -81,7 +85,7 @@ public class Simulator {
 			}
 		}
 		scheduler.sychronise();
-		if (mpiManager.isRoot()) {
+		if (processIsRoot) {
 			System.out.println("Warm-up completed after " + warmUpTick + " ticks.");
 		}
 	}
@@ -95,16 +99,16 @@ public class Simulator {
 		while (scheduler.hasTasksRemaining()) {
 			postOffice.synchroniseAddressBooks();
 			postOffice.deliverMessages();
-			output.tickBuffersAndWriteOutData();
+			outputManager.tickBuffersAndWriteOutData();
 			proceedWithSchedule();
 			tick++;
 		}
-		output.closeAll();
+		outputManager.closeAll();
 
 		long stopTime = System.currentTimeMillis();
 		DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
 		Date date = new Date();
-		if (mpiManager.isRoot()) {
+		if (processIsRoot) {
 			System.out.println(dateFormat.format(date) + " :: Ran " + tick + " ticks in: " + (stopTime - startTime) + " ms");
 		}
 	}
@@ -115,7 +119,7 @@ public class Simulator {
 	 * schedulers, so that each scheduler knows about the time of the next simulation step.
 	 */
 	private void proceedWithSchedule() {
-		output.updateTimeStamp(scheduler.getNextTimeStep());
+		outputManager.updateTimeStamp(scheduler.getNextTimeStep());
 		scheduler.scheduleNext();
 		scheduler.sychronise();
 	}

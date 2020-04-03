@@ -23,6 +23,9 @@ import de.dlr.fame.testUtils.AccessPrivates;
 public class SimulationSetup {
 	private static MpiFacade mpi = new MpjExpressFacade();
 	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
+	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);
+	private static final Scheduler scheduler = mock(Scheduler.class);
+	private static final OutputManager outputManager = mock(OutputManager.class);
 
 	@SuppressWarnings("unchecked")
 	public static void main(String[] args) {
@@ -37,21 +40,19 @@ public class SimulationSetup {
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 		
 		ArrayList<String> agentPackages = new ArrayList<>();
-		Notary contractManager = new Notary(mpiManager, agentPackages);
-		
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, mock(Scheduler.class), postOffice, mock(OutputManager.class),
-			contractManager, agentPackages, timeSeriesProvider, mock(RandomNumberGeneratorProvider.class));
+		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());
+		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider, rngProvider);
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
 
 		assertCorrectConfig(input.getConfig());
 		assertCorrectOutputParameters(input.getOutputParameters());
 
 		agentBuilder.createAgentsFromConfig(input.getAgentConfigs());
-		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
-			postOffice);
+		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents", postOffice);
 		assertCorrectLocalAgents(localAgents);
 
 		// Assert Correct Contracts!
-		contractManager.setInitialContracts(input.getContractPrototypes());
+		notary.setInitialContracts(input.getContractPrototypes());
 
 		mpi.finalize();
 	}
@@ -60,7 +61,6 @@ public class SimulationSetup {
 		assert 0L == config.getStartTime() : "Wrong StartTime";
 		assert 84600L == config.getStopTime() : "Wrong StopTime";
 		assert 1L == config.getRandomSeed() : "Wrong RandomSeed";
-		assert 24 == config.getForecastPeriodInHours() : "Wrong ForecastPeriodInHours";
 	}
 
 	private static void assertCorrectOutputParameters(OutputParameters outputParameters) {
