@@ -1,8 +1,10 @@
 package de.dlr.fame.agent;
 
+import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.time.TimeStamp;
 
 public class WarmUpAgent extends Agent {
@@ -10,7 +12,7 @@ public class WarmUpAgent extends Agent {
 	private int currentNumberOfWarmUpRounds = 0;
 	
 	public WarmUpAgent(AgentDao dao, int neededWarmUpRounds) {
-		super(new InputParameters(dao, null));
+		super(new InputParameters(dao, null, mock(LocalServices.class)));
 		this.neededWarmUpRounds = neededWarmUpRounds;
 	}
 

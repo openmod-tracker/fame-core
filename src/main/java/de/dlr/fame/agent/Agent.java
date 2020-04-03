@@ -13,8 +13,8 @@ import de.dlr.fame.communication.message.DataItem;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.communication.transfer.Portable;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.service.PostOffice;
-import de.dlr.fame.service.RandomNumberGeneratorProvider;
 import de.dlr.fame.service.Scheduler;
 import de.dlr.fame.service.output.BufferManager;
 import de.dlr.fame.service.output.OutputBuffer;
@@ -34,10 +34,10 @@ public abstract class Agent {
 
 	protected static Logger logger = Logger.getLogger(Agent.class);
 	private long id;
-	private Scheduler scheduler;
-	private PostOffice postOffice;
+	private final LocalServices localServices;
+	private final Scheduler scheduler;
+	private final PostOffice postOffice;	
 	private OutputBuffer outputBuffer;
-	private RandomNumberGeneratorProvider rngProvider;
 	private final ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
@@ -46,8 +46,12 @@ public abstract class Agent {
 
 	/** Construct an agent from the specified {@link AgentDao} data access object */
 	public Agent(InputParameters param) {
-		this.id = param.getId();
-		this.contractManager = new ContractManager(id);
+		id = param.getId();
+		contractManager = new ContractManager(id);
+		localServices = param.getLocalServices();
+		localServices.registerAgent(this);
+		scheduler = localServices.getScheduler();
+		postOffice = localServices.getPostOffice();
 	}
 
 	/**
@@ -68,20 +72,6 @@ public abstract class Agent {
 	/** Stores given value of the specified type in the agent's associated {@link OutputBuffer} */
 	protected void store(Enum<?> type, double value) {
 		outputBuffer.store(type, value);
-	}
-
-	/** Links calling {@link Scheduler} to this agent */
-	public void setScheduler(Scheduler scheduler) {
-		this.scheduler = scheduler;
-	}
-
-	/** Links calling {@link PostOffice} to this agent */
-	public void setPostOffice(PostOffice postOffice) {
-		this.postOffice = postOffice;
-	}
-
-	public void setRngProvider(RandomNumberGeneratorProvider rngProvider) {
-		this.rngProvider = rngProvider;
 	}
 
 	/** Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager} */
@@ -240,6 +230,6 @@ public abstract class Agent {
 	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation nodes
 	 */
 	protected final Random getNextRandomNumberGenerator() {
-		return rngProvider.getNewRandomNumberGeneratorForAgent(id);
+		return localServices.getRngProvider().getNewRandomNumberGeneratorForAgent(id);
 	}
 }

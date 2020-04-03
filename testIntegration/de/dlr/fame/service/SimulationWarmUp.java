@@ -25,7 +25,7 @@ public class SimulationWarmUp {
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
 		Scheduler scheduler = new Scheduler(mpiManager);
-		Config config = Config.newBuilder().setStartTime(0L).setStopTime(0L).setForecastPeriodInHours(0).setRandomSeed(0L).build();
+		Config config = Config.newBuilder().setStartTime(0L).setStopTime(0L).setRandomSeed(0L).build();
 		scheduler.initialise(config);
 		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
 		
