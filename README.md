@@ -11,10 +11,20 @@ As long as the repository is not integrated with Maven-central, you need to pack
 As long as the repository is not integrated with Maven-central, the Java source files should to be packaged into a library file and installed to local Maven repository.
 
 ##### With Eclipse
-Run the provided launcher "InstallFame.launch" by selecting "Run" -> "Run Configuration" -> "Maven Build" -> "InstallFame" and clicking on "Run"
+Run the provided launchers
+
+1. "PrepareToInstallFameCore.launch"
+2. "InstallFameCore.launch"
+
+in that order by selecting "Run" -> "Run Configuration" -> "Maven Build" -> <LauncherName> and clicking on "Run".
 
 ##### With Linux console
-Run to compile, package and install FAME-Core to you local Maven repository `mvn install`
+To compile, package and install FAME-Core to you local Maven repository run
+
+1. `mvn validate`
+2. `mvn install`
+
+in that order.
   
 #### Maven Dependency
 Use the following Maven dependency to refer to FAME-Core in your model project
