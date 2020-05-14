@@ -5,9 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.hamcrest.CoreMatchers.*;
 import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
@@ -18,6 +20,7 @@ import de.dlr.fame.communication.transfer.Composer;
 import de.dlr.fame.communication.transfer.DummyPortableWithSubcomponents;
 import de.dlr.fame.communication.transfer.DummyPortableEmpty;
 import de.dlr.fame.communication.transfer.DummyPortablePrimitives;
+import de.dlr.fame.communication.transfer.DummyPortableSingleValue;
 import de.dlr.fame.service.TimeSeriesProvider;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.testUtils.AccessPrivates;
@@ -56,12 +59,9 @@ public class MessageTest {
 
 	@Test
 	public void testConstructor() {
-		ProtoMessage protoMessage = ProtoMessage.newBuilder()
-			.setSenderId(0L)
-			.setReceiverId(1L)
-			.addDataItem(new DummyDataItem().getProtobuf())
-			.addNestedItem(composer.decompose(new DummyPortableEmpty()))
-			.build();
+		ProtoMessage protoMessage = ProtoMessage.newBuilder().setSenderId(0L).setReceiverId(1L)
+				.addDataItem(new DummyDataItem().getProtobuf()).addNestedItem(composer.decompose(new DummyPortableEmpty()))
+				.build();
 		Message message = new Message(protoMessage);
 		assertEquals(0L, message.senderId);
 		assertEquals(1L, message.receiverId);
@@ -72,7 +72,7 @@ public class MessageTest {
 	@Test
 	public void testCreateProtobufRepresentationWithReceiver() {
 		ProtoMessage protoMessage = (ProtoMessage) AccessPrivates
-			.callPrivateMethodOn("createProtobufRepresentationWithReceiver", message, 11L);
+				.callPrivateMethodOn("createProtobufRepresentationWithReceiver", message, 11L);
 		assertEquals(11L, protoMessage.getReceiverId());
 		assertEquals(message.senderId, protoMessage.getSenderId());
 		assertEquals(1, protoMessage.getDataItemCount());
@@ -86,7 +86,7 @@ public class MessageTest {
 		assertEquals(11L, copy.receiverId);
 		assertEquals(message.senderId, copy.senderId);
 		assertEquals(message.getAllPortableItemsOfType(DummyPortableEmpty.class).size(),
-			copy.getAllPortableItemsOfType(DummyPortableEmpty.class).size());
+				copy.getAllPortableItemsOfType(DummyPortableEmpty.class).size());
 		assertEquals(message.containsType(DummyDataItem.class), copy.containsType(DummyDataItem.class));
 	}
 
@@ -119,12 +119,35 @@ public class MessageTest {
 
 	@Test
 	public void testGetAllPortableItemsOfType() {
-		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableEmpty()), composer.decompose(new DummyPortableEmpty()),
-			composer.decompose(new DummyPortableWithSubcomponents(0))};
+		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableEmpty()),
+				composer.decompose(new DummyPortableEmpty()), composer.decompose(new DummyPortableWithSubcomponents(0))};
 		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);
-		
+
 		assertEquals(2, message.getAllPortableItemsOfType(DummyPortableEmpty.class).size());
 		assertEquals(1, message.getAllPortableItemsOfType(DummyPortableWithSubcomponents.class).size());
 		assertEquals(0, message.getAllPortableItemsOfType(DummyPortablePrimitives.class).size());
+	}
+
+	@Test
+	public void testGetFirstPortableItemOfType_ReturnNullOnNoItem() {
+		nestedItems = new NestedItem[] {};
+		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);
+		assertNull(message.getFirstPortableItemOfType(DummyPortableEmpty.class));
+	}
+
+	@Test
+	public void testGetFirstPortableItemOfType_ReturnNullOnWrongItem() {
+		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableEmpty())};
+		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);
+		assertNull(message.getFirstPortableItemOfType(DummyPortablePrimitives.class));
+	}
+
+	@Test
+	public void testGetFirstPortableItemOfType_ReturnFirstOfTwo() {
+		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableSingleValue(42)),
+				composer.decompose(new DummyPortableSingleValue(99))};
+		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);
+		DummyPortableSingleValue result = message.getFirstPortableItemOfType(DummyPortableSingleValue.class);
+		assertThat(result.getValue(), is(42));
 	}
 }

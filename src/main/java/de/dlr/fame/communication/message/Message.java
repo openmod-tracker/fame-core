@@ -76,6 +76,10 @@ public class Message {
 		return new Message(serialisedMessage);
 	}
 
+	public long getSenderId() {
+		return senderId;
+	}
+	
 	/**
 	 * Returns true if this {@link Message} contains at least one {@link DataItem} of the given type, false otherwise
 	 * 
@@ -124,8 +128,21 @@ public class Message {
 		}
 		return portables;
 	}
-
-	public long getSenderId() {
-		return senderId;
+	
+	/**
+	 * Returns the first {@link Portable} Object of the specified {@link Class} in this {@link Message} <br>
+	 * if no matching object is found, <code>null</code> is returned.
+	 * 
+	 * @return {@link Portable} of specified class type if present, else null
+	 */
+	@SuppressWarnings("unchecked")
+	public <T extends Portable> T getFirstPortableItemOfType(Class<T> classType) {
+		int requestedDataTypeId = composer.getIdOfDataType(classType);
+		for (NestedItem nestedItem : nestedItems) {
+			if (nestedItem.getDataTypeId() == requestedDataTypeId) {
+				return (T) composer.compose(nestedItem);
+			}
+		}
+		return null;
 	}
 }
