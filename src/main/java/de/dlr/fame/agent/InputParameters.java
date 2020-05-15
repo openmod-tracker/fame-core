@@ -113,7 +113,7 @@ public class InputParameters {
 	 * @throws WrongFieldTypeException
 	 *           in case specified parameter contains String with value "ENTRY_MISSING" (invalid)
 	 */
-	private String getString(InputParameter inputField) throws FieldNotFoundException, WrongFieldTypeException {
+	public String getString(InputParameter inputField) throws FieldNotFoundException, WrongFieldTypeException {
 		String stringValue = getFieldWithName(inputField.name()).getStringValue();
 		if (stringValue.equals(MISSING_STRING)) {
 			throw new WrongFieldTypeException(inputField + " contains invalid String: " + MISSING_STRING);

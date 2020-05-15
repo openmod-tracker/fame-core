@@ -133,6 +133,32 @@ public class InputParametersTest {
 			assertEquals("FieldA contains invalid int -2147483648", e.getMessage());
 		}
 	}
+	
+	@Test
+	public void testGetString_NoString() throws FieldNotFoundException {
+		try {
+			inputParameters.getString(InputField.FieldA);
+			fail("ExceptionExpected");
+		} catch (WrongFieldTypeException e) {
+			assertEquals("FieldA contains invalid String: ENTRY_MISSING", e.getMessage());
+		}
+	}
+	
+	@Test
+	public void testGetString_NoField() throws WrongFieldTypeException {
+		try {
+			inputParameters.getString(InputField.MissingField);
+			fail("ExceptionExpected");
+		} catch (FieldNotFoundException e) {
+			assertEquals("Field MissingField not found in input data of agent NoClass(0)", e.getMessage());
+		}
+	}
+	
+	@Test
+	public void testGetString_Working() throws FieldNotFoundException, WrongFieldTypeException {
+		String result = inputParameters.getString(InputField.FieldC);
+		assertEquals(TestEnum.Test.name(), result);
+	}
 
 	@Test
 	public void testGetEnum() throws FieldNotFoundException, WrongFieldTypeException {
