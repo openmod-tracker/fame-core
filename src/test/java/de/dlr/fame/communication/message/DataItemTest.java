@@ -5,7 +5,10 @@ import static org.junit.Assert.fail;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import org.junit.Test;
+import de.dlr.fame.communication.message.DataItem;
+import de.dlr.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.fame.reflection.DummyDataItemB;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 /** 
@@ -49,5 +52,15 @@ public class DataItemTest {
 			assertEquals("Cannot create DataItem " + constructor.getName(), e.getMessage());
 		}
 		map.remove(-1);
+	}
+	
+	@Test
+	public void testGetIdOfType_UnknownClass() {
+		try {
+			DataItem.getIdOfType(DummyDataItemB.class);
+			fail("Exception expected");
+		} catch (RuntimeException e) {
+			assertEquals(DataItem.CLASS_NOT_KNOWN + DummyDataItemB.class.getSimpleName(), e.getMessage());
+		}
 	}
 }

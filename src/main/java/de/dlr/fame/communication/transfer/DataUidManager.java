@@ -21,6 +21,7 @@ public class DataUidManager {
 	private static Logger logger = Logger.getLogger(DataUidManager.class);
 	public static final String WARN_NO_PORTABLES = "No Portables found";
 	public static final String NO_DEFAULT_CONSTRUCTOR = "Default constructor missing for ";
+	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure portablePackages cover class ";
 	public static final Comparator<Class<?>> CLASS_COMPARATOR = new Comparator<Class<?>>() {
 		@Override
 		public int compare(Class<?> c1, Class<?> c2) {
@@ -66,7 +67,7 @@ public class DataUidManager {
 
 	/** @return an {@link ArrayList} of {@link Constructor}s for given list of {@link Class}es in matching order */
 	private ArrayList<Constructor<? extends Portable>> createConstructorList(
-		ArrayList<Class<? extends Portable>> classTypes) {
+			ArrayList<Class<? extends Portable>> classTypes) {
 		ArrayList<Constructor<? extends Portable>> constructors = new ArrayList<>();
 		for (Class<? extends Portable> type : classTypes) {
 			try {
@@ -80,7 +81,11 @@ public class DataUidManager {
 
 	/** @return unique dataTypeId for object of given class type */
 	public int getTypeIdOfClass(Class<? extends Portable> type) {
-		return mapClassToId.get(type);
+		Integer result = mapClassToId.get(type);
+		if (result == null) {
+			throw new RuntimeException(CLASS_NOT_KNOWN + type.getSimpleName());
+		}
+		return result;
 	}
 
 	public Constructor<? extends Portable> getConstructorById(int dataTypeId) {

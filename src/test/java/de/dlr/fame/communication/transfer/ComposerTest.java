@@ -11,6 +11,8 @@ import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.agent.exception.MissingSeriesException;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortablePrimitives;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
 import de.dlr.fame.data.TimeSeries;
 import de.dlr.fame.protobuf.Agent.NestedItem;
 import de.dlr.fame.service.TimeSeriesProvider;
@@ -43,7 +45,7 @@ public class ComposerTest {
 	private void prepareComposer(int hierarchyLevel) throws MissingSeriesException {
 		logger = mock(Logger.class);
 		Setup setup = mock(Setup.class);
-		when(setup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.fame.communication.transfer"));
+		when(setup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.fame.communication.transfer.portablesA"));
 		when(setup.getMaxPortableHierarchyDepth()).thenReturn(hierarchyLevel);
 		TimeSeriesProvider tsProvider = mock(TimeSeriesProvider.class);
 		when(tsProvider.getSeriesById(anyInt())).thenThrow(new MissingSeriesException(DUMMY_ERROR));
@@ -143,5 +145,5 @@ public class ComposerTest {
 			verify(logger).fatal(DUMMY_ERROR);
 			assertEquals(DUMMY_ERROR, e.getMessage());
 		}
-	}
+	}	
 }

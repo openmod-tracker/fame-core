@@ -1,5 +1,6 @@
-package de.dlr.fame.communication.message;
+package de.dlr.fame.communication.message.dataItemsA;
 
+import de.dlr.fame.communication.message.DataItem;
 import de.dlr.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.fame.protobuf.Agent.ProtoDataItem.Builder;
 

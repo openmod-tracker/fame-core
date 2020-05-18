@@ -16,11 +16,12 @@ import org.junit.Test;
 import de.dlr.fame.protobuf.Agent.NestedItem;
 import de.dlr.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.fame.protobuf.Agent.ProtoMessage;
+import de.dlr.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.fame.communication.transfer.Composer;
-import de.dlr.fame.communication.transfer.DummyPortableWithSubcomponents;
-import de.dlr.fame.communication.transfer.DummyPortableEmpty;
-import de.dlr.fame.communication.transfer.DummyPortablePrimitives;
-import de.dlr.fame.communication.transfer.DummyPortableSingleValue;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableEmpty;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortablePrimitives;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableSingleValue;
 import de.dlr.fame.service.TimeSeriesProvider;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.testUtils.AccessPrivates;
@@ -39,7 +40,7 @@ public class MessageTest {
 	@Before
 	public void setup() {
 		Setup mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.fame.communication.transfer"));
+		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.fame.communication.transfer.portablesA"));
 		when(mockSetup.getMaxPortableHierarchyDepth()).thenReturn(1);
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
 		composer = new Composer(mockSetup, mockSeriesProvider);
