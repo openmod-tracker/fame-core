@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>0.1.5</version>
+  <version>0.1.6</version>
 
   <name>Fame Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
