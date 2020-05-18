@@ -1,4 +1,4 @@
-package de.dlr.fame.communication.transfer;
+package de.dlr.fame.communication.transfer.portablesB;
 
 import de.dlr.fame.communication.transfer.ComponentCollector;
 import de.dlr.fame.communication.transfer.ComponentProvider;
@@ -9,12 +9,12 @@ import de.dlr.fame.communication.transfer.Portable;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth
  */
-public class DummyPortableSingleValue implements Portable {
+public class DummyPortableSingleBoolean implements Portable {
 	private int value = 0;
 	
-	public DummyPortableSingleValue () {}
+	public DummyPortableSingleBoolean () {}
 	
-	public DummyPortableSingleValue (int value) {
+	public DummyPortableSingleBoolean (int value) {
 		this.value = value;
 	}
 	

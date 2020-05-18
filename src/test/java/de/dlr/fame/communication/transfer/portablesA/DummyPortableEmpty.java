@@ -1,4 +1,4 @@
-package de.dlr.fame.communication.transfer;
+package de.dlr.fame.communication.transfer.portablesA;
 
 import de.dlr.fame.communication.transfer.ComponentCollector;
 import de.dlr.fame.communication.transfer.ComponentProvider;

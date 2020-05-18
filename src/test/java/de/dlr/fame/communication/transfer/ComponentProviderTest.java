@@ -9,6 +9,9 @@ import java.util.Arrays;
 import java.util.NoSuchElementException;
 import org.junit.Before;
 import org.junit.Test;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableEmpty;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortablePrimitives;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
 import de.dlr.fame.data.TimeSeries;
 
 /**
@@ -25,9 +28,9 @@ public class ComponentProviderTest {
 	private Double[] doubleInput = new Double[] {-0d, -6d, 11d, 42.42d};
 	private String[] stringInput = new String[] {"Da", "Lai", "Lam", "A"};
 	private TimeSeries[] timeSeriesInput = new TimeSeries[] {mock(TimeSeries.class), mock(TimeSeries.class),
-		mock(TimeSeries.class)};
-	private Portable[] portableInput = new Portable[] {new DummyPortableWithSubcomponents(), new DummyPortableWithSubcomponents(), new DummyPortableEmpty(),
-		new DummyPortableWithSubcomponents()};
+			mock(TimeSeries.class)};
+	private Portable[] portableInput = new Portable[] {new DummyPortableWithSubcomponents(),
+			new DummyPortableWithSubcomponents(), new DummyPortableEmpty(), new DummyPortableWithSubcomponents()};
 
 	@Before
 	public void setup() {

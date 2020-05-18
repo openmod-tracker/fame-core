@@ -25,6 +25,7 @@ import de.dlr.fame.util.Reflection.ReflectionType;
  * @author Christoph Schimeczek, Ben Fuchs, Ulrich Frey
  */
 public abstract class DataItem {
+	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
 	private static Logger logger = Logger.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
 	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId = mapClassesToUniqueId();
@@ -54,7 +55,7 @@ public abstract class DataItem {
 	}
 
 	/** @return {@link ProtoDataItem} for this {@link DataItem} */
-	ProtoDataItem getProtobuf() {
+	public ProtoDataItem getProtobuf() {
 		builder.clear();
 		builder.setDataTypeId(mapClassToId.get(getClass()));
 		fillDataFields(builder);
@@ -88,6 +89,10 @@ public abstract class DataItem {
 	
 	/** @return unique ID of the specified subclass of {@link DataItem} */
 	static int getIdOfType(Class<? extends DataItem> classType) {
-		return mapClassToId.get(classType);
+		Integer result = mapClassToId.get(classType);
+		if (result == null) {
+			throw new RuntimeException(CLASS_NOT_KNOWN + classType.getSimpleName());
+		}
+		return result;
 	}
 }
