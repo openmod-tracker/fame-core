@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
+import de.dlr.fame.time.TimeStamp;
 import de.dlr.fame.util.Util;
 
 /**
@@ -69,7 +70,12 @@ public class TimeSeries {
 	 * 
 	 * @return Value for specified time, next lower time or lowest time element stored
 	 */
-	public double getValueLowerEqual(long timeStep) {
+	public double getValueLowerEqual(TimeStamp timeStamp) {
+		return getValueLowerEqual(timeStamp.getStep());
+	}
+	
+	/** @return Value for specified time, next lower time or lowest time element stored */
+	private double getValueLowerEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		return data.get(arrayIndex).value;
 	}
@@ -104,7 +110,12 @@ public class TimeSeries {
 	 * 
 	 * @return Value for specified time, next higher time or highest time element stored
 	 */
-	public double getValueHigherEqual(long timeStep) {
+	public double getValueHigherEqual(TimeStamp timeStamp) {
+		return getValueHigherEqual(timeStamp.getStep());
+	}
+	
+	/** @return Value for specified time, next higher time or highest time element stored */
+	private double getValueHigherEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
 			return data.get(arrayIndex).value;
@@ -132,7 +143,11 @@ public class TimeSeries {
 	 * 
 	 * @return Interpolated value for specified time, lowest time or highest time stored
 	 */
-	public double getValueLinear(long timeStep) {
+	public double getValueLinear(TimeStamp timeStamp) {
+		return getValueLinear(timeStamp.getStep());
+	}
+	
+	private double getValueLinear(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
 			return data.get(arrayIndex).value;

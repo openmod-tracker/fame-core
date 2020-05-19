@@ -2,11 +2,11 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>0.1.5</version>
+  <version>0.1.6</version>
 
   <name>Fame Core</name>
-  <description>An open framework for agent-based modeling of energy systems</description>
-  <url>http://www.gitlab.dlr.de/amiris/fame-core</url>
+  <description>An open framework for distributed agent-based modeling of energy systems</description>
+  <url>https://gitlab.com/fame2/fame-core</url>
 
   <licenses>
     <license>
@@ -42,19 +42,80 @@
 	</developer>    
   </developers>
 
-<!-- 
+
   <scm>
-    <connection>scm:git:git://gitlab.com/amiris/famecore.git</connection>
-    <developerConnection>scm:git:ssh://gitlab.com:famecore.git</developerConnection>
-    <url>http://gitlab.com/amiris/famecore/tree/master</url>
+    <connection>scm:git:git://gitlab.com/fame2/fame-core.git</connection>
+    <url>https://gitlab.com/fame2/fame-core/-/tree/master</url>
   </scm>
--->
 
   <properties>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
   </properties>
-  
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-install-plugin</artifactId>
+        <version>2.5.1</version>
+        <configuration>
+          <groupId>mpj</groupId>
+          <artifactId>mpj</artifactId>
+          <version>0.44</version>
+          <packaging>jar</packaging>
+          <file>${project.basedir}/\extLib/\mpj/\mpj/\0.44/\mpj-0.44.jar</file>
+          <generatePom>true</generatePom>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-jar-lib</id>
+            <goals>
+              <goal>install-file</goal>
+            </goals>
+            <phase>validate</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+    
+    <pluginManagement>
+    	<plugins>
+    		<!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
+    		<plugin>
+    			<groupId>org.eclipse.m2e</groupId>
+    			<artifactId>lifecycle-mapping</artifactId>
+    			<version>1.0.0</version>
+    			<configuration>
+    				<lifecycleMappingMetadata>
+    					<pluginExecutions>
+    						<pluginExecution>
+    							<pluginExecutionFilter>
+    								<groupId>
+    									org.apache.maven.plugins
+    								</groupId>
+    								<artifactId>
+    									maven-install-plugin
+    								</artifactId>
+    								<versionRange>
+    									[2.5.1,)
+    								</versionRange>
+    								<goals>
+    									<goal>install-file</goal>
+    								</goals>
+    							</pluginExecutionFilter>
+    							<action>
+    								<execute/>
+    							</action>
+    						</pluginExecution>
+    					</pluginExecutions>
+    				</lifecycleMappingMetadata>
+    			</configuration>
+    		</plugin>
+    	</plugins>
+    </pluginManagement>
+  </build>
+
   <dependencies>
     <dependency>
       <groupId>com.google.protobuf</groupId>
@@ -81,7 +142,7 @@
     <dependency>
      <groupId>org.reflections</groupId>
      <artifactId>reflections</artifactId>
-     <version>0.9.11</version>
+     <version>0.9.12</version>
     </dependency>
     <dependency>
      <groupId>org.yaml</groupId>
@@ -93,5 +154,10 @@
       <artifactId>protobuffers</artifactId>
       <version>0.1.1</version>
     </dependency>
-  </dependencies>
+      <dependency>
+        <groupId>mpj</groupId>
+        <artifactId>mpj</artifactId>
+        <version>0.44</version>
+    </dependency> 
+  </dependencies>  
 </project>

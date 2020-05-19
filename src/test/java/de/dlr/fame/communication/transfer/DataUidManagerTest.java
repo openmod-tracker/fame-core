@@ -16,6 +16,10 @@ import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.communication.DummyBrokenPortable;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableEmpty;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortablePrimitives;
+import de.dlr.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.fame.communication.transfer.portablesB.DummyPortableSingleBoolean;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.testUtils.AccessPrivates;
 
@@ -26,7 +30,7 @@ public class DataUidManagerTest {
 
 	@Before
 	public void setupTest() {
-		Setup mockSetup = prepareMockSetup("de.dlr.fame.communication.transfer");
+		Setup mockSetup = prepareMockSetup("de.dlr.fame.communication.transfer.portablesA");
 		dataUidManager = new DataUidManager(mockSetup);
 		mockedLogger = mock(Logger.class);
 		AccessPrivates.setPrivateField("logger", dataUidManager, mockedLogger);
@@ -58,7 +62,7 @@ public class DataUidManagerTest {
 	public void testConstructor() {
 		@SuppressWarnings("unchecked")
 		HashMap<Class<? extends Portable>, Integer> mapClassToId = (HashMap<Class<? extends Portable>, Integer>) AccessPrivates
-			.getPrivateFieldOf("mapClassToId", dataUidManager);
+				.getPrivateFieldOf("mapClassToId", dataUidManager);
 		assertTrue(mapClassToId.containsKey(DummyPortablePrimitives.class));
 		assertTrue(mapClassToId.containsKey(DummyPortableWithSubcomponents.class));
 		assertTrue(mapClassToId.containsKey(DummyPortableEmpty.class));
@@ -68,7 +72,7 @@ public class DataUidManagerTest {
 	@Test
 	public void testSortClassByTypeName() {
 		Set<Class<? extends Object>> setA = createHashSet(String.class, Composer.class, Portable.class, Integer.class,
-			Math.class);
+				Math.class);
 		ArrayList<Class<? extends Object>> result = DataUidManager.sortClassTypesByName(setA);
 		for (int i = 1; i < result.size(); i++) {
 			String classNameBefore = result.get(i - 1).getName();
@@ -102,7 +106,7 @@ public class DataUidManagerTest {
 			assertEquals(i, index);
 		}
 	}
-	
+
 	@Test
 	public void testCreateConstructorListNoConstructor() {
 		ArrayList<Class<? extends Portable>> classes = new ArrayList<>();
@@ -113,6 +117,23 @@ public class DataUidManagerTest {
 		} catch (RuntimeException e) {
 			assertEquals(DataUidManager.NO_DEFAULT_CONSTRUCTOR + "DummyBrokenPortable", e.getMessage());
 		}
-		
+	}
+
+	@Test
+	public void testGetTypeIdOfClass_UnknownClass() {
+		try {
+			dataUidManager.getTypeIdOfClass(DummyPortableSingleBoolean.class);
+			fail("Exception expected!");
+		} catch (RuntimeException e) {
+			assertEquals(DataUidManager.CLASS_NOT_KNOWN + DummyPortableSingleBoolean.class.getSimpleName(),
+					e.getMessage());
+		}
+	}
+	
+	@Test
+	public void testGetTypeIdOfClass_KnownClass_NoCrash() {
+		Setup mockSetup = prepareMockSetup("de.dlr.fame.communication.transfer.portablesB");
+		dataUidManager = new DataUidManager(mockSetup);
+		dataUidManager.getTypeIdOfClass(DummyPortableSingleBoolean.class);
 	}
 }
