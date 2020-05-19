@@ -1,20 +1,30 @@
 package de.dlr.fame.time;
 
 import java.time.ZonedDateTime;
+import de.dlr.fame.communication.transfer.ComponentCollector;
+import de.dlr.fame.communication.transfer.ComponentProvider;
+import de.dlr.fame.communication.transfer.Portable;
 
 /**
  * Represents a time stamp of internal simulation time
  * 
  * @author Ulrich Frey, Benjamin Fuchs, Christoph Schimeczek
  */
-public class TimeStamp implements Comparable<TimeStamp> {
+public final class TimeStamp implements Comparable<TimeStamp>, Portable {
+	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
+
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
-	private final long step;
+	private long step;
+	boolean isValid = false;
+
+	/** Do not use this to construct a TimeStamp -- required for use as Portable */
+	public TimeStamp() {};
 
 	/** Constructs a {@link TimeStamp} that represents the specified number of simulation steps */
 	public TimeStamp(long step) {
 		this.step = step;
+		isValid = true;
 	}
 
 	/**
@@ -23,7 +33,10 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return simulation time step
 	 */
 	public long getStep() {
-		return this.step;
+		if (!isValid) {
+			throw new RuntimeException(ERROR_INVALID);
+		}
+		return step;
 	}
 
 	/**
@@ -31,16 +44,14 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * 
 	 * @return
 	 *         <ul>
-	 *         <li><b>Months</b>: Real-world months have different lengths than "norm months", which are used
-	 *         internally</li>
+	 *         <li><b>Months</b>: Real-world months have different lengths than "norm months", which are used internally</li>
 	 *         <li>In <b>leap years</b>: December 31st is missing, since years are always 365 days long</li>
-	 *         <li><b>Daylight saving time</b>: Extra hours / missing hours are not accounted for -- days are always 24h
-	 *         long</li>
+	 *         <li><b>Daylight saving time</b>: Extra hours / missing hours are not accounted for -- days are always 24h long</li>
 	 *         </ul>
 	 */
 	private ZonedDateTime getRealTime() {
-		long stepInYear = step % Constants.STEPS_PER_YEAR;
-		long yearOffset = step / Constants.STEPS_PER_YEAR;
+		long stepInYear = getStep() % Constants.STEPS_PER_YEAR;
+		long yearOffset = getStep() / Constants.STEPS_PER_YEAR;
 		return Constants.START_IN_REAL_TIME.plusYears(yearOffset).plusSeconds(stepInYear / Constants.STEPS_PER_SECOND);
 	}
 
@@ -56,11 +67,10 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	/**
 	 * Returns new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}
 	 * 
-	 * @return a new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}; this TimeStamp is not
-	 *         modified
+	 * @return a new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}; this TimeStamp is not modified
 	 */
 	public TimeStamp laterBy(TimeSpan timeSpan) {
-		return new TimeStamp(step + timeSpan.getSteps());
+		return new TimeStamp(getStep() + timeSpan.getSteps());
 	}
 
 	/**
@@ -69,17 +79,16 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return new {@link TimeStamp} shifted towards the future by one time unit
 	 */
 	public TimeStamp laterByOne() {
-		return new TimeStamp(step + 1L);
+		return new TimeStamp(getStep() + 1L);
 	}
 
 	/**
 	 * Returns a new {@link TimeStamp} shifted towards the past by the given {@link TimeSpan}
 	 * 
-	 * @return a new {@link TimeStamp} shifted towards the past by the given {@link TimeSpan}; this TimeStamp is not
-	 *         modified
+	 * @return a new {@link TimeStamp} shifted towards the past by the given {@link TimeSpan}; this TimeStamp is not modified
 	 */
 	public TimeStamp earlierBy(TimeSpan timeSpan) {
-		return new TimeStamp(step - timeSpan.getSteps());
+		return new TimeStamp(getStep() - timeSpan.getSteps());
 	}
 
 	/**
@@ -88,7 +97,7 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return new {@link TimeStamp} shifted towards the past by one time unit
 	 */
 	public TimeStamp earlierByOne() {
-		return new TimeStamp(step - 1L);
+		return new TimeStamp(getStep() - 1L);
 	}
 
 	/**
@@ -97,7 +106,7 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return true if this TimeStamp represents an earlier time or time equal to the other TimeStamp
 	 */
 	public boolean isLessEqualTo(TimeStamp otherTimeStamp) {
-		return this.step <= otherTimeStamp.step;
+		return getStep() <= otherTimeStamp.getStep();
 	}
 
 	/**
@@ -106,7 +115,7 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return true if this TimeStamp represents an earlier time to the other TimeStamp
 	 */
 	public boolean isLessThan(TimeStamp otherTimeStamp) {
-		return this.step < otherTimeStamp.step;
+		return getStep() < otherTimeStamp.getStep();
 	}
 
 	/**
@@ -115,7 +124,7 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return true if this TimeStamp represents a later time to the other TimeStamp
 	 */
 	public boolean isGreaterThan(TimeStamp otherTimeStamp) {
-		return this.step > otherTimeStamp.step;
+		return getStep() > otherTimeStamp.getStep();
 	}
 
 	/**
@@ -124,23 +133,23 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	 * @return true if this {@link TimeStamp} represents an equal or later time to the given TimeStamp
 	 */
 	public boolean isGreaterEqualTo(TimeStamp otherTimeStamp) {
-		return this.step >= otherTimeStamp.step;
+		return getStep() >= otherTimeStamp.getStep();
 	}
 
 	@Override
 	public int compareTo(TimeStamp other) {
-		return Long.compare(this.step, other.step);
+		return Long.compare(getStep(), other.getStep());
 	}
 
 	/**
-	 * Returns the next {@link TimeStamp} matching the specified {@link TimeOfDay}; if this TimeStamp exactly matches the
-	 * specified TimeOfDay, the next day's matching TimeStamp is returned
+	 * Returns the next {@link TimeStamp} matching the specified {@link TimeOfDay}; if this TimeStamp exactly matches the specified TimeOfDay, the next
+	 * day's matching TimeStamp is returned
 	 * 
 	 * @return next {@link TimeStamp} matching the specified {@link TimeOfDay}
 	 */
 	public TimeStamp nextTimeOfDay(TimeOfDay timeOfDay) {
-		long stepsOfToday = step % Constants.STEPS_PER_DAY;
-		long beginningOfToday = step - stepsOfToday;
+		long stepsOfToday = getStep() % Constants.STEPS_PER_DAY;
+		long beginningOfToday = getStep() - stepsOfToday;
 		long stepsOfDayTime = timeOfDay.getSteps();
 		if (stepsOfToday >= stepsOfDayTime) {
 			long beginningOfTomorrow = beginningOfToday + Constants.STEPS_PER_DAY;
@@ -151,11 +160,48 @@ public class TimeStamp implements Comparable<TimeStamp> {
 	}
 
 	/**
-	 * Return true if this {@link TimeStamp} represents the same simulation time as the specified one
+	 * Return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
 	 * 
-	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified one
+	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
 	 */
 	public boolean matches(TimeStamp other) {
-		return step == other.step;
+		return getStep() == other.getStep();
+	}
+
+	/** Do not use this -- required for use as Portable */
+	@Override
+	public void addComponentsTo(ComponentCollector collector) {
+		collector.storeLongs(getStep());
+	}
+
+	/** Do not use this -- required for use as Portable */
+	@Override
+	public void populate(ComponentProvider provider) {
+		this.step = provider.nextLong();
+		isValid = true;
+	}
+
+	/**
+	 * Returns a {@link Object#hashCode()} for this {@link TimeStamp}; <b>Important:</b> {@link #matches(TimeStamp) matching} TimeStamps yield <b>the
+	 * same</b> hashCode
+	 * 
+	 * @return hashCode for this TimeStamp
+	 */
+	@Override
+	public int hashCode() {
+		return Long.hashCode(getStep());
+	}
+
+	/**
+	 * Return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
+	 * 
+	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
+	 */
+	@Override
+	public boolean equals(Object o) {
+		if (o instanceof TimeStamp) {
+			return this.matches((TimeStamp) o);
+		}
+		return false;
 	}
 }
