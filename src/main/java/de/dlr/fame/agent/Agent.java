@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import org.apache.log4j.Logger;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.Channel;
 import de.dlr.fame.communication.Constants.MessageContext;
 import de.dlr.fame.communication.Contract;
@@ -26,7 +27,7 @@ import de.dlr.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Marc Deissenroth
  */
 public abstract class Agent {
-	public static final String ERROR_UNHANDLED_MESSAGE = "Message could not by handled: ";
+	public static final String ERROR_UNHANDLED_MESSAGE = "Some Messages were not handled.";
 
 	public static enum WarmUpStatus {
 		INCOMPLETE, COMPLETED

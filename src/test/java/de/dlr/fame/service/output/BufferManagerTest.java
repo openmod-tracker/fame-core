@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.agent.InputParameters;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.protobuf.Services.Output.AgentType;
 import de.dlr.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.fame.protobuf.Services.Output.Series;

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.log4j.Logger;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.agent.InputParameters;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.data.TimeSeries;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;

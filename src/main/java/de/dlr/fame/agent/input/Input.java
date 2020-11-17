@@ -1,4 +1,4 @@
-package de.dlr.fame.agent;
+package de.dlr.fame.agent.input;
 
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.CLASS;

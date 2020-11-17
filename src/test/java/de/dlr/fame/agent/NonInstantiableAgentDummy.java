@@ -1,7 +1,7 @@
 package de.dlr.fame.agent;
 
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.agent.InputParameters;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.Product;
 
 /** 

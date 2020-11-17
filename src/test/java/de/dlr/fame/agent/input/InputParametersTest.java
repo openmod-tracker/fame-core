@@ -1,4 +1,4 @@
-package de.dlr.fame.agent;
+package de.dlr.fame.agent.input;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.fame.agent.InputParameters.InputParameter;
+import de.dlr.fame.agent.input.InputParameters.InputParameter;
 import de.dlr.fame.agent.exception.FieldNotFoundException;
 import de.dlr.fame.agent.exception.MissingSeriesException;
 import de.dlr.fame.agent.exception.WrongFieldTypeException;
@@ -182,7 +182,7 @@ public class InputParametersTest {
 			inputParameters.getEnum(InputField.FieldF, TestEnum.class);
 			fail("ExceptionExpected");
 		} catch (RuntimeException e) {
-			assertEquals("String \"wrongEnumName\" is no element in de.dlr.fame.agent.InputParametersTest$TestEnum", e.getMessage());
+			assertEquals("String \"wrongEnumName\" is no element in de.dlr.fame.agent.input.InputParametersTest$TestEnum", e.getMessage());
 		}		
 	}
 

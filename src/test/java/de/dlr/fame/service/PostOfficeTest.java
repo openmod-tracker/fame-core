@@ -12,7 +12,7 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.agent.InputParameters;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.fame.mpi.Constants.Tag;

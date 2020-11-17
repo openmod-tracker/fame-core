@@ -10,6 +10,7 @@ import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.agent.Agent.WarmUpStatus;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.Constants.MessageContext;
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
