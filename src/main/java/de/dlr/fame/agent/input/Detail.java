@@ -1,0 +1,24 @@
+package de.dlr.fame.agent.input;
+
+import static java.lang.annotation.ElementType.FIELD;
+import static java.lang.annotation.RetentionPolicy.RUNTIME;
+import java.lang.annotation.Retention;
+import java.lang.annotation.Target;
+import de.dlr.fame.agent.Agent;
+
+/**
+ * Specify details for an {@link Agent}'s {@link Input} field entry 
+ *
+ * @author Christoph Schimeczek
+ */
+@Target(FIELD)
+@Retention(RUNTIME)
+public @interface Detail {
+	public enum DataType {
+		INTEGER, DOUBLE, ENUM, TIMESERIES
+	}
+
+	DataType type();
+	boolean mandatory() default true;
+	String associatedEnum() default "";
+}
