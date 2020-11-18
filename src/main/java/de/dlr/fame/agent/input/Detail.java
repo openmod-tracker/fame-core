@@ -15,7 +15,7 @@ import de.dlr.fame.agent.Agent;
 @Retention(RUNTIME)
 public @interface Detail {
 	public enum DataType {
-		INTEGER, DOUBLE, ENUM, TIMESERIES
+		INTEGER, DOUBLE, ENUM, TIME_SERIES
 	}
 
 	DataType type();
