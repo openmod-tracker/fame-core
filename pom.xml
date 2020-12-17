@@ -3,8 +3,9 @@
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
   <version>0.1.6</version>
+  <packaging>jar</packaging>
 
-  <name>Fame Core</name>
+  <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
   <url>https://gitlab.com/fame2/fame-core</url>
 
@@ -45,7 +46,7 @@
 
   <scm>
     <connection>scm:git:git://gitlab.com/fame2/fame-core.git</connection>
-    <url>https://gitlab.com/fame2/fame-core/-/tree/master</url>
+    <url>https://gitlab.com/fame2/fame-core/-/tree/main</url>
   </scm>
 
   <properties>
