@@ -7,8 +7,8 @@ import de.dlr.fame.communication.transfer.Portable;
 import de.dlr.fame.service.TimeSeriesProvider;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.util.Util;
-import de.dlr.fame.protobuf.Agent.NestedItem;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 
 /**
  * Used to construct new {@link Message}s

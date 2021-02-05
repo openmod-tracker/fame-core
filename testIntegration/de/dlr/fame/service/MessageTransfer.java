@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import de.dlr.fame.agent.Agent;
 import de.dlr.fame.agent.DummyAgent;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.mpi.MpiFacade;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.mpi.MpjExpressFacade;

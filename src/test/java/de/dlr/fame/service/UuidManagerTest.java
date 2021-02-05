@@ -1,9 +1,8 @@
 package de.dlr.fame.service;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 import java.util.Random;
 import org.junit.Test;
-import de.dlr.fame.service.UuidManager;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class UuidManagerTest {

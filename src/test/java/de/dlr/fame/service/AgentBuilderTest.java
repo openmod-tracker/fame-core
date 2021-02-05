@@ -20,7 +20,7 @@ import de.dlr.fame.agent.AgentDummy;
 import de.dlr.fame.agent.ChannelManager;
 import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class AgentBuilderTest {

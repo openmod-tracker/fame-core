@@ -14,8 +14,8 @@ import de.dlr.fame.agent.exception.FieldNotFoundException;
 import de.dlr.fame.agent.exception.MissingSeriesException;
 import de.dlr.fame.agent.exception.WrongFieldTypeException;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao.Field;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.testUtils.AccessPrivates;
 
@@ -28,21 +28,21 @@ public class InputParametersTest {
 
 	private AgentDao agentDao;
 	private Map<Integer, TimeSeries> mapOfTimeSeries;
-	private List<Field> inputFields = new ArrayList<>();
+	private List<NestedField> inputFields = new ArrayList<>();
 	private List<TimeSeries> mockedSeries = new ArrayList<>();
 	private LocalServices mockedServices = mock(LocalServices.class);
 	private InputParameters inputParameters;
 
 	@Before
 	public void setUp() throws Exception {
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldA.name()).setSeriesId(0).build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldB.name()).setIntValue(9).build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldC.name()).setStringValue(TestEnum.Test.name()).build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldD.name()).addDoubleValue(42.).build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldE.name())
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldA.name()).setSeriesId(0).build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldB.name()).setIntValue(9).build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldC.name()).setStringValue(TestEnum.Test.name()).build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldD.name()).addDoubleValue(42.).build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldE.name())
 		 .addDoubleValue(1.).addDoubleValue(2.).build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldF.name()).setStringValue("wrongEnumName").build());
-		this.inputFields.add(Field.newBuilder().setFieldName(InputField.FieldX.name()).setSeriesId(99).build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldF.name()).setStringValue("wrongEnumName").build());
+		this.inputFields.add(NestedField.newBuilder().setFieldName(InputField.FieldX.name()).setSeriesId(99).build());
 
 		this.agentDao = AgentDao.newBuilder().setClassName("NoClass").setId(0L).addAllField(inputFields).build();
 		this.mapOfTimeSeries = new HashMap<Integer, TimeSeries>();
@@ -56,7 +56,7 @@ public class InputParametersTest {
 	@Test
 	public void testConstructor() {
 		@SuppressWarnings("unchecked")
-		List<Field> fields = (List<Field>) AccessPrivates.getPrivateFieldOf("inputFields", inputParameters);
+		List<NestedField> fields = (List<NestedField>) AccessPrivates.getPrivateFieldOf("inputFields", inputParameters);
 		assertEquals(inputFields, fields);
 	}
 	
@@ -113,7 +113,7 @@ public class InputParametersTest {
 
 	@Test
 	public void testGetFieldWithName() {
-		Field fieldA = (Field) AccessPrivates.callPrivateMethodOn("getFieldWithName", inputParameters,
+		NestedField fieldA = (NestedField) AccessPrivates.callPrivateMethodOn("getFieldWithName", inputParameters,
 				InputField.FieldA.toString());
 		assertEquals(inputFields.get(0), fieldA);
 	}

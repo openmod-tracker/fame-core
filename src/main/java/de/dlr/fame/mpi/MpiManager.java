@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import org.apache.log4j.Logger;
 import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.fame.mpi.Constants.Tag;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.Bundle.Builder;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.fame.util.Util;
 import mpi.Request;
 

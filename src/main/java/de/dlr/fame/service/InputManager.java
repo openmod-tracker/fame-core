@@ -10,15 +10,15 @@ import java.util.Map;
 import org.apache.log4j.Logger;
 import com.google.common.io.Files;
 import com.google.protobuf.InvalidProtocolBufferException;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
-import de.dlr.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.fame.util.Util;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Input.InputData;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.fame.protobuf.Input.InputData.Config;
-import de.dlr.fame.protobuf.Input.InputData.OutputParameters;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.fame.mpi.Constants;
 import de.dlr.fame.mpi.MpiManager;
 
@@ -80,8 +80,8 @@ public class InputManager extends Service {
 	 * 
 	 * @return {@link OutputParameters} read from input file
 	 */
-	OutputParameters getOutputParameters() {
-		return inputData.getOutputParameters();
+	OutputParam getOutputParameters() {
+		return inputData.getOutput();
 	}
 
 	/**
@@ -89,8 +89,8 @@ public class InputManager extends Service {
 	 * 
 	 * @return {@link Config} read from input file
 	 */
-	public Config getConfig() {
-		return inputData.getConfig();
+	public SimulationParam getConfig() {
+		return inputData.getSimulation();
 	}
 
 	/** 

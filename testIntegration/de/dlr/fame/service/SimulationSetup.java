@@ -9,8 +9,8 @@ import de.dlr.fame.agent.Agent;
 import de.dlr.fame.agent.SpecialAgent;
 import de.dlr.fame.data.DataEntry;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Input.InputData.Config;
-import de.dlr.fame.protobuf.Input.InputData.OutputParameters;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.fame.mpi.MpiFacade;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.mpi.MpjExpressFacade;
@@ -57,15 +57,15 @@ public class SimulationSetup {
 		mpi.finalize();
 	}
 
-	private static void assertCorrectConfig(Config config) {
+	private static void assertCorrectConfig(SimulationParam config) {
 		assert 0L == config.getStartTime() : "Wrong StartTime";
 		assert 84600L == config.getStopTime() : "Wrong StopTime";
 		assert 1L == config.getRandomSeed() : "Wrong RandomSeed";
 	}
 
-	private static void assertCorrectOutputParameters(OutputParameters outputParameters) {
-		assert 100 == outputParameters.getOutputInterval() : "Wrong OutputInterval";
-		assert 0 == outputParameters.getOutputProcess() : "Wrong OutputProcess";
+	private static void assertCorrectOutputParameters(OutputParam outputParameters) {
+		assert 100 == outputParameters.getInterval() : "Wrong OutputInterval";
+		assert 0 == outputParameters.getProcess() : "Wrong OutputProcess";
 		for (String className : Arrays.asList("Exchange", "SpecialAgent", "Demand", "Supply")) {
 			assert outputParameters.getActiveClassNameList().contains(className) : "Active class missing in List";
 		}

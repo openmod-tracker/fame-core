@@ -13,7 +13,7 @@ import de.dlr.fame.communication.message.ContractData;
 import de.dlr.fame.communication.message.DataItem;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.communication.transfer.Portable;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.service.PostOffice;
 import de.dlr.fame.service.Scheduler;

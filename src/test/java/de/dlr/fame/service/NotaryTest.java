@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,7 +19,7 @@ import de.dlr.fame.agent.AgentDummy;
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.communication.ContractTest;
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class NotaryTest {

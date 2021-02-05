@@ -1,10 +1,10 @@
 package de.dlr.fame.service.output;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import org.junit.Test;
-import de.dlr.fame.service.output.Buffer;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class BufferTest {

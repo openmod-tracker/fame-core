@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.apache.log4j.Logger;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.fame.time.TimeStamp;
 import de.dlr.fame.util.Util;
 

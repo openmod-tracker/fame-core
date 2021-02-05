@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.communication.Contract;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.fame.testUtils.AccessPrivates;
 import de.dlr.fame.time.TimeSpan;
 import de.dlr.fame.time.TimeStamp;

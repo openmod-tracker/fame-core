@@ -5,12 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import de.dlr.fame.agent.Agent;
 import de.dlr.fame.agent.Agent.WarmUpStatus;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.fame.protobuf.Services.ScheduledTime;
-import de.dlr.fame.protobuf.Services.ScheduledTime.Builder;
-import de.dlr.fame.protobuf.Services.WarmUpMessage;
-import de.dlr.fame.protobuf.Input.InputData.Config;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
+import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime.Builder;
+import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.fame.mpi.Constants;
 import de.dlr.fame.mpi.Constants.Tag;
 import de.dlr.fame.mpi.MpiManager;
@@ -37,7 +37,7 @@ public class Scheduler extends Service {
 	}
 
 	/** Set first and last simulation step */
-	void initialise(Config config) {
+	void initialise(SimulationParam config) {
 		schedule = new Schedule(config.getStartTime(), config.getStopTime());
 	}
 

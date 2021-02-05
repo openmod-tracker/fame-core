@@ -14,7 +14,7 @@ import de.dlr.fame.agent.exception.MissingSeriesException;
 import de.dlr.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.fame.service.TimeSeriesProvider;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.testUtils.AccessPrivates;

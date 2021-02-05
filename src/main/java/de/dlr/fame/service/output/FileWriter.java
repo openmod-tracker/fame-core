@@ -8,11 +8,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.fame.protobuf.Services.Output;
-import de.dlr.fame.protobuf.Services.Output.AgentType;
-import de.dlr.fame.protobuf.Services.Output.Builder;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Services.Output;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 
 /**
  * Manages writing operations of output data to file

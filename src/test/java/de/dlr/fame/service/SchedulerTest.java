@@ -21,11 +21,11 @@ import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.agent.Agent;
 import de.dlr.fame.agent.Agent.WarmUpStatus;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.fame.protobuf.Services.ScheduledTime;
-import de.dlr.fame.protobuf.Services.WarmUpMessage;
-import de.dlr.fame.protobuf.Input.InputData.Config;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
+import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.fame.mpi.Constants;
 import de.dlr.fame.mpi.Constants.Tag;
 import de.dlr.fame.mpi.MpiManager;
@@ -44,7 +44,7 @@ public class SchedulerTest {
 	public void beforeEachTest() {
 		mockedMpi = mock(MpiManager.class);
 		scheduler = new Scheduler(mockedMpi);
-		Config config = Config.newBuilder().setStartTime(0L).setStopTime(10L).setRandomSeed(0).build();
+		SimulationParam config = SimulationParam.newBuilder().setStartTime(0L).setStopTime(10L).setRandomSeed(0).build();
 		scheduler.initialise(config);
 		spyOnSchedule = spy((Schedule) AccessPrivates.getPrivateFieldOf("schedule", scheduler));
 		AccessPrivates.setPrivateField("schedule", scheduler, spyOnSchedule);

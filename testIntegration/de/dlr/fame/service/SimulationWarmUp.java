@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import de.dlr.fame.agent.WarmUpAgent;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.fame.protobuf.Input.InputData.Config;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.fame.mpi.MpiFacade;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.mpi.MpjExpressFacade;
@@ -25,7 +25,7 @@ public class SimulationWarmUp {
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
 		Scheduler scheduler = new Scheduler(mpiManager);
-		Config config = Config.newBuilder().setStartTime(0L).setStopTime(0L).setRandomSeed(0L).build();
+		SimulationParam config = SimulationParam.newBuilder().setStartTime(0L).setStopTime(0L).setRandomSeed(0L).build();
 		scheduler.initialise(config);
 		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
 		

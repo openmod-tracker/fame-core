@@ -1,7 +1,7 @@
 package de.dlr.fame.communication.message;
 
-import de.dlr.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem.Builder;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
 import de.dlr.fame.communication.Constants.MessageContext;
 
 /**

@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>0.2</version>
+  <version>0.2.1</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -150,9 +150,9 @@
      <version>1.24</version>                
     </dependency>
     <dependency>
-      <groupId>de.dlr.fame</groupId>
+      <groupId>de.dlr.gitlab.fame</groupId>
       <artifactId>protobuffers</artifactId>
-      <version>0.1.1</version>
+      <version>0.3.2</version>
     </dependency>
       <dependency>
         <groupId>mpj</groupId>

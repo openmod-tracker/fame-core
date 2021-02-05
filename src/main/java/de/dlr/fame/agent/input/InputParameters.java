@@ -7,8 +7,8 @@ import de.dlr.fame.agent.exception.FieldNotFoundException;
 import de.dlr.fame.agent.exception.MissingSeriesException;
 import de.dlr.fame.agent.exception.WrongFieldTypeException;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao.Field;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.fame.service.LocalServices;
 
 /**
@@ -27,7 +27,7 @@ public class InputParameters {
 	private final AgentDao agentDao;
 	private final LocalServices localServices;
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
-	private final List<Field> inputFields;
+	private final List<NestedField> inputFields;
 
 	public InputParameters(AgentDao agentDao, Map<Integer, TimeSeries> mapOfTimeSeries, LocalServices localServices) {
 		this.agentDao = agentDao;
@@ -68,9 +68,9 @@ public class InputParameters {
 	 * @throws FieldNotFoundException
 	 *           in case no field is found in the input data matching the name of the given Enum constant
 	 */
-	private Field getFieldWithName(String fieldName) throws FieldNotFoundException {
+	private NestedField getFieldWithName(String fieldName) throws FieldNotFoundException {
 		for (int index = 0; index < inputFields.size(); index++) {
-			Field field = inputFields.get(index);
+			NestedField field = inputFields.get(index);
 			if (field.getFieldName().equals(fieldName)) {
 				return field;
 			}

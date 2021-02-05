@@ -8,7 +8,7 @@ import java.util.List;
 import org.mockito.AdditionalAnswers;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
-import de.dlr.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.fame.mpi.Constants.Tag;
 import de.dlr.fame.mpi.MpiManager;
 

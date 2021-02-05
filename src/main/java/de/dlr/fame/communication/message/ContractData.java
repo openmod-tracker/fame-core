@@ -2,8 +2,8 @@ package de.dlr.fame.communication.message;
 
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.time.TimeStamp;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem.Builder;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
 
 /**
  * Connects {@link Message} to a {@link Contract}

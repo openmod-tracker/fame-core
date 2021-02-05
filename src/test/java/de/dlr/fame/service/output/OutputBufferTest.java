@@ -1,9 +1,8 @@
 package de.dlr.fame.service.output;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.fame.service.output.OutputBuffer;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class OutputBufferTest {

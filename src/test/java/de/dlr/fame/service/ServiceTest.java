@@ -5,19 +5,19 @@ import static org.mockito.Mockito.mock;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Input.InputData;
-import de.dlr.fame.protobuf.Input.InputData.Config;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Services.AddressBook;
-import de.dlr.fame.protobuf.Services.Output;
-import de.dlr.fame.protobuf.Services.ProtoSetup;
-import de.dlr.fame.protobuf.Services.Output.AgentType;
-import de.dlr.fame.protobuf.Services.Output.AgentType.Field;
-import de.dlr.fame.protobuf.Services.Output.Series;
-import de.dlr.fame.protobuf.Services.Output.Series.Line;
-import de.dlr.fame.protobuf.Services.Output.Series.Line.Column;
-import de.dlr.fame.protobuf.Services.ScheduledTime;
-import de.dlr.fame.protobuf.Services.WarmUpMessage;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
+import de.dlr.gitlab.fame.protobuf.Services.Output;
+import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
+import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
+import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 
 /** Tests for class {@link Service} */
 public class ServiceTest {
@@ -32,7 +32,7 @@ public class ServiceTest {
 	public void testCreateBundleForInput() {
 		InputData data = InputData.newBuilder()
 			.setRunId(0L)
-			.setConfig(Config.newBuilder()
+			.setSimulation(SimulationParam.newBuilder()
 				.setStartTime(0L)
 				.setStopTime(1L)
 				.setRandomSeed(0L))
