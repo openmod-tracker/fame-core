@@ -15,7 +15,7 @@ import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.mpi.MpiFacade;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.mpi.MpjExpressFacade;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.setup.Setup;
 import de.dlr.fame.testUtils.AccessPrivates;
 

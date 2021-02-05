@@ -9,7 +9,6 @@ import static org.junit.Assert.*;
 import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.fame.agent.ActionManager;
 import de.dlr.fame.communication.Contract;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.testUtils.AccessPrivates;

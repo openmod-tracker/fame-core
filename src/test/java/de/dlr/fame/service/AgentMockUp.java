@@ -3,7 +3,7 @@ package de.dlr.fame.service;
 import static org.mockito.Mockito.mock;
 import de.dlr.fame.agent.Agent;
 import de.dlr.fame.agent.input.InputParameters;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 
 /** 
  * Mock-up for {@link Agent}

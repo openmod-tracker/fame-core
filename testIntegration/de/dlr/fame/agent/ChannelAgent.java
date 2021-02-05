@@ -7,7 +7,7 @@ import de.dlr.fame.communication.message.ChannelAdmin;
 import de.dlr.fame.communication.message.ChannelAdmin.Topic;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.communication.message.Signal;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.service.ChannelTest;
 import de.dlr.fame.time.TimeStamp;
 

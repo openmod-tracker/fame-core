@@ -13,12 +13,12 @@ import org.junit.Test;
 import de.dlr.fame.communication.ContractTest;
 import de.dlr.fame.data.TimeSeries;
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
-import de.dlr.fame.protobuf.Input.InputData;
-import de.dlr.fame.protobuf.Input.InputData.Config;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.fame.testUtils.AccessPrivates;
 import de.dlr.fame.testUtils.MpiMock;
 
@@ -79,7 +79,7 @@ public class InputManagerTest {
 	public void testGetContractPrototypes() {
 		InputData inputData = InputData.newBuilder()
 			.setRunId(0L)
-			.setConfig(InputData.Config.newBuilder()
+			.setSimulation(InputData.SimulationParam.newBuilder()
 				.setStartTime(0L)
 				.setStopTime(0L)
 				.setRandomSeed(0L))
@@ -101,7 +101,7 @@ public class InputManagerTest {
 	public void testGetTimeSeriesIndexCollision() {
 		InputData inputData = InputData.newBuilder()
 			.setRunId(0L)
-			.setConfig(createConfig(0,1,0,1))
+			.setSimulation(createConfig(0,1,0,1))
 			.addTimeSeries(createTimeSeries(15, "seriesA"))
 			.addTimeSeries(createTimeSeries(15, "seriesB"))
 			.build();
@@ -119,7 +119,7 @@ public class InputManagerTest {
 	public void testGetTimeSeriesNoIndexCollision() {
 		InputData inputData = InputData.newBuilder()
 			.setRunId(0L)
-			.setConfig(createConfig(0,1,0,1))
+			.setSimulation(createConfig(0,1,0,1))
 			.addTimeSeries(createTimeSeries(15, "seriesA"))
 			.addTimeSeries(createTimeSeries(16, "seriesB"))
 			.build();
@@ -141,8 +141,8 @@ public class InputManagerTest {
 		return builder.build();
 	}
 	
-	private Config createConfig(long start, long stop, long seed, int forecast) {
-		return Config.newBuilder()
+	private SimulationParam createConfig(long start, long stop, long seed, int forecast) {
+		return SimulationParam.newBuilder()
 		 .setStartTime(start).setStopTime(stop).setRandomSeed(seed)
 		 .build();
 	}	

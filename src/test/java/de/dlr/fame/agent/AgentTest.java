@@ -13,7 +13,7 @@ import de.dlr.fame.agent.Agent.WarmUpStatus;
 import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.Constants.MessageContext;
 import de.dlr.fame.communication.Contract;
-import de.dlr.fame.protobuf.Input.InputData.AgentDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.service.LocalServices;
 import de.dlr.fame.service.Scheduler;
 import de.dlr.fame.service.output.OutputBuffer;

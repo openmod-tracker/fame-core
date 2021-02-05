@@ -7,8 +7,8 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.data.TimeSeries;
-import de.dlr.fame.protobuf.Agent.NestedItem;
-import de.dlr.fame.protobuf.Agent.NestedItem.Builder;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 /**

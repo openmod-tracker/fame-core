@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Input.InputData.OutputParameters;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.fame.service.output.BufferManager;
 import de.dlr.fame.service.output.FileWriter;
 import de.dlr.fame.service.output.FileWriterTest;
@@ -33,7 +33,7 @@ public class OutputManagerTest {
 	private MpiManager mockMpi;
 	private FileWriter fileWriter;
 	private BufferManager bufferManager;
-	private OutputParameters outputParameters;
+	private OutputParam outputParameters;
 	private Setup setup;
 
 	@Before
@@ -52,10 +52,10 @@ public class OutputManagerTest {
 	}
 
 	/** @return {@link OutputParameters} created with given central output process */
-	private OutputParameters updateOutputParameters(int outputProcess) {
-		OutputParameters outputParameters = OutputParameters.newBuilder()
-			.setOutputProcess(outputProcess)
-			.setOutputInterval(outputInterval)
+	private OutputParam updateOutputParameters(int outputProcess) {
+		OutputParam outputParameters = OutputParam.newBuilder()
+			.setProcess(outputProcess)
+			.setInterval(outputInterval)
 			.addActiveClassName("TestClass")
 			.build();
 		return outputParameters;

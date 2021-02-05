@@ -16,11 +16,11 @@ import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.Bundle.Builder;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.fame.protobuf.Services.Output;
-import de.dlr.fame.protobuf.Services.Output.AgentType;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Services.Output;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.fame.testUtils.AccessPrivates;
 
 public class FileWriterTest {

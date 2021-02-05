@@ -5,11 +5,10 @@ import static org.junit.Assert.fail;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import org.junit.Test;
-import de.dlr.fame.communication.message.DataItem;
 import de.dlr.fame.communication.message.dataItemsA.DummyDataItem;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.fame.reflection.DummyDataItemB;
 import de.dlr.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 
 /** 
  * Tests for {@link DataItem}

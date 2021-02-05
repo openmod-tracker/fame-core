@@ -1,10 +1,10 @@
 package de.dlr.fame.time;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 import org.junit.Test;
 import de.dlr.fame.testUtils.AccessPrivates;
 import de.dlr.fame.time.Constants.Period;
-import de.dlr.fame.time.TimeSpan;
 
 public class TimeSpanTest {
 

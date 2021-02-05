@@ -14,9 +14,9 @@ import org.junit.Before;
 import org.junit.Test;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.mpi.Constants.Tag;
-import de.dlr.fame.protobuf.Agent.ProtoMessage;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.fame.testUtils.AccessPrivates;
 import mpi.Request;
 

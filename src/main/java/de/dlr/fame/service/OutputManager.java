@@ -3,8 +3,8 @@ package de.dlr.fame.service;
 import java.util.ArrayList;
 import java.util.HashMap;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Input.InputData.OutputParameters;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.fame.mpi.Constants.Tag;
 import de.dlr.fame.mpi.MpiManager;
 import de.dlr.fame.service.output.Buffer;
@@ -33,14 +33,14 @@ public class OutputManager extends Service {
 	}
 
 	/** Set relevant output parameters */
-	void setOutputParameters(OutputParameters outputParameters, Setup setup) {
-		centralOutputProcess = outputParameters.getOutputProcess();
+	void setOutputParameters(OutputParam outputParameters, Setup setup) {
+		centralOutputProcess = outputParameters.getProcess();
 		if (mpi.isRank(centralOutputProcess)) {
 			this.fileWriter = new FileWriter(setup.getOutputPath(), setup.getOutputFilePrefix());
 		}
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages()); 
 		HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists = reflection.findEnumHierarchyAnnotatedWithForSubtypes(Output.class, Agent.class);
-		bufferManager.setBufferParameters(outputParameters.getOutputInterval(), outputParameters.getActiveClassNameList(), outputColumnLists);
+		bufferManager.setBufferParameters(outputParameters.getInterval(), outputParameters.getActiveClassNameList(), outputColumnLists);
 	}
 	
 	/** Updates the {@link TimeStamp} corresponding to "current time" */

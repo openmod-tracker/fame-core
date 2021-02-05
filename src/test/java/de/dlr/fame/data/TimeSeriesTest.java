@@ -4,9 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
-import de.dlr.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.fame.time.TimeStamp;
 
 public class TimeSeriesTest {

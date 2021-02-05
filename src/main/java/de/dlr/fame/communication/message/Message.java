@@ -1,10 +1,10 @@
 package de.dlr.fame.communication.message;
 
 import java.util.ArrayList;
-import de.dlr.fame.protobuf.Agent.NestedItem;
-import de.dlr.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.fame.protobuf.Agent.ProtoMessage;
-import de.dlr.fame.protobuf.Agent.ProtoMessage.Builder;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage.Builder;
 import de.dlr.fame.communication.transfer.Composer;
 import de.dlr.fame.communication.transfer.Portable;
 

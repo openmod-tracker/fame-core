@@ -6,13 +6,13 @@ import java.util.List;
 import java.util.Map.Entry;
 import org.apache.log4j.Logger;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.protobuf.Services.Output;
-import de.dlr.fame.protobuf.Services.Output.AgentType;
-import de.dlr.fame.protobuf.Services.Output.AgentType.Field;
-import de.dlr.fame.protobuf.Services.Output.Builder;
-import de.dlr.fame.protobuf.Services.Output.Series;
-import de.dlr.fame.protobuf.Services.Output.Series.Line;
-import de.dlr.fame.protobuf.Services.Output.Series.Line.Column;
+import de.dlr.gitlab.fame.protobuf.Services.Output;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
+import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
 import de.dlr.fame.service.Scheduler;
 
 /**

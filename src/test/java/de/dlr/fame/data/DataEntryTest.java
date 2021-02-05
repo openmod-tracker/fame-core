@@ -2,7 +2,6 @@ package de.dlr.fame.data;
 
 import static org.junit.Assert.*;
 import org.junit.Test;
-import de.dlr.fame.data.DataEntry;
 
 public class DataEntryTest {
 

@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verify;
 import org.apache.log4j.Logger;
 import org.junit.Test;
 import de.dlr.fame.communication.message.ContractData;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.fame.testUtils.AccessPrivates;
 import de.dlr.fame.time.TimeStamp;
 

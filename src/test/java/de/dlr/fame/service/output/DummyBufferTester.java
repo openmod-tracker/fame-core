@@ -1,8 +1,8 @@
 package de.dlr.fame.service.output;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import org.junit.Test;
-import de.dlr.fame.service.output.DummyBuffer;
 
 public class DummyBufferTester {
 	@Test

@@ -1,15 +1,15 @@
 package de.dlr.fame.service;
 
 import de.dlr.fame.mpi.MpiManager;
-import de.dlr.fame.protobuf.Input.InputData;
-import de.dlr.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.protobuf.Mpi.Bundle.Builder;
-import de.dlr.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.fame.protobuf.Services.AddressBook;
-import de.dlr.fame.protobuf.Services.Output;
-import de.dlr.fame.protobuf.Services.ProtoSetup;
-import de.dlr.fame.protobuf.Services.ScheduledTime;
-import de.dlr.fame.protobuf.Services.WarmUpMessage;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
+import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
+import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
+import de.dlr.gitlab.fame.protobuf.Services.Output;
+import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
+import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
+import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 
 /**
  * Abstract representation of all services, which
@@ -25,7 +25,7 @@ import de.dlr.fame.protobuf.Services.WarmUpMessage;
 public abstract class Service {
 	protected MpiManager mpi;
 	private Builder bundleBuilder = Bundle.newBuilder();
-	private de.dlr.fame.protobuf.Mpi.MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
+	private de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
 
 	/** creates this Service connected to the specified {@link MpiManager} */
 	public Service(MpiManager mpi) {

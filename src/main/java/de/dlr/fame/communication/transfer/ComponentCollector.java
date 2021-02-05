@@ -2,7 +2,7 @@ package de.dlr.fame.communication.transfer;
 
 import java.util.ArrayList;
 import de.dlr.fame.agent.Agent;
-import de.dlr.fame.protobuf.Agent.NestedItem.Builder;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.fame.data.TimeSeries;
 
 /**

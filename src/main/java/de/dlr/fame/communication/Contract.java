@@ -1,7 +1,7 @@
 package de.dlr.fame.communication;
 
 import org.apache.log4j.Logger;
-import de.dlr.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.fame.communication.message.ContractData;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.time.TimeSpan;
