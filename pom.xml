@@ -2,8 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>0.1.6</version>
-  <packaging>jar</packaging>
+  <version>0.2</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -24,7 +23,7 @@
       <organizationUrl>http://www.dlr.de</organizationUrl>
     </developer>
     <developer>
-      <name>Dr. Ulrich Frey</name>
+      <name>Dr. Dr. Ulrich Frey</name>
       <email>Ulrich.Frey@dlr.de</email>
       <organization>German Aerospace Center (DLR)</organization>
       <organizationUrl>http://www.dlr.de</organizationUrl>

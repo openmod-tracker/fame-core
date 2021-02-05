@@ -1,4 +1,4 @@
-package de.dlr.fame.agent;
+package de.dlr.fame.agent.input;
 
 import java.util.List;
 import java.util.Map;

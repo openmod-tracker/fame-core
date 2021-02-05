@@ -1,6 +1,7 @@
 package de.dlr.fame.agent;
 
 import java.util.ArrayList;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.Constants.MessageContext;
 import de.dlr.fame.communication.message.ChannelAdmin;
 import de.dlr.fame.communication.message.ChannelAdmin.Topic;

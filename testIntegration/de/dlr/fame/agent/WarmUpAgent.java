@@ -2,6 +2,7 @@ package de.dlr.fame.agent;
 
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
+import de.dlr.fame.agent.input.InputParameters;
 import de.dlr.fame.communication.message.Message;
 import de.dlr.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.fame.service.LocalServices;
