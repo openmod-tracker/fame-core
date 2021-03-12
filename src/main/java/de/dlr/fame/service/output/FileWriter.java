@@ -1,5 +1,6 @@
 package de.dlr.fame.service.output;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -8,11 +9,13 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.google.common.io.Files;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
-import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage.Builder;
 
 /**
  * Manages writing operations of output data to file
@@ -23,7 +26,8 @@ public class FileWriter {
 	private final String TIME_STAMP = getCurrentTimeStamp();
 	private final FileOutputStream fileStream;
 	private final HashMap<String, Boolean> headersWrittenForAgent = new HashMap<>();
-	private final Builder outputBuilder = Output.newBuilder();
+	private final Builder dataStorageBuilder = DataStorage.newBuilder();
+	private final Output.Builder outputBuilder = Output.newBuilder();
 
 	/** @return {@link String} representing the wall-time in human readable format */
 	private static String getCurrentTimeStamp() {
@@ -49,14 +53,16 @@ public class FileWriter {
 
 	/** Writes all output data from this bundle to file */
 	public void writeBundledOutput(Bundle bundledOutputData) {
+		dataStorageBuilder.clear();
 		outputBuilder.clear();
 		List<Output> outputs = extractOutputList(bundledOutputData);
 		for (Output output : outputs) {
 			updateAndAddNewHeadersToOutput(output);
 			outputBuilder.addAllSeries(output.getSeriesList());
 		}
-		Output output = outputBuilder.build();
-		write(output.toByteArray());
+		dataStorageBuilder.setOutput(outputBuilder);
+		DataStorage dataStorage = dataStorageBuilder.build();
+		write(dataStorage.toByteArray());
 	}
 
 	/** @return List of {@link Output} protobuf extracted from given {@link Bundle} of messages */
@@ -68,7 +74,7 @@ public class FileWriter {
 		.collect(Collectors.toList());
 	}
 	
-	/** adds new {@link AgentType headers} to {@link #outputBuilder} and marks them as written in {@link #headersWrittenForAgent} */
+	/** adds new {@link AgentType headers} to {@link #dataStorageBuilder} and marks them as written in {@link #headersWrittenForAgent} */
 	private void updateAndAddNewHeadersToOutput(Output output) {
 		for (AgentType agentType : output.getAgentTypeList()) {
 			String className = agentType.getClassName();
@@ -97,5 +103,19 @@ public class FileWriter {
 			e.printStackTrace();
 			throw new RuntimeException("Could not close output file!");
 		}
+	}
+
+	/** Reads given input file and writes its content to the output */
+	public void writeInputFromFile(String inputFileName) {
+		dataStorageBuilder.clear();
+		try {
+			byte[] inputAsBytes = Files.toByteArray(new File(inputFileName));
+			DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
+			dataStorageBuilder.setInput(dataStorage.getInput());
+		} catch (IOException e) {
+			throw new RuntimeException("Could not parse input file!");
+		}		
+		DataStorage dataStorage = dataStorageBuilder.build();
+		write(dataStorage.toByteArray());
 	}
 }

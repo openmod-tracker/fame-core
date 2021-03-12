@@ -26,6 +26,7 @@ import de.dlr.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class OutputManagerTest {
+	private static final String INPUT_FILE_DUMMY = "src/test/resources/inputData/config.pb";
 	private final String outputFilePrefix = "MyFilePrefix";
 	private final int rank = 1;
 	private final int outputInterval = 21;
@@ -47,7 +48,7 @@ public class OutputManagerTest {
 		setup = mock(Setup.class);
 		when(setup.getOutputPath()).thenReturn(FileWriterTest.workingPath);
 		when(setup.getOutputFilePrefix()).thenReturn(outputFilePrefix);
-		outputManager.setOutputParameters(outputParameters, setup);
+		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		fileWriter = (FileWriter) AccessPrivates.getPrivateFieldOf("fileWriter", outputManager);
 	}
 
@@ -72,7 +73,7 @@ public class OutputManagerTest {
 	public void testSetOutputParametersNotRoot() {
 		when(mockMpi.isRank(anyInt())).thenReturn(false);
 		outputManager = new OutputManager(mockMpi);
-		outputManager.setOutputParameters(outputParameters, setup);
+		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		fileWriter = (FileWriter) AccessPrivates.getPrivateFieldOf("fileWriter", outputManager);
 		AccessPrivates.setPrivateField("bufferManager", outputManager, bufferManager);
 
@@ -87,10 +88,5 @@ public class OutputManagerTest {
 		when(timeStamp.getStep()).thenReturn(22L);
 		outputManager.updateTimeStamp(timeStamp);
 		verify(bufferManager).setTimeStepOfCurrentTick(22L);
-	}
-
-	@Test
-	public void testWriteAllBuffereDataToFile() {
-
 	}
 }

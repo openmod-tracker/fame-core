@@ -39,7 +39,7 @@ public class Simulator {
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		outputManager.setOutputParameters(inputManager.getOutputParameters(), setup);
+		outputManager.setOutputParameters(inputManager.getOutputParameters(), setup, inputFileName);
 		scheduler.initialise(inputManager.getConfig());
 		
 		long randomSeed = inputManager.getConfig().getRandomSeed();

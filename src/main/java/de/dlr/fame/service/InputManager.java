@@ -10,17 +10,18 @@ import java.util.Map;
 import org.apache.log4j.Logger;
 import com.google.common.io.Files;
 import com.google.protobuf.InvalidProtocolBufferException;
-import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
-import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
-import de.dlr.fame.util.Util;
 import de.dlr.fame.data.TimeSeries;
+import de.dlr.fame.mpi.Constants;
+import de.dlr.fame.mpi.MpiManager;
+import de.dlr.fame.util.Util;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.fame.mpi.Constants;
-import de.dlr.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 
 /**
  * Reads input files on root and distributes data to other processes
@@ -30,7 +31,7 @@ import de.dlr.fame.mpi.MpiManager;
 public class InputManager extends Service {
 	public static final String INPUT_FILE_NOT_FOUND = "Could not open input file: ";
 	public static final String PARSER_ERROR = "Could not parse input file content.";
-	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: "; 
+	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: ";
 	static Logger logger = Logger.getLogger(InputManager.class);
 	private InputData inputData;
 
@@ -56,10 +57,11 @@ public class InputManager extends Service {
 		}
 	}
 
-	/** @return {@link InputData} of given binary representation */
+	/** @return {@link InputData} of given binary representation of {DataStorage} */
 	private InputData parseByteInput(byte[] inputAsBytes) {
 		try {
-			return InputData.parseFrom(inputAsBytes);
+			DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
+			return dataStorage.getInput();
 		} catch (InvalidProtocolBufferException e) {
 			throw Util.logFatalException(logger, PARSER_ERROR);
 		}
@@ -74,8 +76,8 @@ public class InputManager extends Service {
 		bundle = mpi.broadcast(bundle, Constants.ROOT);
 		inputData = bundle.getMessage(0).getInput();
 	}
-	
-	/** 
+
+	/**
 	 * Returns {@link OutputParameters} read from input file
 	 * 
 	 * @return {@link OutputParameters} read from input file
@@ -93,8 +95,8 @@ public class InputManager extends Service {
 		return inputData.getSimulation();
 	}
 
-	/** 
-	 * Returns an unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file 
+	/**
+	 * Returns an unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file
 	 * 
 	 * @return unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file
 	 */
@@ -111,7 +113,7 @@ public class InputManager extends Service {
 		return Collections.unmodifiableMap(timeSeriesMap);
 	}
 
-	/** 
+	/**
 	 * Returns List of all {@link AgentDao AgentConfigurations} read from protobuf file
 	 * 
 	 * @return List of all agent configurations read from protobuf file
@@ -119,8 +121,8 @@ public class InputManager extends Service {
 	public List<AgentDao> getAgentConfigs() {
 		return inputData.getAgentList();
 	}
-	
-	/** 
+
+	/**
 	 * Returns a List of all {@link ProtoContract}s read from protobuf file
 	 * 
 	 * @return List of all {@link ProtoContract}s read from protobuf file
