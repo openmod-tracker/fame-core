@@ -1,8 +1,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>de.dlr.fame</groupId>
+  <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>0.2.1</version>
+  <version>1.1.0</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -151,8 +151,8 @@
     </dependency>
     <dependency>
       <groupId>de.dlr.gitlab.fame</groupId>
-      <artifactId>protobuffers</artifactId>
-      <version>0.3.2</version>
+      <artifactId>protobuf</artifactId>
+      <version>1.1.2</version>
     </dependency>
       <dependency>
         <groupId>mpj</groupId>
