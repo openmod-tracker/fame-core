@@ -1,0 +1,34 @@
+package de.dlr.gitlab.fame.communication.message;
+
+import de.dlr.gitlab.fame.communication.Contract;
+import de.dlr.gitlab.fame.time.TimeStamp;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
+
+/**
+ * Connects {@link Message} to a {@link Contract}
+ * 
+ * @author Christoph Schimeczek
+ */
+public class ContractData extends DataItem {
+	public final long contractId;
+	public final TimeStamp deliveryTime;
+	
+	/** Constructs a new {@link ContractData} */
+	public ContractData(long contractId, TimeStamp deliveryTime) {
+		this.contractId = contractId;
+		this.deliveryTime = deliveryTime;
+	}
+
+	/** Constructs a new {@link ContractData} from ProtoBuffer */
+	ContractData(ProtoDataItem protoData) {
+		this.contractId = protoData.getLongValue(0);
+		this.deliveryTime = new TimeStamp(protoData.getLongValue(1));
+	}
+	
+	@Override
+	protected void fillDataFields(Builder builder) {
+		builder.addLongValue(contractId);
+		builder.addLongValue(deliveryTime.getStep());
+	}
+}
