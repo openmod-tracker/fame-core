@@ -15,6 +15,7 @@ import de.dlr.gitlab.fame.agent.Agent;
 public final class Parameter {
 	private final static String EX_NO_PARENT = "No parent exists for Parameter ";
 	private final static String EX_NO_NAME = "No name specified for component Parameter ";
+	private final static String EX_POSITIVE_LEVEL = "Level must be greater than 0";
 
 	private final String name;
 	private Parameter parent;
@@ -175,6 +176,11 @@ public final class Parameter {
 		return newParameter;
 	}
 
+	/**
+	 * Returns the immediate parent {@link Parameter} of the Parameter that up() was applied to.
+	 * 
+	 * @return parent {@link Parameter} of the Parameter that up() was applied to
+	 */
 	public Parameter up() {
 		if (parent != null) {
 			return parent;
@@ -183,7 +189,17 @@ public final class Parameter {
 		}
 	}
 
+	/**
+	 * Returns the nth parent {@link Parameter} of the Parameter that up() was applied to, where n is the specified level.
+	 * 
+	 * @param level
+	 *          positive integer, not exceeding the current depth in the hierarchy
+	 * @return nth parent {@link Parameter} of the Parameter that up(n) was applied to
+	 */
 	public Parameter up(int level) {
+		if (level < 1) {
+			throw new RuntimeException(EX_POSITIVE_LEVEL);
+		}
 		if (parent != null) {
 			if (level > 1) {
 				return parent.up(level - 1);
@@ -195,6 +211,11 @@ public final class Parameter {
 		}
 	}
 
+	/**
+	 * Returns the highest parent {@link Parameter} in the hierarchy of the Parameter that root() was applied to.
+	 * 
+	 * @return the highest parent (i.e. root Parameter) in the hierarchy of the Parameter that root() was applied to
+	 */
 	public Parameter root() {
 		if (parent != null) {
 			return parent.root();
@@ -203,14 +224,34 @@ public final class Parameter {
 		}
 	}
 
+	/** @return name of the linked {@link Parameter} */
 	public String getName() {
 		return name;
 	}
 
+	/** @return {@link Detail} attached explicitly to the linked {@link Parameter} - if any */
 	public Detail getDetail() {
 		return detail;
 	}
 
+	/** @return {@link Detail} in effect from linked {@link Parameter} or one of its parents; null if no Detail is active */
+	public Detail getEffectiveDetail() {
+		if (detail != null) {
+			if (parent != null) {
+				return parent.getEffectiveDetail();
+			} else {
+				return null;
+			}
+		} else {
+			return detail;
+		}
+	}
+
+	/**
+	 * Returns List of component {@link Parameter}s attached to this Parameter
+	 * 
+	 * @return all component {@link Parameter}s
+	 */
 	public ArrayList<Parameter> getInnerParameters() {
 		return innerParameters;
 	}
