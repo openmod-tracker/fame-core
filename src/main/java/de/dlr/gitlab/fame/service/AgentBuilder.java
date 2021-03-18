@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataHandler;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
@@ -85,7 +85,7 @@ public final class AgentBuilder {
 	/** @return {@link Constructor} for the specified class extending {@link Agent} */
 	private Constructor<?> getConstructorFor(Class<?> clas) {
 		try {
-			return clas.getDeclaredConstructor(InputParameters.class);
+			return clas.getDeclaredConstructor(DataHandler.class);
 		} catch (NoSuchMethodException | SecurityException e) {
 			logger.fatal("Constructor (InputParameters) not found for class " + clas.getSimpleName());
 			throw new RuntimeException("Constructor (InputParameters) not found for class " + clas.getSimpleName());
@@ -95,7 +95,7 @@ public final class AgentBuilder {
 	/** Instantiates a class using the given {@link Constructor} with the specified argument {@link AgentDao} */
 	private Agent instantiate(Constructor<?> constructor, AgentDao agentConfig) {
 		try {
-			InputParameters inputParameters = new InputParameters(agentConfig, mapOfTimeSeries, localServices);
+			DataHandler inputParameters = new DataHandler(agentConfig, mapOfTimeSeries, localServices);
 			return (Agent) constructor.newInstance(inputParameters);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 			e.printStackTrace();
