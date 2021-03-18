@@ -3,8 +3,8 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.Random;
 import de.dlr.gitlab.fame.agent.exception.FieldNotFoundException;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
-import de.dlr.gitlab.fame.agent.input.InputParameters.InputParameter;
+import de.dlr.gitlab.fame.agent.input.DataHandler;
+import de.dlr.gitlab.fame.agent.input.DataHandler.InputParameter;
 import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.agent.exception.WrongFieldTypeException;
 import de.dlr.gitlab.fame.communication.message.Message;
@@ -29,7 +29,7 @@ public class SpecialAgent extends Agent {
 	public static final int MESSAGE_COUNT = 5;
 	private long targetId;
 	
-	public SpecialAgent(InputParameters param) {
+	public SpecialAgent(DataHandler param) {
 		super(param);
 		Random random = new Random(getId());
 		this.targetId = random.nextInt(AGENT_COUNT);

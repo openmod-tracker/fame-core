@@ -1,7 +1,7 @@
 package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataHandler;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin.Topic;
@@ -16,7 +16,7 @@ public class ChannelAgent extends Agent {
 	private int numerOfSentMessages = 0;
 	
 	public ChannelAgent(AgentDao dao) {
-		super(new InputParameters(dao, null, null));
+		super(new DataHandler(dao, null, null));
 	}
 
 	protected void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {

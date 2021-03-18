@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.agent.input.InputParameters.InputParameter;
+import de.dlr.gitlab.fame.agent.input.DataHandler.InputParameter;
 import de.dlr.gitlab.fame.agent.exception.FieldNotFoundException;
 import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.agent.exception.WrongFieldTypeException;
@@ -31,7 +31,7 @@ public class InputParametersTest {
 	private List<NestedField> inputFields = new ArrayList<>();
 	private List<TimeSeries> mockedSeries = new ArrayList<>();
 	private LocalServices mockedServices = mock(LocalServices.class);
-	private InputParameters inputParameters;
+	private DataHandler inputParameters;
 
 	@Before
 	public void setUp() throws Exception {
@@ -50,7 +50,7 @@ public class InputParametersTest {
 		mockedSeries.add(mock(TimeSeries.class));
 		mapOfTimeSeries.put(0, mockedSeries.get(0));
 		mapOfTimeSeries.put(1, mockedSeries.get(1));
-		this.inputParameters = new InputParameters(agentDao, mapOfTimeSeries, mockedServices);
+		this.inputParameters = new DataHandler(agentDao, mapOfTimeSeries, mockedServices);
 	}
 	
 	@Test
