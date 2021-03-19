@@ -18,7 +18,7 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.AgentDummy;
 import de.dlr.gitlab.fame.agent.ChannelManager;
-import de.dlr.gitlab.fame.agent.input.DataHandler;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
@@ -72,7 +72,7 @@ public class AgentBuilderTest {
 	public void testGetConstructorFor() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = (Constructor<?>) AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder,
 				AgentDummy.class);
-		assertEquals(AgentDummy.class.getConstructor(DataHandler.class), constructor);
+		assertEquals(AgentDummy.class.getConstructor(DataProvider.class), constructor);
 	}
 
 	@Test
@@ -95,7 +95,7 @@ public class AgentBuilderTest {
 
 	@Test
 	public void testInstantiate() throws NoSuchMethodException, SecurityException {
-		Constructor<?> constructor = AgentDummy.class.getConstructor(DataHandler.class);
+		Constructor<?> constructor = AgentDummy.class.getConstructor(DataProvider.class);
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
 		Agent agent = (Agent) AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
 		assertTrue(agent instanceof AgentDummy);

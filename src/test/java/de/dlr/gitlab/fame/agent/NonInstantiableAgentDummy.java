@@ -1,6 +1,6 @@
 package de.dlr.gitlab.fame.agent;
 
-import de.dlr.gitlab.fame.agent.input.DataHandler;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Product;
 
 /** 
@@ -12,7 +12,7 @@ public abstract class NonInstantiableAgentDummy extends Agent {
 	@Product
 	public enum MyProducts{Prod1, Prod2};
 	
-	public NonInstantiableAgentDummy(DataHandler param) {
+	public NonInstantiableAgentDummy(DataProvider param) {
 		super(param);
 	}
 }

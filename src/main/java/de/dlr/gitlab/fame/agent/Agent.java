@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import org.apache.log4j.Logger;
-import de.dlr.gitlab.fame.agent.input.DataHandler;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Channel;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.Contract;
@@ -46,7 +46,7 @@ public abstract class Agent {
 	protected final ContractManager contractManager;
 
 	/** Construct an agent from the specified {@link AgentDao} data access object */
-	public Agent(DataHandler param) {
+	public Agent(DataProvider param) {
 		id = param.getId();
 		contractManager = new ContractManager(id);
 		localServices = param.getLocalServices();
