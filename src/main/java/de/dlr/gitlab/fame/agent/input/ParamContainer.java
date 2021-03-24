@@ -81,6 +81,7 @@ public class ParamContainer {
 		return new ParamContainer(parameter, data, path + ".");
 	}
 
+	
 	private AttributeData<?> getData(String subPath) {
 		String path = parentPath + subPath;
 		return data.get(path);

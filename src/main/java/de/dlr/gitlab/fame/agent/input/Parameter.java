@@ -1,6 +1,7 @@
 package de.dlr.gitlab.fame.agent.input;
 
 import java.util.ArrayList;
+import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
 
 /**
@@ -134,6 +135,25 @@ public final class Parameter {
 		}
 		return this;
 	}
+	
+	/** Adds deep copies of the given {@link Parameter} arguments as sub parameters of the {@link Parameter} caller. The supplied {@link Parameter}
+	 * arguments can be reused elsewhere without interference. Note that the supplied {@link Parameter} arguments need to be named.
+	 * 
+	 * @param parameters
+	 *          named {@link Parameter}s; their parent will be ignored; optional {@link Detail} will be reused
+	 * 
+	 * @return the caller {@link Parameter} */
+	public Parameter add(Parameter... parameters) {
+		for (Parameter parameter : parameters) {
+			if (parameter.name != null) {
+				innerParameters.add(parameter.deepCopy(this));
+			} else {
+				throw new RuntimeException(EX_NO_NAME + parameter);
+			}
+		}
+		return this;
+	}
+		
 
 	/**
 	 * Returns a deep copy of the {@link Parameter} it was called upon, linking it to the given Parameter as its parent.
