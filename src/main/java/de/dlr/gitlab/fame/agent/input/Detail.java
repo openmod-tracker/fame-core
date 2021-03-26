@@ -6,12 +6,18 @@ package de.dlr.gitlab.fame.agent.input;
  * @author Achraf El Ghazi, Christoph Schimeczek
  */
 public final class Detail {
-	public static final String EX_ENUM_FORBIDDEN = "Use other constructor to define 'Detail' for 'DataType.ENUM'.";
+	static final String EX_ENUM_FORBIDDEN = "Use other constructor to define 'Detail' for 'DataType.ENUM'.";
 
 	public static final Detail DOUBLE = new Detail(DataType.DOUBLE);
 	public static final Detail TIMESERIES = new Detail(DataType.TIMESERIES);
 	public static final Detail INTEGER = new Detail(DataType.INTEGER);
 	public static final Detail STRING = new Detail(DataType.STRING);
+	
+	public static final Detail DOUBLE_OPTIONAL = new Detail(DataType.DOUBLE);
+	public static final Detail TIMESERIES_OPTIONAL = new Detail(DataType.TIMESERIES);
+	public static final Detail INTEGER_OPTIONAL = new Detail(DataType.INTEGER);
+	public static final Detail STRING_OPTIONAL = new Detail(DataType.STRING);
+	
 
 	/** Supported input data types */
 	public enum DataType {

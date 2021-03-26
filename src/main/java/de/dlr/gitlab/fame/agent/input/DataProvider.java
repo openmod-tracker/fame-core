@@ -3,9 +3,6 @@ package de.dlr.gitlab.fame.agent.input;
 import java.util.List;
 import java.util.Map;
 import org.apache.log4j.Logger;
-import de.dlr.gitlab.fame.agent.input.data.AttributeData;
-import de.dlr.gitlab.fame.agent.input.data.SingleValue;
-import de.dlr.gitlab.fame.agent.input.data.ValueList;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
@@ -68,12 +65,12 @@ public class DataProvider {
 		if (doubleValues.size() != 1) {
 			throw Util.logFatalException(logger, field.getFieldName() + " contains not exactly one double value.");
 		}
-		return new SingleValue<Double>(doubleValues.get(0));
+		return new AttributeData<Double>(doubleValues.get(0));
 	}
 
-	private AttributeData<Double> getDoubleList(NestedField field) {
+	private AttributeData<List<Double>> getDoubleList(NestedField field) {
 		List<Double> doubleValues = field.getDoubleValueList();
-		return new ValueList<Double>(doubleValues);
+		return new AttributeData<List<Double>>(doubleValues);
 	}
 
 	private AttributeData<Integer> getInteger(NestedField field) {
@@ -81,7 +78,7 @@ public class DataProvider {
 		if (intValue == Integer.MIN_VALUE) {
 			throw Util.logFatalException(logger, field.getFieldName() + " contains invalid int " + Integer.MIN_VALUE);
 		}
-		return new SingleValue<Integer>(intValue);
+		return new AttributeData<Integer>(intValue);
 	}
 
 	private AttributeData<String> getString(NestedField field) {
@@ -89,7 +86,7 @@ public class DataProvider {
 		if (string.equals(MISSING_STRING)) {
 			throw Util.logFatalException(logger, field.getFieldName() + " contains invalid String: " + MISSING_STRING);
 		}
-		return new SingleValue<String>(string);
+		return new AttributeData<String>(string);
 	}
 
 	private AttributeData<TimeSeries> getTimeSeries(NestedField field) {
@@ -100,7 +97,7 @@ public class DataProvider {
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
 			throw Util.logFatalException(logger, "Time series referenced in " + field.getFieldName() + " not found.");
 		}
-		return new SingleValue<TimeSeries>(mapOfTimeSeries.get(seriesId));
+		return new AttributeData<TimeSeries>(mapOfTimeSeries.get(seriesId));
 	}
 
 	private AttributeData<Enum<?>> getEnum(NestedField field, Detail detail) {
@@ -112,6 +109,6 @@ public class DataProvider {
 			String errorMessage = "String \"" + enumName + "\" is no valid element in Enum of field " + field.getFieldName();
 			throw Util.logFatalException(logger, errorMessage);
 		}
-		return new SingleValue<Enum<?>>(obtainedEnum);
+		return new AttributeData<Enum<?>>(obtainedEnum);
 	}
 }

@@ -2,25 +2,38 @@ package de.dlr.gitlab.fame.agent.input;
 
 import java.util.HashMap;
 import java.util.List;
-import de.dlr.gitlab.fame.agent.input.data.AttributeData;
+import org.apache.log4j.Logger;
+import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
+ * Handles data associated with a {@link Parameter} tree
+ * 
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek
  */
 public class ParamContainer {
-	private final static String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";	
-	
-	public final Parameter parameter;
+	private static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
+	private static final Logger logger = Logger.getLogger(ParamContainer.class);
+
 	public final String parentPath;
 	private final HashMap<String, AttributeData<?>> data;
 
+	/** Indicates that data is missing */
+	public class MissingDataException extends Exception {
+		private static final long serialVersionUID = 1L;
+		private static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
 
+		public MissingDataException(String parameterName) {
+			super(EX_UNKNOWN_PARAM + parameterName);
+		}
+	}
+
+	/** Creates a new {@link ParamContainer} by connecting data from given {@link DataProvider} with given {@link Parameter} tree */
 	ParamContainer(Parameter parameter, DataProvider dataProvider) {
-		this.parameter = parameter;
-		parentPath = "";
+		this.parentPath = "";
+		this.data = new HashMap<String, AttributeData<?>>();
 
-		data = new HashMap<String, AttributeData<?>>();
 		List<NestedField> nestedFields = dataProvider.getFields();
 		setData(null, parameter.root(), nestedFields, dataProvider);
 	}
@@ -34,8 +47,8 @@ public class ParamContainer {
 	 * @param nestedFields
 	 *          List of nested fields that contain data corresponding to the {@link #innerParameters} of the given Parameter
 	 */
-	private void setData(String parentPath, Parameter parameter,
-			List<NestedField> nestedFields, DataProvider dataProvider) {
+	private void setData(String parentPath, Parameter parameter, List<NestedField> nestedFields,
+			DataProvider dataProvider) {
 		for (Parameter innerParameter : parameter.getInnerParameters()) {
 			NestedField matchingField = searchMatchingField(nestedFields, innerParameter.getName());
 			if (innerParameter.isPropagatedMandatory() && matchingField == null) {
@@ -70,20 +83,132 @@ public class ParamContainer {
 		return null;
 	}
 
-	private ParamContainer(Parameter parameter, HashMap<String, AttributeData<?>> data, String path) {
-		this.parameter = parameter;
+	/**
+	 * Returns a new {@link ParamContainer} linking to the subset of data available at the given path of the associated
+	 * {@link Parameter} tree
+	 * 
+	 * @param path
+	 *          of the group in the {@link Parameter} tree
+	 * @return new {@link ParamContainer} linking to the input data subset
+	 */
+	public ParamContainer getGroup(String path) {
+		return new ParamContainer(data, path + ".");
+	}
+
+	/** Creates a new {@link ParamContainer} linking to the given data and path in the associated {@link Parameter} tree */
+	private ParamContainer(HashMap<String, AttributeData<?>> data, String path) {
 		this.data = data;
 		this.parentPath = path;
 	}
 
-	public ParamContainer getGroup(String path) {
-		// TODO: also select sub-parameter node?
-		return new ParamContainer(parameter, data, path + ".");
+	/**
+	 * @return an {@link AttributeData} of given class type T if an element is present at the path built from the given subPath and
+	 *         the {@link #parentPath} of this {@link ParamContainer} (in case this ParamContainer represents a group).
+	 * 
+	 * @throws MissingDataException
+	 *           in case no element is present at the specified path
+	 * @throws RuntimeException
+	 *           in case element at the specified path cannot be cast to given class type
+	 */
+	@SuppressWarnings("unchecked")
+	private <T> AttributeData<T> getAttributeData(String subPath, Class<T> clas) throws MissingDataException {
+		String path = parentPath + subPath;
+		if (!data.containsKey(path)) {
+			throw new MissingDataException(path);
+		}
+		try {
+			return (AttributeData<T>) data.get(path);
+		} catch (ClassCastException e) {
+			String message = path + " is not of Type " + clas.getSimpleName();
+			throw Util.logFatalException(logger, message);
+		}
+	}
+
+	/**
+	 * Returns {@link TimeSeries} at the given subPath of the associated {@link Parameter} group
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @return stored TimeSeries
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 * 
+	 */
+	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
+		return getAttributeData(subPath, TimeSeries.class).get();
+	}
+
+	/**
+	 * Returns Double at the given subPath of the associated {@link Parameter} group
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @return stored double value
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 * 
+	 */
+	public Double getDouble(String subPath) throws MissingDataException {
+		return getAttributeData(subPath, Double.class).get();
+	}
+
+	/**
+	 * Returns String at the given subPath of the associated {@link Parameter} group
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @return stored String
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 * 
+	 */
+	public String getString(String subPath) throws MissingDataException {
+		return getAttributeData(subPath, String.class).get();
+	}
+
+	/**
+	 * Returns Integer at the given subPath of the associated {@link Parameter} group
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @return stored Integer value
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 * 
+	 */
+	public Integer getInteger(String subPath) throws MissingDataException {
+		return getAttributeData(subPath, Integer.class).get();
+	}
+
+	/**
+	 * Returns Enum<?> of the given type T at the specified subPath of the associated {@link Parameter} group
+	 * 
+	 * @param <T>
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @param clas
+	 *          type of the Enum to be retrieved
+	 * @return stored Enum
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 */
+	public <T extends Enum<T>> Enum<T> getEnum(String subPath, Class<T> clas) throws MissingDataException {
+		return getAttributeData(subPath, clas).get();
 	}
 
 	
-	private AttributeData<?> getData(String subPath) {
-		String path = parentPath + subPath;
-		return data.get(path);
+	/**
+	 * Returns a List of Double values at the given subPath of the associated {@link Parameter} group
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link Parameter} group
+	 * @return List of stored Double values
+	 * @throws MissingDataException
+	 *           in case no data is stored at the given path
+	 * 
+	 */	
+	@SuppressWarnings("unchecked")
+	public List<Double> getDoubleList(String subPath) throws MissingDataException {
+		return (List<Double>) getAttributeData(subPath, List.class).get();
 	}
 }

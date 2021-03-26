@@ -1,7 +1,7 @@
 package de.dlr.gitlab.fame.agent.input;
 
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
+import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
@@ -11,5 +11,5 @@ import java.lang.annotation.Target;
  * @author Christoph Schimeczek
  */
 @Retention(RUNTIME)
-@Target(TYPE)
+@Target(ElementType.FIELD)
 public @interface Input {}
