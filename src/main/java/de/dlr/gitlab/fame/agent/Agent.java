@@ -46,10 +46,10 @@ public abstract class Agent {
 	protected final ContractManager contractManager;
 
 	/** Construct an agent from the specified {@link AgentDao} data access object */
-	public Agent(DataProvider param) {
-		id = param.getId();
+	public Agent(DataProvider dataProvider) {
+		id = dataProvider.getId();
 		contractManager = new ContractManager(id);
-		localServices = param.getLocalServices();
+		localServices = dataProvider.getLocalServices();
 		localServices.registerAgent(this);
 		scheduler = localServices.getScheduler();
 		postOffice = localServices.getPostOffice();
