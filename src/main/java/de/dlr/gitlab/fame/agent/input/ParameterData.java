@@ -8,13 +8,13 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Handles data associated with a {@link ParameterTree} tree
+ * Handles data associated with a {@link ParameterTree}
  * 
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek
  */
-public class ParamContainer {
+public class ParameterData {
 	private static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
-	private static final Logger logger = Logger.getLogger(ParamContainer.class);
+	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
 	private final HashMap<String, AttributeData<?>> data;
@@ -29,8 +29,8 @@ public class ParamContainer {
 		}
 	}
 
-	/** Creates a new {@link ParamContainer} by connecting data from given {@link DataProvider} with given {@link ParameterTree} tree */
-	ParamContainer(ParameterTree parameter, DataProvider dataProvider) {
+	/** Creates a new {@link ParameterData} by connecting data from given {@link DataProvider} with given {@link ParameterTree} */
+	ParameterData(ParameterTree parameter, DataProvider dataProvider) {
 		this.parentPath = "";
 		this.data = new HashMap<String, AttributeData<?>>();
 
@@ -84,26 +84,26 @@ public class ParamContainer {
 	}
 
 	/**
-	 * Returns a new {@link ParamContainer} linking to the subset of data available at the given path of the associated
-	 * {@link ParameterTree} tree
+	 * Returns a new {@link ParameterData} linking to the subset of data available at the given path of the associated
+	 * {@link ParameterTree}
 	 * 
 	 * @param path
-	 *          of the group in the {@link ParameterTree} tree
-	 * @return new {@link ParamContainer} linking to the input data subset
+	 *          of the group in the {@link ParameterTree}
+	 * @return new {@link ParameterData} linking to the input data subset
 	 */
-	public ParamContainer getGroup(String path) {
-		return new ParamContainer(data, path + ".");
+	public ParameterData getGroup(String path) {
+		return new ParameterData(data, path + ".");
 	}
 
-	/** Creates a new {@link ParamContainer} linking to the given data and path in the associated {@link ParameterTree} tree */
-	private ParamContainer(HashMap<String, AttributeData<?>> data, String path) {
+	/** Creates a new {@link ParameterData} linking to the given data and path in the associated {@link ParameterTree} */
+	private ParameterData(HashMap<String, AttributeData<?>> data, String path) {
 		this.data = data;
 		this.parentPath = path;
 	}
 
 	/**
 	 * @return an {@link AttributeData} of given class type T if an element is present at the path built from the given subPath and
-	 *         the {@link #parentPath} of this {@link ParamContainer} (in case this ParamContainer represents a group).
+	 *         the {@link #parentPath} of this {@link ParameterData} (in case this ParamContainer represents a group).
 	 * 
 	 * @throws MissingDataException
 	 *           in case no element is present at the specified path

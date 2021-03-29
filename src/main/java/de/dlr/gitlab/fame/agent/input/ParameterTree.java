@@ -252,19 +252,19 @@ public final class ParameterTree {
 
 	/**
 	 * Reads input data from the given {@link DataProvider}, checks them for completeness and stores them into a
-	 * {@link ParamContainer} for easy access. Throws a {@link RuntimeException} in case a Parameter is {@link #propagatedMandatory}
+	 * {@link ParameterData} for easy access. Throws a {@link RuntimeException} in case a Parameter is {@link #propagatedMandatory}
 	 * but not present in the given DataHandler.
 	 * 
 	 * @param dataProvider
 	 *          a {@link DataProvider} with content with matching tree structure to this {@link ParameterTree}
-	 * @return {@link ParamContainer} filled with the data of the given DataHandler
+	 * @return {@link ParameterData} filled with the data of the given DataHandler
 	 * 
 	 */
-	public ParamContainer join(DataProvider dataProvider) {
+	public ParameterData join(DataProvider dataProvider) {
 		ParameterTree root = this.root();
 		propagateDetails(root);
 		propagateMandatory(root);
-		return new ParamContainer(root, dataProvider);
+		return new ParameterData(root, dataProvider);
 	}
 
 	/**

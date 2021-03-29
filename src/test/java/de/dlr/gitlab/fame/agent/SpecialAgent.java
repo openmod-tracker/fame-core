@@ -3,8 +3,8 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.Random;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
-import de.dlr.gitlab.fame.agent.input.ParamContainer;
-import de.dlr.gitlab.fame.agent.input.ParamContainer.MissingDataException;
+import de.dlr.gitlab.fame.agent.input.ParameterData;
+import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.agent.input.ParameterTree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
@@ -34,7 +34,7 @@ public class SpecialAgent extends Agent {
 
 	public SpecialAgent(DataProvider dataProvider) {
 		super(dataProvider);
-		ParamContainer inputData = parameters.join(dataProvider);
+		ParameterData inputData = parameters.join(dataProvider);
 		
 		Random random = new Random(getId());
 		this.targetId = random.nextInt(AGENT_COUNT);
