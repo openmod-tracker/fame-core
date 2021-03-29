@@ -27,7 +27,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Marc Deissenroth
  */
 public abstract class Agent {
-	public static final String ERROR_UNHANDLED_MESSAGE = "Some Messages were not handled.";
+	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandles message from: ";
 
 	public static enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
@@ -37,7 +37,7 @@ public abstract class Agent {
 	private long id;
 	private final LocalServices localServices;
 	private final Scheduler scheduler;
-	private final PostOffice postOffice;	
+	private final PostOffice postOffice;
 	private OutputBuffer outputBuffer;
 	private final ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 	private final ChannelManager channelManager = new ChannelManager(this);
@@ -120,8 +120,19 @@ public abstract class Agent {
 		message = channelManager.handleMessage(message);
 		message = messageManager.handleMessage(message);
 		if (message != null) {
-			logger.error(ERROR_UNHANDLED_MESSAGE);
+			handleMessage(message);
 		}
+	}
+
+	/**
+	 * Override this to handle non-Contract messages (i.e. that have no {@link ContractData} item). By default, the messages are not
+	 * handled and an error is logged.
+	 * 
+	 * @param message
+	 *          message to be handled
+	 */
+	protected void handleMessage(Message message) {
+		logger.error(ERROR_UNHANDLED_MESSAGE + message.getSenderId());
 	}
 
 	/** Dispatches a {@link Message} to the {@link PostOffice}. */
@@ -135,17 +146,18 @@ public abstract class Agent {
 	}
 
 	/**
-	 * fulfills the given {@link Contract} by sending a Contract-{@link Message} to the receiver of the given contract, by adding to the specified
-	 * {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after the current time
+	 * fulfills the given {@link Contract} by sending a Contract-{@link Message} to the receiver of the given contract, by adding to
+	 * the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after
+	 * the current time
 	 */
 	protected final void fulfilNext(Contract contract, DataItem... dataItems) {
 		fulfilNext(contract, null, dataItems);
 	}
 
 	/**
-	 * fulfills the given {@link Contract} by sending a {@link Message} to the receiver of the given contract, by adding to the specified
-	 * {@link DataItem}s and {@link Portable} a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after the current
-	 * time
+	 * fulfills the given {@link Contract} by sending a {@link Message} to the receiver of the given contract, by adding to the
+	 * specified {@link DataItem}s and {@link Portable} a {@link ContractData}-item which matches the next contracted
+	 * {@link TimeStamp time} after the current time
 	 */
 	protected final void fulfilNext(Contract contract, Portable portable, DataItem... dataItems) {
 		DataItem[] extendedItems = new DataItem[dataItems.length + 1];
@@ -169,8 +181,8 @@ public abstract class Agent {
 	}
 
 	/**
-	 * <b> Warning: functionality is missing </b> publishes the given message on the channel associated with the {@link MessageContext} of the specified
-	 * {@link AgentMessage message}
+	 * <b> Warning: functionality is missing </b> publishes the given message on the channel associated with the
+	 * {@link MessageContext} of the specified {@link AgentMessage message}
 	 */
 	protected void publish(MessageContext context, DataItem... dataItems) {
 		// TODO Implement functionality of publishing via channel
@@ -205,8 +217,8 @@ public abstract class Agent {
 	 * Executes warm-up functionalities at the beginning of the simulation.
 	 * 
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed --> this method is not called again;<br>
-	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required --> this method is called again after exchanging messages with all
-	 *         other {@link Agent}s
+	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required --> this method is called again after exchanging
+	 *         messages with all other {@link Agent}s
 	 */
 	protected WarmUpStatus warmUp(TimeStamp initialTime) {
 		return WarmUpStatus.COMPLETED;
@@ -223,12 +235,13 @@ public abstract class Agent {
 	}
 
 	/**
-	 * Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this function. The seeds are
-	 * generated based on the simulation seed specified in the config file and the agent's UUID. Thus, the sequence of returned number generators is
-	 * identical for every execution of the simulation with the same simulation seed - regardless of the number of computational nodes that are used to
-	 * run the simulation.
+	 * Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this
+	 * function. The seeds are generated based on the simulation seed specified in the config file and the agent's UUID. Thus, the
+	 * sequence of returned number generators is identical for every execution of the simulation with the same simulation seed -
+	 * regardless of the number of computational nodes that are used to run the simulation.
 	 * 
-	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation nodes
+	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation
+	 *         nodes
 	 */
 	protected final Random getNextRandomNumberGenerator() {
 		return localServices.getRngProvider().getNewRandomNumberGeneratorForAgent(id);

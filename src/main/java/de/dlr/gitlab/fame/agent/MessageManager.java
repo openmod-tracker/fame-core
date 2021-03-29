@@ -18,8 +18,8 @@ import de.dlr.gitlab.fame.util.Util;
  */
 public class MessageManager {
 	public static final String WARN_NO_MESSAGES = "No messages for action scheduled on product: ";
-	public static final String WARN_NO_FOLLOW_UP = "No follow up action contracted for input product: ";
-	public static final String ERROR_UNREGISTERED_CONTRACT = "Message contains reference to unregistered contract: ";
+	public static final String ERROR_NO_FOLLOW_UP = "Message ignore - No follow up action contracted for input product: ";
+	public static final String ERROR_UNREGISTERED_CONTRACT = "Message ignored - Contains reference to unregistered contract: ";
 	public static final String FATAL_INPUT_DOUBLE_USE = "Messages cannot serve as input for multiple actions; input: ";
 	public static final String FATAL_MESSAGE_OVERFLOW = "Messages limit exceeded for product: ";
 	static final int MESSAGE_OVERFLOW_LIMIT = 10000;
@@ -32,8 +32,8 @@ public class MessageManager {
 	private final HashMap<Enum<?>, Boolean> inputDataWithActiveFollowUpContract = new HashMap<>();
 
 	/**
-	 * Returns a List of {@link Message}s that are connected to the given scheduling reason and have a {@link TimeStamp time} of delivery less then or
-	 * equal to the given current time.
+	 * Returns a List of {@link Message}s that are connected to the given scheduling reason and have a {@link TimeStamp time} of
+	 * delivery less then or equal to the given current time.
 	 * 
 	 * @return {@link ArrayList} of Messages according to the scheduling reason valid for times <= currentTime
 	 */
@@ -49,7 +49,9 @@ public class MessageManager {
 		return matchingMessages;
 	}
 
-	/** @return all stored {@link Message}s for the given {@link Product} receiver for delivery times before given {@link TimeStamp} */
+	/**
+	 * @return all stored {@link Message}s for the given {@link Product} receiver for delivery times before given {@link TimeStamp}
+	 */
 	private ArrayList<Message> extractMessagesOfProductBeforeCurrentTime(Enum<?> inputProduct, TimeStamp currentTime) {
 		ArrayList<Message> matchingMessages = new ArrayList<>();
 		ArrayList<Message> messagesForProduct = contractMessages.get(inputProduct);
@@ -79,7 +81,10 @@ public class MessageManager {
 		updateActivateFollowUps();
 	}
 
-	/** updates {@link #inputDataWithActiveFollowUpContract}: Activates all input products which triggering products have registered contracts */
+	/**
+	 * updates {@link #inputDataWithActiveFollowUpContract}: Activates all input products which triggering products have registered
+	 * contracts
+	 */
 	private void updateActivateFollowUps() {
 		for (Enum<?> inputProduct : inputDataWithActiveFollowUpContract.keySet()) {
 			Enum<?> triggeringProduct = triggerForInput.get(inputProduct);
@@ -90,10 +95,12 @@ public class MessageManager {
 	}
 
 	/**
-	 * Handles given {@link Message} if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of an armed action;<br />
-	 * if message cannot be handled, the message is returned, otherwise null
+	 * Stores given Message if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of an armed
+	 * action;<br />
+	 * if message is not associated with any Contract, the message is returned <br/>
+	 * in any other case the message is deleted
 	 * 
-	 * @return the given message if it has not been handled, otherwise <code>null</code>
+	 * @return the given message if it is not associated with any Contract, otherwise <code>null</code>
 	 */
 	Message handleMessage(Message message) {
 		if (message == null) {
@@ -106,11 +113,11 @@ public class MessageManager {
 		Enum<?> product = contractToProduct.get(contractData.contractId);
 		if (product == null) {
 			logger.error(ERROR_UNREGISTERED_CONTRACT + contractData.contractId);
-			return message;
+			return null;
 		}
 		if (!inputDataWithActiveFollowUpContract.containsKey(product)) {
-			logger.warn(WARN_NO_FOLLOW_UP + product);
-			return message;
+			logger.error(ERROR_NO_FOLLOW_UP + product);
+			return null;
 		}
 		store(message, product);
 		return null;
