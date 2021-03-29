@@ -89,7 +89,7 @@ public final class Parameter {
 	}
 
 	/**
-	 * Creates a new {@link Parameter} with the given name and adds it as component of the Parameter add() was applied to. Use this
+	 * Creates new {@link Parameter}s with the given names and adds them as component of the Parameter add() was applied to. Use this
 	 * function to add Parameters while staying on the same level of the hierarchy. In order to descend to the newly created
 	 * component, use {@link #addLower(String)} instead.
 	 * 
@@ -97,8 +97,10 @@ public final class Parameter {
 	 *          of the new {@link Parameter} component
 	 * @return the {@link Parameter} that add() was applied to
 	 */
-	public Parameter add(String name) {
-		innerParameters.add(new Parameter(name, this, null));
+	public Parameter add(String... names) {
+		for (String name : names) {
+			innerParameters.add(new Parameter(name, this, null));
+		}
 		return this;
 	}
 
