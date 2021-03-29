@@ -93,7 +93,7 @@ public class MessageManagerTest {
 	public void testHandleMessageUnregisteredProduct() {
 		Message input = mockContractMessage(0L, 0L);
 		Message result = messageManager.handleMessage(input);
-		assertEquals(input, result);
+		assertNull(result);
 		verify(mockLogger).error(MessageManager.ERROR_UNREGISTERED_CONTRACT + 0L);
 	}
 
@@ -112,8 +112,8 @@ public class MessageManagerTest {
 		Message input = mockContractMessage(1L, 0L);
 
 		Message result = messageManager.handleMessage(input);
-		assertEquals(input, result);
-		verify(mockLogger).warn(MessageManager.WARN_NO_FOLLOW_UP + Dummy.None);
+		assertNull(result);
+		verify(mockLogger).error(MessageManager.ERROR_NO_FOLLOW_UP + Dummy.None);
 	}
 
 	@Test
