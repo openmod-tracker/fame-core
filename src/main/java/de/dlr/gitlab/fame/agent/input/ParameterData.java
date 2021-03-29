@@ -8,7 +8,7 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Handles data associated with a {@link Parameter} tree
+ * Handles data associated with a {@link ParameterTree} tree
  * 
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek
  */
@@ -29,8 +29,8 @@ public class ParamContainer {
 		}
 	}
 
-	/** Creates a new {@link ParamContainer} by connecting data from given {@link DataProvider} with given {@link Parameter} tree */
-	ParamContainer(Parameter parameter, DataProvider dataProvider) {
+	/** Creates a new {@link ParamContainer} by connecting data from given {@link DataProvider} with given {@link ParameterTree} tree */
+	ParamContainer(ParameterTree parameter, DataProvider dataProvider) {
 		this.parentPath = "";
 		this.data = new HashMap<String, AttributeData<?>>();
 
@@ -47,9 +47,9 @@ public class ParamContainer {
 	 * @param nestedFields
 	 *          List of nested fields that contain data corresponding to the {@link #innerParameters} of the given Parameter
 	 */
-	private void setData(String parentPath, Parameter parameter, List<NestedField> nestedFields,
+	private void setData(String parentPath, ParameterTree parameter, List<NestedField> nestedFields,
 			DataProvider dataProvider) {
-		for (Parameter innerParameter : parameter.getInnerParameters()) {
+		for (ParameterTree innerParameter : parameter.getInnerParameters()) {
 			NestedField matchingField = searchMatchingField(nestedFields, innerParameter.getName());
 			if (innerParameter.isPropagatedMandatory() && matchingField == null) {
 				throw new RuntimeException(EX_PARAM_MISSING + innerParameter);
@@ -85,17 +85,17 @@ public class ParamContainer {
 
 	/**
 	 * Returns a new {@link ParamContainer} linking to the subset of data available at the given path of the associated
-	 * {@link Parameter} tree
+	 * {@link ParameterTree} tree
 	 * 
 	 * @param path
-	 *          of the group in the {@link Parameter} tree
+	 *          of the group in the {@link ParameterTree} tree
 	 * @return new {@link ParamContainer} linking to the input data subset
 	 */
 	public ParamContainer getGroup(String path) {
 		return new ParamContainer(data, path + ".");
 	}
 
-	/** Creates a new {@link ParamContainer} linking to the given data and path in the associated {@link Parameter} tree */
+	/** Creates a new {@link ParamContainer} linking to the given data and path in the associated {@link ParameterTree} tree */
 	private ParamContainer(HashMap<String, AttributeData<?>> data, String path) {
 		this.data = data;
 		this.parentPath = path;
@@ -125,24 +125,23 @@ public class ParamContainer {
 	}
 
 	/**
-	 * Returns {@link TimeSeries} at the given subPath of the associated {@link Parameter} group
+	 * Returns {@link TimeSeries} at the given subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @return stored TimeSeries
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
-	 * 
 	 */
 	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
 		return getAttributeData(subPath, TimeSeries.class).get();
 	}
 
 	/**
-	 * Returns Double at the given subPath of the associated {@link Parameter} group
+	 * Returns Double at the given subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @return stored double value
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
@@ -153,10 +152,10 @@ public class ParamContainer {
 	}
 
 	/**
-	 * Returns String at the given subPath of the associated {@link Parameter} group
+	 * Returns String at the given subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @return stored String
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
@@ -167,10 +166,10 @@ public class ParamContainer {
 	}
 
 	/**
-	 * Returns Integer at the given subPath of the associated {@link Parameter} group
+	 * Returns Integer at the given subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @return stored Integer value
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
@@ -181,11 +180,11 @@ public class ParamContainer {
 	}
 
 	/**
-	 * Returns Enum<?> of the given type T at the specified subPath of the associated {@link Parameter} group
+	 * Returns Enum<?> of the given type T at the specified subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param <T>
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @param clas
 	 *          type of the Enum to be retrieved
 	 * @return stored Enum
@@ -196,17 +195,16 @@ public class ParamContainer {
 		return getAttributeData(subPath, clas).get();
 	}
 
-	
 	/**
-	 * Returns a List of Double values at the given subPath of the associated {@link Parameter} group
+	 * Returns a List of Double values at the given subPath of the associated {@link ParameterTree} group
 	 * 
 	 * @param subPath
-	 *          Path within the associated {@link Parameter} group
+	 *          Path within the associated {@link ParameterTree} group
 	 * @return List of stored Double values
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
 	 * 
-	 */	
+	 */
 	@SuppressWarnings("unchecked")
 	public List<Double> getDoubleList(String subPath) throws MissingDataException {
 		return (List<Double>) getAttributeData(subPath, List.class).get();

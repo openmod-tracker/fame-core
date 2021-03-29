@@ -1,7 +1,7 @@
 package de.dlr.gitlab.fame.agent.input;
 
 /**
- * Additional specifications for input {@link Parameter}s
+ * Additional specifications for input {@link ParameterTree}s
  *
  * @author Achraf El Ghazi, Christoph Schimeczek
  */
@@ -46,7 +46,7 @@ public final class Detail {
 	 * <b>Do not use this to specify {@link DataType#ENUM}</b> - use {@link #Detail(Class)} instead
 	 * 
 	 * @param dataType
-	 *          {@link DataType} of connected {@link Parameter}
+	 *          {@link DataType} of connected {@link ParameterTree}
 	 */
 	public Detail(DataType dataType) {
 		this.dataType = dataType;
@@ -65,9 +65,9 @@ public final class Detail {
 	 * <b>Do not use this to specify {@link DataType#ENUM}</b> - use {@link #Detail(Class)} instead
 	 * 
 	 * @param dataType
-	 *          {@link DataType} of connected {@link Parameter}
+	 *          {@link DataType} of connected {@link ParameterTree}
 	 * @param mandatory
-	 *          whether the connected {@link Parameter} must be specified
+	 *          whether the connected {@link ParameterTree} must be specified
 	 */
 	public Detail(DataType dataType, boolean mandatory) {
 		this.dataType = dataType;
@@ -82,7 +82,7 @@ public final class Detail {
 	 * @param <T>
 	 * 
 	 * @param enumClass
-	 *          used to set the value list for the connected {@link Parameter}
+	 *          used to set the value list for the connected {@link ParameterTree}
 	 */
 	public <T extends Enum<T>> Detail(Class<T> enumClass) {
 		this.dataType = DataType.ENUM;
@@ -94,9 +94,9 @@ public final class Detail {
 	 * specified value for {@link #mandatory}
 	 * 
 	 * @param enumClass
-	 *          sets the value list for the connected {@link Parameter}
+	 *          sets the value list for the connected {@link ParameterTree}
 	 * @param mandatory
-	 *          whether the connected {@link Parameter} must be specified
+	 *          whether the connected {@link ParameterTree} must be specified
 	 */
 	public <T extends Enum<T>> Detail(Class<T> enumClass, boolean mandatory) {
 		this.dataType = DataType.ENUM;
