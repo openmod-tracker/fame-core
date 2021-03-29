@@ -5,7 +5,7 @@ import java.util.Random;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.agent.input.ParamContainer;
 import de.dlr.gitlab.fame.agent.input.ParamContainer.MissingDataException;
-import de.dlr.gitlab.fame.agent.input.Parameter;
+import de.dlr.gitlab.fame.agent.input.ParameterTree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
 import de.dlr.gitlab.fame.data.TimeSeries;
@@ -18,7 +18,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class SpecialAgent extends Agent {
-	private static Parameter parameters = Parameter.create().add("DummySeries");
+	private static ParameterTree parameters = ParameterTree.create().add("DummySeries");
 
 	protected enum Columns {
 		TestColumnA, TestColumnB
