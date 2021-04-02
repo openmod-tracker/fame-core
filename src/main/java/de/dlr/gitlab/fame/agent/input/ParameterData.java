@@ -191,7 +191,7 @@ public class ParameterData {
 	 * @throws MissingDataException
 	 *           in case no data is stored at the given path
 	 */
-	public <T extends Enum<T>> Enum<T> getEnum(String subPath, Class<T> clas) throws MissingDataException {
+	public <T extends Enum<T>> T getEnum(String subPath, Class<T> clas) throws MissingDataException {
 		return getAttributeData(subPath, clas).get();
 	}
 
