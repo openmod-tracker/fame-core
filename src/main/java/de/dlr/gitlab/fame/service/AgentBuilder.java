@@ -26,6 +26,7 @@ public final class AgentBuilder {
 	static final String ERR_NOT_PUBLIC = "Constructor must be public!";
 	static final String ERR_CLASS_NOT_FOUND = "Agent class not found: ";
 	static final String ERR_NO_CONSTRUCTOR = "Public constructor with argument DataProvider is missing for class: ";
+	static final String ERR_FAME_BROKEN = "This should not have happend. Please contact FAME developers.";
 	
 	static Logger logger = Logger.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
@@ -103,7 +104,7 @@ public final class AgentBuilder {
 			DataProvider inputParameters = new DataProvider(agentConfig, mapOfTimeSeries, localServices);
 			return (Agent) constructor.newInstance(inputParameters);
 		} catch (IllegalArgumentException e) {
-			throw Util.logFatalException(logger, "This should not have happend. Please contact FAME developers.");
+			throw Util.logFatalException(logger, ERR_FAME_BROKEN);
 		} catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
 			String message = ERR_CREATION_FAILED + agentConfig.getClassName() + ": ";
 			if (e instanceof InvocationTargetException) {

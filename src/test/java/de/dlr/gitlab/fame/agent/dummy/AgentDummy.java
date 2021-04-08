@@ -1,5 +1,6 @@
-package de.dlr.gitlab.fame.agent;
+package de.dlr.gitlab.fame.agent.dummy;
 
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Product;
 
