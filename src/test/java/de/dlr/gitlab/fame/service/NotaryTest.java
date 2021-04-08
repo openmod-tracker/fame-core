@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.AgentDummy;
+import de.dlr.gitlab.fame.agent.dummy.AgentDummy;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.ContractTest;
 import de.dlr.gitlab.fame.mpi.MpiManager;

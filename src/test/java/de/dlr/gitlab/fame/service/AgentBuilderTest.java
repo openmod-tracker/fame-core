@@ -16,7 +16,10 @@ import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.AgentDummy;
+import de.dlr.gitlab.fame.agent.dummy.AgentDummy;
+import de.dlr.gitlab.fame.agent.dummy.AgentDummyAbstract;
+import de.dlr.gitlab.fame.agent.dummy.AgentDummyConstructorThrows;
+import de.dlr.gitlab.fame.agent.dummy.AgentDummyPrivateConstructor;
 import de.dlr.gitlab.fame.agent.ChannelManager;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -43,7 +46,7 @@ public class AgentBuilderTest {
 		when(mockMpiManager.getRank()).thenReturn(1);
 		when(mockMpiManager.getProcessCount()).thenReturn(5);
 		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, null);
-		
+
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 11));
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 21));
 		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("buildAgentOnThisProcess", agentBuilder, 1));
@@ -64,7 +67,7 @@ public class AgentBuilderTest {
 			AccessPrivates.callPrivateMethodOn("getClassFor", agentBuilder, "AXAXAX");
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
-			assertEquals("\"AXAXAX\" is not a valid agent class name.", e.getMessage());
+			assertEquals(AgentBuilder.ERR_CLASS_NOT_FOUND + "AXAXAX", e.getMessage());
 		}
 	}
 
@@ -81,7 +84,7 @@ public class AgentBuilderTest {
 			AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder, ChannelManager.class);
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
-			assertEquals("Constructor (InputParameters) not found for class " + ChannelManager.class.getSimpleName(),
+			assertEquals(AgentBuilder.ERR_NO_CONSTRUCTOR + ChannelManager.class.getSimpleName(),
 					e.getMessage());
 		}
 	}
@@ -102,14 +105,53 @@ public class AgentBuilderTest {
 	}
 
 	@Test
-	public void testInstantiateFail() throws NoSuchMethodException, SecurityException {
+	public void testInstatiateConstructorAccessFail() throws NoSuchMethodException, SecurityException {
+		Constructor<?> constructor = AgentDummyPrivateConstructor.class.getDeclaredConstructor(DataProvider.class);
+		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
+		try {
+			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
+			fail("Exception expected.");
+		} catch (RuntimeException e) {
+			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentBuilder.ERR_NOT_PUBLIC;
+			assertEquals(message, e.getMessage());
+		}
+	}
+
+	@Test
+	public void testInstatiateAbstractClassFail() throws NoSuchMethodException, SecurityException {
+		Constructor<?> constructor = AgentDummyAbstract.class.getDeclaredConstructor(DataProvider.class);
+		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
+		try {
+			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
+			fail("Exception expected.");
+		} catch (RuntimeException e) {
+			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentBuilder.ERR_ABSTRACT;
+			assertEquals(message, e.getMessage());
+		}
+	}
+	
+	@Test
+	public void testInstantiateConstructionFail() throws NoSuchMethodException, SecurityException {
+		Constructor<?> constructor = AgentDummyConstructorThrows.class.getDeclaredConstructor(DataProvider.class);
+		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
+		try {
+			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
+			fail("Exception expected.");
+		} catch (RuntimeException e) {
+			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentDummyConstructorThrows.INTERNAL_ERROR;
+			assertEquals(message, e.getMessage());
+		}		
+	}
+
+	@Test
+	public void testInstantiateBrokenConstructor() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = AgentBuilderTest.class.getDeclaredConstructor();
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
 		try {
 			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
-			assertEquals("Could not create Agent! Could not instantiate class Irrelevant", e.getMessage());
+			assertEquals(AgentBuilder.ERR_FAME_BROKEN, e.getMessage());
 		}
 	}
 
@@ -118,7 +160,7 @@ public class AgentBuilderTest {
 		when(mockMpiManager.getRank()).thenReturn(0);
 		when(mockMpiManager.getProcessCount()).thenReturn(2);
 		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
-		
+
 		List<AgentDao> agentConfigs = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			AgentDao dao = AgentDao.newBuilder().setId((long) i).setClassName("AgentDummy").build();
