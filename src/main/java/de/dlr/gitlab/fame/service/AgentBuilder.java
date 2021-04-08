@@ -13,6 +13,7 @@ import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
  * Builds {@link Agent}s from given input
@@ -20,6 +21,12 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * @author Christoph Schimeczek
  */
 public final class AgentBuilder {
+	static final String ERR_CREATION_FAILED = "Could not create Agent of type ";
+	static final String ERR_ABSTRACT = "Is your class abstract?";
+	static final String ERR_NOT_PUBLIC = "Constructor must be public!";
+	static final String ERR_CLASS_NOT_FOUND = "Agent class not found: ";
+	static final String ERR_NO_CONSTRUCTOR = "Public constructor with argument DataProvider is missing for class: ";
+	
 	static Logger logger = Logger.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
 	private HashMap<String, Class<?>> mapOfAgentClasses = new HashMap<>();
@@ -76,8 +83,7 @@ public final class AgentBuilder {
 	private Class<?> getClassFor(String className) {
 		Class<?> clas = mapOfAgentClasses.get(className);
 		if (clas == null) {
-			logger.fatal("\"" + className + "\" is not a valid agent class name.");
-			throw new RuntimeException("\"" + className + "\" is not a valid agent class name.");
+			throw Util.logFatalException(logger, ERR_CLASS_NOT_FOUND + className);
 		}
 		return clas;
 	}
@@ -87,8 +93,7 @@ public final class AgentBuilder {
 		try {
 			return clas.getDeclaredConstructor(DataProvider.class);
 		} catch (NoSuchMethodException | SecurityException e) {
-			logger.fatal("Constructor (InputParameters) not found for class " + clas.getSimpleName());
-			throw new RuntimeException("Constructor (InputParameters) not found for class " + clas.getSimpleName());
+			throw Util.logFatalException(logger, ERR_NO_CONSTRUCTOR + clas.getSimpleName());
 		}
 	}
 
@@ -97,10 +102,18 @@ public final class AgentBuilder {
 		try {
 			DataProvider inputParameters = new DataProvider(agentConfig, mapOfTimeSeries, localServices);
 			return (Agent) constructor.newInstance(inputParameters);
-		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-			e.printStackTrace();
-			logger.fatal("Could not create Agent! Could not instantiate class " + agentConfig.getClassName());
-			throw new RuntimeException("Could not create Agent! Could not instantiate class " + agentConfig.getClassName());
+		} catch (IllegalArgumentException e) {
+			throw Util.logFatalException(logger, "This should not have happend. Please contact FAME developers.");
+		} catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
+			String message = ERR_CREATION_FAILED + agentConfig.getClassName() + ": ";
+			if (e instanceof InvocationTargetException) {
+				message += e.getCause().getMessage();
+			} else if (e instanceof IllegalAccessException) {
+				message += ERR_NOT_PUBLIC;
+			} else if (e instanceof InstantiationException) {
+				message += ERR_ABSTRACT;
+			}
+			throw Util.logFatalException(logger, message);
 		}
 	}
 }
