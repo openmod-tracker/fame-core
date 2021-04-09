@@ -193,6 +193,16 @@ public final class ParameterTree {
 	boolean isPropagatedMandatory() {
 		return propagatedMandatory;
 	}
+	
+	/** @return true if an inner element of that name already exists */
+	boolean hasInnerElement(String name) {
+		for (ParameterTree innerParameter : innerParameters) {
+			if (innerParameter.equals(name)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	@Override
 	public String toString() {

@@ -8,6 +8,7 @@ package de.dlr.gitlab.fame.agent.input;
 public class ParameterTreeBuilder {
 	static final String EX_POSITIVE_LEVEL = "Level must be greater than 0";
 	static final String EX_NO_NAME = "No name specified for component Element ";
+	static final String EX_DOUBLE_USE = "Name cannot be used twice within the same Element: ";
 
 	private ParameterTree parameterTree;
 
@@ -41,11 +42,23 @@ public class ParameterTreeBuilder {
 	 */
 	public ParameterTreeBuilder add(Detail detail, String... names) {
 		for (String name : names) {
-			parameterTree.addLower(name, detail);
+			parameterTree.addLower(sanitise(name), detail);
 		}
 		return this;
 	}
-
+	
+	/** returns trimmed name of throws RuntimeException if given name cannot be used here */
+	private String sanitise(String name) {
+		if (name == null || name.trim().length() == 0) {
+			throw new RuntimeException(EX_NO_NAME);
+		} 
+		name = name.trim();
+		if (parameterTree.hasInnerElement(name)) {
+			throw new RuntimeException(EX_DOUBLE_USE + name);
+		}
+		return name;
+	}
+	
 	/**
 	 * Adds multiple new Parameters to the current {@link ParameterTree} group. The {@link Detail} is inherited from the current
 	 * group or its parent elements. Note: if no parent elements has any Detail specified the {@link #build()} will fail. To create
@@ -57,7 +70,7 @@ public class ParameterTreeBuilder {
 	 */
 	public ParameterTreeBuilder add(String... names) {
 		for (String name : names) {
-			parameterTree.addLower(name, null);
+			parameterTree.addLower(sanitise(name), null);
 		}
 		return this;
 	}
@@ -74,7 +87,7 @@ public class ParameterTreeBuilder {
 	 * @return the {@link ParameterTreeBuilder} that add() was applied to, referencing the newly created group
 	 */
 	public ParameterTreeBuilder addLower(Detail detail, String name) {
-		parameterTree = parameterTree.addLower(name, detail);
+		parameterTree = parameterTree.addLower(sanitise(name), detail);
 		return this;
 	}
 
@@ -89,7 +102,7 @@ public class ParameterTreeBuilder {
 	 * @return the {@link ParameterTreeBuilder} that add() was applied to, referencing the newly created group
 	 */
 	public ParameterTreeBuilder addLower(String name) {
-		parameterTree = parameterTree.addLower(name, null);
+		parameterTree = parameterTree.addLower(sanitise(name), null);
 		return this;
 	}
 
@@ -143,16 +156,8 @@ public class ParameterTreeBuilder {
 	 * @throws RuntimeException
 	 *           if newName is null or empty
 	 */
-	public ParameterTreeBuilder add(String newName, ParameterTree other) {
-		ensureNotNullNotEmpty(newName);
-		parameterTree.add(newName, other);
+	public ParameterTreeBuilder add(ParameterTree other, String newName) {
+		parameterTree.add(sanitise(newName), other);
 		return this;
-	}
-
-	/** throws RuntimeException if string is null or empty */
-	private void ensureNotNullNotEmpty(String string) {
-		if (string == null || string.trim().length() == 0) {
-			throw new RuntimeException(EX_NO_NAME);
-		}
 	}
 }
