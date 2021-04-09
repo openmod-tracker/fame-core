@@ -68,6 +68,16 @@ public class DetailTest {
 	@Test
 	public void testDetailEnumWrong() {
 		Detail detail = new Detail(TestEnum.class);
-		assertThrows(RuntimeException.class, () -> detail.getEnumFromString("c"));
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> detail.getEnumFromString("c"));
+		assertEquals(Detail.EX_ENUM_WRONG_VALUE, e.getMessage());
+	}
+	
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	@Test
+	public void testCreateDetailWithNull() {
+		assertThrows(IllegalArgumentException.class, () -> new Detail((DataType) null));
+		assertThrows(IllegalArgumentException.class, () -> new Detail((Class<? extends Enum>) null));
+		assertThrows(IllegalArgumentException.class, () -> new Detail((DataType) null, false));
+		assertThrows(IllegalArgumentException.class, () -> new Detail((Class<? extends Enum>) null, false));
 	}
 }

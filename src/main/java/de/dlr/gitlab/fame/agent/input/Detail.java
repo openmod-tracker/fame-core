@@ -7,6 +7,8 @@ package de.dlr.gitlab.fame.agent.input;
  */
 public final class Detail {
 	static final String EX_ENUM_FORBIDDEN = "Use other constructor to define 'Detail' for 'DataType.ENUM'.";
+	static final String EX_ENUM_WRONG_VALUE = " is not an allowed value of corresponding enum: ";
+	static final String EX_NOT_NULL = "Parameter must not be null.";
 
 	public static final Detail DOUBLE = new Detail(DataType.DOUBLE);
 	public static final Detail TIMESERIES = new Detail(DataType.TIMESERIES);
@@ -33,7 +35,12 @@ public final class Detail {
 		}
 
 		public T getEnum(String enumName) {
-			return Enum.valueOf(clas, enumName);
+			ensureNotNull(enumName);
+			try {
+				return Enum.valueOf(clas, enumName);
+			} catch (IllegalArgumentException e) {
+				throw new IllegalArgumentException(EX_ENUM_WRONG_VALUE, e);
+			}
 		}
 	}
 
@@ -49,8 +56,15 @@ public final class Detail {
 	 *          {@link DataType} of connected {@link ParameterTree}
 	 */
 	public Detail(DataType dataType) {
+		ensureNotNull(dataType);
 		this.dataType = dataType;
 		ensureNotEnum(dataType);
+	}
+
+	private void ensureNotNull(Object obj) {
+		if (obj == null) {
+			throw new IllegalArgumentException(EX_NOT_NULL);
+		}
 	}
 
 	/** throws RuntimeException if data type is {@link DataType#ENUM} */
@@ -70,6 +84,7 @@ public final class Detail {
 	 *          whether the connected {@link ParameterTree} must be specified
 	 */
 	public Detail(DataType dataType, boolean mandatory) {
+		ensureNotNull(dataType);
 		this.dataType = dataType;
 		this.mandatory = mandatory;
 		ensureNotEnum(dataType);
@@ -85,6 +100,7 @@ public final class Detail {
 	 *          used to set the value list for the connected {@link ParameterTree}
 	 */
 	public <T extends Enum<T>> Detail(Class<T> enumClass) {
+		ensureNotNull(enumClass);
 		this.dataType = DataType.ENUM;
 		this.enumWrapper = new EnumWrapper<T>(enumClass);
 	}
@@ -99,6 +115,7 @@ public final class Detail {
 	 *          whether the connected {@link ParameterTree} must be specified
 	 */
 	public <T extends Enum<T>> Detail(Class<T> enumClass, boolean mandatory) {
+		ensureNotNull(enumClass);
 		this.dataType = DataType.ENUM;
 		this.mandatory = mandatory;
 		this.enumWrapper = new EnumWrapper<T>(enumClass);
