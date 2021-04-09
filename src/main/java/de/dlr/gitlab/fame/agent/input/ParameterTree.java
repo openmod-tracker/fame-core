@@ -4,31 +4,28 @@ import java.util.ArrayList;
 import de.dlr.gitlab.fame.agent.Agent;
 
 /**
- * Input parameters for {@link Agent}s organised in a hierarchical way
- * 
- * Use create()-functions to set up a new root node, add()-functions to add new Parameters but stay on the same level, or
- * addLower()-functions to add new Parameters and directly descend into them. Use up()-functions to ascend to higher levels of the
- * hierarchy or jump back to the root node with root().
+ * Input parameters for {@link Agent}s; Use builder()-functions to set up a new {@link ParameterTreeBuilder} which creates a new
+ * ParameterTree in turn. ParameterTrees are organised in a hierarchical way: Elements can contain multiple inner elements, each
+ * with its own {@link Detail} specifications.
  *
  * @author Achraf El Ghazi, Ulrich Frey, Christoph Schimeczek
  */
 public final class ParameterTree {
-	private final static String EX_NO_PARENT = "No parent exists for Parameter ";
-	private final static String EX_NO_NAME = "No name specified for component Parameter ";
-	private final static String EX_NO_DETAIL = "Detail missing for leaf parameter ";
+	static final String EX_NO_PARENT = "No parent exists for Element ";
+	static final String EX_NO_DETAIL = "Detail missing for leaf Element ";
 
-	/** Name of this {@link ParameterTree} */
+	/** Name of this ParameterTree element */
 	private final String name;
-	/** Parent {@link ParameterTree} of this Parameter, null for root Parameter nodes */
+	/** Parent ParameterTree element, null for root nodes */
 	final ParameterTree parent;
-	/** Optionally specified {@link Detail} for this Parameter - inherited from {@link #parent} if not specified */
+	/** Optionally specified {@link Detail} for this element - inherited from {@link #parent} if not specified */
 	private Detail detail;
-	/** True if this {@link ParameterTree} is mandatory in the input data; derived from {@link #detail} if present, false otherwises */
+	/** True if this ParameterTree or one of its inner elements is mandatory (derived from {@link #detail}) */
 	private boolean propagatedMandatory;
-	/** Optionally nested {@link ParameterTree}s that have this Parameter as their {@link #parent} */
+	/** Optional inner ParameterTree elements that have this element as their {@link #parent} */
 	private final ArrayList<ParameterTree> innerParameters = new ArrayList<>();
 
-	/** Creates a new {@link ParameterTree}, to be used by public static "create" functions */
+	/** Creates a new {@link ParameterTree} */
 	ParameterTree(String name, ParameterTree parent, Detail detail) {
 		this.name = name;
 		this.parent = parent;
@@ -40,46 +37,45 @@ public final class ParameterTree {
 		return new ParameterTreeBuilder(null);
 	}
 
-
 	/**
-	 * Starts a new ParameterTree root by creating its builder. Optionally, one can specify a Detail.  
+	 * Gets a ParameterTree root group builder. Optionally, one can specify a {@link Detail}.
 	 * 
 	 * @param detail
-	 *          specifications valid for this ParameterTree and its sub-components
-	 * @return a new root node builder without any name or parent but attached Detail valid for all children - if
-	 *         you want no Details attached use {@link #create()} instead.
+	 *          specifications valid for this ParameterTree and all its inner elements if not specified otherwise
+	 * @return a new root group builder without any name or parent but attached {@link Detail} valid for all inner elements - if you
+	 *         want no {@link Detail}s attached use {@link #create()} instead.
 	 */
 	public static ParameterTreeBuilder builder(Detail detail) {
 		return new ParameterTreeBuilder(detail);
 	}
 
 	/**
-	 * Adds a deep copy of the given {@link ParameterTree} as component of the Parameter add() was applied to. The supplied Parameter
-	 * can be reused elsewhere without interference. Note that the given component Parameter needs to be named.
+	 * Adds a deep copy of the given {@link ParameterTree} (and its inner elements) as inner element to the ParameterTree add() was
+	 * applied to. The supplied ParameterTree can be reused elsewhere without interference. The specified name will be used to
+	 * address the newly added elements - any previous name will be ignored.
 	 * 
-	 * @param parameter
-	 *          a named {@link ParameterTree}; its parent will be ignored; optional {@link Detail} will be reused
-	 * @return the {@link ParameterTree} that add() was applied to
+	 * @param other
+	 *          another ParameterTree element; its parent will be ignored; optional {@link Detail} will be reused
+	 * @param newName
+	 *          the (new) name of the given ParameterTree element, replacing its previous name (if existent)
 	 */
-	ParameterTree add(String name, ParameterTree parameter) {
-		if (name != null && name.trim().length()>0) {
-			innerParameters.add(parameter.deepCopy(name, this));
-		} else {
-			throw new RuntimeException(EX_NO_NAME + parameter);
-		}
-		return this;
+	void add(String newName, ParameterTree other) {
+		innerParameters.add(other.deepCopy(newName, this));
 	}
 
 	/**
-	 * Returns a deep copy of the {@link ParameterTree} it was called upon, linking it to the given Parameter as its parent.
+	 * Returns a deep copy of the {@link ParameterTree} it was called upon, linking it to the given Parameter as its parent. If a
+	 * newName is provided it will be used as new name of the returned copy, otherwise the previous name is used.
 	 * 
 	 * @param parent
-	 *          the {@link #parent} to be set to the newly returned copy
+	 *          the {@link #parent} to be set to the returned copy
+	 * @param newName
+	 *          if provided: the new name to be set to the returned copy; else: the name previously defined
 	 * @return deep copy of this {@link ParameterTree}
 	 */
-	private ParameterTree deepCopy(String name, ParameterTree parent) {
-		String newName = (name == null) ? this.name : name;
-		ParameterTree copy = new ParameterTree(newName, parent, detail);
+	private ParameterTree deepCopy(String newName, ParameterTree parent) {
+		String name = (newName == null) ? this.name : newName;
+		ParameterTree copy = new ParameterTree(name, parent, detail);
 		for (ParameterTree parameter : innerParameters) {
 			ParameterTree subParamCopy = parameter.deepCopy(null, copy);
 			copy.innerParameters.add(subParamCopy);
@@ -88,15 +84,14 @@ public final class ParameterTree {
 	}
 
 	/**
-	 * Creates a new {@link ParameterTree} with the given name and {@link Detail} and adds it as component of the Parameter add() was
-	 * applied to. Use this function to descend to the newly created component and add further sub-components as needed. In order to
-	 * stay on the same hierarchy level and add multiple Parameters to the same parent, use {@link #add(String)} instead.
+	 * Creates a new {@link ParameterTree} element with the given name and {@link Detail} and adds it as inner element to the
+	 * Parameter add() was applied to. Returns the newly created component to allow adding further inner elements as needed.
 	 * 
 	 * @param name
 	 *          of the new {@link ParameterTree} component
 	 * @param detail
-	 *          specifications for the newly created {@link ParameterTree} (and its components, if any)
-	 * @return the newly created {@link ParameterTree} component
+	 *          optionally - specifications for the newly created ParameterTree element
+	 * @return the created ParameterTree element
 	 */
 	ParameterTree addLower(String name, Detail detail) {
 		ParameterTree newParameter = new ParameterTree(name, this, detail);
@@ -104,11 +99,7 @@ public final class ParameterTree {
 		return newParameter;
 	}
 
-	/**
-	 * Returns the immediate parent {@link ParameterTree} of the Parameter that up() was applied to.
-	 * 
-	 * @return direct {@link #parent} of the Parameter that up() was applied to
-	 */
+	/** @return direct {@link #parent} of the ParameterTree that up() was applied to */
 	ParameterTree up() {
 		if (parent != null) {
 			return parent;
@@ -117,7 +108,7 @@ public final class ParameterTree {
 		}
 	}
 
-	/** @return the highest {@link #parent} (i.e. root Parameter) in the hierarchy of the Parameter that root() was applied to. */
+	/** @return the highest {@link #parent} (i.e. root element) in the hierarchy of the ParameterTree that root() was applied to. */
 	ParameterTree root() {
 		if (parent != null) {
 			return parent.root();
@@ -129,11 +120,11 @@ public final class ParameterTree {
 	/**
 	 * Reads input data from the given {@link DataProvider}, checks them for completeness and stores them into a
 	 * {@link ParameterData} for easy access. Throws a {@link RuntimeException} in case a Parameter is {@link #propagatedMandatory}
-	 * but not present in the given DataHandler.
+	 * but not present in the given {@link DataProvider}.
 	 * 
 	 * @param dataProvider
 	 *          a {@link DataProvider} with content with matching tree structure to this {@link ParameterTree}
-	 * @return {@link ParameterData} filled with the data of the given DataHandler
+	 * @return {@link ParameterData} filled with the data of the given {@link DataProvider}
 	 * 
 	 */
 	public ParameterData join(DataProvider dataProvider) {
@@ -141,11 +132,13 @@ public final class ParameterTree {
 	}
 
 	/**
-	 * Propagates {@link Detail}s down the parameter tree: child inherits parent's detail if the child has no detail on its own.
-	 * Throws RuntimeException if any leaf node has no detail despite propagation.
+	 * Propagates {@link Detail}s down the ParameterTree: inner elements inherit parents' {@link Detail} if the inner element has no
+	 * detail on its own.
 	 * 
 	 * @param parameter
 	 *          node to be propagated from
+	 * @throws RuntimeException
+	 *           if any innermost element has no {@link Detail} despite propagation
 	 */
 	void propagateDetails(ParameterTree parameter) {
 		for (ParameterTree innerParameter : parameter.innerParameters) {
@@ -165,12 +158,12 @@ public final class ParameterTree {
 	}
 
 	/**
-	 * Sets {@link #propagatedMandatory} for the given {@link ParameterTree} and all children: True if any inner parameter is mandatory.
-	 * Throws a {@link RuntimeException} in case a nested Parameter is {@link #propagatedMandatory} but has no matching NestedField.
+	 * Sets {@link #propagatedMandatory} for the given {@link ParameterTree} and inner elements: True if any inner element is
+	 * mandatory.
 	 * 
 	 * @param parameter
 	 *          node for which the value mandatory is set (and its children).
-	 * @return True if any inner parameter is mandatory.
+	 * @return True if any inner parameter is mandatory
 	 */
 	boolean propagateMandatory(ParameterTree parameter) {
 		boolean mandatory = parameter.detail == null ? false : parameter.detail.isMandatory();
