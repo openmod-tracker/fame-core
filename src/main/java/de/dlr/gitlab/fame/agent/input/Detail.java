@@ -105,12 +105,12 @@ public final class Detail {
 	}
 
 	/** @return value for {@link #dataType} */
-	public DataType getDataType() {
+	DataType getDataType() {
 		return dataType;
 	}
 
 	/** @return value for {@link #mandatory} */
-	public boolean isMandatory() {
+	boolean isMandatory() {
 		return mandatory;
 	}
 
@@ -121,7 +121,7 @@ public final class Detail {
 	 *          name of the enum instance to return
 	 * @return {@link Enum} matching the given name from the associated Enum class
 	 */
-	public Enum<?> getEnumFromString(String enumName) {
+	Enum<?> getEnumFromString(String enumName) {
 		return enumWrapper.getEnum(enumName);
 	}
 }
