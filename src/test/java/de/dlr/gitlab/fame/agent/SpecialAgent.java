@@ -18,7 +18,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class SpecialAgent extends Agent {
-	private static ParameterTree parameters = ParameterTree.create().add("DummySeries");
+	private static ParameterTree parameters = ParameterTree.builder().add("DummySeries").build();
 
 	protected enum Columns {
 		TestColumnA, TestColumnB
