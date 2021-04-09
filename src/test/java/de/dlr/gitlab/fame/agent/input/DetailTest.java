@@ -68,6 +68,6 @@ public class DetailTest {
 	@Test
 	public void testDetailEnumWrong() {
 		Detail detail = new Detail(TestEnum.class);
-		RuntimeException re = assertThrows(RuntimeException.class, () -> detail.getEnumFromString("c"));
+		assertThrows(RuntimeException.class, () -> detail.getEnumFromString("c"));
 	}
 }
