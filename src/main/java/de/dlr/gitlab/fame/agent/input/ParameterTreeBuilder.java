@@ -130,7 +130,7 @@ public class ParameterTreeBuilder {
 	 *           if level exceeds the current depth in the {@link ParameterTree} hierarchy
 	 */
 	public ParameterTreeBuilder up(int level) {
-		if (level < 1) {
+		if (level < 0) {
 			throw new RuntimeException(EX_POSITIVE_LEVEL);
 		} 
 		if (level > 0) {
