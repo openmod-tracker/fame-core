@@ -197,7 +197,7 @@ public final class ParameterTree {
 	/** @return true if an inner element of that name already exists */
 	boolean hasInnerElement(String name) {
 		for (ParameterTree innerParameter : innerParameters) {
-			if (innerParameter.equals(name)) {
+			if (innerParameter.name.equals(name)) {
 				return true;
 			}
 		}
