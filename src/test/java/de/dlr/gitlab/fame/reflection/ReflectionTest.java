@@ -34,6 +34,17 @@ public class ReflectionTest {
 	}
 
 	@Test
+	public void testReflectionIllegalPackege() {
+		packagesNames.add("IllegalPackegeName");
+		try { 
+			new Reflection(ReflectionType.AGENT, packagesNames);
+			fail("exceptionExpected");
+		} catch (RuntimeException e) {
+			assertEquals(Reflection.REFLECTION_ILLEGAL_PACKAGE + "IllegalPackegeName", e.getMessage());
+		}
+	}
+	
+	@Test
 	public void testConstructor() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packB");

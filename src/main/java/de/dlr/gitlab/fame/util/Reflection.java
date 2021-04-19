@@ -10,27 +10,23 @@ import java.util.Set;
 import org.apache.log4j.Logger;
 import org.reflections.Reflections;
 import org.reflections.ReflectionsException;
-
 import de.dlr.gitlab.fame.setup.Constants;
 
-/**
- * Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
+/** Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Reflection {
 	public static enum ReflectionType {
 		AGENT, COMMUNICATION, PORTABLE
 	};
 
+	public static final String REFLECTION_ILLEGAL_PACKAGE = "Invalide package name: ";
 	public static final String REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented";
 	private static Logger logger = Logger.getLogger(Reflection.class);
 	private final ArrayList<Reflections> reflectionList = new ArrayList<>();
 
-	/**
-	 * Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific package names are added
-	 * to the given list, depending on the specified {@link ReflectionType}; if the given List is empty or null, only FAME's packages are used
-	 */
+	/** Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific package names are added
+	 * to the given list, depending on the specified {@link ReflectionType}; if the given List is empty or null, only FAME's packages are used */
 	public Reflection(ReflectionType type, List<String> givenPackageNames) {
 		List<String> packageNames = new ArrayList<String>();
 		packageNames.add(getFamePackageNames(type));
@@ -39,8 +35,19 @@ public class Reflection {
 		}
 		for (String packageName : packageNames) {
 			if (packageName != null) {
-				reflectionList.add(new Reflections(packageName));
+				Reflections reflections = new Reflections(packageName);
+				ensureValidPackegeName(reflections, packageName);
+				reflectionList.add(reflections);
 			}
+		}
+	}
+
+	/** @param reflections */
+	private void ensureValidPackegeName(Reflections reflections, String packageName) {
+		try {
+			reflections.getSubTypesOf(Object.class);
+		} catch (ReflectionsException e) {
+			throw Util.logFatalException(logger, REFLECTION_ILLEGAL_PACKAGE + packageName);
 		}
 	}
 
@@ -58,11 +65,9 @@ public class Reflection {
 		}
 	}
 
-	/**
-	 * Returns a HashMap of all child-classes of given {@link Class} mapping the classes {@link Class#getSimpleName() SimpleName} to the class
+	/** Returns a HashMap of all child-classes of given {@link Class} mapping the classes {@link Class#getSimpleName() SimpleName} to the class
 	 * 
-	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class
-	 */
+	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class */
 	public HashMap<String, Class<?>> findAllChildsOfByName(Class<?> classType) {
 		HashMap<String, Class<?>> classNameToClass = new HashMap<>();
 		Set<?> allClassesExtendingClassType = getSubTypesOf(classType);
@@ -73,27 +78,18 @@ public class Reflection {
 		return classNameToClass;
 	}
 
-	/**
-	 * Returns a Set of all {@link Class}es that are a subtype of the specified class in the packages of this {@link Reflection}
-	 */
+	/** Returns a Set of all {@link Class}es that are a subtype of the specified class in the packages of this {@link Reflection} */
 	public <T> Set<Class<? extends T>> getSubTypesOf(Class<T> classType) {
 		Set<Class<? extends T>> subTypes = new HashSet<Class<? extends T>>();
 		for (Reflections reflections : reflectionList) {
-			try {
-				subTypes.addAll(reflections.getSubTypesOf(classType));
-			} catch (ReflectionsException e) {
-				throw Util.logFatalException(logger, reflections.getConfiguration(). "classType");
-			}
-			
+			subTypes.addAll(reflections.getSubTypesOf(classType));
 		}
 		return subTypes;
 	}
 
-	/**
-	 * Returns an {@link ArrayList} containing all non-abstract child classes of the specified {@link Class}
+	/** Returns an {@link ArrayList} containing all non-abstract child classes of the specified {@link Class}
 	 * 
-	 * @return {@link ArrayList} containing all non-abstract child classes of the specified {@link Class}
-	 */
+	 * @return {@link ArrayList} containing all non-abstract child classes of the specified {@link Class} */
 	public ArrayList<Class<?>> findAllInstantiableChildClassesOf(Class<?> classType) {
 		ArrayList<Class<?>> instantiableChilds = new ArrayList<>();
 		Set<?> allClassesExtendingClassType = getSubTypesOf(classType);
@@ -106,12 +102,10 @@ public class Reflection {
 		return instantiableChilds;
 	}
 
-	/**
-	 * Returns a {@link HashMap} mapping each child of the specified class type of this {@link Reflection} to a list of all {@link Enum}s with the
+	/** Returns a {@link HashMap} mapping each child of the specified class type of this {@link Reflection} to a list of all {@link Enum}s with the
 	 * specified {@link Annotation} defined in this class or its super classes.
 	 * 
-	 * @return HashMap listing all enums with given annotation for this class or all of its super classes
-	 */
+	 * @return HashMap listing all enums with given annotation for this class or all of its super classes */
 	public <T> HashMap<Class<? extends T>, ArrayList<Enum<?>>> findEnumHierarchyAnnotatedWithForSubtypes(
 			Class<? extends Annotation> annotationClass, Class<T> classType) {
 		HashMap<Class<?>, ArrayList<Enum<?>>> annotatedEnumsInClass = mapAnnotatedEnumsToEnclosingClass(annotationClass);
@@ -139,11 +133,9 @@ public class Reflection {
 		return annotatedEnumsInClass;
 	}
 
-	/**
-	 * @return the enclosing class of the given class annotated with the specified annotation by name
+	/** @return the enclosing class of the given class annotated with the specified annotation by name
 	 * @throws RuntimeException
-	 *           if the given class is not an inner type or not an {@link Enum}
-	 */
+	 *           if the given class is not an inner type or not an {@link Enum} */
 	private Class<?> getEnclosingClass(Class<?> clas, String annotationName) {
 		Class<?> enclosingClass = clas.getEnclosingClass();
 		if (enclosingClass == null || !clas.isEnum()) {
@@ -153,9 +145,7 @@ public class Reflection {
 		return enclosingClass;
 	}
 
-	/**
-	 * @return {@link Set} of {@link Class}es covered by this {@link Reflection} that are annotated with the given annotation
-	 */
+	/** @return {@link Set} of {@link Class}es covered by this {@link Reflection} that are annotated with the given annotation */
 	private Set<Class<?>> getTypesAnnotatedWith(Class<? extends Annotation> annotation) {
 		Set<Class<?>> annotatedClasses = new HashSet<Class<?>>();
 		for (Reflections reflections : reflectionList) {
@@ -164,12 +154,10 @@ public class Reflection {
 		return annotatedClasses;
 	}
 
-	/**
-	 * Joins all given {@link ArrayList}s of {@link Enum}s based on the hierarchy of the {@link Set} of given classes;<br />
+	/** Joins all given {@link ArrayList}s of {@link Enum}s based on the hierarchy of the {@link Set} of given classes;<br />
 	 * All given enums defined in super classes are added to the list of their child classes.
 	 * 
-	 * @return HashMap of classes in hierarchy mapped to the joined ArrayLists of Enums based of the class hierarchy
-	 */
+	 * @return HashMap of classes in hierarchy mapped to the joined ArrayLists of Enums based of the class hierarchy */
 	private <T> HashMap<Class<? extends T>, ArrayList<Enum<?>>> joinEnumsByHierarchy(
 			HashMap<Class<?>, ArrayList<Enum<?>>> enumsByClass, Set<Class<? extends T>> classesInHierarchy) {
 		HashMap<Class<? extends T>, ArrayList<Enum<?>>> hierarchicalByClass = new HashMap<>();
