@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Set;
 import org.apache.log4j.Logger;
 import org.reflections.Reflections;
+import org.reflections.ReflectionsException;
+
 import de.dlr.gitlab.fame.setup.Constants;
 
 /**
@@ -77,7 +79,12 @@ public class Reflection {
 	public <T> Set<Class<? extends T>> getSubTypesOf(Class<T> classType) {
 		Set<Class<? extends T>> subTypes = new HashSet<Class<? extends T>>();
 		for (Reflections reflections : reflectionList) {
-			subTypes.addAll(reflections.getSubTypesOf(classType));
+			try {
+				subTypes.addAll(reflections.getSubTypesOf(classType));
+			} catch (ReflectionsException e) {
+				throw Util.logFatalException(logger, reflections.getConfiguration(). "classType");
+			}
+			
 		}
 		return subTypes;
 	}

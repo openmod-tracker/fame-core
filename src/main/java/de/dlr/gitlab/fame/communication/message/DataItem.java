@@ -57,7 +57,11 @@ public abstract class DataItem {
 	/** @return {@link ProtoDataItem} for this {@link DataItem} */
 	public ProtoDataItem getProtobuf() {
 		builder.clear();
-		builder.setDataTypeId(mapClassToId.get(getClass()));
+		Integer dataItemClassNumber = mapClassToId.get(getClass());
+		if (dataItemClassNumber == null) {
+			throw Util.logFatalException(logger, CLASS_NOT_KNOWN + getClass());
+		}
+		builder.setDataTypeId(dataItemClassNumber);
 		fillDataFields(builder);
 		return builder.build();
 	}
