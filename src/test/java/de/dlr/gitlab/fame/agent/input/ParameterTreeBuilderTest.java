@@ -6,11 +6,18 @@ import java.util.Random;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.input.Detail.DataType;
+import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.util.RandDetail;
+
+/** Tests of ParameterTreeBuilder
+ * 
+ * I flow two test strategies (1) contract oriented and (2) usage oriented. For this class, when nothing specified it is usage oriented.
+ * 
+ * @author A. Achraf El Ghazi and Christoph Schimeczek */
 
 public class ParameterTreeBuilderTest {
 
-	Random random = new Random();
+	Random rand = new Random();
 	RandDetail randDetail = new RandDetail();
 	int maxNameLength = 5;
 	boolean useLettersForNames = true;
@@ -23,7 +30,7 @@ public class ParameterTreeBuilderTest {
 	}
 
 	public String[] randNames() {
-		int arrayLength = random.nextInt(10);
+		int arrayLength = rand.nextInt(10);
 		String[] names = new String[arrayLength];
 		for (int i = 0; i < arrayLength; i++) {
 			names[i] = randName();
@@ -37,15 +44,40 @@ public class ParameterTreeBuilderTest {
 	}
 
 	public ParameterTreeBuilder randParameterTB(ParameterTreeBuilder parameterTreeBuilder) {
-		int randChildNummer = random.nextInt(maxChiledrenNumber);
+		int randChildNummer = rand.nextInt(maxChiledrenNumber);
 		for (int i = 0; i < randChildNummer; i++) {
-			int randTreeDepth = random.nextInt(maxTreeDepth);
+			int randTreeDepth = rand.nextInt(maxTreeDepth);
 			for (int j = 0; j < randTreeDepth; j++) {
 				parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
 			}
 			parameterTreeBuilder.up(randTreeDepth);
 		}
 		return parameterTreeBuilder;
+	}
+
+	Detail detail0 = randDetail.getInstance();
+	Detail detail1 = randDetail.getInstance();
+	Detail detail2 = randDetail.getInstance();
+	Detail detail20 = randDetail.getInstance();
+	Detail detail21 = randDetail.getInstance();
+	Detail detail22 = randDetail.getInstance();
+	Detail detail3 = randDetail.getInstance();
+	Detail detail4 = randDetail.getInstance();
+	String name1 = randName();
+	String name2 = randName();
+	String name20 = randName();
+	String name21 = randName();
+	String name22 = randName();
+	String name3 = randName();
+	String name4 = randName();
+	String name41 = randName();
+	String name42 = randName();
+
+	@Test
+	public void testBuildWithDetailFail() {
+		RuntimeException re = assertThrows(RuntimeException.class,
+				() -> ParameterTree.builder(new Detail(DataType.ENUM)).build());
+		assertEquals(Detail.EX_ENUM_FORBIDDEN, re.getMessage());
 	}
 
 	@Test
@@ -64,134 +96,266 @@ public class ParameterTreeBuilderTest {
 	}
 
 	@Test
-	public void testBuildWithDetailFail() {
-		RuntimeException re = assertThrows(RuntimeException.class,
-				() -> ParameterTree.builder(new Detail(DataType.ENUM)).build());
-		assertEquals(Detail.EX_ENUM_FORBIDDEN, re.getMessage());
-	}
-
-	@Test
-	public void testAddWithDetailCorrect() {
-		for (DataType t : DataType.values()) {
-			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
-				String[] testNames = {"name1", "name2", "name3"};
-				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
-				parameterTreeBuilder.add(detail, testNames);
-				ParameterTree parameterTree = parameterTreeBuilder.build();
-				assertEquals(parameterTree.getDetail(), detail);
-				assertEquals(parameterTree.getInnerParameters().size(), testNames.length);
-				for (int i = 0; i < parameterTree.getInnerParameters().size(); i++) {
-					// Remark1:
-					// Normally one should first apply the method "sanitise()" on the testNames, sanitise() is however private.
-					// To see impact of this problem, use for example a name with space, for example change 'name1' t 'name1 ' in testNames.
-					// ToDo: design a general and up-to-date solution for this situation, namely testing methods that calls other private methods
-					assertEquals(parameterTree.getInnerParameters().get(i).getName(), testNames[i]);
-					assertEquals(parameterTree.getInnerParameters().get(i).getDetail(), detail);
-				}
-			}
+	public void testAddWithDetailAndNamesCorrect() {
+		String[] names = {"name1", "name2", "name3"};
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		ParameterTreeBuilder parameterTreeBuilderForSanitise = ParameterTree.builder();
+		parameterTreeBuilder.add(null, names);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().size(), names.length);
+		for (int i = 0; i < parameterTree.getInnerParameters().size(); i++) {
+			String sanitisedName = (String) AccessPrivates.callPrivateMethodOn("sanitise", parameterTreeBuilderForSanitise,
+					names[i]);
+			assertEquals(parameterTree.getInnerParameters().get(i).getName(), sanitisedName);
+			assertEquals(parameterTree.getInnerParameters().get(i).getDetail(), detail0);
 		}
 	}
 
 	@Test
-	public void testAddCorrect() {
-		for (DataType t : DataType.values()) {
-			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
-				String[] testNames = {"name1", "name2", "name3"};
-				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
-				parameterTreeBuilder.add(testNames);
-				ParameterTree parameterTree = parameterTreeBuilder.build();
-				assertEquals(parameterTree.getDetail(), detail);
-				assertEquals(parameterTree.getInnerParameters().size(), testNames.length);
-				for (int i = 0; i < parameterTree.getInnerParameters().size(); i++) {
-					// Same remark as Remark1 in testAddCorrect()
-					assertEquals(parameterTree.getInnerParameters().get(i).getName(), testNames[i]);
-					assertEquals(parameterTree.getInnerParameters().get(i).getDetail(), detail);
-				}
-			}
+	public void testAddFail() {
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder();
+		RuntimeException re = assertThrows(RuntimeException.class, () -> parameterTreeBuilder.add(detail1, name1, null));
+		assertEquals(ParameterTreeBuilder.EX_NO_NAME, re.getMessage());
+
+		ParameterTreeBuilder parameterTreeBuilder2 = ParameterTree.builder();
+		re = assertThrows(RuntimeException.class, () -> parameterTreeBuilder2.addLower(detail1, ""));
+		assertEquals(ParameterTreeBuilder.EX_NO_NAME, re.getMessage());
+
+		ParameterTreeBuilder parameterTreeBuilder3 = ParameterTree.builder();
+		re = assertThrows(RuntimeException.class, () -> parameterTreeBuilder3.addLower(detail1, name1).add(name1).add(name2).add(name1));
+		assertEquals(ParameterTreeBuilder.EX_DOUBLE_USE + name1, re.getMessage());
+	}
+
+	@Test
+	public void testAddWithNamesCorrect() {
+		String[] names = {"name1", "name2", "name3"};
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.add(names);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
+		
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), names.length);
+		
+		ParameterTreeBuilder parameterTreeBuilderForSanitise = ParameterTree.builder();
+		for (int i = 0; i < parameterTree.getInnerParameters().size(); i++) {
+			String sanitisedName = (String) AccessPrivates.callPrivateMethodOn("sanitise", parameterTreeBuilderForSanitise, names[i]);
+			assertEquals(parameterTree.getInnerParameters().get(i).getName(), sanitisedName);
+			assertEquals(parameterTree.getInnerParameters().get(i).getDetail(), detail0);
 		}
 	}
 
 	@Test
 	public void testAddWithParameterTreeAndNameCorrect() {
+
+		// Contract oriented test
 		ParameterTreeBuilder caller = randParameterTB();
 		ParameterTree input1 = randParameterTB().build();
-	  String input2 = randName();
+		String input2 = randName();
 		ParameterTreeBuilder result = caller.add(input1, input2);
 		assertEquals(result, caller);
+
+		// Usage oriented test
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder();
+		parameterTreeBuilder.add(detail21, name21);
+		parameterTreeBuilder.add(detail22, name22);
+		ParameterTree tmpParameterTree = parameterTreeBuilder.build();
+
+		parameterTreeBuilder = ParameterTree.builder();
+		parameterTreeBuilder.add(detail1, name1);
+		parameterTreeBuilder.addLower(detail2, name2);
+		parameterTreeBuilder.add(tmpParameterTree, name20);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
+
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.getDetail(), null);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), 2);
+
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail1);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getDetail(), null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().size(), 0);
+
+		assertEquals(parameterTree.getInnerParameters().get(1).getName(), name2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getDetail(), detail2);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getDetail(), null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(1).getInnerParameters().size(), 1);
+
+		assertEquals(parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getName(), name20);
+		assertEquals(parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getDetail(), detail2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).parent.getName(), name2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).parent.getDetail(), detail2);
+		// ... and up to the root
+
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(0).getName(), name21);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(0).getDetail(),detail21);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(0).parent.getName(), name20);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(0).parent.getDetail(), detail2);
+		// ... and up to the root
+
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(1).getName(), name22);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(1).getDetail(), detail22);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(1).parent.getName(), name20);
+		assertEquals(
+				parameterTree.getInnerParameters().get(1).getInnerParameters().get(0).getInnerParameters().get(1).parent.getDetail(), detail2);
+		// ... and up to the root
+
 	}
 
 	@Test
 	public void testAddLowerWithDetailCorrect() {
-		for (DataType t : DataType.values()) {
-			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
-				String testName = "name";
-				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
-				for (DataType t2 : DataType.values()) {
-					if (t2 != DataType.ENUM) {
-						Detail detail2 = new Detail(t2);
-						parameterTreeBuilder.addLower(detail2, testName);
-						ParameterTree parameterTree = parameterTreeBuilder.build();
-
-						// Same remark as Remark1 in testAddCorrect()
-						assertEquals(parameterTree.getDetail(), detail);
-						assertEquals(parameterTree.getInnerParameters().get(0).getName(), testName);
-
-						// This assertion produces an error. The error shows that the reference of detail object of the parameter we
-						// add via addLower() is different from that is actually added. This is due to the fact that addlower()
-						// adds only independent copies of the hand over parameters
-						// ToDo: I suggest to solve this problem by correcting the isEquals method of the Detail class, at least.
-						assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail2);
-					}
-				}
-			}
-		}
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.addLower(detail1, name1);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
+		ParameterTreeBuilder parameterTreeBuilderForSanitise = ParameterTree.builder();
+		String sanitisedName = (String) AccessPrivates.callPrivateMethodOn("sanitise", parameterTreeBuilderForSanitise, name1);
+		
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), 1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), sanitisedName);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail1);
 	}
 
 	@Test
 	public void testAddLowerCorrect() {
-		for (DataType t : DataType.values()) {
-			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
-				String testName = "name";
-				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
-				parameterTreeBuilder.addLower(testName);
-				ParameterTree parameterTree = parameterTreeBuilder.build();
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.addLower(name1);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
+		ParameterTreeBuilder parameterTreeBuilderForSanitise = ParameterTree.builder();
+		String sanitisedName = (String) AccessPrivates.callPrivateMethodOn("sanitise", parameterTreeBuilderForSanitise, name1);
 
-				// Same remark as Remark1 in testAddCorrect()
-				assertEquals(parameterTree.getDetail(), detail);
-				assertEquals(parameterTree.getInnerParameters().get(0).getName(), testName);
-			}
-		}
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), 1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), sanitisedName);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail0);
 	}
 
 	@Test
 	public void testUpCorrect() {
-		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(randDetail.getInstance());
-		ParameterTree pointer1 = parameterTreeBuilder.build();
-		parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
-		ParameterTree pointer2 = parameterTreeBuilder.build();
-		parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.addLower(detail1, name1);
+		parameterTreeBuilder.up();
+		parameterTreeBuilder.addLower(detail2, name2);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
 
-		// Here is an interesting design problem/side-effect. The two following assertions should both fail in this order and only pass in the opposite
-		// order.
-		// The reason of this effect is that in order to evaluate the method up() we need to transform the parameterTreeBuilder to a parameterTree via the
-		// method build(), however the method build() modifies the effects of method up().
-		assertEquals(parameterTreeBuilder.up().build(), pointer1);
-		assertEquals(parameterTreeBuilder.up().build(), pointer2);
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail1);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getName(), name2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getDetail(), detail2);
+
+		detail0 = randDetail.getInstance();
+		detail1 = randDetail.getInstance();
+		detail2 = randDetail.getInstance();
+		parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.add(detail1, name1);
+		parameterTreeBuilder.add(detail2, name2);
+		parameterTree = parameterTreeBuilder.build();
+
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.parent, null);
+		assertEquals(parameterTree.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail1);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(1).parent.getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getName(), name2);
+		assertEquals(parameterTree.getInnerParameters().get(1).getDetail(), detail2);
+
 	}
 
 	@Test
 	public void testUpWithIndexCorrect() {
-		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(randDetail.getInstance());
-		ParameterTreeBuilder pointer1 = parameterTreeBuilder;
-		parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
-		ParameterTreeBuilder pointer2 = parameterTreeBuilder;
-		parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.addLower(detail1, name1);
+		parameterTreeBuilder.addLower(detail2, name2);
+		parameterTreeBuilder.addLower(detail3, name3);
+		parameterTreeBuilder.up(2);
+		parameterTreeBuilder.addLower(detail4, name4);
+		ParameterTree parameterTree = parameterTreeBuilder.build();
 
-		// This assertion fails due to a bug in up(int level)
-		assertEquals(parameterTreeBuilder.up(2).build(), pointer1.build());
+		assertEquals(parameterTree.getName(), null);
+		assertEquals(parameterTree.getDetail(), detail0);
+		assertEquals(parameterTree.parent, null);
+
+		assertEquals(parameterTree.getInnerParameters().size(), 1);
+
+		assertEquals(parameterTree.getInnerParameters().get(0).getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getDetail(), detail1);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getName(), null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getDetail(), detail0);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.parent, null);
+		assertEquals(parameterTree.getInnerParameters().get(0).parent.getInnerParameters().size(), 1);
+
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().size(), 2);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getDetail(), detail2);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).parent.getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).parent.getDetail(), detail1);
+		// ... and up to the root
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().size(), 1);
+
+		assertEquals(
+				parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().get(0).getName(), name3);
+		assertEquals(
+				parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().get(0).getDetail(), detail3);
+		assertEquals(
+				parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().get(0).parent.getName(), name2);
+		assertEquals(
+				parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().get(0).parent.getDetail(), detail2);
+		// ... and up to the root
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().get(0).getInnerParameters().size(), 0);
+
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(1).getName(), name4);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(1).getDetail(), detail4);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(1).parent.getName(), name1);
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(1).parent.getDetail(), detail1);
+		// ... and up to the root
+		assertEquals(parameterTree.getInnerParameters().get(0).getInnerParameters().get(1).getInnerParameters().size(), 0);
+	}
+
+	@Test
+	public void testUpWithIndexFail() {
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
+		parameterTreeBuilder.addLower(detail1, name1);
+		parameterTreeBuilder.addLower(detail2, name2);
+
+		RuntimeException re = assertThrows(RuntimeException.class, () -> parameterTreeBuilder.up(-1));
+		assertEquals(ParameterTreeBuilder.EX_POSITIVE_LEVEL, re.getMessage());
 	}
 }
