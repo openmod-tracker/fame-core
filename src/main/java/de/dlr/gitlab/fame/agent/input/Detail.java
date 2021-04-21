@@ -39,6 +39,21 @@ public final class Detail {
 				throw new IllegalArgumentException(EX_ENUM_WRONG_VALUE, e);
 			}
 		}
+
+		@Override
+		public boolean equals(Object o) {
+			if (this == o) {
+				return true;
+			}
+			if (o == null) {
+				return false;
+			}
+			if (this.getClass() != o.getClass()) {
+				return false;
+			}
+			EnumWrapper<?> otherEnum = (EnumWrapper<?>) o;
+			return this.clas.equals(otherEnum.clas);
+		}
 	}
 
 	private DataType dataType;
@@ -140,14 +155,9 @@ public final class Detail {
 			return false;
 		}
 		Detail otherDetail = (Detail) o;
-		return dataType.equals(otherDetail.dataType) && (mandatory == otherDetail.mandatory);
-	}
 
-	@Override
-	public int hashCode() {
-		int hash = 7;
-		hash = 31 * hash + (mandatory ? 1 : 0);
-		hash = 31 * hash + (dataType == null ? 0 : dataType.hashCode());
-		return hash;
+		boolean matchingEnum = (enumWrapper == null) ? true : enumWrapper.equals(otherDetail.enumWrapper);
+
+		return dataType.equals(otherDetail.dataType) && (mandatory == otherDetail.mandatory) && matchingEnum;
 	}
 }
