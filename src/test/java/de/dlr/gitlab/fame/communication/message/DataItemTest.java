@@ -5,6 +5,7 @@ import static org.junit.Assert.fail;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import org.junit.Test;
+import de.dlr.gitlab.fame.communication.DummyBrokenDataItem;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.reflection.DummyDataItemB;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
@@ -31,9 +32,20 @@ public class DataItemTest {
 			AccessPrivates.callMethodOfClassXOnY("mapIdsToConstructors", DataItem.class, ddi);
 			fail("Exception expected");
 		} catch (RuntimeException e) {
-			assertEquals("Cannot find Constructor for DataItem de.dlr.gitlab.fame.communication.message.DataItemTest$Dummy", e.getMessage());
+			assertEquals(DataItem.ERR_MISSING_CONSTRUCTOR + Dummy.class.getName(), e.getMessage());
 		}
 		map.remove(Dummy.class);
+	}
+	
+	@Test
+	public void testGetProtobufFailUnknownClass() {
+		DummyBrokenDataItem ddi = new DummyBrokenDataItem();
+		try {
+			ddi.getProtobuf();
+			fail("Exception expected");
+		} catch (RuntimeException e) {
+			assertEquals(DataItem.CLASS_NOT_KNOWN + DummyBrokenDataItem.class.getName(), e.getMessage());
+		}
 	}
 	
 	@Test
