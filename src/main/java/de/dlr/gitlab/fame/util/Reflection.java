@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import org.apache.log4j.Logger;
 import org.reflections.Reflections;
+import org.reflections.ReflectionsException;
 import de.dlr.gitlab.fame.setup.Constants;
 
 /**
@@ -21,13 +22,15 @@ public class Reflection {
 		AGENT, COMMUNICATION, PORTABLE
 	};
 
-	public static final String REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented";
+	public static final String ERR_ILLEGAL_PACKAGE = "Invalide package name: ";
+	public static final String ERR_REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented";
 	private static Logger logger = Logger.getLogger(Reflection.class);
 	private final ArrayList<Reflections> reflectionList = new ArrayList<>();
 
 	/**
-	 * Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific package names are added
-	 * to the given list, depending on the specified {@link ReflectionType}; if the given List is empty or null, only FAME's packages are used
+	 * Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific
+	 * package names are added to the given list, depending on the specified {@link ReflectionType}; if the given List is empty or
+	 * null, only FAME's packages are used
 	 */
 	public Reflection(ReflectionType type, List<String> givenPackageNames) {
 		List<String> packageNames = new ArrayList<String>();
@@ -37,9 +40,24 @@ public class Reflection {
 		}
 		for (String packageName : packageNames) {
 			if (packageName != null) {
-				reflectionList.add(new Reflections(packageName));
+				reflectionList.add(createReflections(packageName));
 			}
 		}
+	}
+
+	/**
+	 * @return {@link Reflections} for given packageName
+	 * @throws RuntimeException
+	 *           if scan for any Object within given packageName raises an Exception
+	 */
+	private Reflections createReflections(String packageName) {
+		Reflections reflections = new Reflections(packageName);
+		try {
+			reflections.getSubTypesOf(Object.class);
+		} catch (ReflectionsException e) {
+			throw Util.logFatalException(logger, ERR_ILLEGAL_PACKAGE + packageName);
+		}
+		return reflections;
 	}
 
 	/** Returns path to FAME's packages depending on the specified {@link ReflectionType} */
@@ -52,12 +70,13 @@ public class Reflection {
 			case PORTABLE:
 				return Constants.PORTABLE_PACKAGE_NAME;
 			default:
-				throw Util.logFatalException(logger, REFLECTION_TYPE_UNKNOWN);
+				throw Util.logFatalException(logger, ERR_REFLECTION_TYPE_UNKNOWN);
 		}
 	}
 
 	/**
-	 * Returns a HashMap of all child-classes of given {@link Class} mapping the classes {@link Class#getSimpleName() SimpleName} to the class
+	 * Returns a HashMap of all child-classes of given {@link Class} mapping the classes {@link Class#getSimpleName() SimpleName} to
+	 * the class
 	 * 
 	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class
 	 */
@@ -71,9 +90,7 @@ public class Reflection {
 		return classNameToClass;
 	}
 
-	/**
-	 * Returns a Set of all {@link Class}es that are a subtype of the specified class in the packages of this {@link Reflection}
-	 */
+	/** Returns a Set of all {@link Class}es that are a subtype of the specified class in the packages of this {@link Reflection} */
 	public <T> Set<Class<? extends T>> getSubTypesOf(Class<T> classType) {
 		Set<Class<? extends T>> subTypes = new HashSet<Class<? extends T>>();
 		for (Reflections reflections : reflectionList) {
@@ -100,8 +117,8 @@ public class Reflection {
 	}
 
 	/**
-	 * Returns a {@link HashMap} mapping each child of the specified class type of this {@link Reflection} to a list of all {@link Enum}s with the
-	 * specified {@link Annotation} defined in this class or its super classes.
+	 * Returns a {@link HashMap} mapping each child of the specified class type of this {@link Reflection} to a list of all
+	 * {@link Enum}s with the specified {@link Annotation} defined in this class or its super classes.
 	 * 
 	 * @return HashMap listing all enums with given annotation for this class or all of its super classes
 	 */
@@ -146,9 +163,7 @@ public class Reflection {
 		return enclosingClass;
 	}
 
-	/**
-	 * @return {@link Set} of {@link Class}es covered by this {@link Reflection} that are annotated with the given annotation
-	 */
+	/** @return {@link Set} of {@link Class}es covered by this {@link Reflection} that are annotated with the given annotation */
 	private Set<Class<?>> getTypesAnnotatedWith(Class<? extends Annotation> annotation) {
 		Set<Class<?>> annotatedClasses = new HashSet<Class<?>>();
 		for (Reflections reflections : reflectionList) {

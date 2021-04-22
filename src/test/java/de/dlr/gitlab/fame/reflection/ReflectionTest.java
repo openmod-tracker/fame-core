@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
-import org.reflections.Reflections;
 import de.dlr.gitlab.fame.reflection.packA.Child;
 import de.dlr.gitlab.fame.reflection.packA.GrandChild;
 import de.dlr.gitlab.fame.reflection.packA.GrandChild.GrandChildEnum;
@@ -23,7 +22,7 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 /**
  * Tests for {@link Reflection}
  * 
- * @author Christoph Schimeczek
+ * @author Christoph Schimeczek, Achraf El Ghazi
  */
 public class ReflectionTest {
 	private List<String> packagesNames = new ArrayList<>();
@@ -36,12 +35,46 @@ public class ReflectionTest {
 	@Test
 	public void testConstructor() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packB");
-		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		@SuppressWarnings("unchecked")
-		ArrayList<Reflections> reflectionList = (ArrayList<Reflections>) AccessPrivates.getPrivateFieldOf("reflectionList",
-				reflection);
-		assertEquals(3, reflectionList.size()); // including FAME standard package
+		testReflectionCreated(packagesNames, ReflectionType.AGENT, 2); // +1 FAME standard AGENT package
+		testReflectionCreated(packagesNames, ReflectionType.COMMUNICATION, 2); // +1 FAME standard COMM package
+		testReflectionCreated(packagesNames, ReflectionType.PORTABLE, 1); // No FAME standard PORTABLE package
+	}
+
+	/**
+	 * Creates Reflection with given packageNames of given Type and tests if length of Reflection#reflectionList matches given
+	 * expectedListLength
+	 */
+	private void testReflectionCreated(List<String> packagesNames, ReflectionType type, int expectedListLength) {
+		Reflection reflection = new Reflection(type, packagesNames);
+		ArrayList<?> reflectionList = (ArrayList<?>) AccessPrivates.getPrivateFieldOf("reflectionList", reflection);
+		assertEquals(expectedListLength, reflectionList.size()); // including FAME standard package
+	}
+
+	@Test
+	public void testConstructorEmptyPackages() {
+		testReflectionCreated(packagesNames, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+	}
+
+	@Test
+	public void testConstructorNoPackages() {
+		testReflectionCreated(null, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+	}
+
+	@Test
+	public void testConstructorNoPackageName() {
+		packagesNames.add(null);
+		testReflectionCreated(packagesNames, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+	}
+
+	@Test
+	public void testConstructorFailOnIllegalPackage() {
+		packagesNames.add("IllegalPackageName");
+		try {
+			new Reflection(ReflectionType.AGENT, packagesNames);
+			fail("exceptionExpected");
+		} catch (RuntimeException e) {
+			assertEquals(Reflection.ERR_ILLEGAL_PACKAGE + "IllegalPackageName", e.getMessage());
+		}
 	}
 
 	@Test
@@ -140,5 +173,5 @@ public class ReflectionTest {
 		} catch (RuntimeException e) {
 			assertEquals("Type InnerClass annotated with @ANNOTATION is not an enum!", e.getMessage());
 		}
-	}	
+	}
 }

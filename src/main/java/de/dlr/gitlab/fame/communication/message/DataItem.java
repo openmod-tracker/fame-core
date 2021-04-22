@@ -26,6 +26,8 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  */
 public abstract class DataItem {
 	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
+	public static final String ERR_MISSING_CONSTRUCTOR = "Cannot find Constructor for DataItem ";
+	
 	private static Logger logger = Logger.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
 	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId = mapClassesToUniqueId();
@@ -47,7 +49,7 @@ public abstract class DataItem {
 				Constructor<? extends DataItem> constructor = entry.getKey().getDeclaredConstructor(ProtoDataItem.class);
 				map.put(entry.getValue(), constructor);
 			} catch (NoSuchMethodException | SecurityException e) {
-				String message = "Cannot find Constructor for DataItem " + entry.getKey().getName();
+				String message = ERR_MISSING_CONSTRUCTOR + entry.getKey().getName();
 				throw Util.logFatalException(logger, message);
 			}
 		}
@@ -57,7 +59,11 @@ public abstract class DataItem {
 	/** @return {@link ProtoDataItem} for this {@link DataItem} */
 	public ProtoDataItem getProtobuf() {
 		builder.clear();
-		builder.setDataTypeId(mapClassToId.get(getClass()));
+		Integer dataItemClassNumber = mapClassToId.get(getClass());
+		if (dataItemClassNumber == null) {
+			throw Util.logFatalException(logger, CLASS_NOT_KNOWN + getClass().getName());
+		}
+		builder.setDataTypeId(dataItemClassNumber);
 		fillDataFields(builder);
 		return builder.build();
 	}
