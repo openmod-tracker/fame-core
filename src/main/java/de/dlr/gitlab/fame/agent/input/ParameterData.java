@@ -92,6 +92,9 @@ public class ParameterData {
 	 * @return new {@link ParameterData} linking to the input data subset
 	 */
 	public ParameterData getGroup(String path) {
+		if (!parentPath.isEmpty()) {
+			path = parentPath + path;
+		}
 		return new ParameterData(data, path + ".");
 	}
 
