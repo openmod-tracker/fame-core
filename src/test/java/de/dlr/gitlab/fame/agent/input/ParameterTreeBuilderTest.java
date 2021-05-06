@@ -7,7 +7,7 @@ import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.input.Detail.DataType;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
-import de.dlr.gitlab.fame.util.RandDetail;
+import de.dlr.gitlab.fame.testUtils.RandDetail;
 
 /** Tests of ParameterTreeBuilder
  * 
@@ -18,7 +18,6 @@ import de.dlr.gitlab.fame.util.RandDetail;
 public class ParameterTreeBuilderTest {
 
 	Random rand = new Random();
-	RandDetail randDetail = new RandDetail();
 	int maxNameLength = 5;
 	boolean useLettersForNames = true;
 	boolean useNumbersForNames = false;
@@ -39,7 +38,7 @@ public class ParameterTreeBuilderTest {
 	}
 
 	public ParameterTreeBuilder randParameterTB() {
-		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(randDetail.getInstance());
+		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(RandDetail.pick());
 		return randParameterTB(parameterTreeBuilder);
 	}
 
@@ -48,21 +47,21 @@ public class ParameterTreeBuilderTest {
 		for (int i = 0; i < randChildNummer; i++) {
 			int randTreeDepth = rand.nextInt(maxTreeDepth);
 			for (int j = 0; j < randTreeDepth; j++) {
-				parameterTreeBuilder.addLower(randDetail.getInstance(), randName());
+				parameterTreeBuilder.addLower(RandDetail.pick(), randName());
 			}
 			parameterTreeBuilder.up(randTreeDepth);
 		}
 		return parameterTreeBuilder;
 	}
 
-	Detail detail0 = randDetail.getInstance();
-	Detail detail1 = randDetail.getInstance();
-	Detail detail2 = randDetail.getInstance();
-	Detail detail20 = randDetail.getInstance();
-	Detail detail21 = randDetail.getInstance();
-	Detail detail22 = randDetail.getInstance();
-	Detail detail3 = randDetail.getInstance();
-	Detail detail4 = randDetail.getInstance();
+	Detail detail0 = RandDetail.pick();
+	Detail detail1 = RandDetail.pick();
+	Detail detail2 = RandDetail.pick();
+	Detail detail20 = RandDetail.pick();
+	Detail detail21 = RandDetail.pick();
+	Detail detail22 = RandDetail.pick();
+	Detail detail3 = RandDetail.pick();
+	Detail detail4 = RandDetail.pick();
 	String name1 = randName();
 	String name2 = randName();
 	String name20 = randName();
@@ -273,9 +272,9 @@ public class ParameterTreeBuilderTest {
 		assertEquals(parameterTree.getInnerParameters().get(1).getName(), name2);
 		assertEquals(parameterTree.getInnerParameters().get(1).getDetail(), detail2);
 
-		detail0 = randDetail.getInstance();
-		detail1 = randDetail.getInstance();
-		detail2 = randDetail.getInstance();
+		detail0 = RandDetail.pick();
+		detail1 = RandDetail.pick();
+		detail2 = RandDetail.pick();
 		parameterTreeBuilder = ParameterTree.builder(detail0);
 		parameterTreeBuilder.add(detail1, name1);
 		parameterTreeBuilder.add(detail2, name2);
