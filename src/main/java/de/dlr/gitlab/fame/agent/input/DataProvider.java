@@ -10,13 +10,21 @@ import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Combines raw input data of {@link Agent agents} from protobuf
+ * Combines raw input data of {@link Agent agents} from protobuffer
  * 
  * @author Christoph Schimeczek
  */
 public class DataProvider {
-	private static final String UNIMPLEMENTED = "Reading not implemented for DataType ";
-	private static final String MISSING_STRING = "ENTRY_MISSING";
+	static final String UNIMPLEMENTED = "Reading not implemented for DataType ";
+	static final String NOT_ONE_DOUBLE = "Field contains not exactly one double value: ";
+	static final String NO_DOUBLE_LIST = "Field contains no entry for double list: ";
+	static final String MISSING_INT = "Missing integer value for field: ";
+	static final String MISSING_SERIES_ID = "Missing TimeSeries ID for field: ";
+	static final String MISSING_SERIES = "Specified TimeSeries not found for field: ";
+	static final String MISSING_STRING = "Missing String value for field: ";
+	static final String INVALID_ENUM = " is no valid element in Enum of field ";
+	static final String MISSING_ENUM = "Missing Enum value for field: ";
+	
 	private static Logger logger = Logger.getLogger(DataProvider.class);
 
 	private final AgentDao agentDao;
@@ -29,18 +37,22 @@ public class DataProvider {
 		this.localServices = localServices;
 	}
 
-	public long getId() {
+	/** @return Id of the connected Agent as specified in the input file */
+	public long getAgentId() {
 		return agentDao.getId();
 	}
 
+	/** @return List of top-level input parameters for the connected Agent (possibly with further inner components) */
 	List<NestedField> getFields() {
 		return agentDao.getFieldList();
 	}
 
+	/** @return Link to the associated computation node's {@link LocalServices} */
 	public LocalServices getLocalServices() {
 		return localServices;
 	}
 
+	/** @return AttributeData stored for the given field with corresponding detail */
 	AttributeData<?> getValue(Detail detail, NestedField field) {
 		switch (detail.getDataType()) {
 			case DOUBLE:
@@ -61,54 +73,54 @@ public class DataProvider {
 	}
 
 	private AttributeData<Double> getDouble(NestedField field) {
-		List<Double> doubleValues = field.getDoubleValueList();
-		if (doubleValues.size() != 1) {
-			throw Util.logFatalException(logger, field.getFieldName() + " contains not exactly one double value.");
+		if (field.getDoubleValueCount() != 1) {
+			throw Util.logFatalException(logger, NOT_ONE_DOUBLE + field.getFieldName());
 		}
-		return new AttributeData<Double>(doubleValues.get(0));
+		return new AttributeData<Double>(field.getDoubleValue(0));
 	}
 
 	private AttributeData<List<Double>> getDoubleList(NestedField field) {
+		if (field.getDoubleValueCount() == 0) {
+			throw Util.logFatalException(logger, NO_DOUBLE_LIST + field.getFieldName());
+		}
 		List<Double> doubleValues = field.getDoubleValueList();
 		return new AttributeData<List<Double>>(doubleValues);
 	}
 
 	private AttributeData<Integer> getInteger(NestedField field) {
-		int intValue = field.getIntValue();
-		if (intValue == Integer.MIN_VALUE) {
-			throw Util.logFatalException(logger, field.getFieldName() + " contains invalid int " + Integer.MIN_VALUE);
+		if (!field.hasIntValue()) {
+			throw Util.logFatalException(logger, MISSING_INT + field.getFieldName());
 		}
-		return new AttributeData<Integer>(intValue);
+		return new AttributeData<Integer>(field.getIntValue());
 	}
 
 	private AttributeData<String> getString(NestedField field) {
-		String string = field.getStringValue();
-		if (string.equals(MISSING_STRING)) {
-			throw Util.logFatalException(logger, field.getFieldName() + " contains invalid String: " + MISSING_STRING);
+		if (!field.hasStringValue()) {
+			throw Util.logFatalException(logger, MISSING_STRING + field.getFieldName());
 		}
-		return new AttributeData<String>(string);
+		return new AttributeData<String>(field.getStringValue());
 	}
 
 	private AttributeData<TimeSeries> getTimeSeries(NestedField field) {
-		Integer seriesId = field.getSeriesId();
-		if (seriesId < 0) {
-			throw Util.logFatalException(logger, field.getFieldName() + " contains no time series.");
+		if (!field.hasSeriesId()) {
+			throw Util.logFatalException(logger, MISSING_SERIES_ID + field.getFieldName());
 		}
+		Integer seriesId = field.getSeriesId();
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
-			throw Util.logFatalException(logger, "Time series referenced in " + field.getFieldName() + " not found.");
+			throw Util.logFatalException(logger, MISSING_SERIES + field.getFieldName());
 		}
 		return new AttributeData<TimeSeries>(mapOfTimeSeries.get(seriesId));
 	}
 
 	private AttributeData<Enum<?>> getEnum(NestedField field, Detail detail) {
-		String enumName = field.getStringValue();
-		Enum<?> obtainedEnum;
-		try {
-			obtainedEnum = detail.getEnumFromString(enumName);
-		} catch (IllegalArgumentException e) {
-			String errorMessage = "String \"" + enumName + "\" is no valid element in Enum of field " + field.getFieldName();
-			throw Util.logFatalException(logger, errorMessage);
+		if (!field.hasStringValue()) {
+			throw Util.logFatalException(logger, MISSING_ENUM + field.getFieldName());
 		}
-		return new AttributeData<Enum<?>>(obtainedEnum);
+		String enumName = field.getStringValue();
+		try {
+			return new AttributeData<Enum<?>>(detail.getEnumFromString(enumName));
+		} catch (IllegalArgumentException e) {
+			throw Util.logFatalException(logger, enumName + INVALID_ENUM + field.getFieldName());
+		}
 	}
 }
