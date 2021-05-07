@@ -23,6 +23,11 @@ import de.dlr.gitlab.fame.protobuf.Storage.DataStorage.Builder;
  * @author Christoph Schimeczek
  */
 public class FileWriter {
+	public static final String ILLEGAL_PATH = "Could not create output file!";
+	public static final String WRITE_FAILED = "Could not write to output file!";
+	public static final String CLOSE_FAILED = "Could not close output file!";
+	public static final String INPUT_READ_FAILED = "Could not parse input file!";
+	
 	private final String TIME_STAMP = getCurrentTimeStamp();
 	private final FileOutputStream fileStream;
 	private final HashMap<String, Boolean> headersWrittenForAgent = new HashMap<>();
@@ -36,19 +41,23 @@ public class FileWriter {
 	}
 
 	/** Constructs a {@link FileWriter} writing to the specified path with the given file name prefix */
-	public FileWriter(String outFilePath, String fileNamePrefix) {
-		String fileName = createFileNameWithPath(outFilePath, fileNamePrefix);
+	public FileWriter(String outFilePath, String fileNamePrefix, boolean useTimeStamp) {
+		String fileName = createFileNameWithPath(outFilePath, fileNamePrefix, useTimeStamp);
 		try {
 			this.fileStream = new FileOutputStream(fileName);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Could not create output file!");
+			throw new RuntimeException(ILLEGAL_PATH);
 		}
 	}
 
 	/** @return {@link String} representing the file name and its path based on the specified file path */
-	private String createFileNameWithPath(String outFilePath, String fileNamePrefix) {
-		return outFilePath + "/" + fileNamePrefix + "." + TIME_STAMP + ".pb";
+	private String createFileNameWithPath(String outFilePath, String fileNamePrefix, boolean useTimeStamp) {
+		String fileName = outFilePath + "/" + fileNamePrefix;
+		if (useTimeStamp) {
+			fileName += "." + TIME_STAMP;
+		}
+		return fileName + ".pb";
 	}
 
 	/** Writes all output data from this bundle to file */
@@ -91,7 +100,7 @@ public class FileWriter {
 			fileStream.write(bytes);
 		} catch (IOException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Could not write to output file!");
+			throw new RuntimeException(WRITE_FAILED);
 		}
 	}
 
@@ -101,7 +110,7 @@ public class FileWriter {
 			fileStream.close();
 		} catch (IOException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Could not close output file!");
+			throw new RuntimeException(CLOSE_FAILED);
 		}
 	}
 
@@ -113,7 +122,7 @@ public class FileWriter {
 			DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
 			dataStorageBuilder.setInput(dataStorage.getInput());
 		} catch (IOException e) {
-			throw new RuntimeException("Could not parse input file!");
+			throw new RuntimeException(INPUT_READ_FAILED);
 		}		
 		DataStorage dataStorage = dataStorageBuilder.build();
 		write(dataStorage.toByteArray());

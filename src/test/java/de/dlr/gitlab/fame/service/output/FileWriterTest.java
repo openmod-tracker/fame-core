@@ -31,13 +31,13 @@ public class FileWriterTest {
 
 	@Before
 	public void setup() {
-		this.fileWriter = new FileWriter(workingPath, fileNamePrefix);
+		this.fileWriter = new FileWriter(workingPath, fileNamePrefix, true);
 	}
 
 	@Test
 	public void testFileWriterIllegalPath() {
 		try {
-			new FileWriter(illegalPath, fileNamePrefix);
+			new FileWriter(illegalPath, fileNamePrefix, true);
 			fail("Exception expexted.");
 		} catch (RuntimeException e) {
 			assertEquals("Could not create output file!", e.getMessage());

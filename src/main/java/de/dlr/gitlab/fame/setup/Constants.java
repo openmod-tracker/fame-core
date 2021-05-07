@@ -12,4 +12,5 @@ public final class Constants {
 	public static final String AGENT_PACKAGE_NAME = "de.dlr.gitlab.fame.agent";
 	public static final String MESSAGE_PACKAGE_NAME = "de.dlr.gitlab.fame.communication.message";
 	public static final String PORTABLE_PACKAGE_NAME = null;
+	public static final boolean DEFAULT_FILE_TIMESTAMP = true;
 }

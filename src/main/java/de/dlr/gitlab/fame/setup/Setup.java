@@ -19,6 +19,7 @@ public class Setup {
 	private final int maxPortableHierarchyDepth = 100;
 	private String outputPath = Constants.DEFAULT_OUTPUT_PATH;
 	private String outputFilePrefix = Constants.DEFAULT_FILE_PREFIX;
+	private boolean outputFileTimeStamp = Constants.DEFAULT_FILE_TIMESTAMP;
 	private List<String> agentPackages;
 	private List<String> messagePackages;
 	private List<String> portablePackages;
@@ -37,6 +38,14 @@ public class Setup {
 
 	public String getOutputFilePrefix() {
 		return outputFilePrefix;
+	}
+	
+	public boolean getOutputFileTimeStamp() {
+		return outputFileTimeStamp;
+	}
+	
+	public void setOutputFileTimeStamp(boolean outputFileTimeStamp) {
+		this.outputFileTimeStamp = outputFileTimeStamp;
 	}
 
 	public List<String> getAgentPackages() {

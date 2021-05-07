@@ -36,7 +36,7 @@ public class OutputManager extends Service {
 	void setOutputParameters(OutputParam outputParameters, Setup setup, String inputFileName) {
 		centralOutputProcess = outputParameters.getProcess();
 		if (mpi.isRank(centralOutputProcess)) {
-			this.fileWriter = new FileWriter(setup.getOutputPath(), setup.getOutputFilePrefix());
+			fileWriter = new FileWriter(setup.getOutputPath(), setup.getOutputFilePrefix(), setup.getOutputFileTimeStamp());
 			fileWriter.writeInputFromFile(inputFileName);
 		}
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages()); 
