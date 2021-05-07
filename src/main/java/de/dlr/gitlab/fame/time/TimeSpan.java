@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.time;
 
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.time.Constants.Period;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
  * Represents a period of simulation time
@@ -9,6 +10,7 @@ import de.dlr.gitlab.fame.time.Constants.Period;
  * @author Christoph Schimeczek
  */
 public class TimeSpan {
+	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
 	private static Logger logger = Logger.getLogger(TimeSpan.class);
 	protected final long steps;
 
@@ -30,8 +32,7 @@ public class TimeSpan {
 	 */
 	private void ensureNotNegative(long timeStep) {
 		if (timeStep < 0) {
-			logger.fatal("TimeSpans can only be 0 or positive.");
-			throw new IllegalArgumentException("TimeSpans can only be 0 or positive.");
+			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
 		}
 	}
 
@@ -55,5 +56,14 @@ public class TimeSpan {
 			newSteps += span.steps;
 		}
 		return new TimeSpan(newSteps);
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (obj == null || obj.getClass() != TimeSpan.class) {
+			return false;
+		}
+		final TimeSpan other = (TimeSpan) obj;
+		return this.steps == other.steps;
 	}
 }
