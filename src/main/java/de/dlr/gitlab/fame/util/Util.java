@@ -4,17 +4,24 @@ import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 /**
- * Collection of static methods
+ * Collection of static utility methods
  * 
  * @author Christoph Schimeczek
  */
 public final class Util {
+	public static final String NO_INSTANCE = "Do not instantiate class: ";
+
+	private Util() {
+		throw new IllegalStateException(NO_INSTANCE + getClass().getCanonicalName());
+	}
+
 	/**
-	 * Returns a RuntimeException with given error message and logs a fatal error with given logger
-	 * 
+	 * Returns a RuntimeException with given error message and logs a fatal error at given logger<br />
+	 * <b>Important</b>: Remember to actually throw the returned Exception! 
+	 *
 	 * @return {@link RuntimeException} with given error message
 	 */
-	public static RuntimeException logFatalException(Logger logger, String errorMessage) throws RuntimeException {
+	public static RuntimeException logFatalException(Logger logger, String errorMessage) {
 		logger.fatal(errorMessage);
 		return new RuntimeException(errorMessage);
 	}
@@ -51,5 +58,17 @@ public final class Util {
 	public static <T extends RuntimeException> void logAndThrowFatal(Logger logger, T exception) {
 		logger.fatal(exception.getMessage());
 		throw exception;
+	}
+	
+	/**
+	 * Throws a new RuntimeException and logs its message at logging level {@link Level#FATAL}
+	 * 
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param message
+	 *          the message to be logged and put on the thrown RuntimeException
+	 */
+	public static void logAndThrowFatal(Logger logger, String message) {
+		logAndThrowFatal(logger, new RuntimeException(message));
 	}
 }

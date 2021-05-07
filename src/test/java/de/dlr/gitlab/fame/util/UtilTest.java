@@ -49,4 +49,10 @@ public class UtilTest {
 				() -> Util.logAndThrow(mockedLogger, logLevel, new Exception(errorMessage)));
 		verify(mockedLogger, times(1)).log(logLevel, errorMessage);
 	}
+
+	@Test
+	public void testLogAndThrowFatalMessage() {
+		assertThrowsFatalMessage(errorMessage, () -> Util.logAndThrowFatal(mockedLogger, errorMessage));
+		verify(mockedLogger, times(1)).fatal(errorMessage);
+	}
 }
