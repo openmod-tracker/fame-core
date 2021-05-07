@@ -60,10 +60,10 @@ public class TimeSpan {
 	
 	@Override
 	public boolean equals(Object obj) {
-		if (obj == null || obj.getClass() != TimeSpan.class) {
-			return false;
+		if (obj instanceof TimeSpan) {
+			final TimeSpan other = (TimeSpan) obj;
+			return this.steps == other.steps;
 		}
-		final TimeSpan other = (TimeSpan) obj;
-		return this.steps == other.steps;
+		return false;
 	}
 }
