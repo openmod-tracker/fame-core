@@ -1,7 +1,6 @@
 package de.dlr.gitlab.fame.util;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 /**
@@ -21,25 +20,36 @@ public final class Util {
 	}
 
 	/**
-	 * Returns a RuntimeException with given error message and logs a fatal error with given logger
+	 * Throws the given (caught) exception and logs its message at the specified logging level
 	 * 
-	 * @return {@link RuntimeException} with given error message
+	 * @param <T>
+	 *          Type of the exception
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param level
+	 *          the logging level of logged event
+	 * @param exception
+	 *          the new Exception (including any specified exception message to be logged)
+	 * @throws T
+	 *           the (given) exception that is thrown after logging
 	 */
-	public static RuntimeException logFatalException(Logger logger, Enum<?> errorEnum) {
-		return logFatalException(logger, errorEnum.toString());
+	public static <T extends Exception> void logAndThrow(Logger logger, Level level, T exception) throws T {
+		logger.log(level, exception.getMessage());
+		throw exception;
 	}
-	
-	
+
 	/**
-	 * Returns the given List if it is not null; otherwise a new and empty List of that type is returned
+	 * Throws the given uncaught Exception and logs its message at logging level {@link Level#FATAL}
 	 * 
-	 * @return non-null List
+	 * @param <T>
+	 *          Type of the exception
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param exception
+	 *          the new Exception (including any specified exception message to be logged)
 	 */
-	public static <T> List<T> returnOrCreate(List<T> givenList) {
-		if (givenList == null) {
-			return new ArrayList<T>();
-		} else {
-			return givenList;
-		}
+	public static <T extends RuntimeException> void logAndThrowFatal(Logger logger, T exception) {
+		logger.fatal(exception.getMessage());
+		throw exception;
 	}
 }
