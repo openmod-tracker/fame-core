@@ -1,7 +1,9 @@
 package de.dlr.gitlab.fame.service.output;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,49 +12,66 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import org.junit.Before;
 import org.junit.Test;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class FileWriterTest {
+	private FileOutputStream fileStreamMock;
 	private FileWriter fileWriter;
+	private DataStorage.Builder dataStorageBuilderMock;
+	private Output.Builder outputBuilderMock;
 
-	@Test
-	public void testFileWriterHasStream() {
-		FileOutputStream fos = (FileOutputStream) AccessPrivates.getPrivateFieldOf("fileStream", fileWriter);
-		assertNotNull(fos);
+	@Before
+	public void setUp() {
+		fileStreamMock = mock(FileOutputStream.class);
+		fileWriter = new FileWriter(fileStreamMock);
+		
+		dataStorageBuilderMock = mock(DataStorage.Builder.class);
+		AccessPrivates.setPrivateFinalField("dataStorageBuilder", fileWriter, dataStorageBuilderMock);
+		outputBuilderMock = mock(Output.Builder.class);
+		AccessPrivates.setPrivateFinalField("outputBuilder", fileWriter, outputBuilderMock);
 	}
-
+	
 	@Test
 	public void testCloseFail() throws IOException {
-		FileOutputStream mockedFileStream = mock(FileOutputStream.class);
-		AccessPrivates.setPrivateField("fileStream", fileWriter, mockedFileStream);
-		doThrow(new IOException("")).when(mockedFileStream).close();
-
-		try {
-			fileWriter.close();
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals("Could not close output file!", e.getMessage());
-		}
+		IOException causingException = new IOException("");  
+		doThrow(causingException).when(fileStreamMock).close();
+		
+		Exception e = assertThrows(RuntimeException.class, () -> fileWriter.close());
+		assertThat(e.getMessage(), containsString(FileWriter.CLOSE_FAILED));
+		assertEquals(e.getCause(), causingException);
+	}
+	
+	@Test
+	public void testClose() throws IOException {
+		fileWriter.close();
+		verify(fileStreamMock, times(1)).close();
 	}
 
 	@Test
-	public void testClose() throws IOException {
-		FileOutputStream mockedFileStream = mock(FileOutputStream.class);
-		AccessPrivates.setPrivateField("fileStream", fileWriter, mockedFileStream);
-		fileWriter.close();
-		verify(mockedFileStream).close();
+	public void testWriteInput() throws IOException {
+		when(dataStorageBuilderMock.build()).thenReturn(mock(DataStorage.class));
+		
+		InputData mockInput = mock(InputData.class);
+		fileWriter.writeInput(mockInput);
+		verify(dataStorageBuilderMock).setInput(mockInput);
+		verify(dataStorageBuilderMock).build();
+		verify(fileStreamMock).write(any());
 	}
-
+	
 	@Test
 	public void testWriteFail() throws IOException {
 		FileOutputStream mockedFileStream = mock(FileOutputStream.class);
