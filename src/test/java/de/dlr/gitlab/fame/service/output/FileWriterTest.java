@@ -14,7 +14,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
-import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
@@ -24,25 +23,7 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class FileWriterTest {
-	private final String illegalPath = "KK:/illegal/path/";
-	public static final String workingPath = "./src/test/resources/toBeDeleted";
-	private final String fileNamePrefix = "test";
 	private FileWriter fileWriter;
-
-	@Before
-	public void setup() {
-		this.fileWriter = new FileWriter(workingPath, fileNamePrefix, true);
-	}
-
-	@Test
-	public void testFileWriterIllegalPath() {
-		try {
-			new FileWriter(illegalPath, fileNamePrefix, true);
-			fail("Exception expexted.");
-		} catch (RuntimeException e) {
-			assertEquals("Could not create output file!", e.getMessage());
-		}
-	}
 
 	@Test
 	public void testFileWriterHasStream() {
@@ -105,7 +86,7 @@ public class FileWriterTest {
 		}
 		@SuppressWarnings("unchecked")
 		List<Output> outputList = (List<Output>) AccessPrivates.callPrivateMethodOn("extractOutputList", fileWriter,
-			builder.build());
+				builder.build());
 		for (int i = 0; i < messageCount; i++) {
 			assertEquals(emptyOutput, outputList.get(i));
 		}

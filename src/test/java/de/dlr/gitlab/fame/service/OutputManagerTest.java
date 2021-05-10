@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.FileWriter;
-import de.dlr.gitlab.fame.service.output.FileWriterTest;
+import de.dlr.gitlab.fame.service.output.OutfileCreatorTest;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -46,7 +46,7 @@ public class OutputManagerTest {
 		AccessPrivates.setPrivateField("bufferManager", outputManager, bufferManager);
 		outputParameters = updateOutputParameters(rank);
 		setup = mock(Setup.class);
-		when(setup.getOutputPath()).thenReturn(FileWriterTest.workingPath);
+		when(setup.getOutputPath()).thenReturn(OutfileCreatorTest.WORKING_PATH);
 		when(setup.getOutputFilePrefix()).thenReturn(outputFilePrefix);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		fileWriter = (FileWriter) AccessPrivates.getPrivateFieldOf("fileWriter", outputManager);
