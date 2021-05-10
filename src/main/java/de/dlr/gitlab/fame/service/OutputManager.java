@@ -7,6 +7,7 @@ import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.service.input.FileReader;
 import de.dlr.gitlab.fame.service.output.Buffer;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.FileWriter;
@@ -38,7 +39,7 @@ public class OutputManager extends Service {
 		centralOutputProcess = outputParameters.getProcess();
 		if (mpi.isRank(centralOutputProcess)) {
 			fileWriter = new FileWriter(OutfileCreator.getFileStream(setup));
-			fileWriter.writeInputFromFile(inputFileName);
+			fileWriter.writeInput(FileReader.read(inputFileName));
 		}
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages());
 		HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists = reflection
