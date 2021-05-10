@@ -19,11 +19,11 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
+import de.dlr.gitlab.fame.service.input.FileReaderTest;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
 
 public class InputManagerTest {
-	private final String inputBinaryFileName = "./src/test/resources/inputData/InputData.bin";
 	private InputManager inputManager;
 	private MpiManager mockMpiManager;
 
@@ -34,58 +34,31 @@ public class InputManagerTest {
 	}
 
 	@Test
-	public void testReadFileToByteArraySize() {
-		byte[] file1 = (byte[]) AccessPrivates.callPrivateMethodOn("readFileToByteArray", inputManager,
-			inputBinaryFileName);
-		assertEquals(12, file1.length);
-	}
-
-	@Test
-	public void testReadFileToByteArrayWrongFileName() {
-		try {
-			AccessPrivates.callPrivateMethodOn("readFileToByteArray", inputManager, "");
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			assertEquals(InputManager.INPUT_FILE_NOT_FOUND, e.getMessage());
-		}
-	}
-
-	@Test
-	public void testParseByteInputWrongBytes() {
-		try {
-			AccessPrivates.callPrivateMethodOn("parseByteInput", inputManager, new byte[] {5, 7, 9});
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			assertEquals(InputManager.PARSER_ERROR, e.getMessage());
-		}
-	}
-
-	@Test
 	public void testReadIsRoot() {
-		inputManager.read(inputBinaryFileName);
+		inputManager.read(FileReaderTest.inputFilePath);
 		InputData inputData = (InputData) AccessPrivates.getPrivateFieldOf("inputData", inputManager);
 		assertNotNull(inputData);
 	}
-	
+
 	@Test
 	public void testReadIsNotRoot() {
 		when(mockMpiManager.isRoot()).thenReturn(false);
-		inputManager.read(inputBinaryFileName);
+		inputManager.read(FileReaderTest.inputFilePath);
 		InputData inputData = (InputData) AccessPrivates.getPrivateFieldOf("inputData", inputManager);
 		assertNull(inputData);
-	}	
+	}
 
 	@Test
 	public void testGetContractPrototypes() {
 		InputData inputData = InputData.newBuilder()
-			.setRunId(0L)
-			.setSimulation(InputData.SimulationParam.newBuilder()
-				.setStartTime(0L)
-				.setStopTime(0L)
-				.setRandomSeed(0L))
-			.addContract(ContractTest.getContractBuilder(1L, 2L, "ProductA", 3L, 4L, 5L))
-			.addContract(ContractTest.getContractBuilder(6L, 7L, "ProductB", 8L, 9L, 10L))
-			.build();
+				.setRunId(0L)
+				.setSimulation(InputData.SimulationParam.newBuilder()
+						.setStartTime(0L)
+						.setStopTime(0L)
+						.setRandomSeed(0L))
+				.addContract(ContractTest.getContractBuilder(1L, 2L, "ProductA", 3L, 4L, 5L))
+				.addContract(ContractTest.getContractBuilder(6L, 7L, "ProductB", 8L, 9L, 10L))
+				.build();
 		AccessPrivates.setPrivateField("inputData", inputManager, inputData);
 		List<ProtoContract> contracts = inputManager.getContractPrototypes();
 		assertEquals(2, contracts.size());
@@ -100,13 +73,13 @@ public class InputManagerTest {
 	@Test
 	public void testGetTimeSeriesIndexCollision() {
 		InputData inputData = InputData.newBuilder()
-			.setRunId(0L)
-			.setSimulation(createConfig(0,1,0,1))
-			.addTimeSeries(createTimeSeries(15, "seriesA"))
-			.addTimeSeries(createTimeSeries(15, "seriesB"))
-			.build();
+				.setRunId(0L)
+				.setSimulation(createConfig(0, 1, 0, 1))
+				.addTimeSeries(createTimeSeries(15, "seriesA"))
+				.addTimeSeries(createTimeSeries(15, "seriesB"))
+				.build();
 		AccessPrivates.setPrivateField("inputData", inputManager, inputData);
-		
+
 		try {
 			inputManager.getTimeSeries();
 			fail("ExceptionExpected");
@@ -114,36 +87,35 @@ public class InputManagerTest {
 			assertEquals(InputManager.TIME_SERIES_INDEX_COLLISION + 15, e.getMessage());
 		}
 	}
-	
+
 	@Test
 	public void testGetTimeSeriesNoIndexCollision() {
 		InputData inputData = InputData.newBuilder()
-			.setRunId(0L)
-			.setSimulation(createConfig(0,1,0,1))
-			.addTimeSeries(createTimeSeries(15, "seriesA"))
-			.addTimeSeries(createTimeSeries(16, "seriesB"))
-			.build();
+				.setRunId(0L)
+				.setSimulation(createConfig(0, 1, 0, 1))
+				.addTimeSeries(createTimeSeries(15, "seriesA"))
+				.addTimeSeries(createTimeSeries(16, "seriesB"))
+				.build();
 		AccessPrivates.setPrivateField("inputData", inputManager, inputData);
 		Map<Integer, TimeSeries> tsMap = inputManager.getTimeSeries();
 		assertTrue(tsMap.containsKey(15));
 		assertTrue(tsMap.containsKey(16));
 	}
 
-
 	private TimeSeriesDao createTimeSeries(int id, String name) {
 		Builder builder = TimeSeriesDao.newBuilder();
 		builder.clear();
 		builder.addRow(Row.newBuilder().setTimeStep(-10L).setValue(-20.0))
-			.addRow(Row.newBuilder().setTimeStep(0L).setValue(-10.0))
-			.addRow(Row.newBuilder().setTimeStep(10L).setValue(30.0));
+				.addRow(Row.newBuilder().setTimeStep(0L).setValue(-10.0))
+				.addRow(Row.newBuilder().setTimeStep(10L).setValue(30.0));
 		builder.setSeriesId(id);
 		builder.setSeriesName(name);
 		return builder.build();
 	}
-	
+
 	private SimulationParam createConfig(long start, long stop, long seed, int forecast) {
 		return SimulationParam.newBuilder()
-		 .setStartTime(start).setStopTime(stop).setRandomSeed(seed)
-		 .build();
-	}	
+				.setStartTime(start).setStopTime(stop).setRandomSeed(seed)
+				.build();
+	}
 }
