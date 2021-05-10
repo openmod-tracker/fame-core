@@ -8,7 +8,7 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 
 public class FileReaderTest {
-	private final String inputFilePath = "./src/test/resources/inputData/InputData.bin";
+	public static final String inputFilePath = "./src/test/resources/inputData/InputData.bin";
 	private final String corruptFilePath = "./src/test/resources/inputData/corrupt.bin";
 	private final String illegalPath = "KK:/illegal/path/missing.pb";
 
