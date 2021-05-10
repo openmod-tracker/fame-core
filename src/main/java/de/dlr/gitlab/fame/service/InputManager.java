@@ -1,19 +1,14 @@
 package de.dlr.gitlab.fame.service;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.log4j.Logger;
-import com.google.common.io.Files;
-import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.util.Util;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
@@ -21,7 +16,8 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
-import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
+import de.dlr.gitlab.fame.service.input.FileReader;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
  * Reads input files on root and distributes data to other processes
@@ -29,8 +25,6 @@ import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
  * @author Christoph Schimeczek
  */
 public class InputManager extends Service {
-	public static final String INPUT_FILE_NOT_FOUND = "Could not open input file: ";
-	public static final String PARSER_ERROR = "Could not parse input file content.";
 	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: ";
 	static Logger logger = Logger.getLogger(InputManager.class);
 	private InputData inputData;
@@ -43,27 +37,7 @@ public class InputManager extends Service {
 	/** Reads given file by name to root's {@link InputData} storage */
 	void read(String inputFileName) {
 		if (mpi.isRoot()) {
-			byte[] inputAsBytes = readFileToByteArray(inputFileName);
-			inputData = parseByteInput(inputAsBytes);
-		}
-	}
-
-	/** @return All content of the specified file as byte array */
-	private byte[] readFileToByteArray(String inputFileName) {
-		try {
-			return Files.toByteArray(new File(inputFileName));
-		} catch (IOException e) {
-			throw Util.logFatalException(logger, INPUT_FILE_NOT_FOUND + inputFileName);
-		}
-	}
-
-	/** @return {@link InputData} of given binary representation of {DataStorage} */
-	private InputData parseByteInput(byte[] inputAsBytes) {
-		try {
-			DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
-			return dataStorage.getInput();
-		} catch (InvalidProtocolBufferException e) {
-			throw Util.logFatalException(logger, PARSER_ERROR);
+			inputData = FileReader.read(inputFileName);
 		}
 	}
 

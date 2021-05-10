@@ -1,45 +1,74 @@
 package de.dlr.gitlab.fame.util;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 /**
- * Collection of static methods
+ * Collection of static utility methods
  * 
  * @author Christoph Schimeczek
  */
 public final class Util {
+	public static final String NO_INSTANCE = "Do not instantiate class: ";
+
+	private Util() {
+		throw new IllegalStateException(NO_INSTANCE + getClass().getCanonicalName());
+	}
+
 	/**
-	 * Returns a RuntimeException with given error message and logs a fatal error with given logger
-	 * 
+	 * Returns a RuntimeException with given error message and logs a fatal error at given logger<br />
+	 * <b>Important</b>: Remember to actually throw the returned Exception! 
+	 *
 	 * @return {@link RuntimeException} with given error message
 	 */
-	public static RuntimeException logFatalException(Logger logger, String errorMessage) throws RuntimeException {
+	public static RuntimeException logFatalException(Logger logger, String errorMessage) {
 		logger.fatal(errorMessage);
 		return new RuntimeException(errorMessage);
 	}
 
 	/**
-	 * Returns a RuntimeException with given error message and logs a fatal error with given logger
+	 * Throws the given (caught) exception and logs its message at the specified logging level
 	 * 
-	 * @return {@link RuntimeException} with given error message
+	 * @param <T>
+	 *          Type of the exception
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param level
+	 *          the logging level of logged event
+	 * @param exception
+	 *          the new Exception (including any specified exception message to be logged)
+	 * @throws T
+	 *           the (given) exception that is thrown after logging
 	 */
-	public static RuntimeException logFatalException(Logger logger, Enum<?> errorEnum) {
-		return logFatalException(logger, errorEnum.toString());
+	public static <T extends Exception> void logAndThrow(Logger logger, Level level, T exception) throws T {
+		logger.log(level, exception.getMessage());
+		throw exception;
+	}
+
+	/**
+	 * Throws the given uncaught Exception and logs its message at logging level {@link Level#FATAL}
+	 * 
+	 * @param <T>
+	 *          Type of the exception
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param exception
+	 *          the new Exception (including any specified exception message to be logged)
+	 */
+	public static <T extends RuntimeException> void logAndThrowFatal(Logger logger, T exception) {
+		logger.fatal(exception.getMessage());
+		throw exception;
 	}
 	
-	
 	/**
-	 * Returns the given List if it is not null; otherwise a new and empty List of that type is returned
+	 * Throws a new RuntimeException and logs its message at logging level {@link Level#FATAL}
 	 * 
-	 * @return non-null List
+	 * @param logger
+	 *          logger to append the exception's message to
+	 * @param message
+	 *          the message to be logged and put on the thrown RuntimeException
 	 */
-	public static <T> List<T> returnOrCreate(List<T> givenList) {
-		if (givenList == null) {
-			return new ArrayList<T>();
-		} else {
-			return givenList;
-		}
+	public static void logAndThrowFatal(Logger logger, String message) {
+		logAndThrowFatal(logger, new RuntimeException(message));
 	}
 }

@@ -1,5 +1,6 @@
 outputPath: "./result/"
 outputFilePrefix: "FameCore"
+outputFileTimeStamp: False
 
 agentPackages:
    - "myAgents"
