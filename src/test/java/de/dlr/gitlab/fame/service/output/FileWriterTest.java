@@ -1,5 +1,6 @@
 package de.dlr.gitlab.fame.service.output;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
@@ -71,8 +72,7 @@ public class FileWriterTest {
 	public void testWriteFail() throws IOException {
 		when(dataStorageMock.toByteArray()).thenReturn(new byte[] {0, 1, 2});
 		doThrow(new IOException("")).when(fileStreamMock).write(any(byte[].class));
-		Exception e = assertThrows(RuntimeException.class, () -> fileWriter.writeInput(mock(InputData.class)));
-		assertThat(e.getMessage(), containsString(FileWriter.WRITE_FAILED));
+		assertThrowsFatalMessage(FileWriter.WRITE_FAILED, () -> fileWriter.writeInput(mock(InputData.class)));
 	}
 
 	@Test

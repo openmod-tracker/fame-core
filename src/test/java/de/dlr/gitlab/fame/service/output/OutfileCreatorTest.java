@@ -1,8 +1,6 @@
 package de.dlr.gitlab.fame.service.output;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertThrows;
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -28,8 +26,7 @@ public class OutfileCreatorTest {
 	@Test
 	public void testGetFileStreamIllegalPath() {
 		initialiseSetup(illegalPath, fileNamePrefix, false);
-		RuntimeException e = assertThrows(RuntimeException.class, () -> OutfileCreator.getFileStream(mockSetup));
-		assertThat(e.getMessage(), containsString(OutfileCreator.ERR_ILLEGAL_PATH));
+		assertThrowsFatalMessage(OutfileCreator.ERR_ILLEGAL_PATH, () -> OutfileCreator.getFileStream(mockSetup));
 	}
 
 	@Test
