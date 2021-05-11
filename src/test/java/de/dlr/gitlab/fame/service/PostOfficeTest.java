@@ -12,7 +12,7 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
@@ -35,7 +35,7 @@ public class PostOfficeTest {
 
 	public class DummyAgent extends Agent {
 		public DummyAgent(AgentDao dao) {
-			super(new InputParameters(dao, null, mock(LocalServices.class)));
+			super(new DataProvider(dao, null, mock(LocalServices.class)));
 		}
 	}
 

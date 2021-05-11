@@ -10,7 +10,7 @@ import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
@@ -33,7 +33,7 @@ public class AgentTest {
 		public boolean warmedUp = false;
 
 		public DummyAgent(AgentDao dao) {
-			super(new InputParameters(dao, null, mock(LocalServices.class)));
+			super(new DataProvider(dao, null, mock(LocalServices.class)));
 		}
 
 		@Override

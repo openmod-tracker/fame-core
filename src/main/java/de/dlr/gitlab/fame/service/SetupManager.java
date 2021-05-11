@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.apache.log4j.Logger;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
@@ -22,8 +23,11 @@ import de.dlr.gitlab.fame.setup.Setup;
  * @author Christoph Schimeczek
  */
 public class SetupManager extends Service {
+	public static final String ERROR_DEFAULT_SETUP = "No fameSetup.yaml found - proceeding with default.";
+
 	private Setup setup;
 	private static List<String> MessagePackageNames = new ArrayList<String>();
+	private static Logger logger = Logger.getLogger(SetupManager.class);
 
 	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes */
 	public SetupManager(MpiManager mpi) {
@@ -48,6 +52,7 @@ public class SetupManager extends Service {
 			InputStream input = new FileInputStream(new File(setupFileName));
 			return yaml.loadAs(input, Setup.class);
 		} catch (FileNotFoundException e) {
+			logger.error(ERROR_DEFAULT_SETUP);
 			return new Setup();
 		}
 	}
@@ -67,7 +72,9 @@ public class SetupManager extends Service {
 	/** Transforms local {@link #setup} into a {@link Bundle} */
 	private Bundle createSetupBundle() {
 		ProtoSetup.Builder builder = ProtoSetup.newBuilder();
-		builder.setOutputPath(setup.getOutputPath());		
+		builder.setOutputPath(setup.getOutputPath());
+		builder.setOutputFilePrefix(setup.getOutputFilePrefix());
+		builder.setOutputFileTimeStamp(setup.getOutputFileTimeStamp());
 		builder.addAllAgentPackageNames(setup.getAgentPackages());
 		builder.addAllMessagePackageNames(setup.getMessagePackages());
 		builder.addAllPortablePackageNames(setup.getPortablePackages());
@@ -78,6 +85,8 @@ public class SetupManager extends Service {
 	private Setup setupFromProto(ProtoSetup protobuf) {
 		Setup setup = new Setup();
 		setup.setOutputPath(protobuf.getOutputPath());
+		setup.setOutputFilePrefix(protobuf.getOutputFilePrefix());
+		setup.setOutputFileTimeStamp(protobuf.getOutputFileTimeStamp());
 		setup.setAgentPackages(protobuf.getAgentPackageNamesList());
 		setup.setMessagePackages(protobuf.getMessagePackageNamesList());
 		setup.setPortablePackages(protobuf.getPortablePackageNamesList());

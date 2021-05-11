@@ -2,11 +2,10 @@ package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
 import java.util.Random;
-import de.dlr.gitlab.fame.agent.exception.FieldNotFoundException;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
-import de.dlr.gitlab.fame.agent.input.InputParameters.InputParameter;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
-import de.dlr.gitlab.fame.agent.exception.WrongFieldTypeException;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
+import de.dlr.gitlab.fame.agent.input.ParameterData;
+import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
+import de.dlr.gitlab.fame.agent.input.ParameterTree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
 import de.dlr.gitlab.fame.data.TimeSeries;
@@ -19,8 +18,12 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class SpecialAgent extends Agent {
-	private enum InputField implements InputParameter {DummySeries};
-	protected enum Columns {TestColumnA, TestColumnB};
+	private static ParameterTree parameters = ParameterTree.builder().add("DummySeries").build();
+
+	protected enum Columns {
+		TestColumnA, TestColumnB
+	};
+
 	private TimeSeries dummySeries;
 
 	/** total number of agents in the simulation */
@@ -28,15 +31,16 @@ public class SpecialAgent extends Agent {
 	/** number of messages sent per action of each agent */
 	public static final int MESSAGE_COUNT = 5;
 	private long targetId;
-	
-	public SpecialAgent(InputParameters param) {
-		super(param);
+
+	public SpecialAgent(DataProvider dataProvider) {
+		super(dataProvider);
+		ParameterData inputData = parameters.join(dataProvider);
+		
 		Random random = new Random(getId());
 		this.targetId = random.nextInt(AGENT_COUNT);
 		try {
-			this.dummySeries = param.getTimeSeries(InputField.DummySeries);
-		} catch (FieldNotFoundException | WrongFieldTypeException | MissingSeriesException e) {
-			e.printStackTrace();
+			this.dummySeries = inputData.getTimeSeries("DummySeries");
+		} catch (MissingDataException e) {
 			throw new RuntimeException(e.getMessage());
 		}
 	}
@@ -49,7 +53,7 @@ public class SpecialAgent extends Agent {
 		store(Columns.TestColumnA, targetId);
 		store(Columns.TestColumnB, 1);
 	}
-	
+
 	public TimeSeries getDummySeries() {
 		return dummySeries;
 	}

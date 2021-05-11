@@ -1,0 +1,52 @@
+package de.dlr.gitlab.fame.service.input;
+
+import java.io.File;
+import java.io.IOException;
+import org.apache.log4j.Logger;
+import com.google.common.io.Files;
+import com.google.protobuf.InvalidProtocolBufferException;
+import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
+import de.dlr.gitlab.fame.service.InputManager;
+import de.dlr.gitlab.fame.util.Util;
+
+/**
+ * Reads given input file
+ *
+ * @author Christoph Schimeczek
+ */
+public abstract class FileReader {
+	public static final String INPUT_FILE_NOT_FOUND = "Could not open input file: ";
+	public static final String PARSER_ERROR = "Could not parse content of input file: ";
+	
+	private static Logger logger = Logger.getLogger(InputManager.class);
+
+	/**
+	 * Reads the predefined protobuffer file and returns the corresponding section for input data
+	 * 
+	 * @return InputData read from file
+	 */
+	public static InputData read(String inputFileName) {
+		byte[] inputAsBytes = readFileToByteArray(inputFileName);
+		try {
+			return parseByteInput(inputAsBytes);	
+		} catch (InvalidProtocolBufferException e) {
+			throw Util.logFatalException(logger, PARSER_ERROR + inputFileName);
+		}
+	}
+
+	/** @return All content of the specified file as byte array */
+	private static byte[] readFileToByteArray(String inputFileName) {
+		try {
+			return Files.toByteArray(new File(inputFileName));
+		} catch (IOException e) {
+			throw Util.logFatalException(logger, INPUT_FILE_NOT_FOUND + inputFileName);
+		}
+	}
+
+	/** @return {@link InputData} of given binary representation of {DataStorage} */
+	private static InputData parseByteInput(byte[] inputAsBytes) throws InvalidProtocolBufferException {
+		DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
+		return dataStorage.getInput();
+	}
+}

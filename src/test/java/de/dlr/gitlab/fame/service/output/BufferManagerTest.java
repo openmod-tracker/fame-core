@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
@@ -41,19 +41,19 @@ public class BufferManagerTest {
 	private final int outputInterval = 2;
 
 	public class ActiveClassA extends Agent {
-		public ActiveClassA(InputParameters param) {
+		public ActiveClassA(DataProvider param) {
 			super(param);
 		}
 	};
 
 	public class ActiveClassB extends Agent {
-		public ActiveClassB(InputParameters param) {
+		public ActiveClassB(DataProvider param) {
 			super(param);
 		}
 	};
 
 	public class InactiveClass extends Agent {
-		public InactiveClass(InputParameters param) {
+		public InactiveClass(DataProvider param) {
 			super(param);
 		}
 	};

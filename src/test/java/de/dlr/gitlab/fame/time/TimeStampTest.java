@@ -1,5 +1,6 @@
 package de.dlr.gitlab.fame.time;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -114,26 +115,26 @@ public class TimeStampTest {
 		TimeStamp later = new TimeStamp(10L);
 		assertFalse(later.isLessThan(new TimeStamp(10L)));
 	}
-	
+
 	@Test
 	public void testIsLessEqualTo_Less() {
 		TimeStamp earlier = new TimeStamp(5L);
 		TimeStamp later = new TimeStamp(10L);
 		assertTrue(earlier.isLessEqualTo(later));
 	}
-	
+
 	@Test
 	public void testIsLessEqualTo_Equal() {
 		TimeStamp now = new TimeStamp(10L);
 		TimeStamp alsoNow = new TimeStamp(10L);
 		assertTrue(now.isLessEqualTo(alsoNow));
 	}
-	
+
 	@Test
 	public void testIsLessEqualTo_Greater() {
 		TimeStamp earlier = new TimeStamp(5L);
 		TimeStamp later = new TimeStamp(10L);
-		assertFalse(later.isLessEqualTo(earlier));		
+		assertFalse(later.isLessEqualTo(earlier));
 	}
 
 	@Test
@@ -198,12 +199,12 @@ public class TimeStampTest {
 	public void testIsGreaterThan_FailWhenInvailds() {
 		(new TimeStamp()).isGreaterThan(simulationBegin);
 	}
-	
+
 	@Test(expected = RuntimeException.class)
 	public void testNextTimeOfDay_FailWhenInvailds() {
-		(new TimeStamp()).nextTimeOfDay(new TimeOfDay(0,0,0));
+		(new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0));
 	}
-	
+
 	@Test(expected = RuntimeException.class)
 	public void testMatches_FailWhenInvailds() {
 		(new TimeStamp()).matches(simulationBegin);
@@ -213,13 +214,13 @@ public class TimeStampTest {
 	public void testHashCode_FailWhenInvailds() {
 		(new TimeStamp()).hashCode();
 	}
-	
+
 	@Test
 	public void testHashCode_Equals_IdenticalObjects() {
 		assertEquals(simulationBegin.hashCode(), simulationBegin.hashCode());
 		assertTrue(simulationBegin.equals(simulationBegin));
 	}
-	
+
 	@Test
 	public void testHashCode_Equals_SameTimes() {
 		TimeStamp a = new TimeStamp(42L);
@@ -227,7 +228,7 @@ public class TimeStampTest {
 		assertEquals(a.hashCode(), b.hashCode());
 		assertTrue(a.equals(b));
 	}
-	
+
 	@Test
 	public void testHashCode_Equals_DifferentTimes() {
 		TimeStamp a = new TimeStamp(451L);
@@ -235,19 +236,19 @@ public class TimeStampTest {
 		assertNotEquals(a.hashCode(), b.hashCode());
 		assertFalse(a.equals(b));
 	}
-	
+
 	@Test
 	public void testEquals_Null() {
 		assertFalse(simulationBegin.equals(null));
 	}
-	
+
 	@SuppressWarnings("unlikely-arg-type")
 	@Test
 	public void testEquals_NoInstance() {
 		TimeStamp timeStamp = new TimeStamp(21L);
 		assertFalse(timeStamp.equals(new Long(21L)));
 	}
-	
+
 	@Test
 	public void testAddComponentsTo() {
 		ComponentCollector mockCollector = mock(ComponentCollector.class);
@@ -255,7 +256,7 @@ public class TimeStampTest {
 		timeStamp.addComponentsTo(mockCollector);
 		verify(mockCollector).storeLongs(7L);
 	}
-	
+
 	@Test
 	public void testPopulate() {
 		TimeStamp timeStamp = new TimeStamp();
@@ -264,5 +265,31 @@ public class TimeStampTest {
 		timeStamp.populate(mockProvider);
 		verify(mockProvider, times(1)).nextLong();
 		assertEquals(76L, timeStamp.getStep());
+	}
+
+	@Test
+	public void testLaterByMultiples() {
+		TimeStamp timeStamp = new TimeStamp(0);
+		TimeStamp result = timeStamp.laterBy(new TimeSpan(54), 33);
+		assertEquals(54 * 33, result.getStep());
+	}
+
+	@Test
+	public void testLaterByMultiplesFailNegative() {
+		TimeStamp timeStamp = new TimeStamp(0);
+		assertThrowsFatalMessage(TimeStamp.ERR_NOT_POSITIVE, () -> timeStamp.laterBy(new TimeSpan(2), -2));
+	}
+
+	@Test
+	public void testEarlierByMultiples() {
+		TimeStamp timeStamp = new TimeStamp(0);
+		TimeStamp result = timeStamp.earlierBy(new TimeSpan(54), 33);
+		assertEquals(-54 * 33, result.getStep());
+	}
+
+	@Test
+	public void testEarlierByMultiplesFailNegative() {
+		TimeStamp timeStamp = new TimeStamp(0);
+		assertThrowsFatalMessage(TimeStamp.ERR_NOT_POSITIVE, () -> timeStamp.earlierBy(new TimeSpan(2), -2));
 	}
 }

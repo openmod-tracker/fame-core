@@ -2,7 +2,7 @@ package de.dlr.gitlab.fame.agent;
 
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
-import de.dlr.gitlab.fame.agent.input.InputParameters;
+import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.service.LocalServices;
@@ -13,7 +13,7 @@ public class WarmUpAgent extends Agent {
 	private int currentNumberOfWarmUpRounds = 0;
 	
 	public WarmUpAgent(AgentDao dao, int neededWarmUpRounds) {
-		super(new InputParameters(dao, null, mock(LocalServices.class)));
+		super(new DataProvider(dao, null, mock(LocalServices.class)));
 		this.neededWarmUpRounds = neededWarmUpRounds;
 	}
 
