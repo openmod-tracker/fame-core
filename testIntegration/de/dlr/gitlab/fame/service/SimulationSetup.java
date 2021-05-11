@@ -23,6 +23,7 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 public class SimulationSetup {
 	private static MpiFacade mpi = new MpjExpressFacade();
 	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
+	private static final String SETUP_FILE_NAME = "./fameSetup.yaml";
 	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);
 	private static final Scheduler scheduler = mock(Scheduler.class);
 	private static final OutputManager outputManager = mock(OutputManager.class);
@@ -31,7 +32,7 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = Simulator.loadAndDistributeSetup(mpiManager);
+		Setup setup = Simulator.loadAndDistributeSetup(mpiManager, SETUP_FILE_NAME);
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);
 		input.distribute();
