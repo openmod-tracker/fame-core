@@ -6,7 +6,6 @@ package de.dlr.gitlab.fame.setup;
  * @author Christoph Schimeczek
  */
 public final class Constants {
-	public static final String SETUP_YAML_PATH = "./fameSetup.yaml";
 	public static final String DEFAULT_OUTPUT_PATH = "./result/";
 	public static final String DEFAULT_FILE_PREFIX = "FameResult";
 	public static final String AGENT_PACKAGE_NAME = "de.dlr.gitlab.fame.agent";

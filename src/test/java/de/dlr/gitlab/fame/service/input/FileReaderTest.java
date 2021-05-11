@@ -1,9 +1,7 @@
 package de.dlr.gitlab.fame.service.input;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.MatcherAssert.assertThat;
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 
@@ -17,16 +15,14 @@ public class FileReaderTest {
 		InputData data = FileReader.read(inputFilePath);
 		assertNotNull(data);
 	}
-	
+
 	@Test
 	public void testReadFailNoFile() {
-		Exception e = assertThrows(RuntimeException.class, () -> FileReader.read(illegalPath));
-		assertThat(e.getMessage(), containsString(FileReader.INPUT_FILE_NOT_FOUND));
+		assertThrowsFatalMessage(FileReader.INPUT_FILE_NOT_FOUND, () -> FileReader.read(illegalPath));
 	}
-	
+
 	@Test
 	public void testReadFailFileCorrupt() {
-		Exception e = assertThrows(RuntimeException.class, () -> FileReader.read(corruptFilePath));
-		assertThat(e.getMessage(), containsString(FileReader.PARSER_ERROR));
+		assertThrowsFatalMessage(FileReader.PARSER_ERROR, () -> FileReader.read(corruptFilePath));
 	}
 }

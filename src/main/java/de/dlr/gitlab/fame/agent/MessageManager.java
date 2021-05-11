@@ -21,7 +21,10 @@ public class MessageManager {
 	public static final String ERROR_NO_FOLLOW_UP = "Message ignore - No follow up action contracted for input product: ";
 	public static final String ERROR_UNREGISTERED_CONTRACT = "Message ignored - Contains reference to unregistered contract: ";
 	public static final String FATAL_INPUT_DOUBLE_USE = "Messages cannot serve as input for multiple actions; input: ";
-	public static final String FATAL_MESSAGE_OVERFLOW = "Messages limit exceeded for product: ";
+	public static final String FATAL_MESSAGE_OVERFLOW = "Message limit exceeded; Possible causes are "
+			+ "1) missing contract to digest incoming messages 2) many contract partners 3) a multitude of messages; "
+			+ "Check incoming Product: ";
+
 	static final int MESSAGE_OVERFLOW_LIMIT = 10000;
 	private static Logger logger = Logger.getLogger(MessageManager.class);
 
