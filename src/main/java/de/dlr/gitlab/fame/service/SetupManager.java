@@ -31,9 +31,9 @@ public class SetupManager extends Service {
 	}
 
 	/** Root node loads {@link Constants#SETUP_YAML_PATH} from file system and saves content to {@link Setup} */
-	public void rootLoadSetup() {
+	public void rootLoadSetup(String setupFileName) {
 		if (mpi.isRoot()) {
-			setup = loadSetup();
+			setup = loadSetup(setupFileName);
 		}
 	}
 
@@ -42,10 +42,10 @@ public class SetupManager extends Service {
 	 * 
 	 * @return {@link Setup}
 	 */
-	private Setup loadSetup() {
+	private Setup loadSetup(String setupFileName) {
 		Yaml yaml = new Yaml(new Constructor(Setup.class));
 		try {
-			InputStream input = new FileInputStream(new File(Constants.SETUP_YAML_PATH));
+			InputStream input = new FileInputStream(new File(setupFileName));
 			return yaml.loadAs(input, Setup.class);
 		} catch (FileNotFoundException e) {
 			return new Setup();

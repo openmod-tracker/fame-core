@@ -24,14 +24,14 @@ public class Simulator {
 	private final PostOffice postOffice;
 
 	/** sets up a simulation */
-	public Simulator(MpiFacade mpi, String inputFileName) {
+	public Simulator(MpiFacade mpi, String inputFileName, String setupFileName) {
 		MpiManager mpiManager = new MpiManager(mpi);
 		processIsRoot = mpiManager.isRoot();
 		
 		outputManager = new OutputManager(mpiManager);
 		scheduler = new Scheduler(mpiManager);
 		
-		Setup setup = loadAndDistributeSetup(mpiManager);
+		Setup setup = loadAndDistributeSetup(mpiManager, setupFileName);
 		InputManager inputManager = new InputManager(mpiManager);
 		inputManager.read(inputFileName);
 		inputManager.distribute();
@@ -60,9 +60,9 @@ public class Simulator {
 	 * 
 	 * @return {@link Setup} loaded from file
 	 */
-	static Setup loadAndDistributeSetup(MpiManager mpi) {
+	static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
 		SetupManager setupManager = new SetupManager(mpi);
-		setupManager.rootLoadSetup();
+		setupManager.rootLoadSetup(setupFileName);
 		setupManager.distributeSetup();
 		return setupManager.getSetup();
 	}

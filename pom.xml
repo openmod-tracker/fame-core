@@ -1,8 +1,9 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.1.0</version>
+  <version>1.1.5</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -13,8 +14,8 @@
       <name>The Apache License, Version 2.0</name>
       <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
     </license>
-  </licenses>  
- 
+  </licenses>
+
   <developers>
     <developer>
       <name>Dr. Christoph Schimeczek</name>
@@ -34,12 +35,12 @@
       <organization>German Aerospace Center (DLR)</organization>
       <organizationUrl>http://www.dlr.de</organizationUrl>
     </developer>
-	<developer>
-		<name>Dr. Benjamin Fuchs</name>
-		<email>Benjamin.Fuchs@dlr.de</email>
-		<organization>German Aerospace Center (DLR)</organization>
-		<organizationUrl>http://www.dlr.de</organizationUrl>
-	</developer>    
+    <developer>
+      <name>Dr. Benjamin Fuchs</name>
+      <email>Benjamin.Fuchs@dlr.de</email>
+      <organization>German Aerospace Center (DLR)</organization>
+      <organizationUrl>http://www.dlr.de</organizationUrl>
+    </developer>
   </developers>
 
 
@@ -78,41 +79,42 @@
         </executions>
       </plugin>
     </plugins>
-    
+
     <pluginManagement>
-    	<plugins>
-    		<!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
-    		<plugin>
-    			<groupId>org.eclipse.m2e</groupId>
-    			<artifactId>lifecycle-mapping</artifactId>
-    			<version>1.0.0</version>
-    			<configuration>
-    				<lifecycleMappingMetadata>
-    					<pluginExecutions>
-    						<pluginExecution>
-    							<pluginExecutionFilter>
-    								<groupId>
-    									org.apache.maven.plugins
-    								</groupId>
-    								<artifactId>
-    									maven-install-plugin
-    								</artifactId>
-    								<versionRange>
-    									[2.5.1,)
-    								</versionRange>
-    								<goals>
-    									<goal>install-file</goal>
-    								</goals>
-    							</pluginExecutionFilter>
-    							<action>
-    								<execute/>
-    							</action>
-    						</pluginExecution>
-    					</pluginExecutions>
-    				</lifecycleMappingMetadata>
-    			</configuration>
-    		</plugin>
-    	</plugins>
+      <plugins>
+        <!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build 
+          itself. -->
+        <plugin>
+          <groupId>org.eclipse.m2e</groupId>
+          <artifactId>lifecycle-mapping</artifactId>
+          <version>1.0.0</version>
+          <configuration>
+            <lifecycleMappingMetadata>
+              <pluginExecutions>
+                <pluginExecution>
+                  <pluginExecutionFilter>
+                    <groupId>
+                      org.apache.maven.plugins
+                    </groupId>
+                    <artifactId>
+                      maven-install-plugin
+                    </artifactId>
+                    <versionRange>
+                      [2.5.1,)
+                    </versionRange>
+                    <goals>
+                      <goal>install-file</goal>
+                    </goals>
+                  </pluginExecutionFilter>
+                  <action>
+                    <execute />
+                  </action>
+                </pluginExecution>
+              </pluginExecutions>
+            </lifecycleMappingMetadata>
+          </configuration>
+        </plugin>
+      </plugins>
     </pluginManagement>
   </build>
 
@@ -128,36 +130,41 @@
       <version>1.2.17</version>
     </dependency>
     <dependency>
-     <groupId>org.mockito</groupId>
-     <artifactId>mockito-core</artifactId>
-     <version>3.1.0</version>
-     <scope>test</scope>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>3.1.0</version>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
       <version>4.12</version>
       <scope>test</scope>
-    </dependency>  
-    <dependency>
-     <groupId>org.reflections</groupId>
-     <artifactId>reflections</artifactId>
-     <version>0.9.12</version>
     </dependency>
     <dependency>
-     <groupId>org.yaml</groupId>
-     <artifactId>snakeyaml</artifactId>
-     <version>1.24</version>                
+      <groupId>org.reflections</groupId>
+      <artifactId>reflections</artifactId>
+      <version>0.9.12</version>
+    </dependency>
+    <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+      <version>1.24</version>
+    </dependency>
+    <dependency>
+      <groupId>info.picocli</groupId>
+      <artifactId>picocli</artifactId>
+      <version>4.6.1</version>
     </dependency>
     <dependency>
       <groupId>de.dlr.gitlab.fame</groupId>
       <artifactId>protobuf</artifactId>
       <version>1.1.2</version>
     </dependency>
-      <dependency>
-        <groupId>mpj</groupId>
-        <artifactId>mpj</artifactId>
-        <version>0.44</version>
-    </dependency> 
-  </dependencies>  
+    <dependency>
+      <groupId>mpj</groupId>
+      <artifactId>mpj</artifactId>
+      <version>0.44</version>
+    </dependency>
+  </dependencies>
 </project>
