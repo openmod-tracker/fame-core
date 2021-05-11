@@ -13,7 +13,7 @@ import de.dlr.gitlab.fame.util.Util;
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek
  */
 public class ParameterData {
-	private static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
+	static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
@@ -22,7 +22,7 @@ public class ParameterData {
 	/** Indicates that data is missing */
 	public class MissingDataException extends Exception {
 		private static final long serialVersionUID = 1L;
-		private static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
+		static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
 
 		public MissingDataException(String parameterName) {
 			super(EX_UNKNOWN_PARAM + parameterName);
@@ -47,7 +47,7 @@ public class ParameterData {
 	 * @param nestedFields
 	 *          List of nested fields that contain data corresponding to the {@link #innerParameters} of the given Parameter
 	 */
-	private void setData(String parentPath, ParameterTree parameter, List<NestedField> nestedFields,
+	private void setData(String parentPath, ParameterTree parameter, List<NestedField> nestedFields, 
 			DataProvider dataProvider) {
 		for (ParameterTree innerParameter : parameter.getInnerParameters()) {
 			NestedField matchingField = searchMatchingField(nestedFields, innerParameter.getName());
