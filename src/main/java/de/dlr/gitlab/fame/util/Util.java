@@ -17,7 +17,7 @@ public final class Util {
 
 	/**
 	 * Returns a RuntimeException with given error message and logs a fatal error at given logger<br />
-	 * <b>Important</b>: Remember to actually throw the returned Exception! 
+	 * <b>Important</b>: Remember to actually throw the returned Exception!
 	 *
 	 * @return {@link RuntimeException} with given error message
 	 */
@@ -59,7 +59,7 @@ public final class Util {
 		logger.fatal(exception.getMessage());
 		throw exception;
 	}
-	
+
 	/**
 	 * Throws a new RuntimeException and logs its message at logging level {@link Level#FATAL}
 	 * 
@@ -70,5 +70,21 @@ public final class Util {
 	 */
 	public static void logAndThrowFatal(Logger logger, String message) {
 		logAndThrowFatal(logger, new RuntimeException(message));
+	}
+
+	/**
+	 * Throws a RuntimeException with the given message in case the given Object is null
+	 * 
+	 * @param object
+	 *          to be tested
+	 * @param message
+	 *          of the thrown Exception if test failed
+	 * @throws RuntimeException
+	 *           if the given object is null
+	 */
+	public static void ensureNotNull(Object object, String message) {
+		if (object == null) {
+			throw new RuntimeException(message);
+		}
 	}
 }

@@ -20,6 +20,7 @@ import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
  * Abstract representation of an autonomous agent in the simulation
@@ -27,9 +28,12 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Marc Deissenroth
  */
 public abstract class Agent {
-	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandles message from: ";
-
-	public static enum WarmUpStatus {
+	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandled message from: ";
+	public static final String ERR_NO_ACTION = " has no action for reason ";
+	public static final String LOG_EXECUTION = " executes contract action at ";
+	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action at ";
+	
+	public enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
 	};
 
@@ -84,28 +88,29 @@ public abstract class Agent {
 	public final void executeActions(ArrayList<Enum<?>> reasons) {
 		TimeStamp currentTime = scheduler.getCurrentTime();
 		for (Enum<?> reason : reasons) {
-			ArrayList<Message> inputMessages = messageManager.getMessagesForReason(reason, currentTime);
-			List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
-			BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(reason);
-			if (action == null) {
-				String errorMessage = "No action for reason " + reason + " in " + this;
-				logger.fatal(errorMessage);
-				throw new RuntimeException(errorMessage);
-			}
-			logger.debug(currentTime + ":: " + this + " executes contract action.");
-			action.accept(inputMessages, contractsToFulfil);
+			executeAction(reason, currentTime);
 		}
 		nextPlannedActions.addAll(contractManager.updateAndGetNextContractActions(currentTime));
 		transmitPlannedActionsToScheduler(currentTime);
 	}
 
+	/** Executes an Action for a specific scheduling reason at the current time */
+	private final void executeAction(Enum<?> reason, TimeStamp currentTime) {
+		BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(reason);
+		Util.ensureNotNull(action, this + ERR_NO_ACTION + reason);
+		ArrayList<Message> inputMessages = messageManager.getMessagesForReason(reason, currentTime);
+		List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
+		logger.debug(this + LOG_EXECUTION + currentTime);
+		action.accept(inputMessages, contractsToFulfil);
+	}
+
 	/** Reports given list of planned actions to {@link Scheduler}; issues a warning if no actions reported */
 	private void transmitPlannedActionsToScheduler(TimeStamp currentTime) {
 		if (nextPlannedActions.size() == 0) {
-			logger.info(currentTime + ":: Action of " + this + " schedules no direct subsequent action.");
+			logger.info(this + INFO_NO_FOLLOW_UP + currentTime);
 		} else {
 			for (PlannedAction plannedAction : nextPlannedActions) {
-				scheduler.addSingleActionAt(this, plannedAction.getTimeStamp(), plannedAction.getSchedulingReasons());
+				scheduler.addActionAt(this, plannedAction);
 			}
 			nextPlannedActions.clear();
 		}
