@@ -159,8 +159,7 @@ public class ContractManagerTest {
 		try {
 			result.add(buildContract(0L, 1L, true));
 			fail("Exception expected");
-		} catch (UnsupportedOperationException e) {
-		}
+		} catch (UnsupportedOperationException e) {}
 	}
 
 	@Test
@@ -175,9 +174,8 @@ public class ContractManagerTest {
 		Contract contract = buildContract(0L, 1L, 99L, Dummy.None, 0L, 10L);
 		PlannedAction result = (PlannedAction) AccessPrivates.callPrivateMethodOn("buildActionAfter", contractManager,
 				contract, now);
-		ArrayList<Enum<?>> reasons = result.getSchedulingReasons();
-		assertTrue(reasons.contains(Dummy.None));
-		assertEquals(1, reasons.size());
+		Enum<?> reason = result.getSchedulingReason();
+		assertEquals(Dummy.None, reason);
 		assertEquals(9L, result.getTimeStamp().getStep());
 	}
 
@@ -193,9 +191,8 @@ public class ContractManagerTest {
 		Contract contract = buildContract(1L, 0L, 99L, Dummy.None, 0L, 10L);
 		PlannedAction result = (PlannedAction) AccessPrivates.callPrivateMethodOn("buildActionAfter", contractManager,
 				contract, now);
-		ArrayList<Enum<?>> reasons = result.getSchedulingReasons();
-		assertTrue(reasons.contains(Dummy.None));
-		assertEquals(1, reasons.size());
+		Enum<?> reason = result.getSchedulingReason();
+		assertEquals(Dummy.None, reason);
 		assertEquals(10L, result.getTimeStamp().getStep());
 	}
 
@@ -206,7 +203,7 @@ public class ContractManagerTest {
 		ArrayList<PlannedAction> result = contractManager.scheduleDeliveriesBeginningAt(new TimeStamp(0L));
 		assertEquals(1, result.size());
 		PlannedAction action = result.get(0);
-		assertEquals(Dummy.Two, action.getSchedulingReasons().get(0));
+		assertEquals(Dummy.Two, action.getSchedulingReason());
 		assertEquals(4L, action.getTimeStamp().getStep());
 	}
 
@@ -256,12 +253,12 @@ public class ContractManagerTest {
 		PlannedAction actionA = result.get(0);
 		PlannedAction actionB = result.get(1);
 
-		assertEquals(Dummy.One, actionA.getSchedulingReasons().get(0));
+		assertEquals(Dummy.One, actionA.getSchedulingReason());
 		assertEquals(11L, actionA.getTimeStamp().getStep());
-		assertEquals(Dummy.Two, actionB.getSchedulingReasons().get(0));
+		assertEquals(Dummy.Two, actionB.getSchedulingReason());
 		assertEquals(12L, actionB.getTimeStamp().getStep());
 
 		assertTrue(spyOnProductTimes.containsKey(11L));
 		assertTrue(spyOnProductTimes.containsKey(12L));
-	}	
+	}
 }
