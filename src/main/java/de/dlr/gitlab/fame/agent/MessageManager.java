@@ -131,7 +131,6 @@ public class MessageManager {
 		ArrayList<Message> messagesWithProduct = contractMessages.get(product);
 		messagesWithProduct.add(message);
 		if (messagesWithProduct.size() > MESSAGE_OVERFLOW_LIMIT) {
-			// TODO Possible cause: out-timed / removed contracts
 			throw Util.logFatalException(logger, FATAL_MESSAGE_OVERFLOW + product);
 		}
 	}

@@ -1,6 +1,11 @@
 package de.dlr.gitlab.fame.service;
 
+import java.util.Random;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.agent.PlannedAction;
+import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.time.TimeStamp;
 
 /**
  * Holds services of this computation node
@@ -12,7 +17,6 @@ public class LocalServices {
 	private final PostOffice postOffice;
 	private final OutputManager outputManager;
 	private final Notary notary;
-
 	private final TimeSeriesProvider timeSeriesProvider;
 	private final RandomNumberGeneratorProvider rngProvider;
 
@@ -26,28 +30,12 @@ public class LocalServices {
 		this.rngProvider = rngProvider;
 	}
 
-	public Scheduler getScheduler() {
-		return scheduler;
-	}
-
 	public PostOffice getPostOffice() {
 		return postOffice;
 	}
 
-	public OutputManager getOutputManager() {
-		return outputManager;
-	}
-
-	public Notary getNotary() {
-		return notary;
-	}
-
 	public TimeSeriesProvider getTimeSeriesProvider() {
 		return timeSeriesProvider;
-	}
-
-	public RandomNumberGeneratorProvider getRngProvider() {
-		return rngProvider;
 	}
 
 	/** registers agent at {@link Scheduler}, {@link PostOffice}, {@link OutputManager}, {@link Notary} */
@@ -56,5 +44,24 @@ public class LocalServices {
 		outputManager.connectAgentToOutputBuffer(agent);
 		scheduler.registerAgent(agent);
 		notary.registerLocalAgent(agent);
+	}
+	
+	/** @return Current simulation time*/
+	public TimeStamp getCurrentTime() {
+		return scheduler.getCurrentTime();
+	}
+
+	/** schedule an upcoming PlannedAction for the given Agent */
+	public void addActionAt(Agent agent, PlannedAction plannedAction) {
+		scheduler.addActionAt(agent, plannedAction);
+	}
+	
+	/** send a message */
+	public void sendMessage(long senderId, long receiverId, Portable portable, DataItem... dataItems) {
+		postOffice.sendMessage(senderId, receiverId, portable, dataItems);
+	}
+	
+	public Random getNewRandomNumberGeneratorForAgent(Long agentId) {
+		return rngProvider.getNewRandomNumberGeneratorForAgent(agentId);
 	}
 }

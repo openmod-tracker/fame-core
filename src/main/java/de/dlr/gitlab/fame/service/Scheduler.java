@@ -3,19 +3,21 @@ package de.dlr.gitlab.fame.service;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
+import de.dlr.gitlab.fame.agent.PlannedAction;
+import de.dlr.gitlab.fame.mpi.Constants;
+import de.dlr.gitlab.fame.mpi.Constants.Tag;
+import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime.Builder;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
-import de.dlr.gitlab.fame.mpi.Constants;
-import de.dlr.gitlab.fame.mpi.Constants.Tag;
-import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.service.Schedule.SchedulingData;
-import de.dlr.gitlab.fame.time.TimeSpan;
+import de.dlr.gitlab.fame.service.scheduling.Schedule;
+import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /**
@@ -26,6 +28,10 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Benjamin Fuchs
  */
 public class Scheduler extends Service {
+	public static final String ERR_NO_MORE_ACTIONS = " has no remaining actions."; 
+	public static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
+	
+	private static final Logger logger = Logger.getLogger(Scheduler.class);
 	private Schedule schedule;
 	private HashMap<Long, Integer> scheduledActionsByAgentId = new HashMap<Long, Integer>();
 	private ArrayList<Agent> agentsForWarmUp = new ArrayList<>();
@@ -47,26 +53,18 @@ public class Scheduler extends Service {
 	}
 
 	/**
-	 * Task this {@link Scheduler} to call the specified {@link Agent} <b>after</b> a given {@link TimeSpan} with the
-	 * given {@link ArrayList} of reasons
-	 */
-	public void addSingleActionIn(Agent agent, TimeSpan timeSpan, ArrayList<Enum<?>> reasons) {
-		this.addSingleActionAt(agent, schedule.getCurrentTime().laterBy(timeSpan), reasons);
-	}
-
-	/**
 	 * Task this {@link Scheduler} to call the specified {@link Agent} <b>at</b> a given {@link TimeStamp} with the given
 	 * {@link ArrayList} of reasons
 	 */
-	public void addSingleActionAt(Agent agent, TimeStamp scheduledTime, ArrayList<Enum<?>> reasons) {
-		schedule.addSingleActionAt(agent, scheduledTime, reasons);
+	public void addActionAt(Agent agent, PlannedAction action) {
+		schedule.addSingleActionAt(agent, action.getTimeStamp(), action.getSchedulingReason());
 		addActionToRegister(agent.getId());
 	}
 
 	/** Increase action counter of the specified {@link Agent} by ID */
 	private void addActionToRegister(long agentId) {
 		int newScheduledActionCount = getNumOfScheduledActions(agentId) + 1;
-		this.scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
+		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
 	}
 
 	/** @return number of pending actions for specified {@link Agent} by ID */
@@ -79,13 +77,19 @@ public class Scheduler extends Service {
 	 * performs all actions scheduled for currentTime, removes entry from {@link #schedule}
 	 */
 	void scheduleNext() {
-		ArrayList<SchedulingData> scheduledAgents = schedule.getNextScheduledEntry();
-		for (SchedulingData scheduledData : scheduledAgents) {
-			long agentId = scheduledData.getAgent().getId();
-			removeActionFromRegister(agentId); // has to be removed before agent may ask for remaining action count
-			scheduledData.getAgent().executeActions(scheduledData.getReasons());
-			assert getNumOfScheduledActions(agentId) > 0 : "Agent " + agentId + " has no remaining actions";
+		ScheduleSlot scheduleSlot = schedule.getNextScheduledEntry();
+		for (Agent agent : scheduleSlot.getScheduleAgents()) {
+			removeActionFromRegister(agent.getId()); // has to be removed before agent may ask for remaining action count
+			agent.executeActions(scheduleSlot.getReasons(agent));
+			checkHasActionsRemaining(agent);
 		}
+	}
+
+	/** logs error if Agent runs out of actions */
+	private void checkHasActionsRemaining(Agent agent) {
+		if (getNumOfScheduledActions(agent.getId()) <= 0) {
+			logger.error(agent + ERR_NO_MORE_ACTIONS);	
+		}	
 	}
 
 	/**
@@ -101,7 +105,9 @@ public class Scheduler extends Service {
 	/** Decrease action counter of the specified {@link Agent} by ID */
 	private void removeActionFromRegister(long agentId) {
 		int newScheduledActionCount = getNumOfScheduledActions(agentId) - 1;
-		assert newScheduledActionCount >= 0 : "Negative count of scheduled actions for agent " + agentId;
+		if (newScheduledActionCount < 0) {
+			logger.error(ERR_ACTION_COUNT_NEGATIVE + agentId);
+		}
 		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
 	}
 
