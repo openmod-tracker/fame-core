@@ -16,7 +16,7 @@ import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 public class ScheduleTest {
-	private enum Reasons {
+	public enum Reasons {
 		Reason1, Reason2, Reason3
 	}
 
