@@ -31,23 +31,20 @@ public abstract class Agent {
 	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandled message from: ";
 	public static final String ERR_NO_ACTION = " has no action for reason ";
 	public static final String LOG_EXECUTION = " executes contract action at ";
-	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action at ";
+	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
 	
 	public enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
 	};
 
 	protected static Logger logger = Logger.getLogger(Agent.class);
-	private long id;
+	private final long id;
 	private final LocalServices localServices;
-	private final Scheduler scheduler;
-	private final PostOffice postOffice;
-	private OutputBuffer outputBuffer;
-	private final ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
 	private final MessageManager messageManager = new MessageManager();
 	protected final ContractManager contractManager;
+	private OutputBuffer outputBuffer;
 
 	/** Construct an agent from the specified {@link AgentDao} data access object */
 	public Agent(DataProvider dataProvider) {
@@ -55,14 +52,12 @@ public abstract class Agent {
 		contractManager = new ContractManager(id);
 		localServices = dataProvider.getLocalServices();
 		localServices.registerAgent(this);
-		scheduler = localServices.getScheduler();
-		postOffice = localServices.getPostOffice();
 	}
 
 	/**
 	 * Returns unique ID of this agent
 	 * 
-	 * @return unique ID of this agent
+	 * @return Id unique in this simulation
 	 */
 	public long getId() {
 		return id;
@@ -86,12 +81,12 @@ public abstract class Agent {
 
 	/** Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp} */
 	public final void executeActions(ArrayList<Enum<?>> reasons) {
-		TimeStamp currentTime = scheduler.getCurrentTime();
+		TimeStamp currentTime = localServices.getCurrentTime();
 		for (Enum<?> reason : reasons) {
 			executeAction(reason, currentTime);
 		}
-		nextPlannedActions.addAll(contractManager.updateAndGetNextContractActions(currentTime));
-		transmitPlannedActionsToScheduler(currentTime);
+		ArrayList<PlannedAction> nextActions = contractManager.updateAndGetNextContractActions(currentTime);
+		transmitPlannedActionsToScheduler(currentTime, nextActions);
 	}
 
 	/** Executes an Action for a specific scheduling reason at the current time */
@@ -105,14 +100,13 @@ public abstract class Agent {
 	}
 
 	/** Reports given list of planned actions to {@link Scheduler}; issues a warning if no actions reported */
-	private void transmitPlannedActionsToScheduler(TimeStamp currentTime) {
-		if (nextPlannedActions.size() == 0) {
+	private void transmitPlannedActionsToScheduler(TimeStamp currentTime, ArrayList<PlannedAction> nextActions) {
+		if (nextActions.size() == 0) {
 			logger.info(this + INFO_NO_FOLLOW_UP + currentTime);
 		} else {
-			for (PlannedAction plannedAction : nextPlannedActions) {
-				scheduler.addActionAt(this, plannedAction);
+			for (PlannedAction plannedAction : nextActions) {
+				localServices.addActionAt(this, plannedAction);
 			}
-			nextPlannedActions.clear();
 		}
 	}
 
@@ -142,12 +136,12 @@ public abstract class Agent {
 
 	/** Dispatches a {@link Message} to the {@link PostOffice}. */
 	protected void sendMessageTo(long receiverId, DataItem... dataItems) {
-		postOffice.sendMessage(id, receiverId, null, dataItems);
+		localServices.sendMessage(id, receiverId, null, dataItems);
 	}
 
 	/** Dispatches a {@link Message} to the {@link PostOffice}. */
 	protected void sendMessageTo(long receiverId, Portable portable, DataItem... dataItems) {
-		postOffice.sendMessage(id, receiverId, portable, dataItems);
+		localServices.sendMessage(id, receiverId, portable, dataItems);
 	}
 
 	/**
@@ -172,7 +166,7 @@ public abstract class Agent {
 	}
 
 	public PostOffice getPostOffice() {
-		return postOffice;
+		return localServices.getPostOffice();
 	}
 
 	/** Creates a new {@link Channel} for the given {@link MessageContext} */
@@ -211,9 +205,9 @@ public abstract class Agent {
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required
 	 */
 	public final WarmUpStatus executeWarmUp(TimeStamp initialTime) {
-		nextPlannedActions.addAll(contractManager.scheduleDeliveriesBeginningAt(initialTime));
+		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
 		WarmUpStatus needsFurtherWarmUp = warmUp(initialTime);
-		transmitPlannedActionsToScheduler(initialTime);
+		transmitPlannedActionsToScheduler(initialTime, nextActions);
 		return needsFurtherWarmUp;
 	}
 
@@ -231,7 +225,7 @@ public abstract class Agent {
 
 	/** @return the {@link TimeStamp} of the current time as defined by the scheduler */
 	protected final TimeStamp now() {
-		return scheduler.getCurrentTime();
+		return localServices.getCurrentTime();
 	}
 
 	/** @return an {@link ActionBuilder} to define a new scheduled action */
@@ -249,6 +243,6 @@ public abstract class Agent {
 	 *         nodes
 	 */
 	protected final Random getNextRandomNumberGenerator() {
-		return localServices.getRngProvider().getNewRandomNumberGeneratorForAgent(id);
+		return localServices.getNewRandomNumberGeneratorForAgent(id);
 	}
 }
