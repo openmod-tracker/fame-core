@@ -13,10 +13,10 @@ public final class Detail {
 	public static final Detail INTEGER = new Detail(DataType.INTEGER);
 	public static final Detail STRING = new Detail(DataType.STRING);
 
-	public static final Detail DOUBLE_OPTIONAL = new Detail(DataType.DOUBLE);
-	public static final Detail TIMESERIES_OPTIONAL = new Detail(DataType.TIMESERIES);
-	public static final Detail INTEGER_OPTIONAL = new Detail(DataType.INTEGER);
-	public static final Detail STRING_OPTIONAL = new Detail(DataType.STRING);
+	public static final Detail DOUBLE_OPTIONAL = new Detail(DataType.DOUBLE, false);
+	public static final Detail TIMESERIES_OPTIONAL = new Detail(DataType.TIMESERIES, false);
+	public static final Detail INTEGER_OPTIONAL = new Detail(DataType.INTEGER, false);
+	public static final Detail STRING_OPTIONAL = new Detail(DataType.STRING, false);
 
 	/** Supported input data types */
 	public enum DataType {

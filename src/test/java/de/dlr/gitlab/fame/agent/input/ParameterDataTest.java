@@ -16,6 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.input.Detail.DataType;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
+import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
@@ -27,6 +28,8 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 public class ParameterDataTest {
 	
 	Map<String, AttributeData<?>> emptyData = new HashMap<>();
+	List<NestedField> emptyFieldList = new ArrayList<NestedField>();
+	TimeSeries ts = mock(TimeSeries.class);
 	
 	private ParameterData parameterData;
 	private ParameterTree parameterTree;
@@ -36,69 +39,92 @@ public class ParameterDataTest {
 	private NestedField mockNestedField_2_1;
 	private NestedField mockNestedField_2_2;
 	private NestedField mockNestedField_3;
+	private NestedField mockNestedField_4;
 	private List<NestedField> mockNestedFields;
 	Map<String, AttributeData<?>> data = new HashMap<>();
 	AttributeData attribute_1_val;
 	AttributeData attribute_2_1_val;
 	AttributeData attribute_2_2_val;
 	AttributeData attribute_3_val;
+	AttributeData attribute_4_val;
+	
+	enum TestEnum {
+		ATTRIBUTE_3_VAL, OTHER_VAL
+	}
 
 	@Before
 	public void setUp() {
 		parameterTree = ParameterTree.builder()
-				.add(new Detail(DataType.STRING, true), "Attribute_1")
+				.add(new Detail(DataType.STRING), "Attribute_1")
 				.addLower(Detail.STRING, "Attribute_2")
-				.add(Detail.INTEGER, "Attribute_2_1")
+				.add(Detail.INTEGER_OPTIONAL, "Attribute_2_1")
 				.add(Detail.DOUBLE, "Attribute_2_2")
 				.up()
-				.add(Detail.STRING, "Attribute_3")
+				.add(new Detail(TestEnum.class), "Attribute_3")
+				.add(Detail.TIMESERIES, "Attribute_4")
 				.build();
 		
 		attribute_1_val = new AttributeData<String>("attribute_1_val");
 		attribute_2_1_val = new AttributeData<Integer>(21);
 		attribute_2_2_val = new AttributeData<Double>(2.2);
-		attribute_3_val = new AttributeData<String>("attribute_3_val");
+		attribute_3_val = new AttributeData<TestEnum>(TestEnum.ATTRIBUTE_3_VAL);
+		attribute_4_val = new AttributeData<TimeSeries>(ts);
 		
 		mockNestedField = mock(NestedField.class);
-		when(mockNestedField.getFieldName()).thenReturn("Attribute_1");
-		when(mockNestedField.getFieldList()).thenReturn(new ArrayList<NestedField>());
-		data.put("Attribute_1", attribute_1_val);
-		
+		setNestedField(mockNestedField, "Attribute_1", attribute_1_val);
 		
 		mockNestedField_2_1 = mock(NestedField.class);
-		when(mockNestedField_2_1.getFieldName()).thenReturn("Attribute_2_1");
-		when(mockNestedField_2_1.getFieldList()).thenReturn(new ArrayList<NestedField>());
-		data.put("Attribute_2.Attribute_2_1", attribute_2_1_val);
+		setNestedField(mockNestedField_2_1, "Attribute_2.Attribute_2_1", attribute_2_1_val);
 
 		mockNestedField_2_2 = mock(NestedField.class);
-		when(mockNestedField_2_2.getFieldName()).thenReturn("Attribute_2_2");
-		when(mockNestedField_2_2.getFieldList()).thenReturn(new ArrayList<NestedField>());
-		data.put("Attribute_2.Attribute_2_2", attribute_2_2_val);
+		setNestedField(mockNestedField_2_2, "Attribute_2.Attribute_2_2", attribute_2_2_val);
 
 		mockNestedField_2 = mock(NestedField.class);
-		when(mockNestedField_2.getFieldList()).thenReturn(Arrays.asList(mockNestedField_2_1, mockNestedField_2_2));
-		when(mockNestedField_2.getFieldName()).thenReturn("Attribute_2");
+		setNestedField(mockNestedField_2, "Attribute_2", Arrays.asList(mockNestedField_2_1, mockNestedField_2_2));
 
 		mockNestedField_3 = mock(NestedField.class);
-		when(mockNestedField_3.getFieldName()).thenReturn("Attribute_3");
-		when(mockNestedField_3.getFieldList()).thenReturn(new ArrayList<NestedField>());
-		data.put("Attribute_3", attribute_3_val);
+		setNestedField(mockNestedField_3, "Attribute_3", attribute_3_val);
+		
+		mockNestedField_4 = mock(NestedField.class);
+		setNestedField(mockNestedField_4, "Attribute_4", attribute_4_val);
+		
+		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3, mockNestedField_4);
 	}
 	
+	private void setNestedField(NestedField field, String name, AttributeData<?> val) {
+		setNestedField(field, name, val, null);
+	}
+	
+	private void setNestedField(NestedField field, String name, List<NestedField> innerFields) {
+		setNestedField(field, name, null, innerFields);
+	}
+	
+	private void setNestedField(NestedField field, String path, AttributeData<?> val, List<NestedField> innerFields) {
+		String name = path.substring(path.lastIndexOf('.') + 1);
+		when(field.getFieldName()).thenReturn(name); 
+		if (innerFields == null) {
+			when(field.getFieldList()).thenReturn(emptyFieldList);
+		} else {
+			when(field.getFieldList()).thenReturn(innerFields);
+		}
+		if (val != null) {
+			data.put(path, val);
+		}
+	}
+
 	@SuppressWarnings("unchecked")
 	private void setDataProviderValues() {
 		when(mockDataProvider.getFields()).thenReturn(mockNestedFields);
 		when(mockDataProvider.getValue(Detail.STRING, mockNestedField)).thenReturn(attribute_1_val);
-		when(mockDataProvider.getValue(Detail.INTEGER, mockNestedField_2_1)).thenReturn(attribute_2_1_val);
+		when(mockDataProvider.getValue(Detail.INTEGER_OPTIONAL, mockNestedField_2_1)).thenReturn(attribute_2_1_val);
 		when(mockDataProvider.getValue(Detail.DOUBLE, mockNestedField_2_2)).thenReturn(attribute_2_2_val);
-		when(mockDataProvider.getValue(Detail.STRING, mockNestedField_3)).thenReturn(attribute_3_val);
+		when(mockDataProvider.getValue(new Detail(TestEnum.class), mockNestedField_3)).thenReturn(attribute_3_val);
+		when(mockDataProvider.getValue(Detail.TIMESERIES, mockNestedField_4)).thenReturn(attribute_4_val);
 	}
 	
 	@Test
 	@SuppressWarnings("unchecked")
 	public void testGetGroupCorrect() {
-		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3);
-
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
 		
@@ -115,7 +141,7 @@ public class ParameterDataTest {
 	
 	@Test
 	public void testSetDataFail() {
-		mockNestedFields = Arrays.asList(mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3);
+		mockNestedFields = Arrays.asList(mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3, mockNestedField_4);
 
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
@@ -126,19 +152,18 @@ public class ParameterDataTest {
 	
 	@Test
 	public void testGetStringCorrect() throws MissingDataException {
-		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3);
 		
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
 		
 		parameterData = new ParameterData(parameterTree, mockDataProvider);
-		String result = parameterData.getString("Attribute_3");
-		assertEquals("attribute_3_val", result);
+		String result = parameterData.getString("Attribute_1");
+		assertEquals("attribute_1_val", result);
 	}
 
 	@Test
 	public void testGetStringFail() {
-		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2);
+		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_4);
 		
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
@@ -150,8 +175,6 @@ public class ParameterDataTest {
 	
 	@Test
 	public void testGetIntegerCorrect() throws MissingDataException {
-		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3);
-		
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
 		
@@ -162,14 +185,32 @@ public class ParameterDataTest {
 	
 	@Test
 	public void testGetDoubleCorrect() throws MissingDataException {
-		mockNestedFields = Arrays.asList(mockNestedField, mockNestedField_2, mockNestedField_2_2, mockNestedField_2_2, mockNestedField_3);
-		
 		mockDataProvider = mock(DataProvider.class);
 		setDataProviderValues();
 		
 		parameterData = new ParameterData(parameterTree, mockDataProvider);
 		double result = parameterData.getDouble("Attribute_2.Attribute_2_2");
 		assertEquals(2.2, result, 0.0);
+	}
+	
+	@Test
+	public void testGetEnumCorrect() throws MissingDataException {
+		mockDataProvider = mock(DataProvider.class);
+		setDataProviderValues();
+		
+		parameterData = new ParameterData(parameterTree, mockDataProvider);
+		TestEnum result = parameterData.getEnum("Attribute_3", TestEnum.class);
+		assertEquals(TestEnum.ATTRIBUTE_3_VAL, result);
+	}
+	
+	@Test
+	public void testGetTimeSeriesCorrect() throws MissingDataException {
+		mockDataProvider = mock(DataProvider.class);
+		setDataProviderValues();
+		
+		parameterData = new ParameterData(parameterTree, mockDataProvider);
+		TimeSeries result = parameterData.getTimeSeries("Attribute_4");
+		assertEquals(ts, result);
 	}
 	
 }
