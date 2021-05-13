@@ -93,7 +93,7 @@ public abstract class Agent {
 	private final void executeAction(Enum<?> reason, TimeStamp currentTime) {
 		BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(reason);
 		Util.ensureNotNull(action, this + ERR_NO_ACTION + reason);
-		ArrayList<Message> inputMessages = messageManager.getMessagesForReason(reason, currentTime);
+		ArrayList<Message> inputMessages = messageManager.getMessagesForTrigger(reason, currentTime);
 		List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
 		logger.debug(this + LOG_EXECUTION + currentTime);
 		action.accept(inputMessages, contractsToFulfil);
