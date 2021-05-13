@@ -5,6 +5,7 @@ package de.dlr.gitlab.fame.agent.input;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
@@ -42,11 +43,11 @@ public class ParameterDataTest {
 	private NestedField mockNestedField_4;
 	private List<NestedField> mockNestedFields;
 	Map<String, AttributeData<?>> data = new HashMap<>();
-	AttributeData attribute_1_val;
-	AttributeData attribute_2_1_val;
-	AttributeData attribute_2_2_val;
-	AttributeData attribute_3_val;
-	AttributeData attribute_4_val;
+	AttributeData<?> attribute_1_val;
+	AttributeData<?> attribute_2_1_val;
+	AttributeData<?> attribute_2_2_val;
+	AttributeData<?> attribute_3_val;
+	AttributeData<?> attribute_4_val;
 	
 	enum TestEnum {
 		ATTRIBUTE_3_VAL, OTHER_VAL
@@ -112,14 +113,13 @@ public class ParameterDataTest {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	private void setDataProviderValues() {
 		when(mockDataProvider.getFields()).thenReturn(mockNestedFields);
-		when(mockDataProvider.getValue(Detail.STRING, mockNestedField)).thenReturn(attribute_1_val);
-		when(mockDataProvider.getValue(Detail.INTEGER_OPTIONAL, mockNestedField_2_1)).thenReturn(attribute_2_1_val);
-		when(mockDataProvider.getValue(Detail.DOUBLE, mockNestedField_2_2)).thenReturn(attribute_2_2_val);
-		when(mockDataProvider.getValue(new Detail(TestEnum.class), mockNestedField_3)).thenReturn(attribute_3_val);
-		when(mockDataProvider.getValue(Detail.TIMESERIES, mockNestedField_4)).thenReturn(attribute_4_val);
+		doReturn(attribute_1_val).when(mockDataProvider).getValue(Detail.STRING, mockNestedField);
+		doReturn(attribute_2_1_val).when(mockDataProvider).getValue(Detail.INTEGER_OPTIONAL, mockNestedField_2_1);
+		doReturn(attribute_2_2_val).when(mockDataProvider).getValue(Detail.DOUBLE, mockNestedField_2_2);
+		doReturn(attribute_3_val).when(mockDataProvider).getValue(new Detail(TestEnum.class), mockNestedField_3);
+		doReturn(attribute_4_val).when(mockDataProvider).getValue(Detail.TIMESERIES, mockNestedField_4);
 	}
 	
 	@Test

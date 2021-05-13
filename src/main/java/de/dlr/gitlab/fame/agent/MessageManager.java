@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.ListIterator;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.communication.Contract;
@@ -21,6 +22,7 @@ public class MessageManager {
 	public static final String ERROR_NO_FOLLOW_UP = "Message ignore - No follow up action contracted for input product: ";
 	public static final String ERROR_UNREGISTERED_CONTRACT = "Message ignored - Contains reference to unregistered contract: ";
 	public static final String FATAL_INPUT_DOUBLE_USE = "Messages cannot serve as input for multiple actions; input: ";
+	public static final String ERROR_TRIGGER_NOT_REGISTERED = "Could";
 	public static final String FATAL_MESSAGE_OVERFLOW = "Message limit exceeded; Possible causes are "
 			+ "1) missing contract to digest incoming messages 2) many contract partners 3) a multitude of messages; "
 			+ "Check incoming Product: ";
@@ -28,33 +30,33 @@ public class MessageManager {
 	static final int MESSAGE_OVERFLOW_LIMIT = 10000;
 	private static Logger logger = Logger.getLogger(MessageManager.class);
 
-	private final HashMap<Long, Enum<?>> contractToProduct = new HashMap<>();
+	private final HashMap<Long, Enum<?>> contractProduct = new HashMap<>();
 	private final HashMap<Enum<?>, ArrayList<Message>> contractMessages = new HashMap<>();
-	private final HashMap<Enum<?>, Enum<?>[]> inputDataNeededForReasons = new HashMap<>();
+	private final HashMap<Enum<?>, List<Enum<?>>> inputDataNeededForReasons = new HashMap<>();
 	private final HashMap<Enum<?>, Enum<?>> triggerForInput = new HashMap<>();
 	private final HashMap<Enum<?>, Boolean> inputDataWithActiveFollowUpContract = new HashMap<>();
 
 	/**
-	 * Returns a List of {@link Message}s that are connected to the given scheduling reason and have a {@link TimeStamp time} of
-	 * delivery less then or equal to the given current time.
+	 * Returns a List of {@link Message}s that are connected to the given trigger and have a {@link TimeStamp time} of delivery less
+	 * then or equal to the given current time.
 	 * 
-	 * @return {@link ArrayList} of Messages according to the scheduling reason valid for times <= currentTime
+	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime
 	 */
-	ArrayList<Message> getMessagesForReason(Enum<?> reason, TimeStamp currentTime) {
+	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) {
 		ArrayList<Message> matchingMessages = new ArrayList<>();
-		Enum<?>[] productsForInput = inputDataNeededForReasons.get(reason);
-		if (productsForInput != null) {
-			for (Enum<?> inputProduct : productsForInput) {
+		List<Enum<?>> inputProducts = inputDataNeededForReasons.get(trigger);
+		if (inputProducts != null) {
+			for (Enum<?> inputProduct : inputProducts) {
 				ArrayList<Message> foundMessages = extractMessagesOfProductBeforeCurrentTime(inputProduct, currentTime);
 				matchingMessages.addAll(foundMessages);
 			}
+		} else {
+			logger.error(ERROR_TRIGGER_NOT_REGISTERED + trigger);
 		}
 		return matchingMessages;
 	}
 
-	/**
-	 * @return all stored {@link Message}s for the given {@link Product} receiver for delivery times before given {@link TimeStamp}
-	 */
+	/** @return all stored Messages for the given Product received for delivery times before specified current time */
 	private ArrayList<Message> extractMessagesOfProductBeforeCurrentTime(Enum<?> inputProduct, TimeStamp currentTime) {
 		ArrayList<Message> matchingMessages = new ArrayList<>();
 		ArrayList<Message> messagesForProduct = contractMessages.get(inputProduct);
@@ -74,10 +76,10 @@ public class MessageManager {
 		return matchingMessages;
 	}
 
-	/** Prepares this {@link MessageManager} to store {@link Message}s arriving for the given {@link Contract} */
+	/** Prepares this MessageManager to store arriving {@link Message}s for the given {@link Contract} */
 	void registerContract(Contract contract) {
 		Enum<?> product = contract.getProduct();
-		contractToProduct.put(contract.getContractId(), product);
+		contractProduct.put(contract.getContractId(), product);
 		if (!contractMessages.containsKey(product)) {
 			contractMessages.put(product, new ArrayList<Message>());
 		}
@@ -91,7 +93,7 @@ public class MessageManager {
 	private void updateActivateFollowUps() {
 		for (Enum<?> inputProduct : inputDataWithActiveFollowUpContract.keySet()) {
 			Enum<?> triggeringProduct = triggerForInput.get(inputProduct);
-			if (contractToProduct.containsValue(triggeringProduct)) {
+			if (contractProduct.containsValue(triggeringProduct)) {
 				inputDataWithActiveFollowUpContract.put(inputProduct, Boolean.TRUE);
 			}
 		}
@@ -113,7 +115,7 @@ public class MessageManager {
 		if (contractData == null) {
 			return message;
 		}
-		Enum<?> product = contractToProduct.get(contractData.contractId);
+		Enum<?> product = contractProduct.get(contractData.contractId);
 		if (product == null) {
 			logger.error(ERROR_UNREGISTERED_CONTRACT + contractData.contractId);
 			return null;
@@ -139,16 +141,14 @@ public class MessageManager {
 	 * Connects a triggering {@link Product}s of {@link Contract}s to their required input Products.<br />
 	 * Any connection made previously for the given triggering product is overridden.
 	 */
-	void connectInputToTrigger(Enum<?> triggeringProduct, Enum<?>[] productsOfInputMessages) {
+	void connectInputToTrigger(Enum<?> triggeringProduct, List<Enum<?>> productsOfInputMessages) {
 		inputDataNeededForReasons.put(triggeringProduct, productsOfInputMessages);
-		if (productsOfInputMessages != null) {
-			for (Enum<?> inputProduct : productsOfInputMessages) {
-				if (inputDataWithActiveFollowUpContract.containsKey(inputProduct)) {
-					throw Util.logFatalException(logger, FATAL_INPUT_DOUBLE_USE + inputProduct);
-				}
-				inputDataWithActiveFollowUpContract.put(inputProduct, Boolean.FALSE);
-				triggerForInput.put(inputProduct, triggeringProduct);
+		for (Enum<?> inputProduct : productsOfInputMessages) {
+			if (inputDataWithActiveFollowUpContract.containsKey(inputProduct)) {
+				throw Util.logFatalException(logger, FATAL_INPUT_DOUBLE_USE + inputProduct);
 			}
+			inputDataWithActiveFollowUpContract.put(inputProduct, Boolean.FALSE);
+			triggerForInput.put(inputProduct, triggeringProduct);
 		}
 	}
 }
