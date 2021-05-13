@@ -1,6 +1,8 @@
 package de.dlr.gitlab.fame.service;
 
 import java.util.Random;
+import de.dlr.gitlab.fame.agent.ActionActivator;
+import de.dlr.gitlab.fame.agent.ActionBuilder;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.PlannedAction;
 import de.dlr.gitlab.fame.communication.message.DataItem;
@@ -19,6 +21,7 @@ public class LocalServices {
 	private final Notary notary;
 	private final TimeSeriesProvider timeSeriesProvider;
 	private final RandomNumberGeneratorProvider rngProvider;
+	private static final ActionActivator actionActivator = new ActionActivator();
 
 	public LocalServices(Scheduler scheduler, PostOffice postOffice, OutputManager outputManager, Notary notary,
 			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider) {
@@ -61,7 +64,18 @@ public class LocalServices {
 		postOffice.sendMessage(senderId, receiverId, portable, dataItems);
 	}
 	
+	/** @return a new Random number generator seeded according to the Agent's ID and the simulation's random seed */
 	public Random getNewRandomNumberGeneratorForAgent(Long agentId) {
 		return rngProvider.getNewRandomNumberGeneratorForAgent(agentId);
+	}
+	
+	/** registers the given ActionBuilder for the specified Agent at the node's ActionActivator */
+	public void registerActionBuilder(Agent agent, ActionBuilder builder) {
+		actionActivator.registerBuilder(agent, builder);
+	}
+	
+	/** activates all actions of all Agents */
+	void armActions() {
+		actionActivator.armAllActions();
 	}
 }

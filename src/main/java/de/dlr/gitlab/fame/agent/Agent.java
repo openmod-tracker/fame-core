@@ -32,7 +32,7 @@ public abstract class Agent {
 	public static final String ERR_NO_ACTION = " has no action for reason ";
 	public static final String LOG_EXECUTION = " executes contract action at ";
 	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
-	
+
 	public enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
 	};
@@ -228,9 +228,20 @@ public abstract class Agent {
 		return localServices.getCurrentTime();
 	}
 
-	/** @return an {@link ActionBuilder} to define a new scheduled action */
-	protected final ActionBuilder newAction() {
-		return new ActionBuilder(contractManager, actionManager, messageManager);
+	/**
+	 * Creates an ActionBuilder to build a scheduled Action calling the given method when the {@link #on(Enum) trigger} is met
+	 * 
+	 * @return an new ActionBuilder for the given method
+	 */
+	protected final ActionBuilder call(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
+		ActionBuilder builder = new ActionBuilder(actionToExecute);
+		localServices.registerActionBuilder(this, builder);
+		return builder;
+	}
+	
+	/** Register the scheduled action defined in this builder */
+	void activateAction(ActionBuilder builder) {
+		builder.arm(contractManager, actionManager, messageManager);
 	}
 
 	/**

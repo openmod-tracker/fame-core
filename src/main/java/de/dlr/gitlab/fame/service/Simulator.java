@@ -51,6 +51,7 @@ public class Simulator {
 
 		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
 		agentBuilder.createAgentsFromConfig(inputManager.getAgentConfigs());
+		localServices.armActions();
 
 		notary.setInitialContracts(inputManager.getContractPrototypes());
 	}
