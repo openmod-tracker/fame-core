@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.ListIterator;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.communication.Contract;
@@ -30,7 +31,7 @@ public class MessageManager {
 
 	private final HashMap<Long, Enum<?>> contractToProduct = new HashMap<>();
 	private final HashMap<Enum<?>, ArrayList<Message>> contractMessages = new HashMap<>();
-	private final HashMap<Enum<?>, Enum<?>[]> inputDataNeededForReasons = new HashMap<>();
+	private final HashMap<Enum<?>, List<Enum<?>>> inputDataNeededForReasons = new HashMap<>();
 	private final HashMap<Enum<?>, Enum<?>> triggerForInput = new HashMap<>();
 	private final HashMap<Enum<?>, Boolean> inputDataWithActiveFollowUpContract = new HashMap<>();
 
@@ -42,19 +43,14 @@ public class MessageManager {
 	 */
 	ArrayList<Message> getMessagesForReason(Enum<?> reason, TimeStamp currentTime) {
 		ArrayList<Message> matchingMessages = new ArrayList<>();
-		Enum<?>[] productsForInput = inputDataNeededForReasons.get(reason);
-		if (productsForInput != null) {
-			for (Enum<?> inputProduct : productsForInput) {
-				ArrayList<Message> foundMessages = extractMessagesOfProductBeforeCurrentTime(inputProduct, currentTime);
-				matchingMessages.addAll(foundMessages);
-			}
+		for (Enum<?> inputProduct : inputDataNeededForReasons.get(reason)) {
+			ArrayList<Message> foundMessages = extractMessagesOfProductBeforeCurrentTime(inputProduct, currentTime);
+			matchingMessages.addAll(foundMessages);
 		}
 		return matchingMessages;
 	}
 
-	/**
-	 * @return all stored {@link Message}s for the given {@link Product} receiver for delivery times before given {@link TimeStamp}
-	 */
+	/** @return all stored Messages for the given Product received for delivery times before specified current time */
 	private ArrayList<Message> extractMessagesOfProductBeforeCurrentTime(Enum<?> inputProduct, TimeStamp currentTime) {
 		ArrayList<Message> matchingMessages = new ArrayList<>();
 		ArrayList<Message> messagesForProduct = contractMessages.get(inputProduct);
@@ -139,16 +135,14 @@ public class MessageManager {
 	 * Connects a triggering {@link Product}s of {@link Contract}s to their required input Products.<br />
 	 * Any connection made previously for the given triggering product is overridden.
 	 */
-	void connectInputToTrigger(Enum<?> triggeringProduct, Enum<?>[] productsOfInputMessages) {
+	void connectInputToTrigger(Enum<?> triggeringProduct, List<Enum<?>> productsOfInputMessages) {
 		inputDataNeededForReasons.put(triggeringProduct, productsOfInputMessages);
-		if (productsOfInputMessages != null) {
-			for (Enum<?> inputProduct : productsOfInputMessages) {
-				if (inputDataWithActiveFollowUpContract.containsKey(inputProduct)) {
-					throw Util.logFatalException(logger, FATAL_INPUT_DOUBLE_USE + inputProduct);
-				}
-				inputDataWithActiveFollowUpContract.put(inputProduct, Boolean.FALSE);
-				triggerForInput.put(inputProduct, triggeringProduct);
+		for (Enum<?> inputProduct : productsOfInputMessages) {
+			if (inputDataWithActiveFollowUpContract.containsKey(inputProduct)) {
+				throw Util.logFatalException(logger, FATAL_INPUT_DOUBLE_USE + inputProduct);
 			}
+			inputDataWithActiveFollowUpContract.put(inputProduct, Boolean.FALSE);
+			triggerForInput.put(inputProduct, triggeringProduct);
 		}
 	}
 }

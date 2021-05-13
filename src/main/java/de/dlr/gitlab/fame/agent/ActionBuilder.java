@@ -16,13 +16,12 @@ import de.dlr.gitlab.fame.util.Util;
  */
 public class ActionBuilder {
 	static final String ARGUMENT_IS_NULL = "Arguments must not be null.";
-	static final String MISSING_ACTION = "Action cannot be activated: Missing an Action to execute.";
 	static final String MISSING_TRIGGER = "Action cannot be activated: Missing a triggering product.";
 
 	private static final Logger logger = Logger.getLogger(ActionBuilder.class);
 	private final BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute;
 	private Enum<?> triggeringProduct;
-	private Enum<?>[] productsOfInputMessages;
+	private ArrayList<Enum<?>> productsOfInputMessages = new ArrayList<>();
 
 	/** Creates an ActionBuilder to build a scheduled Action calling the given method when the {@link #on(Enum) trigger} is met */
 	ActionBuilder(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
@@ -45,13 +44,13 @@ public class ActionBuilder {
 	 * match the specified {@link Product} and correspond to times earlier or equal to the current simulation time will be selected.
 	 */
 	public ActionBuilder use(Enum<?>... productsOfInputMessages) {
-		this.productsOfInputMessages = productsOfInputMessages;
+		for (Enum<?> product : productsOfInputMessages) {
+			this.productsOfInputMessages.add(product);
+		}
 		return this;
 	}
 
-	/**
-	 * Completes the definition of this scheduled action, after which the method will be called whenever its trigger is met.<br>
-	 */
+	/** Completes the definition of this scheduled action, after which the method will be called whenever its trigger is met. */
 	void arm(ContractManager contractManager, ActionManager actionManager, MessageManager messageManager) {
 		ensureHasTrigger();
 		actionManager.configure(triggeringProduct, actionToExecute);
@@ -59,7 +58,7 @@ public class ActionBuilder {
 		messageManager.connectInputToTrigger(triggeringProduct, productsOfInputMessages);
 	}
 
-	/** throws a {@link RuntimeException} if necessary data to setup a scheduled action are missing */
+	/** throws a {@link RuntimeException} if trigger of scheduled action is missing */
 	private void ensureHasTrigger() {
 		if (triggeringProduct == null) {
 			Util.logAndThrowFatal(logger, MISSING_TRIGGER);
