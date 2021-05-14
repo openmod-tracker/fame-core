@@ -107,4 +107,17 @@ public class TimeSpanTest {
 		TimeSpan timeSpanB = new TimeSpan(99);
 		assertFalse(timeSpanA.equals(timeSpanB));
 	}
+	
+	@Test
+	public void testHashCode_Identical() {
+		TimeSpan timeSpan = new TimeSpan(54);
+		assertEquals(timeSpan.hashCode(), timeSpan.hashCode());
+	}
+	
+	@Test
+	public void testHashCode_Similar() {
+		TimeSpan timeSpanA = new TimeSpan(66);
+		TimeSpan timeSpanB = new TimeSpan(66);
+		assertEquals(timeSpanA.hashCode(), timeSpanB.hashCode());
+	}
 }
