@@ -58,13 +58,16 @@ public class TimePeriod implements Comparable<TimePeriod> {
 	/**
 	 * Creates a new TimeSegment, shifted by its duration by the given count.<br />
 	 * Example: If shiftByDuration(2) is called on a TimeSegment starting at 2 o'clock with a duration of 15 minutes, the resulting
-	 * TimeSegment would start at 2:30.
+	 * TimeSegment would start at 2:30. If count equals zero, this object is returned.
 	 * 
 	 * @param n
-	 *          <i>positive integer</i>, number of times {@link #firstValidTime} is shifted by duration towards the future
+	 *          <i>zero or positive integer</i>, number of times {@link #firstValidTime} is shifted by duration towards the future
 	 * @return new {@link TimePeriod} that is shifted by the duration n times
 	 */
 	public TimePeriod shiftByDuration(int n) {
+		if (n == 0) {
+			return this;
+		}
 		final TimeSpan timeSpan = new TimeSpan(duration.getSteps() * n);
 		final TimeStamp newStartTime = firstValidTime.laterBy(timeSpan);
 		return new TimePeriod(newStartTime, duration);
