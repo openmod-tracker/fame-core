@@ -3,7 +3,6 @@ package de.dlr.gitlab.fame.time;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -155,85 +154,94 @@ public class TimeStampTest {
 		assertFalse(now.isGreaterEqualTo(now.laterByOne()));
 	}
 
-	@Test(expected = RuntimeException.class)
-	public void testGetStep_FailWhenInvailds() {
-		(new TimeStamp()).getStep();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testToString_FailWhenInvailds() {
-		(new TimeStamp()).toString();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testLaterBy_FailWhenInvailds() {
-		(new TimeStamp()).laterBy(new TimeSpan(1));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testLaterByOne_FailWhenInvailds() {
-		(new TimeStamp()).laterByOne();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testEarlierBy_FailWhenInvailds() {
-		(new TimeStamp()).earlierBy(new TimeSpan(1));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsLessEqualTo_FailWhenInvailds() {
-		(new TimeStamp()).isLessEqualTo(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsLessThan_FailWhenInvailds() {
-		(new TimeStamp()).isLessThan(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsGreaterEqualTo_FailWhenInvailds() {
-		(new TimeStamp()).isGreaterEqualTo(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsGreaterThan_FailWhenInvailds() {
-		(new TimeStamp()).isGreaterThan(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testNextTimeOfDay_FailWhenInvailds() {
-		(new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testMatches_FailWhenInvailds() {
-		(new TimeStamp()).matches(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testHashCode_FailWhenInvailds() {
-		(new TimeStamp()).hashCode();
+	@Test
+	public void testGetStep_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).getStep());
 	}
 
 	@Test
-	public void testHashCode_Equals_IdenticalObjects() {
+	public void testToString_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).toString());
+	}
+
+	@Test
+	public void testLaterBy_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterBy(new TimeSpan(1)));
+	}
+
+	@Test
+	public void testLaterByOne_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterByOne());
+	}
+
+	@Test
+	public void testEarlierBy_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).earlierBy(new TimeSpan(1)));
+	}
+
+	@Test
+	public void testIsLessEqualTo_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessEqualTo(simulationBegin));
+	}
+
+	@Test
+	public void testIsLessThan_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessThan(simulationBegin));
+	}
+
+	@Test
+	public void testIsGreaterEqualTo_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterEqualTo(simulationBegin));
+	}
+
+	@Test
+	public void testIsGreaterThan_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterThan(simulationBegin));
+	}
+
+	@Test
+	public void testNextTimeOfDay_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0)));
+	}
+
+	@Test
+	public void testMatches_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).matches(simulationBegin));
+	}
+
+	@Test
+	public void testHashCode_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).hashCode());
+	}
+
+	@Test
+	public void testHashCode_IdenticalObjects() {
 		assertEquals(simulationBegin.hashCode(), simulationBegin.hashCode());
+	}
+
+	@Test
+	public void testEquals_IdenticalObjects() {
 		assertTrue(simulationBegin.equals(simulationBegin));
 	}
 
 	@Test
-	public void testHashCode_Equals_SameTimes() {
+	public void testHashCode_SameTimes() {
 		TimeStamp a = new TimeStamp(42L);
 		TimeStamp b = new TimeStamp(42L);
 		assertEquals(a.hashCode(), b.hashCode());
+	}
+
+	@Test
+	public void testEquals_SameTimes() {
+		TimeStamp a = new TimeStamp(42L);
+		TimeStamp b = new TimeStamp(42L);
 		assertTrue(a.equals(b));
 	}
 
 	@Test
-	public void testHashCode_Equals_DifferentTimes() {
+	public void testEquals_DifferentTimes() {
 		TimeStamp a = new TimeStamp(451L);
 		TimeStamp b = new TimeStamp(19L);
-		assertNotEquals(a.hashCode(), b.hashCode());
 		assertFalse(a.equals(b));
 	}
 
