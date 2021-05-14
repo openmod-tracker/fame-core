@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
-import de.dlr.gitlab.fame.time.Constants.Period;
+import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeStampTest {
 	TimeStamp simulationBegin = new TimeStamp(0);
@@ -24,33 +24,33 @@ public class TimeStampTest {
 
 	@Test
 	public void testFirstDay() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.DAYS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.DAYS));
 		assertEquals("2000-01-02 00:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testFirstMonth() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.MONTHS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.MONTHS));
 		assertEquals("2000-01-31 10:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testLeapYearA() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.YEARS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS));
 		assertEquals("2001-01-01 00:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testLeapYearLastHour() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.YEARS))
-				.earlierBy(new TimeSpan(1, Period.SECONDS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS))
+				.earlierBy(new TimeSpan(1, Interval.SECONDS));
 		assertEquals("2000-12-30 23:59:59", timeStamp.toString());
 	}
 
 	@Test
 	public void test2018_08_14_11_55_12() {
-		TimeSpan timeSpan = TimeSpan.combine(new TimeSpan(18, Period.YEARS), new TimeSpan(225, Period.DAYS),
-				new TimeSpan(11, Period.HOURS), new TimeSpan(55, Period.MINUTES), new TimeSpan(12, Period.SECONDS));
+		TimeSpan timeSpan = TimeSpan.combine(new TimeSpan(18, Interval.YEARS), new TimeSpan(225, Interval.DAYS),
+				new TimeSpan(11, Interval.HOURS), new TimeSpan(55, Interval.MINUTES), new TimeSpan(12, Interval.SECONDS));
 		TimeStamp timeStamp = simulationBegin.laterBy(timeSpan);
 		assertEquals("2018-08-14 11:55:12", timeStamp.toString());
 	}
@@ -76,7 +76,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayLaterToday() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(5, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(5, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(15, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps(), nextTime.getStep());
@@ -84,7 +84,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayTomorrow() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(5, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps() + Constants.STEPS_PER_DAY, nextTime.getStep());
@@ -92,7 +92,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayMatchesNow() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(15, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps() + Constants.STEPS_PER_DAY, nextTime.getStep());

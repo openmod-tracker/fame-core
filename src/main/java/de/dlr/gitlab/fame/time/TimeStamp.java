@@ -1,6 +1,7 @@
 package de.dlr.gitlab.fame.time;
 
 import java.time.ZonedDateTime;
+import java.util.Objects;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
@@ -8,7 +9,7 @@ import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Represents a time stamp of internal simulation time
+ * Immutable representation of a point in simulation time
  * 
  * @author Ulrich Frey, Benjamin Fuchs, Christoph Schimeczek
  */
@@ -227,7 +228,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 */
 	@Override
 	public int hashCode() {
-		return Long.hashCode(getStep());
+		return Objects.hash(getStep());
 	}
 
 	/**

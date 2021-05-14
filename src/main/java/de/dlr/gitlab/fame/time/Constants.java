@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter;
  * @author Christoph Schimeczek
  */
 public final class Constants {
-	public static enum Period {
+	public static enum Interval {
 		SECONDS, MINUTES, HOURS, DAYS, WEEKS, MONTHS, YEARS
 	};
 
@@ -38,11 +38,11 @@ public final class Constants {
 	static final long STEPS_PER_YEAR = STEPS_PER_MONTH * MONTHS_PER_YEAR;
 
 	/**
-	 * Returns simulation step equivalent of specified simulation time {@link Period}
+	 * Returns simulation step equivalent of specified simulation time {@link Interval}
 	 * 
-	 * @return simulation step equivalent of specified simulation time {@link Period}
+	 * @return simulation step equivalent of specified simulation time {@link Interval}
 	 */
-	static long calcPeriodInSteps(Period period) {
+	static long calcPeriodInSteps(Interval period) {
 		switch (period) {
 			case SECONDS:
 				return STEPS_PER_SECOND;
