@@ -3,7 +3,6 @@ package de.dlr.gitlab.fame.time;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -12,7 +11,7 @@ import static org.mockito.Mockito.when;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
-import de.dlr.gitlab.fame.time.Constants.Period;
+import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeStampTest {
 	TimeStamp simulationBegin = new TimeStamp(0);
@@ -24,33 +23,33 @@ public class TimeStampTest {
 
 	@Test
 	public void testFirstDay() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.DAYS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.DAYS));
 		assertEquals("2000-01-02 00:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testFirstMonth() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.MONTHS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.MONTHS));
 		assertEquals("2000-01-31 10:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testLeapYearA() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.YEARS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS));
 		assertEquals("2001-01-01 00:00:00", timeStamp.toString());
 	}
 
 	@Test
 	public void testLeapYearLastHour() {
-		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Period.YEARS))
-				.earlierBy(new TimeSpan(1, Period.SECONDS));
+		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS))
+				.earlierBy(new TimeSpan(1, Interval.SECONDS));
 		assertEquals("2000-12-30 23:59:59", timeStamp.toString());
 	}
 
 	@Test
 	public void test2018_08_14_11_55_12() {
-		TimeSpan timeSpan = TimeSpan.combine(new TimeSpan(18, Period.YEARS), new TimeSpan(225, Period.DAYS),
-				new TimeSpan(11, Period.HOURS), new TimeSpan(55, Period.MINUTES), new TimeSpan(12, Period.SECONDS));
+		TimeSpan timeSpan = TimeSpan.combine(new TimeSpan(18, Interval.YEARS), new TimeSpan(225, Interval.DAYS),
+				new TimeSpan(11, Interval.HOURS), new TimeSpan(55, Interval.MINUTES), new TimeSpan(12, Interval.SECONDS));
 		TimeStamp timeStamp = simulationBegin.laterBy(timeSpan);
 		assertEquals("2018-08-14 11:55:12", timeStamp.toString());
 	}
@@ -76,7 +75,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayLaterToday() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(5, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(5, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(15, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps(), nextTime.getStep());
@@ -84,7 +83,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayTomorrow() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(5, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps() + Constants.STEPS_PER_DAY, nextTime.getStep());
@@ -92,7 +91,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testNextTimeOfDayMatchesNow() {
-		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Period.HOURS));
+		TimeStamp currentTime = simulationBegin.laterBy(new TimeSpan(15, Interval.HOURS));
 		TimeOfDay timeOfDay = new TimeOfDay(15, 0, 0);
 		TimeStamp nextTime = currentTime.nextTimeOfDay(timeOfDay);
 		assertEquals(simulationBegin.getStep() + timeOfDay.getSteps() + Constants.STEPS_PER_DAY, nextTime.getStep());
@@ -155,85 +154,94 @@ public class TimeStampTest {
 		assertFalse(now.isGreaterEqualTo(now.laterByOne()));
 	}
 
-	@Test(expected = RuntimeException.class)
-	public void testGetStep_FailWhenInvailds() {
-		(new TimeStamp()).getStep();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testToString_FailWhenInvailds() {
-		(new TimeStamp()).toString();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testLaterBy_FailWhenInvailds() {
-		(new TimeStamp()).laterBy(new TimeSpan(1));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testLaterByOne_FailWhenInvailds() {
-		(new TimeStamp()).laterByOne();
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testEarlierBy_FailWhenInvailds() {
-		(new TimeStamp()).earlierBy(new TimeSpan(1));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsLessEqualTo_FailWhenInvailds() {
-		(new TimeStamp()).isLessEqualTo(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsLessThan_FailWhenInvailds() {
-		(new TimeStamp()).isLessThan(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsGreaterEqualTo_FailWhenInvailds() {
-		(new TimeStamp()).isGreaterEqualTo(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testIsGreaterThan_FailWhenInvailds() {
-		(new TimeStamp()).isGreaterThan(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testNextTimeOfDay_FailWhenInvailds() {
-		(new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0));
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testMatches_FailWhenInvailds() {
-		(new TimeStamp()).matches(simulationBegin);
-	}
-
-	@Test(expected = RuntimeException.class)
-	public void testHashCode_FailWhenInvailds() {
-		(new TimeStamp()).hashCode();
+	@Test
+	public void testGetStep_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).getStep());
 	}
 
 	@Test
-	public void testHashCode_Equals_IdenticalObjects() {
+	public void testToString_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).toString());
+	}
+
+	@Test
+	public void testLaterBy_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterBy(new TimeSpan(1)));
+	}
+
+	@Test
+	public void testLaterByOne_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterByOne());
+	}
+
+	@Test
+	public void testEarlierBy_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).earlierBy(new TimeSpan(1)));
+	}
+
+	@Test
+	public void testIsLessEqualTo_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessEqualTo(simulationBegin));
+	}
+
+	@Test
+	public void testIsLessThan_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessThan(simulationBegin));
+	}
+
+	@Test
+	public void testIsGreaterEqualTo_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterEqualTo(simulationBegin));
+	}
+
+	@Test
+	public void testIsGreaterThan_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterThan(simulationBegin));
+	}
+
+	@Test
+	public void testNextTimeOfDay_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0)));
+	}
+
+	@Test
+	public void testMatches_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).matches(simulationBegin));
+	}
+
+	@Test
+	public void testHashCode_FailWhenInvalid() {
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).hashCode());
+	}
+
+	@Test
+	public void testHashCode_IdenticalObjects() {
 		assertEquals(simulationBegin.hashCode(), simulationBegin.hashCode());
+	}
+
+	@Test
+	public void testEquals_IdenticalObjects() {
 		assertTrue(simulationBegin.equals(simulationBegin));
 	}
 
 	@Test
-	public void testHashCode_Equals_SameTimes() {
+	public void testHashCode_SameTimes() {
 		TimeStamp a = new TimeStamp(42L);
 		TimeStamp b = new TimeStamp(42L);
 		assertEquals(a.hashCode(), b.hashCode());
+	}
+
+	@Test
+	public void testEquals_SameTimes() {
+		TimeStamp a = new TimeStamp(42L);
+		TimeStamp b = new TimeStamp(42L);
 		assertTrue(a.equals(b));
 	}
 
 	@Test
-	public void testHashCode_Equals_DifferentTimes() {
+	public void testEquals_DifferentTimes() {
 		TimeStamp a = new TimeStamp(451L);
 		TimeStamp b = new TimeStamp(19L);
-		assertNotEquals(a.hashCode(), b.hashCode());
 		assertFalse(a.equals(b));
 	}
 

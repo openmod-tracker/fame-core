@@ -1,16 +1,18 @@
 package de.dlr.gitlab.fame.time;
 
+import java.util.Objects;
 import org.apache.log4j.Logger;
-import de.dlr.gitlab.fame.time.Constants.Period;
+import de.dlr.gitlab.fame.time.Constants.Interval;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Represents a period of simulation time
+ * Immutable representation of a duration of simulation time
  * 
  * @author Christoph Schimeczek
  */
 public class TimeSpan {
 	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
+	
 	private static Logger logger = Logger.getLogger(TimeSpan.class);
 	protected final long steps;
 
@@ -20,8 +22,8 @@ public class TimeSpan {
 		this.steps = steps;
 	}
 
-	/** creates {@link TimeSpan} based on specified simulation time {@link Period} */
-	public TimeSpan(long amount, Period period) {
+	/** creates {@link TimeSpan} based on specified simulation time {@link Interval} */
+	public TimeSpan(long amount, Interval period) {
 		ensureNotNegative(amount);
 		this.steps = amount * Constants.calcPeriodInSteps(period);
 	}
@@ -65,5 +67,10 @@ public class TimeSpan {
 			return this.steps == other.steps;
 		}
 		return false;
+	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(steps);
 	}
 }
