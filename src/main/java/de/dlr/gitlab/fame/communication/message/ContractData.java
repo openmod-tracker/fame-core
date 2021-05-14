@@ -6,14 +6,14 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
 
 /**
- * Connects {@link Message} to a {@link Contract}
+ * Indicates which {@link Contract} is to be fulfilled the {@link Message} containing this DataItem and for what TimeStamp
  * 
  * @author Christoph Schimeczek
  */
 public class ContractData extends DataItem {
 	public final long contractId;
 	public final TimeStamp deliveryTime;
-	
+
 	/** Constructs a new {@link ContractData} */
 	public ContractData(long contractId, TimeStamp deliveryTime) {
 		this.contractId = contractId;
@@ -25,7 +25,7 @@ public class ContractData extends DataItem {
 		this.contractId = protoData.getLongValue(0);
 		this.deliveryTime = new TimeStamp(protoData.getLongValue(1));
 	}
-	
+
 	@Override
 	protected void fillDataFields(Builder builder) {
 		builder.addLongValue(contractId);
