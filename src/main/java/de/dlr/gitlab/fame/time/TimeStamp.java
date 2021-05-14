@@ -198,15 +198,6 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		}
 	}
 
-	/**
-	 * Return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
-	 * 
-	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
-	 */
-	public boolean matches(TimeStamp other) {
-		return getStep() == other.getStep();
-	}
-
 	/** Do not use this -- required for use as Portable */
 	@Override
 	public void addComponentsTo(ComponentCollector collector) {
@@ -239,7 +230,8 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	@Override
 	public boolean equals(Object obj) {
 		if (obj instanceof TimeStamp) {
-			return matches((TimeStamp) obj);
+			final TimeStamp other = (TimeStamp) obj;
+			return getStep() == other.getStep();
 		}
 		return false;
 	}

@@ -205,11 +205,6 @@ public class TimeStampTest {
 	}
 
 	@Test
-	public void testMatches_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).matches(simulationBegin));
-	}
-
-	@Test
 	public void testHashCode_FailWhenInvalid() {
 		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).hashCode());
 	}
