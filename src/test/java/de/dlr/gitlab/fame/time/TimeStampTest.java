@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
+import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeStampTest {
@@ -18,32 +19,32 @@ public class TimeStampTest {
 
 	@Test
 	public void testFirstHour() {
-		assertEquals("2000-01-01 00:00:00", simulationBegin.toString());
+		assertEquals("2000-01-01 00:00:00", simulationBegin.toCalendar());
 	}
 
 	@Test
 	public void testFirstDay() {
 		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.DAYS));
-		assertEquals("2000-01-02 00:00:00", timeStamp.toString());
+		assertEquals("2000-01-02 00:00:00", timeStamp.toCalendar());
 	}
 
 	@Test
 	public void testFirstMonth() {
 		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.MONTHS));
-		assertEquals("2000-01-31 10:00:00", timeStamp.toString());
+		assertEquals("2000-01-31 10:00:00", timeStamp.toCalendar());
 	}
 
 	@Test
 	public void testLeapYearA() {
 		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS));
-		assertEquals("2001-01-01 00:00:00", timeStamp.toString());
+		assertEquals("2001-01-01 00:00:00", timeStamp.toCalendar());
 	}
 
 	@Test
 	public void testLeapYearLastHour() {
 		TimeStamp timeStamp = simulationBegin.laterBy(new TimeSpan(1, Interval.YEARS))
 				.earlierBy(new TimeSpan(1, Interval.SECONDS));
-		assertEquals("2000-12-30 23:59:59", timeStamp.toString());
+		assertEquals("2000-12-30 23:59:59", timeStamp.toCalendar());
 	}
 
 	@Test
@@ -51,7 +52,7 @@ public class TimeStampTest {
 		TimeSpan timeSpan = TimeSpan.combine(new TimeSpan(18, Interval.YEARS), new TimeSpan(225, Interval.DAYS),
 				new TimeSpan(11, Interval.HOURS), new TimeSpan(55, Interval.MINUTES), new TimeSpan(12, Interval.SECONDS));
 		TimeStamp timeStamp = simulationBegin.laterBy(timeSpan);
-		assertEquals("2018-08-14 11:55:12", timeStamp.toString());
+		assertEquals("2018-08-14 11:55:12", timeStamp.toCalendar());
 	}
 
 	@Test
@@ -161,7 +162,7 @@ public class TimeStampTest {
 
 	@Test
 	public void testToString_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).toString());
+		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).toCalendar());
 	}
 
 	@Test
@@ -294,5 +295,26 @@ public class TimeStampTest {
 	public void testEarlierByMultiplesFailNegative() {
 		TimeStamp timeStamp = new TimeStamp(0);
 		assertThrowsFatalMessage(TimeStamp.ERR_NOT_POSITIVE, () -> timeStamp.earlierBy(new TimeSpan(2), -2));
+	}
+
+	@Test
+	public void testToStringCallsFormatter() {
+		long step = 55;
+		TimeStamp timeStamp = new TimeStamp(step);
+		Formatter formatterMock = mock(Formatter.class);
+		AccessPrivates.setPrivateFinalField("FORMATTER", timeStamp, formatterMock);
+		timeStamp.toString();
+		verify(formatterMock, times(1)).format(step);
+		// fix static field to have normal formatter again!
+		AccessPrivates.setPrivateFinalField("FORMATTER", timeStamp, new Formatter());
+	}
+
+	@Test
+	public void testToStringReturnsFormatterResult() {
+		long step = 389748923745L;
+		TimeStamp timeStamp = new TimeStamp(step);
+		String result = timeStamp.toString();
+		Formatter formatter = new Formatter();
+		assertEquals(formatter.format(step), result);
 	}
 }

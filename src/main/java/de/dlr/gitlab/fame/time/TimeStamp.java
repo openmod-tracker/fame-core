@@ -17,6 +17,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
 	public static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
 	private static Logger logger = Logger.getLogger(TimeStamp.class);
+	private static final Formatter FORMATTER = new Formatter();
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
@@ -61,12 +62,26 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	}
 
 	/**
-	 * Returns formatted <b>real-world</b> time correspondence of this simulation time
+	 * Returns formatted <b>real-world</b> time correspondence of this simulation time.<br />
+	 * **Warning**: FAME uses norm months of 730 hours, ignores leap years and daylight saving time. However, a real-world calendar
+	 * is use to depict the this TimeStamp. Thus, the actual time of day / actual month within the simulation may deviate from the
+	 * returned content. To get a correct representation of internal time, use {@link #toString()}
 	 * 
 	 * @return see also {@link #getRealTime()}
 	 */
-	public String toString() {
+	public String toCalendar() {
 		return Constants.DATE_TIME_FORMATTER.format(getRealTime());
+	}
+
+	/**
+	 * Returns correct internal representation of TimeStamp in format YYYY-DDD(MM/WW)_hh:mm:ss, also see
+	 * {@link Formatter#format(TimeStamp)}
+	 * 
+	 * @return formatted String
+	 */
+	@Override
+	public String toString() {
+		return FORMATTER.format(this.getStep());
 	}
 
 	/**

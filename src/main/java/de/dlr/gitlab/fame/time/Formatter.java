@@ -5,12 +5,9 @@ package de.dlr.gitlab.fame.time;
  *
  * @author Christoph Schimeczek
  */
-public abstract class Formatter {
-	private Formatter() {
-		throw new IllegalStateException(Formatter.class + " may not be instantiated.");
-	}
-
-	private static class DivisionResult {
+public class Formatter {
+	/** Encapsules result if integer division */
+	private class DivisionResult {
 		public final long multiple;
 		public final long remainder;
 
@@ -35,7 +32,7 @@ public abstract class Formatter {
 	 *          step of a TimeStamp to create the String representation from
 	 * @return formatted String
 	 */
-	static String format(long step) {
+	String format(long step) {
 		StringBuilder builder = new StringBuilder();
 
 		DivisionResult yearDiv = division(step, Constants.STEPS_PER_YEAR);
@@ -62,7 +59,7 @@ public abstract class Formatter {
 	 * @return division result ensuring zero or positive remainder
 	 * 
 	 */
-	private static DivisionResult division(long dividend, long divisor) {
+	private DivisionResult division(long dividend, long divisor) {
 		long multiple;
 		long remainder;
 		if (dividend < 0) {
