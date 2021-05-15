@@ -30,14 +30,10 @@ public class ActionBuilderTest {
 		None, One, Two
 	};
 
-	@Mock
-	private ContractManager contractManagerMock;
-	@Mock
-	private ActionManager actionManagerMock;
-	@Mock
-	private MessageManager messageManagerMock;
-	@Captor
-	private ArgumentCaptor<List<Enum<?>>> captor;
+	@Mock private ContractManager contractManagerMock;
+	@Mock private ActionManager actionManagerMock;
+	@Mock private MessageManager messageManagerMock;
+	@Captor private ArgumentCaptor<List<Enum<?>>> captor;
 
 	private ActionBuilder actionBuilder;
 	private BiConsumer<ArrayList<Message>, List<Contract>> action = this::dummyMethod;
