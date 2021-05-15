@@ -24,7 +24,7 @@ public class Formatter {
 	 * <li>YYYY - year</li>
 	 * <li>DDD - day of year</li>
 	 * <li>MM - norm month - may change during a day</li>
-	 * <li>WW - norm week - may change during a day - may change at end of year</li>
+	 * <li>WW - norm week - last week of year has only one day</li>
 	 * <li>hh:mm:ss - time of day in hours:minutes:seconds</li>
 	 * </ul>
 	 * 
