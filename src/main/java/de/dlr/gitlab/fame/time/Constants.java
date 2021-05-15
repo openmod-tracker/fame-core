@@ -16,7 +16,8 @@ public final class Constants {
 
 	/** number of simulation steps corresponding to one real-world second */
 	static final int STEPS_PER_SECOND = 1;
-	static final ZonedDateTime START_IN_REAL_TIME = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC+01:00"));
+	static final int START_YEAR = 2000;
+	static final ZonedDateTime START_IN_REAL_TIME = ZonedDateTime.of(START_YEAR, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC+01:00"));
 	static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
 	public static final int SECONDS_PER_MINUTE = 60;
