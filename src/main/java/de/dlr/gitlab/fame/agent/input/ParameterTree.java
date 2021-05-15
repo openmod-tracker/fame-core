@@ -128,7 +128,7 @@ public final class ParameterTree {
 	 * 
 	 */
 	public ParameterData join(DataProvider dataProvider) {
-		return new ParameterData(root(), dataProvider);
+		return Joiner.join(root(), dataProvider);
 	}
 
 	/**

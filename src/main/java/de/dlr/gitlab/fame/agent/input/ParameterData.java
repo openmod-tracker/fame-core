@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.data.TimeSeries;
-import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
@@ -13,7 +12,7 @@ import de.dlr.gitlab.fame.util.Util;
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek
  */
 public class ParameterData {
-	static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
+	public static final String WRONG_TYPE = " is not of type ";
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
@@ -29,58 +28,10 @@ public class ParameterData {
 		}
 	}
 
-	/** Creates a new {@link ParameterData} by connecting data from given {@link DataProvider} with given {@link ParameterTree} */
-	ParameterData(ParameterTree parameter, DataProvider dataProvider) {
-		this.parentPath = "";
-		this.data = new HashMap<String, AttributeData<?>>();
-
-		List<NestedField> nestedFields = dataProvider.getFields();
-		setData(null, parameter.root(), nestedFields, dataProvider);
-	}
-
-	/**
-	 * Sets data for all {@link #innerParameters} (and their descendants) of the given Parameter using the given list of
-	 * {@link NestedField}s.
-	 * 
-	 * @param parameter
-	 *          the Parameter that is parent to all Parameters corresponding to the given nested fields
-	 * @param nestedFields
-	 *          List of nested fields that contain data corresponding to the {@link #innerParameters} of the given Parameter
-	 */
-	private void setData(String parentPath, ParameterTree parameter, List<NestedField> nestedFields, 
-			DataProvider dataProvider) {
-		for (ParameterTree innerParameter : parameter.getInnerParameters()) {
-			NestedField matchingField = searchMatchingField(nestedFields, innerParameter.getName());
-			if (innerParameter.isPropagatedMandatory() && matchingField == null) {
-				throw new RuntimeException(EX_PARAM_MISSING + innerParameter);
-			}
-			if (matchingField != null) {
-				String path = parentPath != null ? parentPath + "." + innerParameter.getName() : innerParameter.getName();
-				if (innerParameter.isLeafNode()) {
-					data.put(path, dataProvider.getValue(innerParameter.getDetail(), matchingField));
-				} else {
-					setData(path, innerParameter, matchingField.getFieldList(), dataProvider);
-				}
-			}
-		}
-	}
-
-	/**
-	 * Returns {@link NestedField} from given list matching the given name
-	 * 
-	 * @param nestedFields
-	 *          list of fields to be searched
-	 * @param name
-	 *          FieldName searched for
-	 * @return NestedField with matching name, null if no field name matches given name
-	 */
-	private NestedField searchMatchingField(List<NestedField> nestedFields, String name) {
-		for (NestedField nestedField : nestedFields) {
-			if (nestedField.getFieldName().equals(name)) {
-				return nestedField;
-			}
-		}
-		return null;
+	/** Creates a new {@link ParameterData} linking to the given data and path in the associated {@link ParameterTree} */
+	ParameterData(HashMap<String, AttributeData<?>> data, String path) {
+		this.data = data;
+		this.parentPath = path;
 	}
 
 	/**
@@ -92,16 +43,7 @@ public class ParameterData {
 	 * @return new {@link ParameterData} linking to the input data subset
 	 */
 	public ParameterData getGroup(String path) {
-		if (!parentPath.isEmpty()) {
-			path = parentPath + path;
-		}
-		return new ParameterData(data, path + ".");
-	}
-
-	/** Creates a new {@link ParameterData} linking to the given data and path in the associated {@link ParameterTree} */
-	private ParameterData(HashMap<String, AttributeData<?>> data, String path) {
-		this.data = data;
-		this.parentPath = path;
+		return new ParameterData(data, parentPath + path + ".");
 	}
 
 	/**
@@ -122,8 +64,7 @@ public class ParameterData {
 		try {
 			return (AttributeData<T>) data.get(path);
 		} catch (ClassCastException e) {
-			String message = path + " is not of Type " + clas.getSimpleName();
-			throw Util.logFatalException(logger, message);
+			throw Util.logFatalException(logger, path + WRONG_TYPE + clas.getSimpleName());
 		}
 	}
 
