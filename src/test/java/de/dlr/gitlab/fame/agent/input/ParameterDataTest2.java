@@ -3,8 +3,10 @@ package de.dlr.gitlab.fame.agent.input;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -188,5 +190,82 @@ public class ParameterDataTest2 {
 	public void testGetStringWrongClass() {
 		input.put("Group.A", integerValue);
 		assertThrowsFatalMessage(ParameterData.WRONG_TYPE, () -> parameterData.getString("Group.A"));
+	}
+
+	@Test
+	public void testGetTimeSeriesOrDefault_default() {
+		TimeSeries value = mock(TimeSeries.class);
+		assertEquals(value, parameterData.getTimeSeriesOrDefault("Missing.Item", value));
+	}
+
+	@Test
+	public void testGetTimeSeriesOrDefault_defaultNull() {
+		assertNull(parameterData.getTimeSeriesOrDefault("Missing.Item", null));
+	}
+
+	@Test
+	public void testGetDoubleOrDefault_default() {
+		Double value = 5.099;
+		assertEquals(value, parameterData.getDoubleOrDefault("Missing.Item", value));
+	}
+
+	@Test
+	public void testGetStringOrDefault_default() {
+		String value = "ABC";
+		assertEquals(value, parameterData.getStringOrDefault("Missing.Item", value));
+	}
+
+	@Test
+	public void testGetIntegerOrDefault_default() {
+		Integer value = 56;
+		assertEquals(value, parameterData.getIntegerOrDefault("Missing.Item", value));
+	}
+
+	@Test
+	public void testGetEnumOrDefault_default() {
+		Dummy value = Dummy.A;
+		assertEquals(value, parameterData.getEnumOrDefault("Missing.Item", Dummy.class, value));
+	}
+
+	@Test
+	public void testGetDoubleListOrDefault_default() {
+		List<Double> value = new ArrayList<>();
+		assertEquals(value, parameterData.getDoubleListOrDefault("Missing.Item", value));
+	}
+
+	@Test
+	public void testGetTimeSeriesOrDefault() throws MissingDataException {
+		input.put("Group.A", timeSeriesValue);
+		assertEquals(timeSeries, parameterData.getTimeSeriesOrDefault("Group.A", null));
+	}
+
+	@Test
+	public void testGetDoubleListOrDefault() throws MissingDataException {
+		input.put("Group.A", doubleListValue);
+		assertEquals(doubleList, parameterData.getDoubleListOrDefault("Group.A", null));
+	}
+
+	@Test
+	public void testGetDoubleOrDefault() throws MissingDataException {
+		input.put("Group.A", doubleValue);
+		assertEquals(4.2, parameterData.getDoubleOrDefault("Group.A", null), 1e-14);
+	}
+
+	@Test
+	public void testGetIntegerOrDefault() throws MissingDataException {
+		input.put("Group.A", integerValue);
+		assertEquals(42, (int) parameterData.getIntegerOrDefault("Group.A", null));
+	}
+
+	@Test
+	public void testGetStringOrDefault() throws MissingDataException {
+		input.put("Group.A", stringValue);
+		assertEquals(string, parameterData.getStringOrDefault("Group.A", null));
+	}
+
+	@Test
+	public void testGetEnumOrDefault() throws MissingDataException {
+		input.put("Group.A", enumValue);
+		assertEquals(Dummy.A, parameterData.getEnumOrDefault("Group.A", Dummy.class, null));
 	}
 }
