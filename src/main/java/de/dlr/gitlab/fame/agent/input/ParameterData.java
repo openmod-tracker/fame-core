@@ -57,30 +57,41 @@ public class ParameterData {
 	 *           if no element address could be found to start with the given path
 	 */
 	private void ensurePathHasElements(String path) throws MissingDataException {
-		boolean matchFound = data.keySet().stream().anyMatch(s -> s.startsWith(path)); 
+		boolean matchFound = data.keySet().stream().anyMatch(s -> s.startsWith(path));
 		if (!matchFound) {
-			throw new MissingDataException(GROUP_MISSING + path);	
+			throw new MissingDataException(GROUP_MISSING + path);
 		}
 	}
 
 	/**
-	 * @return the value of given class type T if an element is present at the path built from the given subPath and
-	 *         the {@link #parentPath} of this {@link ParameterData} (in case this ParamContainer represents a group).
+	 * @return the value of given class type T if an element is present at the path built from the given subPath and the
+	 *         {@link #parentPath} of this {@link ParameterData} (in case this ParamContainer represents a group).
 	 * 
 	 * @throws MissingDataException
 	 *           in case no element is present at the specified path
 	 * @throws RuntimeException
 	 *           in case element at the specified path cannot be cast to given class type
 	 */
-	private <T> T getAttributeData(String subPath, Class<T> clas) throws MissingDataException {
+	private <T> T getParameterOrThrow(String subPath, Class<T> clas) throws MissingDataException {
 		String path = parentPath + subPath;
 		if (!data.containsKey(path)) {
 			throw new MissingDataException(EX_UNKNOWN_PARAM + path);
 		}
+		return getParameter(path, clas);
+	}
+
+	/**
+	 * @return data of given class type at the specified address
+	 * @throws RuntimeException
+	 *           in case element at the specified path cannot be cast to given class type
+	 * @throws NullPointerException
+	 *           in case no element is present at the given address
+	 */
+	private <T> T getParameter(String address, Class<T> clas) {
 		try {
-			return clas.cast(data.get(path).get());
+			return clas.cast(data.get(address).get());
 		} catch (ClassCastException e) {
-			throw Util.logFatalException(logger, path + WRONG_TYPE + clas.getSimpleName());
+			throw Util.logFatalException(logger, address + WRONG_TYPE + clas.getSimpleName());
 		}
 	}
 
@@ -94,7 +105,30 @@ public class ParameterData {
 	 *           in case no data is stored at the given path
 	 */
 	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, TimeSeries.class);
+		return getParameterOrThrow(subPath, TimeSeries.class);
+	}
+
+	/**
+	 * Returns {@link TimeSeries} at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default
+	 */
+	public TimeSeries getTimeSeriesOrDefault(String subPath, TimeSeries defaultValue) {
+		return getOrDefault(subPath, TimeSeries.class, defaultValue);
+	}
+
+	/** @return if present: Parameter data of given class type at the specified subPath, given default value otherwise */
+	private <T> T getOrDefault(String subPath, Class<T> clas, T defaultValue) {
+		String path = parentPath + subPath;
+		if (data.containsKey(path)) {
+			return getParameter(path, clas);
+		} else {
+			return defaultValue;
+		}
 	}
 
 	/**
@@ -108,7 +142,20 @@ public class ParameterData {
 	 * 
 	 */
 	public Double getDouble(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, Double.class);
+		return getParameterOrThrow(subPath, Double.class);
+	}
+
+	/**
+	 * Returns Double at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default
+	 */
+	public Double getDoubleOrDefault(String subPath, Double defaultValue) {
+		return getOrDefault(subPath, Double.class, defaultValue);
 	}
 
 	/**
@@ -122,7 +169,20 @@ public class ParameterData {
 	 * 
 	 */
 	public String getString(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, String.class);
+		return getParameterOrThrow(subPath, String.class);
+	}
+
+	/**
+	 * Returns String at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default
+	 */
+	public String getStringOrDefault(String subPath, String defaultValue) {
+		return getOrDefault(subPath, String.class, defaultValue);
 	}
 
 	/**
@@ -136,7 +196,20 @@ public class ParameterData {
 	 * 
 	 */
 	public Integer getInteger(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, Integer.class);
+		return getParameterOrThrow(subPath, Integer.class);
+	}
+
+	/**
+	 * Returns Integer at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default
+	 */
+	public Integer getIntegerOrDefault(String subPath, Integer defaultValue) {
+		return getOrDefault(subPath, Integer.class, defaultValue);
 	}
 
 	/**
@@ -152,7 +225,20 @@ public class ParameterData {
 	 *           in case no data is stored at the given path
 	 */
 	public <T extends Enum<T>> T getEnum(String subPath, Class<T> clas) throws MissingDataException {
-		return getAttributeData(subPath, clas);
+		return getParameterOrThrow(subPath, clas);
+	}
+
+	/**
+	 * Returns Enum at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default
+	 */
+	public <T extends Enum<T>> T getEnumOrDefault(String subPath, Class<T> clas, T defaultValue) {
+		return getOrDefault(subPath, clas, defaultValue);
 	}
 
 	/**
@@ -167,7 +253,21 @@ public class ParameterData {
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Double> getDoubleList(String subPath) throws MissingDataException {
-		return (List<Double>) getAttributeData(subPath, List.class);
+		return (List<Double>) getParameterOrThrow(subPath, List.class);
+	}
+
+	/**
+	 * Returns List of Double values at the given subPath of the associated {@link ParameterTree} group or a given default
+	 * 
+	 * @param subPath
+	 *          Path within the associated {@link ParameterTree} group
+	 * @param defaultValue
+	 *          to be returned if no item is found at specified subPath
+	 * @return values at given subPath or given default
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Double> getDoubleListOrDefault(String subPath, List<Double> defaultValue) {
+		return getOrDefault(subPath, List.class, defaultValue);
 	}
 
 	/**
