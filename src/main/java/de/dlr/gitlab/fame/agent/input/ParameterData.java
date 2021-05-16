@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.agent.input;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.util.Util;
@@ -13,6 +14,8 @@ import de.dlr.gitlab.fame.util.Util;
  */
 public class ParameterData {
 	public static final String WRONG_TYPE = " is not of type ";
+	public static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
+	public static final String GROUP_MISSING = "Group could not be found: ";
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
@@ -21,10 +24,9 @@ public class ParameterData {
 	/** Indicates that data is missing */
 	public class MissingDataException extends Exception {
 		private static final long serialVersionUID = 1L;
-		static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
 
 		public MissingDataException(String parameterName) {
-			super(EX_UNKNOWN_PARAM + parameterName);
+			super(parameterName);
 		}
 	}
 
@@ -41,13 +43,28 @@ public class ParameterData {
 	 * @param path
 	 *          of the group in the {@link ParameterTree}
 	 * @return new {@link ParameterData} linking to the input data subset
+	 * @throws MissingDataException
+	 *           if no element address could be found to start with the given path
 	 */
-	public ParameterData getGroup(String path) {
-		return new ParameterData(data, parentPath + path + ".");
+	public ParameterData getGroup(String path) throws MissingDataException {
+		path = parentPath + path + ".";
+		ensurePathHasElements(path);
+		return new ParameterData(data, path);
 	}
 
 	/**
-	 * @return an {@link AttributeData} of given class type T if an element is present at the path built from the given subPath and
+	 * @throws MissingDataException
+	 *           if no element address could be found to start with the given path
+	 */
+	private void ensurePathHasElements(String path) throws MissingDataException {
+		boolean matchFound = data.keySet().stream().anyMatch(s -> s.startsWith(path)); 
+		if (!matchFound) {
+			throw new MissingDataException(GROUP_MISSING + path);	
+		}
+	}
+
+	/**
+	 * @return the value of given class type T if an element is present at the path built from the given subPath and
 	 *         the {@link #parentPath} of this {@link ParameterData} (in case this ParamContainer represents a group).
 	 * 
 	 * @throws MissingDataException
@@ -55,14 +72,13 @@ public class ParameterData {
 	 * @throws RuntimeException
 	 *           in case element at the specified path cannot be cast to given class type
 	 */
-	@SuppressWarnings("unchecked")
-	private <T> AttributeData<T> getAttributeData(String subPath, Class<T> clas) throws MissingDataException {
+	private <T> T getAttributeData(String subPath, Class<T> clas) throws MissingDataException {
 		String path = parentPath + subPath;
 		if (!data.containsKey(path)) {
-			throw new MissingDataException(path);
+			throw new MissingDataException(EX_UNKNOWN_PARAM + path);
 		}
 		try {
-			return (AttributeData<T>) data.get(path);
+			return clas.cast(data.get(path).get());
 		} catch (ClassCastException e) {
 			throw Util.logFatalException(logger, path + WRONG_TYPE + clas.getSimpleName());
 		}
@@ -78,7 +94,7 @@ public class ParameterData {
 	 *           in case no data is stored at the given path
 	 */
 	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, TimeSeries.class).get();
+		return getAttributeData(subPath, TimeSeries.class);
 	}
 
 	/**
@@ -92,7 +108,7 @@ public class ParameterData {
 	 * 
 	 */
 	public Double getDouble(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, Double.class).get();
+		return getAttributeData(subPath, Double.class);
 	}
 
 	/**
@@ -106,7 +122,7 @@ public class ParameterData {
 	 * 
 	 */
 	public String getString(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, String.class).get();
+		return getAttributeData(subPath, String.class);
 	}
 
 	/**
@@ -120,7 +136,7 @@ public class ParameterData {
 	 * 
 	 */
 	public Integer getInteger(String subPath) throws MissingDataException {
-		return getAttributeData(subPath, Integer.class).get();
+		return getAttributeData(subPath, Integer.class);
 	}
 
 	/**
@@ -136,7 +152,7 @@ public class ParameterData {
 	 *           in case no data is stored at the given path
 	 */
 	public <T extends Enum<T>> T getEnum(String subPath, Class<T> clas) throws MissingDataException {
-		return getAttributeData(subPath, clas).get();
+		return getAttributeData(subPath, clas);
 	}
 
 	/**
@@ -151,6 +167,15 @@ public class ParameterData {
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Double> getDoubleList(String subPath) throws MissingDataException {
-		return (List<Double>) getAttributeData(subPath, List.class).get();
+		return (List<Double>) getAttributeData(subPath, List.class);
+	}
+
+	/**
+	 * Returns a Set of all parameters (by address) that were retrieved from the input file
+	 * 
+	 * @return Set of available parameters by address
+	 */
+	public Set<String> getAvailableParameters() {
+		return data.keySet();
 	}
 }
