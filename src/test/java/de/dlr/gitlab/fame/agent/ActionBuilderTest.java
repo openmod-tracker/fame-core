@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -29,23 +30,26 @@ public class ActionBuilderTest {
 	private enum Dummy {
 		None, One, Two
 	};
-
-	@Mock
-	private ContractManager contractManagerMock;
-	@Mock
-	private ActionManager actionManagerMock;
-	@Mock
-	private MessageManager messageManagerMock;
-	@Captor
-	private ArgumentCaptor<List<Enum<?>>> captor;
-
+	
+	@Mock private ContractManager contractManagerMock;
+	@Mock private ActionManager actionManagerMock;
+	@Mock private MessageManager messageManagerMock;
+	@Captor private ArgumentCaptor<List<Enum<?>>> captor;
+	
+	
+	private AutoCloseable closeable;
 	private ActionBuilder actionBuilder;
 	private BiConsumer<ArrayList<Message>, List<Contract>> action = this::dummyMethod;
 
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
+		closeable = MockitoAnnotations.openMocks(this);
 		actionBuilder = new ActionBuilder(action);
+	}
+	
+	@After
+	public void tearDown() throws Exception {
+		closeable.close();
 	}
 
 	/** used to test calls of {@link BiConsumer} functions */
