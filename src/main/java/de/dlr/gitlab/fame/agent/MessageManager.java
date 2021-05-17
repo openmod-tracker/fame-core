@@ -1,9 +1,7 @@
 package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
@@ -42,25 +40,16 @@ public class MessageManager {
 	private final HashMap<Enum<?>, Enum<?>> triggerForInput = new HashMap<>();
 	/** Trigger -> ListOfRequiredInputProducts */
 	private final HashMap<Enum<?>, List<Enum<?>>> inputNeededByTrigger = new HashMap<>();
-	/** IfPresent: InputRequiredSinceTriggeringContractIsPresent */
-	private final HashSet<Enum<?>> inputsRequiredByActiveContract = new HashSet<>();
 
 	/**
-	 * Returns a List of {@link Message}s; Messages are connected to the given trigger and have a {@link TimeStamp} of delivery less
-	 * then or equal to the given current time.
+	 * Returns a List of {@link Message}s that are connected to the given trigger and have a delivery {@link TimeStamp} less than or
+	 * equal to the given current time.
 	 * 
 	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime
 	 */
 	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) {
 		ArrayList<Message> messagesToReturn = new ArrayList<>();
-		List<Enum<?>> inputProducts = inputNeededByTrigger.get(trigger);
-		if (inputProducts != null) {
-			for (Enum<?> inputProduct : inputProducts) {
-				extractMessagesOfProductBeforeCurrentTime(inputProduct, currentTime, messagesToReturn);
-			}
-		} else {
-			logger.error(TRIGGER_UNREGISTERED + trigger);
-		}
+		extractMessagesOfProductBeforeCurrentTime(trigger, currentTime, messagesToReturn);
 		return messagesToReturn;
 	}
 
@@ -68,10 +57,10 @@ public class MessageManager {
 	 * Retrieves all Messages for the given Product received for delivery times before given current time and moves them from
 	 * {@link #messagesWithProduct} to the given target List
 	 */
-	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> inputProduct, TimeStamp now, List<Message> target) {
-		ArrayList<Message> messagesForProduct = messagesWithProduct.get(inputProduct);
+	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target) {
+		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
 		if (messagesForProduct == null || messagesForProduct.isEmpty()) {
-			logger.warn(NO_MESSAGES + inputProduct);
+			logger.warn(NO_MESSAGES + trigger);
 		}
 		extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
 	}
@@ -93,27 +82,16 @@ public class MessageManager {
 	void registerContract(Contract contract) {
 		Enum<?> product = contract.getProduct();
 		productByContractId.put(contract.getContractId(), product);
-		addMessageSlotIfNeccessary(product);
-		activateRequiredInputsFor(product);
+		addMessageSlotIfTrigger(product);
 	}
 
-	/**
-	 * adds an empty List to hold incoming messages for given product in {@link #messagesWithProduct} if
-	 * <ul>
-	 * <li>given product has been registered as input</li>
-	 * <li>list does not already exist</li>
-	 * </ul>
-	 */
-	private void addMessageSlotIfNeccessary(Enum<?> product) {
-		if (triggerForInput.containsKey(product) && !messagesWithProduct.containsKey(product)) {
-			messagesWithProduct.put(product, new ArrayList<Message>());
-		}
-	}
-
-	/** Activates all inputs which are required by the given triggering product */
-	private void activateRequiredInputsFor(Enum<?> triggeringProduct) {
-		for (Enum<?> inputProduct : inputNeededByTrigger.getOrDefault(triggeringProduct, Collections.emptyList())) {
-			inputsRequiredByActiveContract.add(inputProduct);
+	/** adds empty List to store incoming messages for given trigger if given trigger requires input */
+	private void addMessageSlotIfTrigger(Enum<?> trigger) {
+		List<Enum<?>> requiredInputs = inputNeededByTrigger.get(trigger);
+		if (requiredInputs != null && !requiredInputs.isEmpty()) {
+			if (!messagesWithProduct.containsKey(trigger)) {
+				messagesWithProduct.put(trigger, new ArrayList<Message>());
+			}
 		}
 	}
 
@@ -138,20 +116,21 @@ public class MessageManager {
 			logger.error(IGNORE_UNREGISTERED);
 			return null;
 		}
-		if (!inputsRequiredByActiveContract.contains(product)) {
+		Enum<?> associatedTrigger = triggerForInput.get(product);
+		if (associatedTrigger == null) {
 			logger.error(IGNORE_NO_FOLLOW_UP + product);
 			return null;
 		}
-		store(message, product);
+		store(message, associatedTrigger);
 		return null;
 	}
 
-	/** Stores the given {@link ContractData contract-related} {@link Message} for later use during scheduler-induced actions */
-	private void store(Message message, Enum<?> product) {
-		ArrayList<Message> messageStorage = messagesWithProduct.get(product);
+	/** Stores given {@link Message} for later retrieval by specified trigger */
+	private void store(Message message, Enum<?> trigger) {
+		ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
 		messageStorage.add(message);
 		if (messageStorage.size() > MESSAGE_OVERFLOW_LIMIT) {
-			Util.logAndThrowFatal(logger, MESSAGE_OVERFLOW + product);
+			Util.logAndThrowFatal(logger, MESSAGE_OVERFLOW + trigger);
 		}
 	}
 

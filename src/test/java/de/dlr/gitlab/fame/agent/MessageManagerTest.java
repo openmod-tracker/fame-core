@@ -36,9 +36,9 @@ public class MessageManagerTest {
 	private Contract followUpContract;
 
 	private MessageManager messageManager;
-	private HashMap<Long, Enum<?>> spyOncontractProduct;
-	private HashMap<Enum<?>, ArrayList<Message>> spyOncontractMessages;
-	private HashMap<Enum<?>, List<Enum<?>>> spyOnInputDataNeededForReasons;
+	private HashMap<Long, Enum<?>> spyOnProductByContractId;
+	private HashMap<Enum<?>, ArrayList<Message>> spyOnMessagesWithProduct;
+	private HashMap<Enum<?>, List<Enum<?>>> spyOnInputNeededByTrigger;
 	private Logger mockLogger;
 
 	@SuppressWarnings("unchecked")
@@ -47,15 +47,15 @@ public class MessageManagerTest {
 		messageManager = new MessageManager();
 		mockContract = setupMockContract(1L, Dummy.None);
 		followUpContract = setupMockContract(2L, Dummy.One);
-		spyOncontractProduct = (HashMap<Long, Enum<?>>) AccessPrivates.getPrivateFieldOf("contractProduct",
+		spyOnProductByContractId = (HashMap<Long, Enum<?>>) AccessPrivates.getPrivateFieldOf("productByContractId",
 				messageManager);
-		spyOncontractMessages = (HashMap<Enum<?>, ArrayList<Message>>) AccessPrivates.getPrivateFieldOf("contractMessages",
+		spyOnMessagesWithProduct = (HashMap<Enum<?>, ArrayList<Message>>) AccessPrivates.getPrivateFieldOf(
+				"messagesWithProduct",
 				messageManager);
 		mockLogger = mock(Logger.class);
 		AccessPrivates.setPrivateField("logger", messageManager, mockLogger);
-		spyOnInputDataNeededForReasons = (HashMap<Enum<?>, List<Enum<?>>>) AccessPrivates.getPrivateFieldOf(
-				"inputDataNeededForReasons",
-				messageManager);
+		spyOnInputNeededByTrigger = (HashMap<Enum<?>, List<Enum<?>>>) AccessPrivates.getPrivateFieldOf(
+				"inputNeededByTrigger", messageManager);
 	}
 
 	private Contract setupMockContract(long contractId, Enum<?> product) {
@@ -68,17 +68,17 @@ public class MessageManagerTest {
 	@Test
 	public void testRegisterContract() {
 		messageManager.registerContract(mockContract);
-		assertTrue(spyOncontractProduct.containsKey(1L));
-		assertEquals(Dummy.None, spyOncontractProduct.get(1L));
-		assertTrue(spyOncontractMessages.containsKey(Dummy.None));
+		assertTrue(spyOnProductByContractId.containsKey(1L));
+		assertEquals(Dummy.None, spyOnProductByContractId.get(1L));
+		assertTrue(spyOnMessagesWithProduct.containsKey(Dummy.None));
 	}
 
 	@Test
 	public void testRegisterContractEnsureNotDeleteMessageListOnSameNameContract() {
 		messageManager.registerContract(mockContract);
-		ArrayList<Message> messageList = spyOncontractMessages.get(Dummy.None);
+		ArrayList<Message> messageList = spyOnMessagesWithProduct.get(Dummy.None);
 		messageManager.registerContract(mockContract);
-		assertEquals(messageList, spyOncontractMessages.get(Dummy.None));
+		assertEquals(messageList, spyOnMessagesWithProduct.get(Dummy.None));
 	}
 
 	@Test
@@ -132,7 +132,7 @@ public class MessageManagerTest {
 
 		Message result = messageManager.handleMessage(input);
 		assertNull(result);
-		assertTrue(spyOncontractMessages.get(Dummy.None).contains(input));
+		assertTrue(spyOnMessagesWithProduct.get(Dummy.None).contains(input));
 	}
 
 	/** @return an ArrayList containing the given Enums */
@@ -163,7 +163,7 @@ public class MessageManagerTest {
 
 		ArrayList<Enum<?>> products = makeInputList(Dummy.One, Dummy.Two);
 		messageManager.connectInputsToTrigger(trigger, products);
-		assertThat(spyOnInputDataNeededForReasons.get(trigger), hasItems(Dummy.One, Dummy.Two));
+		assertThat(spyOnInputNeededByTrigger.get(trigger), hasItems(Dummy.One, Dummy.Two));
 
 		@SuppressWarnings("unchecked")
 		HashMap<Enum<?>, Enum<?>> triggerForInput = (HashMap<Enum<?>, Enum<?>>) AccessPrivates
@@ -180,7 +180,7 @@ public class MessageManagerTest {
 	@Test
 	public void testConnectInputToTriggerEmpty() {
 		messageManager.connectInputsToTrigger(Dummy.None, makeInputList());
-		assertThat(spyOnInputDataNeededForReasons.get(Dummy.None).isEmpty(), is(true));
+		assertThat(spyOnInputNeededByTrigger.get(Dummy.None).isEmpty(), is(true));
 	}
 
 	@Test
@@ -194,7 +194,7 @@ public class MessageManagerTest {
 	public void testGetMessagesForReasonNoMessages() {
 		Enum<?> schedulingReason = Dummy.None;
 		List<Enum<?>> inputProducts = makeInputList(Dummy.One);
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
+		spyOnInputNeededByTrigger.put(schedulingReason, inputProducts);
 
 		ArrayList<Message> result = messageManager.getMessagesForTrigger(schedulingReason, new TimeStamp(0L));
 		verify(mockLogger).warn(contains(MessageManager.NO_MESSAGES));
@@ -205,7 +205,7 @@ public class MessageManagerTest {
 	public void testGetMessagesForReasonOneInput() {
 		Enum<?> schedulingReason = Dummy.None;
 		List<Enum<?>> inputProducts = makeInputList(Dummy.One);
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
+		spyOnInputNeededByTrigger.put(schedulingReason, inputProducts);
 		Message m1 = mockContractMessage(1L, 0L);
 		Message m2 = mockContractMessage(1L, 1L);
 		Message m3 = mockContractMessage(1L, 2L);
@@ -213,7 +213,7 @@ public class MessageManagerTest {
 		storedInputs.add(m1);
 		storedInputs.add(m2);
 		storedInputs.add(m3);
-		spyOncontractMessages.put(inputProducts.get(0), storedInputs);
+		spyOnMessagesWithProduct.put(inputProducts.get(0), storedInputs);
 
 		ArrayList<Message> result = messageManager.getMessagesForTrigger(schedulingReason, new TimeStamp(1L));
 		assertTrue(result.contains(m1));
@@ -226,7 +226,7 @@ public class MessageManagerTest {
 		TimeStamp currentTime = new TimeStamp(1L);
 		Enum<?> schedulingReason = Dummy.None;
 		List<Enum<?>> inputProducts = makeInputList(Dummy.One, Dummy.Two);
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
+		spyOnInputNeededByTrigger.put(schedulingReason, inputProducts);
 		Message earlierInput1 = mockContractMessage(1L, currentTime.getStep() - 1);
 		Message onTimeInput1 = mockContractMessage(1L, currentTime.getStep());
 		Message notYetInput1 = mockContractMessage(1L, currentTime.getStep() + 1);
@@ -234,7 +234,7 @@ public class MessageManagerTest {
 		storedInputs1.add(earlierInput1);
 		storedInputs1.add(onTimeInput1);
 		storedInputs1.add(notYetInput1);
-		spyOncontractMessages.put(inputProducts.get(0), storedInputs1);
+		spyOnMessagesWithProduct.put(inputProducts.get(0), storedInputs1);
 		Message earlierInput2 = mockContractMessage(2L, currentTime.getStep() - 1);
 		Message onTimeInput2 = mockContractMessage(2L, currentTime.getStep());
 		Message notYetInput2 = mockContractMessage(2L, currentTime.getStep() + 1);
@@ -242,11 +242,11 @@ public class MessageManagerTest {
 		storedInputs2.add(earlierInput2);
 		storedInputs2.add(onTimeInput2);
 		storedInputs2.add(notYetInput2);
-		spyOncontractMessages.put(inputProducts.get(1), storedInputs2);
+		spyOnMessagesWithProduct.put(inputProducts.get(1), storedInputs2);
 		Message ealierButNoInput = mockContractMessage(3L, currentTime.getStep() - 1);
 		ArrayList<Message> storedInputs3 = new ArrayList<>();
 		storedInputs3.add(ealierButNoInput);
-		spyOncontractMessages.put(Dummy.Three, storedInputs3);
+		spyOnMessagesWithProduct.put(Dummy.Three, storedInputs3);
 
 		ArrayList<Message> result = messageManager.getMessagesForTrigger(schedulingReason, currentTime);
 		assertTrue(result.contains(earlierInput1));

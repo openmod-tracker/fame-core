@@ -22,6 +22,7 @@ public class ContractManager {
 	public static final String CONTRACTS_OUT_OF_SYNC = "The delivery intervals for these contracts and products do not match!";
 	public static final String NO_ACTION_DEFINED = "No Action has been defined for product: ";
 	private static Logger logger = Logger.getLogger(Contract.class);
+	
 	private final long ownAgentId;
 	private boolean contractsInitialised = false;
 	private final ArrayList<Contract> contracts = new ArrayList<>();
@@ -30,7 +31,7 @@ public class ContractManager {
 	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
 	public ContractManager(long agentId) {
-		this.ownAgentId = agentId;
+		ownAgentId = agentId;
 	}
 
 	/** Adds the given {@link Contract} to this {@link ContractManager} */
