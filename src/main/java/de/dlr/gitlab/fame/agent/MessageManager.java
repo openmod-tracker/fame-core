@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Sorts incoming {@link Message}s according to its configuration and provides them according to scheduling reasons
+ * Sorts incoming {@link Message}s according to its configuration and provides them according to scheduling triggers
  * 
  * @author Christoph Schimeczek, Ulrich Frey
  */
@@ -23,14 +23,13 @@ public class MessageManager {
 	public static final String NO_MESSAGES = "No messages for action scheduled on product: ";
 	public static final String IGNORE_NO_FOLLOW_UP = "Message ignore - No action uses input product: ";
 	public static final String IGNORE_UNREGISTERED = "Message ignored - Contains reference to unregistered contract";
+	public static final String IGNORE_TRIGGER_DISABLED = "Message ignored - Trigger not contracted: ";
 	public static final String INPUT_DOUBLE_USE = "Messages cannot serve as input for multiple actions; input: ";
-	public static final String TRIGGER_UNREGISTERED = "Could not return Messages: Trigger has no associated inputs: ";
-	public static final String MESSAGE_OVERFLOW = "Message limit exceeded; Possible causes are "
-			+ "1) missing contract to digest incoming messages 2) many contract partners 3) a multitude of messages; "
-			+ "Check incoming Product: ";
+	public static final String MESSAGE_OVERFLOW = "Lots of messages stored! Causes could be many contract partners, "
+			+ "many individual messages or a terminated Action that was supposed to use these message. Check Actions triggered by: ";
 
-	static final int MESSAGE_OVERFLOW_LIMIT = 10000;
-	private static Logger logger = Logger.getLogger(MessageManager.class);
+	static final long OVERFLOW_THRESHOLD = (int) 1E5;
+	private static final Logger logger = Logger.getLogger(MessageManager.class);
 
 	/** ContractId -> ProductInContract */
 	private final HashMap<Long, Enum<?>> productByContractId = new HashMap<>();
@@ -61,8 +60,9 @@ public class MessageManager {
 		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
 		if (messagesForProduct == null || messagesForProduct.isEmpty()) {
 			logger.warn(NO_MESSAGES + trigger);
+		} else {
+			extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
 		}
-		extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
 	}
 
 	/** Extracts Messages from given storedMessages for delivery times before given current time and moves them to target List */
@@ -70,7 +70,7 @@ public class MessageManager {
 		ListIterator<Message> iterator = storedMessages.listIterator();
 		while (iterator.hasNext()) {
 			Message message = iterator.next();
-			TimeStamp deliveryTime = message.getDataItemOfType(ContractData.class).deliveryTime;
+			TimeStamp deliveryTime = message.getDataItemOfType(ContractData.class).getDeliveryTime();
 			if (deliveryTime.isLessEqualTo(now)) {
 				target.add(message);
 				iterator.remove();
@@ -111,7 +111,7 @@ public class MessageManager {
 		if (contractData == null) {
 			return message;
 		}
-		Enum<?> product = productByContractId.get(contractData.contractId);
+		Enum<?> product = productByContractId.get(contractData.getContractId());
 		if (product == null) {
 			logger.error(IGNORE_UNREGISTERED);
 			return null;
@@ -121,16 +121,20 @@ public class MessageManager {
 			logger.error(IGNORE_NO_FOLLOW_UP + product);
 			return null;
 		}
-		store(message, associatedTrigger);
+		ArrayList<Message> messageStorage = messagesWithProduct.get(associatedTrigger);
+		if (messageStorage == null) {
+			logger.error(IGNORE_TRIGGER_DISABLED + associatedTrigger);
+			return null;
+		}
+		messageStorage.add(message);
+		warnOnOverflow(messageStorage, associatedTrigger);
 		return null;
 	}
 
-	/** Stores given {@link Message} for later retrieval by specified trigger */
-	private void store(Message message, Enum<?> trigger) {
-		ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
-		messageStorage.add(message);
-		if (messageStorage.size() > MESSAGE_OVERFLOW_LIMIT) {
-			Util.logAndThrowFatal(logger, MESSAGE_OVERFLOW + trigger);
+	/** raises warning if {@link #OVERFLOW_THRESHOLD} is exceeded for given trigger */
+	private void warnOnOverflow(ArrayList<Message> messageStorage, Enum<?> trigger) {
+		if (messageStorage.size() == OVERFLOW_THRESHOLD + 1) {
+			logger.warn(MESSAGE_OVERFLOW + trigger);
 		}
 	}
 

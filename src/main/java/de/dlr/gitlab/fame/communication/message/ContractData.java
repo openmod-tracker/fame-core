@@ -31,4 +31,14 @@ public class ContractData extends DataItem {
 		builder.addLongValue(contractId);
 		builder.addLongValue(deliveryTime.getStep());
 	}
+	
+	/** @return id of associated {@link Contract} */
+	public long getContractId() {
+		return contractId;
+	}
+	
+	/** @return {@link TimeStamp} of delivery */
+	public TimeStamp getDeliveryTime() {
+		return deliveryTime;
+	}
 }
