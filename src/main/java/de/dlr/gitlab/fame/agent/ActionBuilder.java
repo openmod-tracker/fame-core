@@ -55,7 +55,7 @@ public class ActionBuilder {
 		ensureHasTrigger();
 		actionManager.configure(triggeringProduct, actionToExecute);
 		contractManager.consider(triggeringProduct);
-		messageManager.connectInputToTrigger(triggeringProduct, productsOfInputMessages);
+		messageManager.connectInputsToTrigger(triggeringProduct, productsOfInputMessages);
 	}
 
 	/** throws a {@link RuntimeException} if trigger of scheduled action is missing */

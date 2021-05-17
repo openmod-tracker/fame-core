@@ -101,7 +101,7 @@ public class MessageManagerTest {
 		Message input = mockContractMessage(0L, 0L);
 		Message result = messageManager.handleMessage(input);
 		assertNull(result);
-		verify(mockLogger).error(MessageManager.ERROR_UNREGISTERED_CONTRACT + 0L);
+		verify(mockLogger).error(MessageManager.IGNORE_UNREGISTERED + 0L);
 	}
 
 	/** @return mocked {@link Message} with {@link ContractData} with given contractId and deliveryTime */
@@ -120,12 +120,12 @@ public class MessageManagerTest {
 
 		Message result = messageManager.handleMessage(input);
 		assertNull(result);
-		verify(mockLogger).error(MessageManager.ERROR_NO_FOLLOW_UP + Dummy.None);
+		verify(mockLogger).error(MessageManager.IGNORE_NO_FOLLOW_UP + Dummy.None);
 	}
 
 	@Test
 	public void testHandleMessageStore() {
-		messageManager.connectInputToTrigger(Dummy.One, makeInputList(Dummy.None));
+		messageManager.connectInputsToTrigger(Dummy.One, makeInputList(Dummy.None));
 		messageManager.registerContract(mockContract);
 		messageManager.registerContract(followUpContract);
 		Message input = mockContractMessage(1L, 0L);
@@ -146,7 +146,7 @@ public class MessageManagerTest {
 
 	@Test
 	public void testHandleMessageOverflow() {
-		messageManager.connectInputToTrigger(Dummy.One, makeInputList(Dummy.None));
+		messageManager.connectInputsToTrigger(Dummy.One, makeInputList(Dummy.None));
 		messageManager.registerContract(mockContract);
 		messageManager.registerContract(followUpContract);
 		Message input = mockContractMessage(1L, 0L);
@@ -154,7 +154,7 @@ public class MessageManagerTest {
 		for (int i = 0; i < MessageManager.MESSAGE_OVERFLOW_LIMIT; i++) {
 			messageManager.handleMessage(input);
 		}
-		assertThrowsFatalMessage(MessageManager.FATAL_MESSAGE_OVERFLOW, () -> messageManager.handleMessage(input));
+		assertThrowsFatalMessage(MessageManager.MESSAGE_OVERFLOW, () -> messageManager.handleMessage(input));
 	}
 
 	@Test
@@ -162,7 +162,7 @@ public class MessageManagerTest {
 		Enum<?> trigger = Dummy.None;
 
 		ArrayList<Enum<?>> products = makeInputList(Dummy.One, Dummy.Two);
-		messageManager.connectInputToTrigger(trigger, products);
+		messageManager.connectInputsToTrigger(trigger, products);
 		assertThat(spyOnInputDataNeededForReasons.get(trigger), hasItems(Dummy.One, Dummy.Two));
 
 		@SuppressWarnings("unchecked")
@@ -179,15 +179,15 @@ public class MessageManagerTest {
 
 	@Test
 	public void testConnectInputToTriggerEmpty() {
-		messageManager.connectInputToTrigger(Dummy.None, makeInputList());
+		messageManager.connectInputsToTrigger(Dummy.None, makeInputList());
 		assertThat(spyOnInputDataNeededForReasons.get(Dummy.None).isEmpty(), is(true));
 	}
 
 	@Test
 	public void testConnectInputToTriggerFailDoubleInputUse() {
-		messageManager.connectInputToTrigger(Dummy.None, makeInputList(Dummy.One, Dummy.Two));
-		assertThrowsFatalMessage(MessageManager.FATAL_INPUT_DOUBLE_USE,
-				() -> messageManager.connectInputToTrigger(Dummy.None, makeInputList(Dummy.One)));
+		messageManager.connectInputsToTrigger(Dummy.None, makeInputList(Dummy.One, Dummy.Two));
+		assertThrowsFatalMessage(MessageManager.INPUT_DOUBLE_USE,
+				() -> messageManager.connectInputsToTrigger(Dummy.None, makeInputList(Dummy.One)));
 	}
 
 	@Test
@@ -197,7 +197,7 @@ public class MessageManagerTest {
 		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
 
 		ArrayList<Message> result = messageManager.getMessagesForTrigger(schedulingReason, new TimeStamp(0L));
-		verify(mockLogger).warn(contains(MessageManager.WARN_NO_MESSAGES));
+		verify(mockLogger).warn(contains(MessageManager.NO_MESSAGES));
 		assertTrue(result.isEmpty());
 	}
 
@@ -262,6 +262,6 @@ public class MessageManagerTest {
 	public void testGetMessagesForReasonNoProducts() {
 		ArrayList<Message> result = messageManager.getMessagesForTrigger(Dummy.None, new TimeStamp(1L));
 		assertEquals(0, result.size());
-		verify(mockLogger, times(1)).error(contains(MessageManager.ERROR_TRIGGER_NOT_REGISTERED));
+		verify(mockLogger, times(1)).error(contains(MessageManager.TRIGGER_UNREGISTERED));
 	}
 }

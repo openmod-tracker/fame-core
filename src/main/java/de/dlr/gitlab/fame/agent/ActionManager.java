@@ -15,6 +15,7 @@ import de.dlr.gitlab.fame.communication.message.Message;
  * @author Christoph Schimeczek
  */
 public class ActionManager {
+	public static final String OVERRIDE = "Overriding method binding for trigger ";
 	private static Logger logger = Logger.getLogger(ActionManager.class);
 	private final HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = new HashMap<>();
 
@@ -24,7 +25,7 @@ public class ActionManager {
 	 */
 	public void configure(Enum<?> reason, BiConsumer<ArrayList<Message>, List<Contract>> action) {
 		if (reasonToAction.containsKey(reason)) {
-			logger.info("Overriding method binding for reason " + reason);
+			logger.info(OVERRIDE + reason);
 		}
 		reasonToAction.put(reason, action);
 	}

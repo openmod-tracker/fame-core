@@ -3,6 +3,7 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map.Entry;
 import org.apache.log4j.Logger;
@@ -26,7 +27,7 @@ public class ContractManager {
 	private final ArrayList<Contract> contracts = new ArrayList<>();
 	private final HashMap<Long, ArrayList<Enum<?>>> productTimes = new HashMap<>();
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
-	private final ArrayList<Enum<?>> productsForSchedule = new ArrayList<>();
+	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
 	public ContractManager(long agentId) {
 		this.ownAgentId = agentId;
@@ -113,9 +114,8 @@ public class ContractManager {
 	}
 
 	/**
-	 * For all {@link Contract}s that schedule {@link PlannedAction}s at the given current time, the next later
-	 * PlannedAction is created and returned; be sure to call {@link #scheduleDeliveriesBeginningAt(TimeStamp)} before first
-	 * use of this method
+	 * For all {@link Contract}s that schedule {@link PlannedAction}s at the given current time, the next later PlannedAction is
+	 * created and returned; be sure to call {@link #scheduleDeliveriesBeginningAt(TimeStamp)} before first use of this method
 	 * 
 	 * @return {@link ArrayList} of {@link PlannedAction}s that are next up to fulfil for schedules {@link Contract}s
 	 */
@@ -124,7 +124,7 @@ public class ContractManager {
 		ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 		if (products != null) {
 			for (Enum<?> product : products) {
-				Contract contract = productContracts.get(product).get(0); //Assumed: All contracts have the same scheduling times
+				Contract contract = productContracts.get(product).get(0); // Assumed: All contracts have the same scheduling times
 				TimeStamp nextTime = calcNextProductActionTime(currentTime, contract);
 				nextPlannedActions.add(new PlannedAction(nextTime, product));
 				linkProductToTimeStep(nextTime.getStep(), product);
@@ -187,9 +187,7 @@ public class ContractManager {
 		return new PlannedAction(nextTime, contract.getProduct());
 	}
 
-	/**
-	 * tells this {@link ContractManager} to schedule actions for all {@link Contract}s associated with the given {@link Product}
-	 */
+	/** schedule actions for all {@link Contract}s associated with the given {@link Product} */
 	void consider(Enum<?> product) {
 		productsForSchedule.add(product);
 	}

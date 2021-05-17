@@ -90,7 +90,7 @@ public class ActionBuilderTest {
 	private void assertArmed(Enum<?> trigger, Enum<?>... inputs) {
 		verify(contractManagerMock, times(1)).consider(trigger);
 		verify(actionManagerMock, times(1)).configure(trigger, action);
-		verify(messageManagerMock, times(1)).connectInputToTrigger(eq(trigger), captor.capture());
+		verify(messageManagerMock, times(1)).connectInputsToTrigger(eq(trigger), captor.capture());
 		List<Enum<?>> inputList = captor.getValue();
 		if (inputs.length == 0) {
 			assertThat(inputList.isEmpty(), is(true));
