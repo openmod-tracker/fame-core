@@ -234,7 +234,7 @@ public class MessageManagerTest {
 	public void getMessagesForTrigger_NoTrigger() {
 		retrieve(Products.A, now);
 		assertTrue(retrievedMessages.isEmpty());
-		verify(logger, times(1)).warn(contains(MessageManager.NO_MESSAGES));
+		verify(logger, times(0)).warn(contains(MessageManager.NO_MESSAGES));
 	}
 
 	@Test

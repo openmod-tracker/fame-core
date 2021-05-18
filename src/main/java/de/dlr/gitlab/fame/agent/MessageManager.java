@@ -48,8 +48,16 @@ public class MessageManager {
 	 */
 	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) {
 		ArrayList<Message> messagesToReturn = new ArrayList<>();
-		extractMessagesOfProductBeforeCurrentTime(trigger, currentTime, messagesToReturn);
+		if (requiresInput(trigger)) {
+			extractMessagesOfProductBeforeCurrentTime(trigger, currentTime, messagesToReturn);
+		}
 		return messagesToReturn;
+	}
+
+	/** @return true if given trigger requires input */
+	private boolean requiresInput(Enum<?> trigger) {
+		List<Enum<?>> requiredInputs = inputNeededByTrigger.get(trigger);
+		return requiredInputs != null && !requiredInputs.isEmpty();
 	}
 
 	/**
