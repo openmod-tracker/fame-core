@@ -18,7 +18,7 @@ public final class Joiner {
 	}
 
 	static ParameterData join(ParameterTree parameter, DataProvider dataProvider) {
-		HashMap<String, AttributeData<?>> data = new HashMap<>();
+		HashMap<String, Object> data = new HashMap<>();
 		extractData(null, parameter.root(), dataProvider.getFields(), dataProvider, data);
 		return new ParameterData(data, "");
 	}
@@ -39,7 +39,7 @@ public final class Joiner {
 	 *          HashMap to store each parameter with its associated address
 	 */
 	private static void extractData(String parentPath, ParameterTree parameter, List<NestedField> nestedFields,
-			DataProvider dataProvider, HashMap<String, AttributeData<?>> data) {
+			DataProvider dataProvider, HashMap<String, Object> data) {
 		for (ParameterTree innerParameter : parameter.getInnerParameters()) {
 			NestedField matchingField = searchMatchingField(nestedFields, innerParameter.getName());
 			if (innerParameter.isPropagatedMandatory() && matchingField == null) {

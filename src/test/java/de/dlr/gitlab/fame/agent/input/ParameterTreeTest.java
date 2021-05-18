@@ -5,24 +5,17 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-import java.util.ArrayList;
-import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.MockedStatic;
 import de.dlr.gitlab.fame.agent.input.Detail.DataType;
-import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
-import de.dlr.gitlab.fame.data.TimeSeries;
-import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 
 /**
  * Tests of ParameterTree
  * 
- * @author A. Achraf El Ghazi and Christoph Schimeczek
+ * @author A. Achraf El Ghazi
  */
 public class ParameterTreeTest {
 	private DataProvider dataProviderMock;
@@ -72,23 +65,5 @@ public class ParameterTreeTest {
 			ParameterData result = parameterTree.join(dataProviderMock);
 			assertEquals(response, result);
 		}
-	}
-
-	@Test
-	public void testJoinCorrect() throws MissingDataException {
-		ParameterTree parameters = ParameterTree.builder().add(Detail.TIMESERIES, "SupplySeries").build();
-		NestedField nestedField = mock(NestedField.class);
-		when(nestedField.getFieldName()).thenReturn("SupplySeries");
-		List<NestedField> nestedFields = new ArrayList<>();
-		nestedFields.add(nestedField);
-		when(dataProviderMock.getFields()).thenReturn(nestedFields);
-		AttributeData<?> attributeData = mock(AttributeData.class);
-		doReturn(attributeData).when(dataProviderMock).getValue(Detail.TIMESERIES, nestedField);
-		TimeSeries dummyTimeSeries = mock(TimeSeries.class);
-		doReturn(dummyTimeSeries).when(attributeData).get();
-		ParameterData inputData = parameters.join(dataProviderMock);
-		TimeSeries tsSupply = inputData.getTimeSeries("SupplySeries");
-
-		assertEquals(dummyTimeSeries, tsSupply);
 	}
 }

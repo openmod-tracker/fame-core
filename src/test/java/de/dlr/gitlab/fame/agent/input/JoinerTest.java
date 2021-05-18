@@ -32,32 +32,21 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
  * @author Christoph Schimeczek
  */
 public class JoinerTest {
-	@Mock
-	private AttributeData<Integer> value1;
-	@Mock
-	private AttributeData<Integer> value2;
-	@Mock
-	private AttributeData<Integer> value3;
+	private Integer value1 = 1;
+	private Integer value2 = 2;
+	private Integer value3 = 3;
 	@Mock
 	private DataProvider dataProviderMock;
 	@Mock
 	private ParameterTree parameterTreeMock;
-	private HashMap<String, AttributeData<?>> result;
+	private HashMap<String, Object> result;
 
 	private AutoCloseable closeable;
 
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
-		setDummyValues();
 		result = null;
-	}
-
-	/** fills AttributeData mocks with some data */
-	private void setDummyValues() {
-		when(value1.get()).thenReturn(1);
-		when(value2.get()).thenReturn(2);
-		when(value3.get()).thenReturn(3);
 	}
 
 	/** lets given field return the given name and any specified inner fields */
@@ -109,7 +98,7 @@ public class JoinerTest {
 		try (@SuppressWarnings("unchecked")
 		MockedConstruction<ParameterData> mocked = Mockito.mockConstruction(ParameterData.class,
 				(mock, context) -> {
-					result = (HashMap<String, AttributeData<?>>) context.arguments().get(0);
+					result = (HashMap<String, Object>) context.arguments().get(0);
 				})) {
 			Joiner.join(parameterTreeMock, dataProviderMock);
 		}
@@ -131,7 +120,7 @@ public class JoinerTest {
 	}
 
 	/** @return a newly created ParameterTree mock with the given name, mandatoriness, value, and inner parameterTrees */
-	private ParameterTree mockParam(String name, boolean mandatory, AttributeData<?> value,
+	private ParameterTree mockParam(String name, boolean mandatory, Object value,
 			ParameterTree... innerParams) {
 		ParameterTree param = mock(ParameterTree.class);
 		Detail detail = mock(Detail.class);
@@ -170,9 +159,9 @@ public class JoinerTest {
 		fillParameterTreeMock(mockParam("A", true, value1), mockParam("B", true, value2), mockParam("C", true, value3));
 		callJoin();
 		assertThat(result.keySet(), hasItems("A", "B", "C"));
-		assertEquals(1, result.get("A").get());
-		assertEquals(2, result.get("B").get());
-		assertEquals(3, result.get("C").get());
+		assertEquals(1, result.get("A"));
+		assertEquals(2, result.get("B"));
+		assertEquals(3, result.get("C"));
 	}
 
 	@Test
@@ -181,7 +170,7 @@ public class JoinerTest {
 		fillParameterTreeMock(mockParam("A", true, null, mockParam("B", true, value2)));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B"));
-		assertEquals(2, result.get("A.B").get());
+		assertEquals(2, result.get("A.B"));
 	}
 
 	@Test
@@ -190,7 +179,7 @@ public class JoinerTest {
 		fillParameterTreeMock(mockParam("A", true, null, mockParam("B", true, null, mockParam("C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B.C"));
-		assertEquals(3, result.get("A.B.C").get());
+		assertEquals(3, result.get("A.B.C"));
 	}
 
 	@Test
@@ -200,8 +189,8 @@ public class JoinerTest {
 				mockParam("L1", true, null, mockParam("C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItems("A", "L0.B", "L0.L1.C"));
-		assertEquals(1, result.get("A").get());
-		assertEquals(2, result.get("L0.B").get());
-		assertEquals(3, result.get("L0.L1.C").get());
+		assertEquals(1, result.get("A"));
+		assertEquals(2, result.get("L0.B"));
+		assertEquals(3, result.get("L0.L1.C"));
 	}
 }

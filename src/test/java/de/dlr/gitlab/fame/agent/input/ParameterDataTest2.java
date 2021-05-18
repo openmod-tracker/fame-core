@@ -5,9 +5,7 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,54 +23,32 @@ import de.dlr.gitlab.fame.data.TimeSeries;
  * Since the Constructor is called only by the {@link Joiner} - it can safely be assumed that its argument are not null
  */
 public class ParameterDataTest2 {
-	@Mock
-	private AttributeData<Double> doubleValue;
-	@Mock
-	private AttributeData<String> stringValue;
-	private String string;
-	@Mock
-	private AttributeData<Integer> integerValue;
-	@Mock
-	private AttributeData<List<Double>> doubleListValue;
-	private List<Double> doubleList;
-	@Mock
-	private AttributeData<TimeSeries> timeSeriesValue;
-	@Mock
-	private TimeSeries timeSeries;
-	@Mock
-	private AttributeData<Enum<?>> enumValue;
-	private AutoCloseable closeable;
-
-	private ParameterData parameterData;
-	private HashMap<String, AttributeData<?>> input;
-
 	private enum Dummy {
 		A
 	}
+	
+	private final Double dble = 4.2;
+	private final String string = "LaLeLu";
+	private final Integer integer = 42;
+	private List<Double> doubleList = new ArrayList<>();
+	@Mock
+	private TimeSeries timeSeries;
+	private final Enum<?> enm = Dummy.A;
+	private AutoCloseable closeable;
+
+	private ParameterData parameterData;
+	private HashMap<String, Object> input;
 
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
 		input = new HashMap<>();
 		parameterData = new ParameterData(input, "");
-		mockValues();
 	}
 
 	@After
 	public void releaseMocks() throws Exception {
 		closeable.close();
-	}
-
-	/** sets return values for .get() method of all mocked values */
-	private void mockValues() {
-		string = "LaLeLu";
-		doubleList = new ArrayList<>();
-		when(timeSeriesValue.get()).thenReturn(timeSeries);
-		when(doubleListValue.get()).thenReturn(doubleList);
-		when(stringValue.get()).thenReturn(string);
-		when(doubleValue.get()).thenReturn(4.2);
-		when(integerValue.get()).thenReturn(42);
-		doReturn(Dummy.A).when(enumValue).get();
 	}
 
 	@Test
@@ -152,43 +128,43 @@ public class ParameterDataTest2 {
 
 	@Test
 	public void testGetTimeSeries() throws MissingDataException {
-		input.put("Group.A", timeSeriesValue);
+		input.put("Group.A", timeSeries);
 		assertEquals(timeSeries, parameterData.getTimeSeries("Group.A"));
 	}
 
 	@Test
 	public void testGetDoubleList() throws MissingDataException {
-		input.put("Group.A", doubleListValue);
+		input.put("Group.A", doubleList);
 		assertEquals(doubleList, parameterData.getDoubleList("Group.A"));
 	}
 
 	@Test
 	public void testGetDouble() throws MissingDataException {
-		input.put("Group.A", doubleValue);
+		input.put("Group.A", dble);
 		assertEquals(4.2, parameterData.getDouble("Group.A"), 1e-14);
 	}
 
 	@Test
 	public void testGetInteger() throws MissingDataException {
-		input.put("Group.A", integerValue);
+		input.put("Group.A", integer);
 		assertEquals(42, (int) parameterData.getInteger("Group.A"));
 	}
 
 	@Test
 	public void testGetString() throws MissingDataException {
-		input.put("Group.A", stringValue);
+		input.put("Group.A", string);
 		assertEquals(string, parameterData.getString("Group.A"));
 	}
 
 	@Test
 	public void testGetEnum() throws MissingDataException {
-		input.put("Group.A", enumValue);
+		input.put("Group.A", enm);
 		assertEquals(Dummy.A, parameterData.getEnum("Group.A", Dummy.class));
 	}
 
 	@Test
 	public void testGetStringWrongClass() {
-		input.put("Group.A", integerValue);
+		input.put("Group.A", integer);
 		assertThrowsFatalMessage(ParameterData.WRONG_TYPE, () -> parameterData.getString("Group.A"));
 	}
 
@@ -235,37 +211,37 @@ public class ParameterDataTest2 {
 
 	@Test
 	public void testGetTimeSeriesOrDefault() throws MissingDataException {
-		input.put("Group.A", timeSeriesValue);
+		input.put("Group.A", timeSeries);
 		assertEquals(timeSeries, parameterData.getTimeSeriesOrDefault("Group.A", null));
 	}
 
 	@Test
 	public void testGetDoubleListOrDefault() throws MissingDataException {
-		input.put("Group.A", doubleListValue);
+		input.put("Group.A", doubleList);
 		assertEquals(doubleList, parameterData.getDoubleListOrDefault("Group.A", null));
 	}
 
 	@Test
 	public void testGetDoubleOrDefault() throws MissingDataException {
-		input.put("Group.A", doubleValue);
+		input.put("Group.A", dble);
 		assertEquals(4.2, parameterData.getDoubleOrDefault("Group.A", null), 1e-14);
 	}
 
 	@Test
 	public void testGetIntegerOrDefault() throws MissingDataException {
-		input.put("Group.A", integerValue);
+		input.put("Group.A", integer);
 		assertEquals(42, (int) parameterData.getIntegerOrDefault("Group.A", null));
 	}
 
 	@Test
 	public void testGetStringOrDefault() throws MissingDataException {
-		input.put("Group.A", stringValue);
+		input.put("Group.A", string);
 		assertEquals(string, parameterData.getStringOrDefault("Group.A", null));
 	}
 
 	@Test
 	public void testGetEnumOrDefault() throws MissingDataException {
-		input.put("Group.A", enumValue);
+		input.put("Group.A", enm);
 		assertEquals(Dummy.A, parameterData.getEnumOrDefault("Group.A", Dummy.class, null));
 	}
 }
