@@ -73,7 +73,7 @@ public class ActionManagerTest {
 		reasonToAction.get(Dummy.One).accept(null, null);
 		assertEquals(0, functionCallCounterA);
 		assertEquals(1, functionCallCounterB);
-		verify(mockLogger).info("Overriding method binding for reason " + Dummy.One);
+		verify(mockLogger).info(contains(ActionManager.OVERRIDE));
 	}
 	
 	@Test

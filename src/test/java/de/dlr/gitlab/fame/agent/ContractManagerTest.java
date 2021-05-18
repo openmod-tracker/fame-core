@@ -11,6 +11,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -35,7 +36,7 @@ public class ContractManagerTest {
 	private ArrayList<Contract> spyOnContracts;
 	private HashMap<Long, ArrayList<Enum<?>>> spyOnProductTimes;
 	private HashMap<Enum<?>, ArrayList<Contract>> spyOnProductContracts;
-	private ArrayList<Enum<?>> spyOnProductsForSchedule;
+	private HashSet<Enum<?>> spyOnProductsForSchedule;
 
 	@SuppressWarnings("unchecked")
 	@Before
@@ -46,7 +47,7 @@ public class ContractManagerTest {
 				contractManager);
 		spyOnProductContracts = (HashMap<Enum<?>, ArrayList<Contract>>) AccessPrivates.getPrivateFieldOf("productContracts",
 				contractManager);
-		spyOnProductsForSchedule = (ArrayList<Enum<?>>) AccessPrivates.getPrivateFieldOf("productsForSchedule",
+		spyOnProductsForSchedule = (HashSet<Enum<?>>) AccessPrivates.getPrivateFieldOf("productsForSchedule",
 				contractManager);
 	}
 
