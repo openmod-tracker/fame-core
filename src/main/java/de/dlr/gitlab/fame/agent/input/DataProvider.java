@@ -52,8 +52,8 @@ public class DataProvider {
 		return localServices;
 	}
 
-	/** @return AttributeData stored for the given field with corresponding detail */
-	AttributeData<?> getValue(Detail detail, NestedField field) {
+	/** @return Object stored for the given field with corresponding detail */
+	Object getValue(Detail detail, NestedField field) {
 		switch (detail.getDataType()) {
 			case DOUBLE:
 				return getDouble(field);
@@ -72,36 +72,35 @@ public class DataProvider {
 		}
 	}
 
-	private AttributeData<Double> getDouble(NestedField field) {
+	private Double getDouble(NestedField field) {
 		if (field.getDoubleValueCount() != 1) {
 			throw Util.logFatalException(logger, NOT_ONE_DOUBLE + field.getFieldName());
 		}
-		return new AttributeData<Double>(field.getDoubleValue(0));
+		return field.getDoubleValue(0);
 	}
 
-	private AttributeData<List<Double>> getDoubleList(NestedField field) {
+	private List<Double> getDoubleList(NestedField field) {
 		if (field.getDoubleValueCount() == 0) {
 			throw Util.logFatalException(logger, NO_DOUBLE_LIST + field.getFieldName());
 		}
-		List<Double> doubleValues = field.getDoubleValueList();
-		return new AttributeData<List<Double>>(doubleValues);
+		return field.getDoubleValueList();
 	}
 
-	private AttributeData<Integer> getInteger(NestedField field) {
+	private Integer getInteger(NestedField field) {
 		if (!field.hasIntValue()) {
 			throw Util.logFatalException(logger, MISSING_INT + field.getFieldName());
 		}
-		return new AttributeData<Integer>(field.getIntValue());
+		return field.getIntValue();
 	}
 
-	private AttributeData<String> getString(NestedField field) {
+	private String getString(NestedField field) {
 		if (!field.hasStringValue()) {
 			throw Util.logFatalException(logger, MISSING_STRING + field.getFieldName());
 		}
-		return new AttributeData<String>(field.getStringValue());
+		return field.getStringValue();
 	}
 
-	private AttributeData<TimeSeries> getTimeSeries(NestedField field) {
+	private TimeSeries getTimeSeries(NestedField field) {
 		if (!field.hasSeriesId()) {
 			throw Util.logFatalException(logger, MISSING_SERIES_ID + field.getFieldName());
 		}
@@ -109,16 +108,16 @@ public class DataProvider {
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
 			throw Util.logFatalException(logger, MISSING_SERIES + field.getFieldName());
 		}
-		return new AttributeData<TimeSeries>(mapOfTimeSeries.get(seriesId));
+		return mapOfTimeSeries.get(seriesId);
 	}
 
-	private AttributeData<Enum<?>> getEnum(NestedField field, Detail detail) {
+	private Enum<?> getEnum(NestedField field, Detail detail) {
 		if (!field.hasStringValue()) {
 			throw Util.logFatalException(logger, MISSING_ENUM + field.getFieldName());
 		}
 		String enumName = field.getStringValue();
 		try {
-			return new AttributeData<Enum<?>>(detail.getEnumFromString(enumName));
+			return detail.getEnumFromString(enumName);
 		} catch (IllegalArgumentException e) {
 			throw Util.logFatalException(logger, enumName + INVALID_ENUM + field.getFieldName());
 		}

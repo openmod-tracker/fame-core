@@ -19,7 +19,7 @@ public class ParameterData {
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
-	private final HashMap<String, AttributeData<?>> data;
+	private final HashMap<String, Object> data;
 
 	/** Indicates that data is missing */
 	public class MissingDataException extends Exception {
@@ -31,7 +31,7 @@ public class ParameterData {
 	}
 
 	/** Creates a new {@link ParameterData} linking to the given data and path in the associated {@link ParameterTree} */
-	ParameterData(HashMap<String, AttributeData<?>> data, String path) {
+	ParameterData(HashMap<String, Object> data, String path) {
 		this.data = data;
 		this.parentPath = path;
 	}
@@ -89,7 +89,7 @@ public class ParameterData {
 	 */
 	private <T> T getParameter(String address, Class<T> clas) {
 		try {
-			return clas.cast(data.get(address).get());
+			return clas.cast(data.get(address));
 		} catch (ClassCastException e) {
 			throw Util.logFatalException(logger, address + WRONG_TYPE + clas.getSimpleName());
 		}

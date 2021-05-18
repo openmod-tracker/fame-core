@@ -92,9 +92,7 @@ public class DataProviderTest {
 
 	/** retrieves the given Type from the {@link #dataProvider} using {@link #mockDetail} and {@link #mockField} */
 	private <T> T retrieve(Class<T> returnType) {
-		@SuppressWarnings("unchecked")
-		AttributeData<T> result = (AttributeData<T>) dataProvider.getValue(mockDetail, mockField);
-		return result.get();
+		return returnType.cast(dataProvider.getValue(mockDetail, mockField));
 	}
 
 	@Test
