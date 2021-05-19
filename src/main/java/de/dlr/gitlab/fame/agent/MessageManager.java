@@ -137,7 +137,7 @@ public class MessageManager {
 		for (Enum<?> trigger : triggers) {
 			ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
 			if (messageStorage == null) {
-				logger.error(IGNORE_TRIGGER_DISABLED + triggers);
+				logger.error(IGNORE_TRIGGER_DISABLED + trigger);
 				continue;
 			}
 			messageStorage.add(messageUsed ? message.deepCopy() : message);
