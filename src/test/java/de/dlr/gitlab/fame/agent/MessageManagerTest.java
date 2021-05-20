@@ -1,7 +1,7 @@
 package de.dlr.gitlab.fame.agent;
 
-import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.contains;
@@ -100,11 +100,14 @@ public class MessageManagerTest {
 		when(contractData.getDeliveryTime()).thenReturn(deliveryTime);
 		Message message = mock(Message.class);
 		when(message.getDataItemOfType(ContractData.class)).thenReturn(contractData);
+		Message copy = mock(Message.class);
+		when(message.deepCopy()).thenReturn(copy);
+		when(copy.getDataItemOfType(ContractData.class)).thenReturn(contractData);
 		return message;
 	}
 
 	@Test
-	public void handleMessage_NotAnInput() {
+	public void handleMessage_NotUsed() {
 		connect(Products.A);
 		register(99, Products.A);
 		assertNull(messageManager.handleMessage(makeMessage(now, 99)));
@@ -144,9 +147,12 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void connectInputsToTrigger_FailOnDoubleUse() {
-		connect(Products.A, Products.A);
-		assertThrowsFatalMessage(MessageManager.INPUT_DOUBLE_USE, () -> connect(Products.B, Products.A));
+	public void handleMessage_SomeTriggerContractMissing() {
+		connect(Products.A, Products.B);
+		connect(Products.B, Products.B);
+		register(11, Products.B);
+		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_TRIGGER_DISABLED));
 	}
 
 	@Test
@@ -255,5 +261,39 @@ public class MessageManagerTest {
 		retrieve(Products.A, now);
 		assertEquals(1, countReturnedMessages(before, 11));
 		assertEquals(1, countReturnedMessages(before, 12));
+	}
+
+	@Test
+	public void bindInputToMultipleTriggers() {
+		connect(Products.A, Products.B);
+		connect(Products.B, Products.B);
+		register(11, Products.A);
+		register(12, Products.B);
+		assertNull(messageManager.handleMessage(makeMessage(before, 12)));
+		ArrayList<Message> messagesToA = messageManager.getMessagesForTrigger(Products.A, now);
+		assertEquals(1, messagesToA.size());
+		ArrayList<Message> messagesToB = messageManager.getMessagesForTrigger(Products.B, now);
+		assertEquals(1, messagesToB.size());
+		assertNotEquals(messagesToA.get(0), messagesToB.get(0));
+	}
+
+	@Test
+	public void rebindTriggerOnMultipleInputBinds() {
+		connect(Products.A, Products.B, Products.X);
+		connect(Products.B, Products.B);
+		connect(Products.A, Products.C, Products.Y);
+		register(11, Products.A);
+		register(12, Products.B);
+		register(13, Products.C);
+		register(14, Products.Y);
+		handle(makeMessages(now, 12, 13, 14));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(now, 13));
+		assertEquals(1, countReturnedMessages(now, 14));
+		retrieve(Products.B, now);
+		assertEquals(1, countReturnedMessages(now, 12));
+		register(15, Products.X);
+		handle(makeMessages(now, 15));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
 	}
 }

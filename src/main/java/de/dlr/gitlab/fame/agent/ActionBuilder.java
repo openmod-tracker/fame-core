@@ -41,7 +41,9 @@ public class ActionBuilder {
 
 	/**
 	 * Defines which {@link Message}s are handed over to the called function of this action. Messages of {@link Contract}s that
-	 * match the specified {@link Product} and correspond to times earlier or equal to the current simulation time will be selected.
+	 * match the specified {@link Product}s and correspond to times earlier or equal to the current simulation time will be
+	 * selected. You can specify more than one product and can also reuse the products for other actions - both as trigger and / or
+	 * input.
 	 */
 	public ActionBuilder use(Enum<?>... productsOfInputMessages) {
 		for (Enum<?> product : productsOfInputMessages) {

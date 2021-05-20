@@ -12,7 +12,6 @@ import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
 
 /**
  * Sorts incoming {@link Message}s according to its configuration and provides them according to scheduling triggers
@@ -24,7 +23,6 @@ public class MessageManager {
 	public static final String IGNORE_NO_FOLLOW_UP = "Message ignore - No action uses input product: ";
 	public static final String IGNORE_UNREGISTERED = "Message ignored - Contains reference to unregistered contract";
 	public static final String IGNORE_TRIGGER_DISABLED = "Message ignored - Trigger not contracted: ";
-	public static final String INPUT_DOUBLE_USE = "Messages cannot serve as input for multiple actions; input: ";
 	public static final String MESSAGE_OVERFLOW = "Lots of messages stored! Causes could be many contract partners, "
 			+ "many individual messages or a terminated Action that was supposed to use these message. Check Actions triggered by: ";
 
@@ -35,8 +33,8 @@ public class MessageManager {
 	private final HashMap<Long, Enum<?>> productByContractId = new HashMap<>();
 	/** Trigger -> ListOfMessagesWithAssociatedInputs */
 	private final HashMap<Enum<?>, ArrayList<Message>> messagesWithProduct = new HashMap<>();
-	/** InputProduct -> RequiredByTrigger */
-	private final HashMap<Enum<?>, Enum<?>> triggerForInput = new HashMap<>();
+	/** InputProduct -> RequiredByTrigger(s) */
+	private final HashMap<Enum<?>, ArrayList<Enum<?>>> triggersForInput = new HashMap<>();
 	/** Trigger -> ListOfRequiredInputProducts */
 	private final HashMap<Enum<?>, List<Enum<?>>> inputNeededByTrigger = new HashMap<>();
 
@@ -124,19 +122,28 @@ public class MessageManager {
 			logger.error(IGNORE_UNREGISTERED);
 			return null;
 		}
-		Enum<?> associatedTrigger = triggerForInput.get(product);
-		if (associatedTrigger == null) {
+		List<Enum<?>> associatedTriggers = triggersForInput.get(product);
+		if (associatedTriggers == null || associatedTriggers.isEmpty()) {
 			logger.error(IGNORE_NO_FOLLOW_UP + product);
 			return null;
 		}
-		ArrayList<Message> messageStorage = messagesWithProduct.get(associatedTrigger);
-		if (messageStorage == null) {
-			logger.error(IGNORE_TRIGGER_DISABLED + associatedTrigger);
-			return null;
-		}
-		messageStorage.add(message);
-		warnOnOverflow(messageStorage, associatedTrigger);
+		storeMessageToTriggers(message, associatedTriggers);
 		return null;
+	}
+
+	/** saves copy of given message to specified associated triggers; logs error for any trigger that has not been contracted */
+	private void storeMessageToTriggers(Message message, List<Enum<?>> triggers) {
+		boolean messageUsed = false;
+		for (Enum<?> trigger : triggers) {
+			ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
+			if (messageStorage == null) {
+				logger.error(IGNORE_TRIGGER_DISABLED + trigger);
+				continue;
+			}
+			messageStorage.add(messageUsed ? message.deepCopy() : message);
+			warnOnOverflow(messageStorage, trigger);
+			messageUsed = true;
+		}
 	}
 
 	/** raises warning if {@link #OVERFLOW_THRESHOLD} is exceeded for given trigger */
@@ -149,32 +156,20 @@ public class MessageManager {
 	/**
 	 * Connects a triggering {@link Product}s of {@link Contract}s to their required input Products.<br />
 	 * Any connection made previously for the given triggering product is overridden.
-	 * 
-	 * @throws RuntimeException
-	 *           if any of the requiredInputProducts is also required by another trigger
 	 */
 	void connectInputsToTrigger(Enum<?> trigger, List<Enum<?>> requiredInputProducts) {
-		ensureNotRequiredByOtherTrigger(requiredInputProducts, trigger);
 		removePreviousBindingsInputsToTrigger(trigger);
 		bindInputsToTrigger(requiredInputProducts, trigger);
 	}
 
-	/** throws RuntimeException if any of given inputProducts is required by trigger other than the specified one */
-	private void ensureNotRequiredByOtherTrigger(List<Enum<?>> inputProducts, Enum<?> trigger) {
-		for (Enum<?> inputProduct : inputProducts) {
-			Enum<?> boundTrigger = triggerForInput.get(inputProduct);
-			if (boundTrigger != null && !trigger.equals(boundTrigger)) {
-				Util.logAndThrowFatal(logger, INPUT_DOUBLE_USE + inputProduct);
-			}
-		}
-	}
-
-	/** Removes all bindings of input products to given trigger from {@link #triggerForInput} */
+	/** Removes all bindings of input products to given trigger from {@link #triggersForInput} */
 	private void removePreviousBindingsInputsToTrigger(Enum<?> trigger) {
-		Iterator<Entry<Enum<?>, Enum<?>>> iterator = triggerForInput.entrySet().iterator();
+		Iterator<Entry<Enum<?>, ArrayList<Enum<?>>>> iterator = triggersForInput.entrySet().iterator();
 		while (iterator.hasNext()) {
-			Entry<Enum<?>, Enum<?>> entry = iterator.next();
-			if (entry.getValue().equals(trigger)) {
+			Entry<Enum<?>, ArrayList<Enum<?>>> entry = iterator.next();
+			ArrayList<Enum<?>> boundTriggers = entry.getValue();
+			boundTriggers.remove(trigger);
+			if (boundTriggers.isEmpty()) {
 				iterator.remove();
 			}
 		}
@@ -183,8 +178,16 @@ public class MessageManager {
 	/** Mutually binds all input products to given trigger and vice versa */
 	private void bindInputsToTrigger(List<Enum<?>> requiredInputProducts, Enum<?> trigger) {
 		for (Enum<?> inputProduct : requiredInputProducts) {
-			triggerForInput.put(inputProduct, trigger);
+			getOrInsertBoundTriggers(inputProduct).add(trigger);
 		}
 		inputNeededByTrigger.put(trigger, requiredInputProducts);
+	}
+
+	/** @return ArrayList of bound triggers for given input Product - inserted into {@link #triggersForInput} if not yet present */
+	private ArrayList<Enum<?>> getOrInsertBoundTriggers(Enum<?> inputProduct) {
+		if (!triggersForInput.containsKey(inputProduct)) {
+			triggersForInput.put(inputProduct, new ArrayList<>());
+		}
+		return triggersForInput.get(inputProduct);
 	}
 }

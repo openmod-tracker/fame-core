@@ -9,7 +9,8 @@ import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 
 /**
- * Container class for messages between agents: Transmission information and any amount of {@link DataItem}s and {@link NestedItem}s
+ * Container class for messages between agents: Transmission information and any amount of {@link DataItem}s and
+ * {@link NestedItem}s
  * 
  * @author Christoph Schimeczek, Ben Fuchs
  */
@@ -76,10 +77,19 @@ public class Message {
 		return new Message(serialisedMessage);
 	}
 
+	/**
+	 * Returns a deep copy of this {@link Message} without any changes, see also {@link #createCopyWithNewReceiver(long)}
+	 * 
+	 * @return deep copy of this Message
+	 */
+	public Message deepCopy() {
+		return createCopyWithNewReceiver(receiverId);
+	}
+
 	public long getSenderId() {
 		return senderId;
 	}
-	
+
 	/**
 	 * Returns true if this {@link Message} contains at least one {@link DataItem} of the given type, false otherwise
 	 * 
@@ -128,7 +138,7 @@ public class Message {
 		}
 		return portables;
 	}
-	
+
 	/**
 	 * Returns the first {@link Portable} Object of the specified {@link Class} in this {@link Message} <br>
 	 * if no matching object is found, <code>null</code> is returned.
