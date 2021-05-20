@@ -14,8 +14,9 @@ import de.dlr.gitlab.fame.util.Util;
  */
 public class ParameterData {
 	public static final String WRONG_TYPE = " is not of type ";
-	public static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter ";
+	public static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter: ";
 	public static final String GROUP_MISSING = "Group could not be found: ";
+	public static final String DEAULT_USED = "Default value used for parameter: ";
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
@@ -127,6 +128,7 @@ public class ParameterData {
 		if (data.containsKey(path)) {
 			return getParameter(path, clas);
 		} else {
+			logger.info(DEAULT_USED + path + " -> " + defaultValue);
 			return defaultValue;
 		}
 	}
