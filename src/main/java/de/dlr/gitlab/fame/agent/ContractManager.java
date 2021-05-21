@@ -27,6 +27,7 @@ public class ContractManager {
 	private boolean contractsInitialised = false;
 	private final ArrayList<Contract> contracts = new ArrayList<>();
 	private final HashMap<Long, ArrayList<Enum<?>>> productTimes = new HashMap<>();
+	/** Product -> ListOfContractsWithThatProduct */
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
 	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
