@@ -12,11 +12,9 @@ import org.junit.Test;
 import org.mockito.MockedStatic;
 import de.dlr.gitlab.fame.agent.input.Detail.DataType;
 
-/**
- * Tests of ParameterTree
+/** Tests of ParameterTree
  * 
- * @author A. Achraf El Ghazi
- */
+ * @author A. Achraf El Ghazi */
 public class ParameterTreeTest {
 	private DataProvider dataProviderMock;
 
@@ -29,7 +27,7 @@ public class ParameterTreeTest {
 	public void testBuilderWithDetailCorrect() {
 		for (DataType t : DataType.values()) {
 			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
+				Detail detail = Detail.set(t).build();
 				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
 				ParameterTree parameterTree = parameterTreeBuilder.build();
 
@@ -44,7 +42,7 @@ public class ParameterTreeTest {
 
 	@Test
 	public void testBuilderWithDetailFail() {
-		assertThrowsFatalMessage(Detail.EX_ENUM_FORBIDDEN, () -> ParameterTree.builder(new Detail(DataType.ENUM)).build());
+		assertThrowsFatalMessage(DetailBuilder.ENUM_NOT_OK, () -> ParameterTree.builder(Detail.set(DataType.ENUM)).build());
 	}
 
 	@Test

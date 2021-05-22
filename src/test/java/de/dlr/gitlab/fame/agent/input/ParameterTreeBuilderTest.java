@@ -16,7 +16,6 @@ import de.dlr.gitlab.fame.testUtils.RandDetail;
  * @author A. Achraf El Ghazi and Christoph Schimeczek */
 
 public class ParameterTreeBuilderTest {
-
 	Random rand = new Random();
 	int maxNameLength = 5;
 	boolean useLettersForNames = true;
@@ -75,15 +74,15 @@ public class ParameterTreeBuilderTest {
 	@Test
 	public void testBuildWithDetailFail() {
 		RuntimeException re = assertThrows(RuntimeException.class,
-				() -> ParameterTree.builder(new Detail(DataType.ENUM)).build());
-		assertEquals(Detail.EX_ENUM_FORBIDDEN, re.getMessage());
+				() -> ParameterTree.builder(Detail.set(DataType.ENUM)).build());
+		assertEquals(DetailBuilder.ENUM_NOT_OK, re.getMessage());
 	}
 
 	@Test
 	public void testBuildWithDetailCorrect() {
 		for (DataType t : DataType.values()) {
 			if (t != DataType.ENUM) {
-				Detail detail = new Detail(t);
+				Detail detail = Detail.set(t).build();
 				ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail);
 				ParameterTree parameterTree = parameterTreeBuilder.build();
 				assertEquals(parameterTree.getName(), null);
@@ -99,7 +98,7 @@ public class ParameterTreeBuilderTest {
 		String[] names = {"name1", "name2", "name3"};
 		ParameterTreeBuilder parameterTreeBuilder = ParameterTree.builder(detail0);
 		ParameterTreeBuilder parameterTreeBuilderForSanitise = ParameterTree.builder();
-		parameterTreeBuilder.add(null, names);
+		parameterTreeBuilder.add((Detail) null, names);
 		ParameterTree parameterTree = parameterTreeBuilder.build();
 		assertEquals(parameterTree.getDetail(), detail0);
 		assertEquals(parameterTree.getInnerParameters().size(), names.length);

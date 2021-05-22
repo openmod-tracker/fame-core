@@ -98,14 +98,14 @@ public class DataProviderTest {
 	@Test
 	public void testGetValueDoubleFailNoValue() {
 		setDetail(DataType.DOUBLE);
-		assertThrowsFatalMessage(DataProvider.NOT_ONE_DOUBLE, () -> retrieve(Double.class));
+		assertThrowsFatalMessage(DataProvider.NOT_SINGLE_VALUE, () -> retrieve(Double.class));
 	}
 
 	@Test
 	public void testGetValueDoubleFailMultipleValues() {
 		setDetail(DataType.DOUBLE);
 		setupDoubleFieldMock(1.0, 2.0, 3.0);
-		assertThrowsFatalMessage(DataProvider.NOT_ONE_DOUBLE, () -> retrieve(Double.class));
+		assertThrowsFatalMessage(DataProvider.NOT_SINGLE_VALUE, () -> retrieve(Double.class));
 	}
 
 	@Test

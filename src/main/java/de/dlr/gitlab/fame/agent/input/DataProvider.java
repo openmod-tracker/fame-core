@@ -9,14 +9,12 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Combines raw input data of {@link Agent agents} from protobuffer
+/** Combines raw input data of {@link Agent agents} from protobuffer
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class DataProvider {
 	static final String UNIMPLEMENTED = "Reading not implemented for DataType ";
-	static final String NOT_ONE_DOUBLE = "Field contains not exactly one double value: ";
+	static final String NOT_SINGLE_VALUE = "Field contains not exactly one value: ";
 	static final String NO_DOUBLE_LIST = "Field contains no entry for double list: ";
 	static final String MISSING_INT = "Missing integer value for field: ";
 	static final String MISSING_SERIES_ID = "Missing TimeSeries ID for field: ";
@@ -24,7 +22,7 @@ public class DataProvider {
 	static final String MISSING_STRING = "Missing String value for field: ";
 	static final String INVALID_ENUM = " is no valid element in Enum of field ";
 	static final String MISSING_ENUM = "Missing Enum value for field: ";
-	
+
 	private static Logger logger = Logger.getLogger(DataProvider.class);
 
 	private final AgentDao agentDao;
@@ -53,12 +51,10 @@ public class DataProvider {
 	}
 
 	/** @return Object stored for the given field with corresponding detail */
-	Object getValue(Detail detail, NestedField field) {
-		switch (detail.getDataType()) {
+	Object getValue(Parameter parameter, NestedField field) {
+		switch (parameter.getDataType()) {
 			case DOUBLE:
-				return getDouble(field);
-			case DOUBLE_LIST:
-				return getDoubleList(field);
+				return getDoubleOrList(parameter, field);
 			case INTEGER:
 				return getInteger(field);
 			case STRING:
@@ -66,23 +62,24 @@ public class DataProvider {
 			case TIMESERIES:
 				return getTimeSeries(field);
 			case ENUM:
-				return getEnum(field, detail);
+				return getEnum(field, parameter);
 			default:
-				throw Util.logFatalException(logger, UNIMPLEMENTED + detail.getDataType());
+				throw Util.logFatalException(logger, UNIMPLEMENTED + parameter.getDataType());
 		}
+	}
+
+	private Object getDoubleOrList(Parameter parameter, NestedField field) {
+		return parameter.isList() ? getDoubleList(field) : getDouble(field);
 	}
 
 	private Double getDouble(NestedField field) {
 		if (field.getDoubleValueCount() != 1) {
-			throw Util.logFatalException(logger, NOT_ONE_DOUBLE + field.getFieldName());
+			throw Util.logFatalException(logger, NOT_SINGLE_VALUE + field.getFieldName());
 		}
 		return field.getDoubleValue(0);
 	}
 
 	private List<Double> getDoubleList(NestedField field) {
-		if (field.getDoubleValueCount() == 0) {
-			throw Util.logFatalException(logger, NO_DOUBLE_LIST + field.getFieldName());
-		}
 		return field.getDoubleValueList();
 	}
 
@@ -111,13 +108,13 @@ public class DataProvider {
 		return mapOfTimeSeries.get(seriesId);
 	}
 
-	private Enum<?> getEnum(NestedField field, Detail detail) {
+	private Enum<?> getEnum(NestedField field, Parameter parameter) {
 		if (!field.hasStringValue()) {
 			throw Util.logFatalException(logger, MISSING_ENUM + field.getFieldName());
 		}
 		String enumName = field.getStringValue();
 		try {
-			return detail.getEnumFromString(enumName);
+			return parameter.getEnumFromString(enumName);
 		} catch (IllegalArgumentException e) {
 			throw Util.logFatalException(logger, enumName + INVALID_ENUM + field.getFieldName());
 		}
