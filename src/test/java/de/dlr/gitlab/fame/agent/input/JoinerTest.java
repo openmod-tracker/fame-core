@@ -12,6 +12,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import org.junit.After;
@@ -24,24 +25,20 @@ import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 
-/**
- * Tests for {@link Joiner}
- * 
- * Since join is called from package only it can be safely assumed that given ParameterTree and DataProvider at not null
+/** Tests for {@link Joiner} Since join is called from package only it can be safely assumed that given ParameterTree and
+ * DataProvider at not null
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class JoinerTest {
 	private Integer value1 = 1;
 	private Integer value2 = 2;
 	private Integer value3 = 3;
-	@Mock
-	private DataProvider dataProviderMock;
-	@Mock
-	private ParameterTree parameterTreeMock;
-	private HashMap<String, Object> result;
 
+	@Mock private DataProvider dataProviderMock;
+	@Mock private Tree treeMock;
 	private AutoCloseable closeable;
+
+	private HashMap<String, Object> result;
 
 	@Before
 	public void setUp() {
@@ -68,20 +65,19 @@ public class JoinerTest {
 
 	@Test
 	public void testJoinNoFieldNoParam() {
-		fillParameterTreeMock();
+		fillTreeMock();
 		fillDataProviderFields();
 		callJoin();
 		assertTrue(result.isEmpty());
 	}
 
-	/** adds all given ParameterTrees to the main {@link #parameterTreeMock} and sets root() to self */
-	private void fillParameterTreeMock(ParameterTree... innerParams) {
-		when(parameterTreeMock.root()).thenReturn(parameterTreeMock);
-		ArrayList<ParameterTree> params = new ArrayList<>();
-		for (ParameterTree innerParam : innerParams) {
+	/** adds all given ParameterTrees to the root {@link #treeMock} */
+	private void fillTreeMock(TreeElement... innerParams) {
+		ArrayList<TreeElement> params = new ArrayList<>();
+		for (TreeElement innerParam : innerParams) {
 			params.add(innerParam);
 		}
-		when(parameterTreeMock.getInnerParameters()).thenReturn(params);
+		when(treeMock.getInnerElements()).thenReturn(params);
 	}
 
 	/** lets {@link #dataProviderMock} return the given top-level fields */
@@ -95,19 +91,19 @@ public class JoinerTest {
 
 	/** Mocks constructor of ParameterData to store HashMap created by Joiner into {@link #result}, then calls join() */
 	private void callJoin() {
-		try (@SuppressWarnings("unchecked")
-		MockedConstruction<ParameterData> mocked = Mockito.mockConstruction(ParameterData.class,
+		try (@SuppressWarnings("unchecked") MockedConstruction<ParameterData> mocked = Mockito.mockConstruction(
+				ParameterData.class,
 				(mock, context) -> {
 					result = (HashMap<String, Object>) context.arguments().get(0);
 				})) {
-			Joiner.join(parameterTreeMock, dataProviderMock);
+			Joiner.join(treeMock, dataProviderMock);
 		}
 	}
 
 	@Test
 	public void testJoinOneFieldNoParam() {
 		fillDataProviderFields(mockField("A"));
-		fillParameterTreeMock();
+		fillTreeMock();
 		callJoin();
 		assertTrue(result.isEmpty());
 	}
@@ -115,32 +111,31 @@ public class JoinerTest {
 	@Test
 	public void testJoinMissingMandatoryField() {
 		fillDataProviderFields();
-		fillParameterTreeMock(mockParam("MissingParam", true, value1));
+		fillTreeMock(mockParam("MissingParam", true, value1));
 		assertThrowsFatalMessage(Joiner.EX_PARAM_MISSING, () -> callJoin());
 	}
 
-	/** @return a newly created ParameterTree mock with the given name, mandatoriness, value, and inner parameterTrees */
-	private ParameterTree mockParam(String name, boolean mandatory, Object value,
-			ParameterTree... innerParams) {
-		ParameterTree param = mock(ParameterTree.class);
-		Detail detail = mock(Detail.class);
-		doReturn(value).when(dataProviderMock).getValue(eq(detail), any(NestedField.class));
-		ArrayList<ParameterTree> params = new ArrayList<>();
-		for (ParameterTree innerParam : innerParams) {
-			params.add(innerParam);
-		}
-		when(param.getName()).thenReturn(name);
-		when(param.getInnerParameters()).thenReturn(params);
+	/** @return newly created {@link Parameter} mock with the given address, mandatoriness, value */
+	private Parameter mockParam(String address, boolean mandatory, Object value) {
+		Parameter param = mock(Parameter.class);
+		doReturn(value).when(dataProviderMock).getValue(eq(param), any(NestedField.class));
+		when(param.getAddress()).thenReturn(address);
+		when(param.getInnerElements()).thenReturn(Collections.emptyList());
 		when(param.isPropagatedMandatory()).thenReturn(mandatory);
-		when(param.isLeafNode()).thenReturn(innerParams.length == 0);
-		when(param.getDetail()).thenReturn(detail);
+		when(param.getName()).thenReturn(getNameFromAddress(address));
 		return param;
+	}
+
+	/** Returns name extracted from the given address String */
+	private String getNameFromAddress(String address) {
+		String[] addressParts = address.split("\\.");
+		return addressParts.length > 0 ? addressParts[addressParts.length - 1] : address;
 	}
 
 	@Test
 	public void testJoinMissingOptionalField() {
 		fillDataProviderFields();
-		fillParameterTreeMock(mockParam("MissingParam", false, value1));
+		fillTreeMock(mockParam("MissingParam", false, value1));
 		callJoin();
 		assertTrue(result.isEmpty());
 	}
@@ -148,7 +143,7 @@ public class JoinerTest {
 	@Test
 	public void testJoinOneField() {
 		fillDataProviderFields(mockField("A"));
-		fillParameterTreeMock(mockParam("A", true, value1));
+		fillTreeMock(mockParam("A", true, value1));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A"));
 	}
@@ -156,7 +151,7 @@ public class JoinerTest {
 	@Test
 	public void testJoinMultipleFields() throws MissingDataException {
 		fillDataProviderFields(mockField("A"), mockField("B"), mockField("C"));
-		fillParameterTreeMock(mockParam("A", true, value1), mockParam("B", true, value2), mockParam("C", true, value3));
+		fillTreeMock(mockParam("A", true, value1), mockParam("B", true, value2), mockParam("C", true, value3));
 		callJoin();
 		assertThat(result.keySet(), hasItems("A", "B", "C"));
 		assertEquals(1, result.get("A"));
@@ -167,16 +162,29 @@ public class JoinerTest {
 	@Test
 	public void testJoinInnerField() throws MissingDataException {
 		fillDataProviderFields(mockField("A", mockField("B")));
-		fillParameterTreeMock(mockParam("A", true, null, mockParam("B", true, value2)));
+		fillTreeMock(mockGroup("A", true, mockParam("A.B", true, value2)));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B"));
 		assertEquals(2, result.get("A.B"));
 	}
 
+	/** @return newly created {@link Group} mock with given name, mandatoriness and inner elements */
+	private Group mockGroup(String name, boolean mandatory, TreeElement... elementsToAdd) {
+		Group group = mock(Group.class);
+		when(group.getName()).thenReturn(name);
+		when(group.isPropagatedMandatory()).thenReturn(mandatory);
+		ArrayList<TreeElement> innerElements = new ArrayList<>();
+		for (TreeElement element : elementsToAdd) {
+			innerElements.add(element);
+		}
+		when(group.getInnerElements()).thenReturn(innerElements);
+		return group;
+	}
+
 	@Test
 	public void testJoinInnerInnerField() throws MissingDataException {
 		fillDataProviderFields(mockField("A", mockField("B", mockField("C"))));
-		fillParameterTreeMock(mockParam("A", true, null, mockParam("B", true, null, mockParam("C", true, value3))));
+		fillTreeMock(mockGroup("A", true, mockGroup("B", true, mockParam("A.B.C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B.C"));
 		assertEquals(3, result.get("A.B.C"));
@@ -185,8 +193,8 @@ public class JoinerTest {
 	@Test
 	public void testJoinMixedLevels() throws MissingDataException {
 		fillDataProviderFields(mockField("A"), mockField("L0", mockField("B"), mockField("L1", mockField("C"))));
-		fillParameterTreeMock(mockParam("A", true, value1), mockParam("L0", true, null, mockParam("B", true, value2),
-				mockParam("L1", true, null, mockParam("C", true, value3))));
+		fillTreeMock(mockParam("A", true, value1), mockGroup("L0", true, mockParam("L0.B", true, value2),
+				mockGroup("L1", true, mockParam("L0.L1.C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItems("A", "L0.B", "L0.L1.C"));
 		assertEquals(1, result.get("A"));
