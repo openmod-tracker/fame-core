@@ -14,7 +14,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 
 	/** @return {@link #deepCopy()} of this TreeElement */
 	@Override
-	protected TreeElement get() {
+	protected final TreeElement get() {
 		return deepCopy();
 	}
 
@@ -22,50 +22,50 @@ public abstract class TreeElement extends ElementOrBuilder {
 	abstract TreeElement deepCopy();
 
 	/** adds this members values to the provided copy */
-	protected void setAttributes(TreeElement copy) {
+	protected final void setAttributes(TreeElement copy) {
 		copy.setName(name);
 		copy.setIsList(isList);
 	}
 
 	/** @return parent element if any - or null if element {@link #isRoot()} */
-	TreeElement getParent() {
+	final TreeElement getParent() {
 		return parent;
 	}
 
-	protected void setParent(TreeElement parent) {
+	protected final void setParent(TreeElement parent) {
 		this.parent = parent;
 	}
 
 	/** @return name of this element or null if {@link #isRoot()} */
-	protected String getName() {
+	protected final String getName() {
 		return name;
 	}
 
-	void setName(String name) {
+	final void setName(String name) {
 		this.name = name;
 	}
 
 	/** @return true if this element or its inner Elements can be repeatedly defined */
-	boolean isList() {
+	final boolean isList() {
 		return isList;
 	}
 
-	void setIsList(boolean isList) {
+	final void setIsList(boolean isList) {
 		this.isList = isList;
 	}
 
 	/** @return root element of the parameter tree this element is part of */
-	TreeElement getRoot() {
+	final TreeElement getRoot() {
 		return isRoot() ? this : parent.getRoot();
 	}
 
 	/** @return true if element has no {@link #parent} */
-	boolean isRoot() {
+	final boolean isRoot() {
 		return parent == null;
 	}
 
 	/** @return address of this element, with all names of parent elements prepended and separated by "." */
-	String getAddress() {
+	final String getAddress() {
 		if (isRoot()) {
 			return "";
 		} else if (parent.isRoot()) {

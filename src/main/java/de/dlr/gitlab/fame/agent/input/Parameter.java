@@ -66,6 +66,8 @@ public final class Parameter extends TreeElement {
 		return copy;
 	}
 
+	/** @return Enum entry from specified {@link #allowedValues} matching given name
+	 * @throws IllegalArgumentException if dataType is not {@link Type#ENUM} or if given name matches not allowed value */
 	Enum<?> getEnumFromString(String enumName) {
 		if (dataType == Type.ENUM) {
 			for (Enum<?> allowedValue : allowedValues) {
