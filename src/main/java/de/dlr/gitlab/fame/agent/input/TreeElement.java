@@ -6,6 +6,8 @@ import java.util.List;
  * 
  * @author Christoph Schimeczek */
 public abstract class TreeElement extends ElementOrBuilder {
+	static final String ADDRESS_SEPARATOR = ".";
+	
 	private TreeElement parent;
 	private String name;
 	private boolean isList;
@@ -17,7 +19,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 	}
 
 	/** @return a deep copy of this TreeElement */
-	protected abstract TreeElement deepCopy();
+	abstract TreeElement deepCopy();
 
 	/** adds this members values to the provided copy */
 	protected void setCopy(TreeElement copy) {
@@ -69,7 +71,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 		} else if (parent.isRoot()) {
 			return name;
 		} else {
-			return parent.getAddress() + "." + name;
+			return parent.getAddress() + ADDRESS_SEPARATOR + name;
 		}
 	}
 

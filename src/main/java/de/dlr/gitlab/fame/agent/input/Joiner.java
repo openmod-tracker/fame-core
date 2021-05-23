@@ -32,10 +32,11 @@ public final class Joiner {
 			HashMap<String, Object> data) {
 		for (TreeElement innerElement : element.getInnerElements()) {
 			NestedField matchingField = searchMatchingField(fields, innerElement.getName());
-			if (innerElement.isPropagatedMandatory() && matchingField == null) {
-				throw new RuntimeException(EX_PARAM_MISSING + innerElement);
-			}
-			if (matchingField != null) {
+			if (matchingField == null) {
+				if (innerElement.isPropagatedMandatory()) {
+					throw new RuntimeException(EX_PARAM_MISSING + innerElement);
+				}
+			} else {
 				if (innerElement instanceof Parameter) {
 					data.put(innerElement.getAddress(), provider.getValue((Parameter) innerElement, matchingField));
 				} else {
