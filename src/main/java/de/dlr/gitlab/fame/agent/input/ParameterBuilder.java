@@ -7,23 +7,16 @@ public final class ParameterBuilder extends ElementBuilder {
 	static final String ENUM_REQUIRED = "It is required to call setEnum() since DataType.ENUM is selected for Parameter: ";
 	static final String DATA_TYPE_NEEDED = "DataType must be defined but was null.";
 
-	private String name;
-	private boolean isList = false;
 	private boolean isOptional = false;
 	private String defaultValue;
 	private String comment;
 	private Type dataType;
 	private Enum<?>[] valueList;
 
-	ParameterBuilder setName(String name) {
-		GroupBuilder.ensureNotNullOrEmpty(name);
-		this.name = name;
-		return this;
-	}
-
 	@Override
-	String getName() {
-		return name;
+	protected ParameterBuilder setName(String name) {
+		super.setName(name);
+		return this;
 	}
 
 	ParameterBuilder setType(Type dataType) {
@@ -32,12 +25,13 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to be treated as List: Thus any number of values can be assigned to this Parameter<br />
-	 * if only one value shall be assigned - simply do not call this method
+	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br />
+	 * If only one value shall be assigned - simply do not call this method.
 	 * 
 	 * @return the ParameterBuilder of which this method was call from */
+	@Override
 	public ParameterBuilder list() {
-		isList = true;
+		super.setList();
 		return this;
 	}
 
@@ -78,7 +72,7 @@ public final class ParameterBuilder extends ElementBuilder {
 	 * @param <T> any Enum can be used
 	 * @param type the class of the Enum to be used for this Parameter
 	 * @return the ParameterBuilder of which this method was call from */
-	public <T extends Enum<T>> ParameterBuilder setEnum(Class<T> type) {
+	<T extends Enum<T>> ParameterBuilder setEnum(Class<T> type) {
 		valueList = type.getEnumConstants();
 		return this;
 	}
@@ -86,8 +80,7 @@ public final class ParameterBuilder extends ElementBuilder {
 	@Override
 	protected Parameter build() {
 		Parameter parameter = new Parameter();
-		parameter.setName(name);
-		parameter.setIsList(isList);
+		super.setAttributes(parameter);
 		parameter.setOptional(isOptional);
 		parameter.setDefaultValue(defaultValue);
 		parameter.setComment(comment);

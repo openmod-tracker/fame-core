@@ -3,9 +3,10 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.Random;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
+import de.dlr.gitlab.fame.agent.input.Make;
 import de.dlr.gitlab.fame.agent.input.ParameterData;
-import de.dlr.gitlab.fame.agent.input.ParameterTree;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
+import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
 import de.dlr.gitlab.fame.data.TimeSeries;
@@ -18,7 +19,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class SpecialAgent extends Agent {
-	private static ParameterTree parameters = ParameterTree.builder().add("DummySeries").build();
+	private static Tree parameters = Make.newTree().add(Make.newSeries("DummySeries")).buildTree();
 
 	protected enum Columns {
 		TestColumnA, TestColumnB

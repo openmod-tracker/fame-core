@@ -7,36 +7,23 @@ import java.util.List;
  *
  * @author Christoph Schimeczek */
 public final class GroupBuilder extends ElementBuilder {
-	static final String NAME_NEEDED = "Name must not be null or empty.";
 	static final String NAME_NOT_UNIQUE = "Name was already used within this group: ";
 
-	private String name;
-	private boolean isList = false;
 	private List<ElementOrBuilder> innerElementsOrBuilders = new ArrayList<>();
 
-	GroupBuilder setName(String name) {
-		ensureNotNullOrEmpty(name);
-		this.name = name;
+	@Override
+	protected GroupBuilder setName(String name) {
+		super.setName(name);
 		return this;
 	}
 
-	@Override
-	String getName() {
-		return name;
-	}
-
-	static void ensureNotNullOrEmpty(String name) {
-		if (name == null || name.isEmpty()) {
-			throw new RuntimeException(NAME_NEEDED);
-		}
-	}
-
-	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format<br />
-	 * if inner items shall be unique - simply do not call this method
+	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format.<br />
+	 * If inner items shall be unique - simply do not call this method.
 	 * 
 	 * @return the GroupBuilder of which this method was call from */
-	public GroupBuilder setList() {
-		isList = true;
+	@Override
+	public GroupBuilder list() {
+		super.setList();
 		return this;
 	}
 
@@ -82,8 +69,7 @@ public final class GroupBuilder extends ElementBuilder {
 	}
 
 	private void fillGroup(Group group) {
-		group.setName(name);
-		group.setIsList(isList);
+		super.setAttributes(group);
 		ArrayList<TreeElement> innerElements = new ArrayList<>();
 		for (ElementOrBuilder elementOrBuilder : innerElementsOrBuilders) {
 			TreeElement innerElement = elementOrBuilder.get();
