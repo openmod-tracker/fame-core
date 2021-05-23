@@ -17,16 +17,13 @@ import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.data.TimeSeries;
 
-/**
- * Tests for {@link ParameterData}
- * 
- * Since the Constructor is called only by the {@link Joiner} - it can safely be assumed that its argument are not null
- */
-public class ParameterDataTest2 {
+/** Tests for {@link ParameterData} Since the Constructor is called only by the {@link Joiner} - it can safely be assumed that its
+ * argument are not null */
+public class ParameterDataTest {
 	private enum Dummy {
 		A
 	}
-	
+
 	private final Double dble = 4.2;
 	private final String string = "LaLeLu";
 	private final Integer integer = 42;
