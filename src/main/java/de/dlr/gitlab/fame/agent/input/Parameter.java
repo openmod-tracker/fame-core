@@ -2,7 +2,7 @@ package de.dlr.gitlab.fame.agent.input;
 
 import java.util.Collections;
 import java.util.List;
-import de.dlr.gitlab.fame.agent.input.Param.Type;
+import de.dlr.gitlab.fame.agent.input.Make.Type;
 
 public final class Parameter extends TreeElement {
 	static final String NOT_AN_ENUM = "Cannot evaluate String since DataType is not ENUM but ";

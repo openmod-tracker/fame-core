@@ -1,6 +1,6 @@
 package de.dlr.gitlab.fame.agent.input;
 
-import de.dlr.gitlab.fame.agent.input.Param.Type;
+import de.dlr.gitlab.fame.agent.input.Make.Type;
 import de.dlr.gitlab.fame.util.Util;
 
 public final class ParameterBuilder extends ElementBuilder {

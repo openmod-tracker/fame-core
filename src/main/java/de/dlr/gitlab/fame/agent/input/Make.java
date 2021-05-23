@@ -3,7 +3,7 @@ package de.dlr.gitlab.fame.agent.input;
 /** Provides access to parameter tree element builders
  *
  * @author Christoph Schimeczek */
-public final class Param {
+public final class Make {
 	static final String DONT_INSTANTIATE = "Do not instantiate ";
 
 	/** Supported input data types */
@@ -11,8 +11,8 @@ public final class Param {
 		DOUBLE, INTEGER, STRING, TIMESERIES, ENUM
 	}
 
-	private Param() {
-		throw new IllegalStateException(DONT_INSTANTIATE + Param.class.getCanonicalName());
+	private Make() {
+		throw new IllegalStateException(DONT_INSTANTIATE + Make.class.getCanonicalName());
 	}
 
 	/** Returns new {@link GroupBuilder} to create a new parameter tree group with the provided name. This {@link GroupBuilder}
