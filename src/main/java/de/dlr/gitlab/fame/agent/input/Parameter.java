@@ -55,9 +55,9 @@ public final class Parameter extends TreeElement {
 	}
 
 	@Override
-	TreeElement deepCopy() {
+	Parameter deepCopy() {
 		Parameter copy = new Parameter();
-		setCopy(copy);
+		super.setAttributes(copy);
 		copy.setOptional(isOptional);
 		copy.setDefaultValue(defaultValue);
 		copy.setComment(comment);

@@ -19,9 +19,9 @@ public class Group extends TreeElement {
 	}
 
 	@Override
-	protected TreeElement deepCopy() {
+	Group deepCopy() {
 		Group copy = new Group();
-		setCopy(copy);
+		super.setAttributes(copy);
 		ArrayList<TreeElement> copiedElements = new ArrayList<>();
 		for (TreeElement innerElement : innerElements) {
 			TreeElement elementCopy = innerElement.deepCopy();

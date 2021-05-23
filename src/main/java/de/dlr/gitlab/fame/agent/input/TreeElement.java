@@ -12,17 +12,17 @@ public abstract class TreeElement extends ElementOrBuilder {
 	private String name;
 	private boolean isList;
 
-	/** @return deep copy of this TreeElement */
+	/** @return {@link #deepCopy()} of this TreeElement */
 	@Override
 	protected TreeElement get() {
 		return deepCopy();
 	}
 
-	/** @return a deep copy of this TreeElement */
+	/** @return a deep copy of this TreeElement without a parent */
 	abstract TreeElement deepCopy();
 
 	/** adds this members values to the provided copy */
-	protected void setCopy(TreeElement copy) {
+	protected void setAttributes(TreeElement copy) {
 		copy.setName(name);
 		copy.setIsList(isList);
 	}
