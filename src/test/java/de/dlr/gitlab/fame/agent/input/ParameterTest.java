@@ -97,7 +97,7 @@ public class ParameterTest {
 		TreeElement parent = mockParent(null);
 		assertEquals(parent, parameter.getRoot());
 	}
-	
+
 	@Test
 	public void getRoot_IsRoot() {
 		assertEquals(parameter, parameter.getRoot());
