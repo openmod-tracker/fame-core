@@ -139,4 +139,9 @@ public class ParameterTest {
 		when(parent.isRoot()).thenReturn(true);
 		assertEquals("MyName", parameter.getAddress());
 	}
+	
+	@Test
+	public void get_ReturnsOtherObject() {
+		assertNotEquals(parameter, parameter.get());
+	}
 }

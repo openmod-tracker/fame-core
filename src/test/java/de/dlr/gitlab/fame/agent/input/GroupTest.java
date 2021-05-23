@@ -99,4 +99,9 @@ public class GroupTest {
 		group.setIsList(isList);
 		group.setParent(parent);
 	}
+
+	@Test
+	public void get_ReturnsOtherElement() {
+		assertNotEquals(group, group.get());
+	}
 }

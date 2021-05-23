@@ -47,6 +47,7 @@ public class ParameterBuilderTest {
 	public void setName() {
 		assertEquals(builder, builder.setName("MyName"));
 		verify(builder.build()).setName("MyName");
+		assertEquals("MyName", builder.getName());
 	}
 
 	@Test
