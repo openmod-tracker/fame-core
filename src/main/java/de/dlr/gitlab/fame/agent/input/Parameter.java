@@ -55,7 +55,7 @@ public final class Parameter extends TreeElement {
 	}
 
 	@Override
-	protected TreeElement deepCopy() {
+	TreeElement deepCopy() {
 		Parameter copy = new Parameter();
 		setCopy(copy);
 		copy.setOptional(isOptional);
@@ -73,9 +73,9 @@ public final class Parameter extends TreeElement {
 					return allowedValue;
 				}
 			}
-			throw new RuntimeException(VALUE_NOT_ALLOWED + enumName);
+			throw new IllegalArgumentException(VALUE_NOT_ALLOWED + enumName);
 		} else {
-			throw new RuntimeException(NOT_AN_ENUM + dataType);
+			throw new IllegalArgumentException(NOT_AN_ENUM + dataType);
 		}
 	}
 

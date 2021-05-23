@@ -80,6 +80,9 @@ public class DataProvider {
 	}
 
 	private List<Double> getDoubleList(NestedField field) {
+		if (field.getDoubleValueCount() == 0) {
+			throw Util.logFatalException(logger, NO_DOUBLE_LIST + field.getFieldName());
+		}
 		return field.getDoubleValueList();
 	}
 
