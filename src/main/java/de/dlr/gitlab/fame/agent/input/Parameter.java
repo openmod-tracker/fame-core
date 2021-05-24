@@ -5,9 +5,6 @@ import java.util.List;
 import de.dlr.gitlab.fame.agent.input.Make.Type;
 
 public final class Parameter extends TreeElement {
-	static final String NOT_AN_ENUM = "Cannot evaluate String since DataType is not ENUM but ";
-	static final String VALUE_NOT_ALLOWED = "Cannot match given String to any allowed value of defined ENUM. String was: ";
-
 	private boolean isOptional;
 	private String defaultValue;
 	private String comment;
@@ -64,21 +61,6 @@ public final class Parameter extends TreeElement {
 		copy.setDataType(dataType);
 		copy.setAllowedValues(allowedValues);
 		return copy;
-	}
-
-	/** @return Enum entry from specified {@link #allowedValues} matching given name
-	 * @throws IllegalArgumentException if dataType is not {@link Type#ENUM} or if given name matches not allowed value */
-	Enum<?> getEnumFromString(String enumName) {
-		if (dataType == Type.ENUM) {
-			for (Enum<?> allowedValue : allowedValues) {
-				if (allowedValue.toString().equals(enumName)) {
-					return allowedValue;
-				}
-			}
-			throw new IllegalArgumentException(VALUE_NOT_ALLOWED + enumName);
-		} else {
-			throw new IllegalArgumentException(NOT_AN_ENUM + dataType);
-		}
 	}
 
 	@Override
