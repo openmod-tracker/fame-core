@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.apache.log4j.Logger;
-import com.google.protobuf.ProtocolStringList;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
@@ -19,10 +18,7 @@ public class DataProvider {
 	static final String UNIMPLEMENTED = "Reading not implemented for DataType ";
 	static final String NOT_SINGLE_VALUE = "Field contains not exactly one value: ";
 	static final String NO_LIST = "Field contains no entry for list: ";
-	static final String MISSING_SERIES_ID = "Missing TimeSeries ID for field: ";
 	static final String MISSING_SERIES = "Specified TimeSeries not found for field: ";
-	static final String INVALID_ENUM = " is no valid element in Enum of field ";
-	static final String NOT_AN_ENUM = "Cannot evaluate String since DataType is not ENUM but ";
 	static final String VALUE_NOT_ALLOWED = "Cannot match given String to any allowed value of defined ENUM. String was: ";
 
 	private static Logger logger = Logger.getLogger(DataProvider.class);
@@ -123,7 +119,7 @@ public class DataProvider {
 	/** @return a single TimeSeries from given field */
 	private TimeSeries getTimeSeries(NestedField field) {
 		if (!field.hasSeriesId()) {
-			throw Util.logFatalException(logger, MISSING_SERIES_ID + field.getFieldName());
+			throw Util.logFatalException(logger, NOT_SINGLE_VALUE + field.getFieldName());
 		}
 		Integer seriesId = field.getSeriesId();
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
@@ -140,7 +136,7 @@ public class DataProvider {
 	}
 
 	/** @return List of Enums with given enumNames, each matching an entry in given allowedValues */
-	private List<Enum<?>> toEnums(Enum<?>[] allowedValues, ProtocolStringList enumNames) {
+	private List<Enum<?>> toEnums(Enum<?>[] allowedValues, List<String> enumNames) {
 		return enumNames.stream().map(x -> toEnum(allowedValues, x)).collect(Collectors.toList());
 	}
 
