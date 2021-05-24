@@ -56,6 +56,13 @@ public class GroupBuilderTest {
 	}
 
 	@Test
+	public void setName_FailIllegal() {
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("class"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("0"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("false"));
+	}
+
+	@Test
 	public void list() {
 		GroupBuilder returnValue = builder.list();
 		assertEquals(builder, returnValue);

@@ -42,6 +42,13 @@ public class ParameterBuilderTest {
 	public void setName_FailEmpty() {
 		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(""));
 	}
+	
+	@Test
+	public void setName_FailIllegal() {
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("class"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("0"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("false"));
+	}
 
 	@Test
 	public void setName() {
