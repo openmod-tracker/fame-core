@@ -13,10 +13,13 @@ import de.dlr.gitlab.fame.util.Util;
  * 
  * @author Ulrich Frey, Achraf El Ghazi, Christoph Schimeczek */
 public class ParameterData {
-	public static final String WRONG_TYPE = " is not of type ";
-	public static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter: ";
-	public static final String GROUP_MISSING = "Group could not be found: ";
-	public static final String DEAULT_USED = "Default value used for parameter: ";
+	static final String WRONG_TYPE = " is not of type ";
+	static final String EX_UNKNOWN_PARAM = "No data or wrong path for parameter: ";
+	static final String GROUP_MISSING = "Group could not be found: ";
+	static final String DEFAULT_USED = "Default value used for parameter: ";
+	static final String GROUP_IS_LIST = "Group is a list - use getGroupList(<Path>) instead for: ";
+	static final String GROUP_NOT_LIST = "Group is not a list - use getGroup(<Path>) instead for: ";
+
 	private static final Logger logger = Logger.getLogger(ParameterData.class);
 
 	public final String parentPath;
@@ -37,7 +40,9 @@ public class ParameterData {
 		this.parentPath = path;
 	}
 
-	/** Returns a new {@link ParameterData} linking to the subset of data available at the given path of the associated {@link Tree}
+	/** Returns a new {@link ParameterData} linking to the subset of data available at the given path of the associated
+	 * {@link Tree}.<br />
+	 * <b>Disallowed</b> for Groups that are lists - use {@link #getGroupList(String)} for those instead.
 	 * 
 	 * @param path of the group in the {@link Tree}
 	 * @return new {@link ParameterData} linking to the input data subset
@@ -45,15 +50,59 @@ public class ParameterData {
 	public ParameterData getGroup(String path) throws MissingDataException {
 		path = parentPath + path + ".";
 		ensurePathHasElements(path);
+		ensureNotList(path);
 		return new ParameterData(data, path);
 	}
 
 	/** @throws MissingDataException if no element address could be found to start with the given path */
 	private void ensurePathHasElements(String path) throws MissingDataException {
-		boolean matchFound = data.keySet().stream().anyMatch(s -> s.startsWith(path));
-		if (!matchFound) {
+		if (!hasElements(path)) {
 			throw new MissingDataException(GROUP_MISSING + path);
 		}
+	}
+
+	/** @return true if any entry in {@link #data} starts with the given path */
+	private boolean hasElements(String path) {
+		return data.keySet().stream().anyMatch(s -> s.startsWith(path));
+	}
+
+	/** @throws RuntimeException if a direct subgroup with name "0" is present */
+	private void ensureNotList(String path) {
+		if (hasElements(path + "0.")) {
+			Util.logAndThrowFatal(logger, GROUP_IS_LIST + path);
+		}
+	}
+
+	/** Returns a new List of {@link ParameterData}. Each List entry refers to the n-th subset of data available at the given path
+	 * of the associated {@link Tree}.<br />
+	 * <b>Disallowed</b> for Groups that aren't lists - use {@link #getGroup(String)} for those instead.
+	 * 
+	 * @param path of the group-list in the {@link Tree}
+	 * @return new List of {@link ParameterData} with a separate group for each list entry in the input file
+	 * @throws MissingDataException if no element address could be found to start with the given path */
+	public List<ParameterData> getGroupList(String path) throws MissingDataException {
+		path = parentPath + path + ".";
+		ensurePathHasElements(path);
+		ensureIsList(path);
+		return extractSubgroups(path);
+	}
+
+	/** @throws RuntimeException if no direct subgroup with name "0" is present */
+	private void ensureIsList(String path) {
+		if (!hasElements(path + "0.")) {
+			Util.logAndThrowFatal(logger, GROUP_NOT_LIST + path);
+		}
+	}
+
+	/** @return new List of {@link ParameterData} - each n-th entry matching the n-th subGroup at the given path */
+	private List<ParameterData> extractSubgroups(String path) {
+		List<ParameterData> list = new ArrayList<>();
+		int listId = 0;
+		while (hasElements(path + listId + ".")) {
+			list.add(new ParameterData(data, path + listId + "."));
+			listId++;
+		}
+		return list;
 	}
 
 	/** @return the value of given class type T if an element is present at the path built from the given subPath and the
@@ -103,7 +152,7 @@ public class ParameterData {
 		if (data.containsKey(path)) {
 			return getParameter(path, clas);
 		} else {
-			logger.info(DEAULT_USED + path + " -> " + defaultValue);
+			logger.info(DEFAULT_USED + path + " -> " + defaultValue);
 			return defaultValue;
 		}
 	}
