@@ -1,10 +1,12 @@
 package de.dlr.gitlab.fame.agent.input;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
 
 /** Handles data associated with a {@link Tree}
@@ -180,30 +182,94 @@ public class ParameterData {
 		return getOrDefault(subPath, clas, defaultValue);
 	}
 
-	/** Returns a List of Double values at the given subPath of the associated {@link Tree} group
+	/** Returns Long at the given subPath of the associated {@link Tree} group
 	 * 
 	 * @param subPath Path within the associated {@link Tree} group
-	 * @return List of stored Double values
+	 * @return stored Long value
 	 * @throws MissingDataException in case no data is stored at the given path */
-	@SuppressWarnings("unchecked")
-	public List<Double> getDoubleList(String subPath) throws MissingDataException {
-		return (List<Double>) getParameterOrThrow(subPath, List.class);
+	public Long getLong(String subPath) throws MissingDataException {
+		return getParameterOrThrow(subPath, Long.class);
 	}
 
-	/** Returns List of Double values at the given subPath of the associated {@link Tree} group or a given default
+	/** Returns Long at the given subPath of the associated {@link Tree} group or a given default
 	 * 
 	 * @param subPath Path within the associated {@link Tree} group
 	 * @param defaultValue to be returned if no item is found at specified subPath
-	 * @return values at given subPath or given default */
-	@SuppressWarnings("unchecked")
-	public List<Double> getDoubleListOrDefault(String subPath, List<Double> defaultValue) {
-		return getOrDefault(subPath, List.class, defaultValue);
+	 * @return value at given subPath or given default */
+	public Long getLongOrDefault(String subPath, Long defaultValue) {
+		return getOrDefault(subPath, Long.class, defaultValue);
 	}
 
-	/** Returns a Set of all parameters (by address) that were retrieved from the input file
+	/** Returns {@link TimeStamp} at the given subPath of the associated {@link Tree} group
 	 * 
-	 * @return Set of available parameters by address */
-	public Set<String> getAvailableParameters() {
+	 * @param subPath Path within the associated {@link Tree} group
+	 * @return stored {@link TimeStamp}
+	 * @throws MissingDataException in case no data is stored at the given path */
+	public TimeStamp getTimeStamp(String subPath) throws MissingDataException {
+		return getParameterOrThrow(subPath, TimeStamp.class);
+	}
+
+	/** Returns {@link TimeStamp} at the given subPath of the associated {@link Tree} group or a given default
+	 * 
+	 * @param subPath Path within the associated {@link Tree} group
+	 * @param defaultValue to be returned if no item is found at specified subPath
+	 * @return value at given subPath or given default */
+	public TimeStamp getTimeStampOrDefault(String subPath, TimeStamp defaultValue) {
+		return getOrDefault(subPath, TimeStamp.class, defaultValue);
+	}
+
+	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group.<br />
+	 * This method performs a type check ensuring that the specified type applies to all List elements.
+	 * 
+	 * @param <T> supported types are {@link Integer}, {@link Double}, {@link Long}, {@link TimeStamp}, {@link String} and
+	 *          {@link Enum}
+	 * @param subPath Path within the associated {@link Tree} group
+	 * @param type class specifying the type of list elements
+	 * @return List of stored values of given type
+	 * @throws MissingDataException in case no data is stored at the given path */
+	public <T> List<T> getList(String subPath, Class<T> type) throws MissingDataException {
+		return typeCheckList(getListOrThrow(subPath), type);
+	}
+
+	/** @return typed list with checked casts for each inner element of given list */
+	private <T> List<T> typeCheckList(List<?> list, Class<T> type) {
+		List<T> typedList = new ArrayList<>();
+		for (Object entry : list) {
+			try {
+				typedList.add(type.cast(entry));
+			} catch (ClassCastException e) {
+				throw Util.logFatalException(logger, WRONG_TYPE + type.getSimpleName());
+			}
+		}
+		return (List<T>) typedList;
+	}
+
+	/** @return List stored for the specified subPath or an empty list if nothing is stored
+	 * @throws MissingDataException if no value is stored at the given subPath */
+	private List<?> getListOrThrow(String subPath) throws MissingDataException {
+		return getParameterOrThrow(subPath, List.class);
+	}
+
+	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group or a given default.<br />
+	 * This method performs a type check ensuring that the specified type applies to all List elements.
+	 * 
+	 * @param <T> supported types are {@link Integer}, {@link Double}, {@link Long}, {@link TimeStamp}, {@link String} and
+	 *          {@link Enum}
+	 * @param subPath Path within the associated {@link Tree} group
+	 * @param type class specifying the type of list elements
+	 * @param defaultValues List that is to be returned if no item is found at specified subPath
+	 * @return List of values - either from the input or the provided default values */
+	public <T> List<T> getListOrDefault(String subPath, Class<T> type, List<T> defaultValues) {
+		return typeCheckList(getListOrDefault(subPath, defaultValues), type);
+	}
+
+	/** @return List for given subPath or the specified default if nothing is stored */
+	private List<?> getListOrDefault(String subPath, List<?> defaultValues) {
+		return getOrDefault(subPath, List.class, defaultValues);
+	}
+
+	/** @return a Set of all parameters (by address) that were retrieved from the input file */
+	Set<String> getAvailableParameters() {
 		return data.keySet();
 	}
 }

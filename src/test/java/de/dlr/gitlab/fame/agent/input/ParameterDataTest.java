@@ -3,33 +3,36 @@ package de.dlr.gitlab.fame.agent.input;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import java.util.ArrayList;
+import static org.junit.Assert.fail;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.BiFunction;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Tests for {@link ParameterData} Since the Constructor is called only by the {@link Joiner} - it can safely be assumed that its
  * argument are not null */
 public class ParameterDataTest {
 	private enum Dummy {
-		A
+		A, B, C
 	}
 
 	private final Double dble = 4.2;
 	private final String string = "LaLeLu";
 	private final Integer integer = 42;
-	private List<Double> doubleList = new ArrayList<>();
-	@Mock
-	private TimeSeries timeSeries;
+	private final Long lng = 99L;
+	private final TimeStamp timeStamp = new TimeStamp(57);
+	private List<Double> doubleList = Arrays.asList(1.0, 2.0, 3.0);
+	@Mock private TimeSeries timeSeries;
 	private final Enum<?> enm = Dummy.A;
 	private AutoCloseable closeable;
 
@@ -49,196 +52,196 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void testGetAvailableParametersEmpty() {
+	public void getAvailableParameters_Empty() {
 		assertTrue(parameterData.getAvailableParameters().isEmpty());
 	}
 
 	@Test
-	public void testGetAvailableParametersNotEmpty() {
+	public void getAvailableParameters_NotEmpty() {
 		String address = "An.Address";
 		input.put(address, null);
 		assertTrue(parameterData.getAvailableParameters().contains(address));
 	}
 
 	@Test
-	public void testGetGroupFailMissing() {
+	public void getGroup_FailMissing() {
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroup("Missing.Group"));
 	}
 
 	@Test
-	public void testGetGroupOuter() throws MissingDataException {
+	public void getGroup_Outer() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getGroup("Outer");
 		assertEquals("Outer.", result.parentPath);
 	}
 
 	@Test
-	public void testGetGroupInner() throws MissingDataException {
+	public void getGroup_Inner() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getGroup("Outer.Inner.Group");
 		assertEquals("Outer.Inner.Group.", result.parentPath);
 	}
 
 	@Test
-	public void testGetGroupFailIsNoGroup() {
+	public void getGroup_FailIsNoGroup() {
 		input.put("Outer.Group.A", null);
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroup("Outer.Group.A"));
 	}
 
 	@Test
-	public void testGetTimeSeriesFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getTimeSeries("Any.Path"));
+	public void get_AnyFailMissing() {
+		String invalidPath = "Any.Path";
+		assertMissing(() -> parameterData.getTimeSeries(invalidPath));
+		assertMissing(() -> parameterData.getString(invalidPath));
+		assertMissing(() -> parameterData.getInteger(invalidPath));
+		assertMissing(() -> parameterData.getDouble(invalidPath));
+		assertMissing(() -> parameterData.getLong(invalidPath));
+		assertMissing(() -> parameterData.getTimeStamp(invalidPath));
+		assertMissing(() -> parameterData.getEnum(invalidPath, Dummy.class));
+		assertMissing(() -> parameterData.getList(invalidPath, Double.class));
+	}
+
+	/** asserts that the given runnable throws a MissingDataException caused by an unknown parameter */
+	private void assertMissing(ThrowingRunnable runnable) {
+		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM, runnable);
 	}
 
 	@Test
-	public void testGetStringFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getString("Any.Path"));
+	public void get_Any() {
+		assertPresent(timeSeries, parameterData::getTimeSeries);
+		assertPresent(dble, parameterData::getDouble);
+		assertPresent(integer, parameterData::getInteger);
+		assertPresent(string, parameterData::getString);
+		assertPresent(lng, parameterData::getLong);
+		assertPresent(timeStamp, parameterData::getTimeStamp);
+		assertPresent(enm, Dummy.class, parameterData::getEnum);
+	}
+
+	@FunctionalInterface
+	public interface CheckedFunction<T, R> {
+		R apply(T t) throws MissingDataException;
+	}
+
+	/** asserts that given function returns the given value (stored in input) of same type */
+	private <R> void assertPresent(R storedValue, CheckedFunction<String, R> function) {
+		input.put("Group.A", storedValue);
+		try {
+			assertEquals(storedValue, function.apply("Group.A"));
+		} catch (MissingDataException e) {
+			fail("Exception occured.");
+		}
+	}
+
+	@FunctionalInterface
+	public interface CheckedBiFunction<T, U, R> {
+		R apply(T t, U u) throws MissingDataException;
+	}
+
+	private <R, U> void assertPresent(R storedValue, U type, CheckedBiFunction<String, U, R> function) {
+		input.put("Group.A", storedValue);
+		try {
+			assertEquals(storedValue, function.apply("Group.A", type));
+		} catch (MissingDataException e) {
+			fail("Exception occured.");
+		}
 	}
 
 	@Test
-	public void testGetIntegerFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getInteger("Any.Path"));
+	public void getList() {
+		assertPresent(doubleList, Double.class, parameterData::getList);
+		assertPresent(Arrays.asList(1, 2, 3), Integer.class, parameterData::getList);
+		assertPresent(Arrays.asList(Dummy.A, Dummy.B), Enum.class, parameterData::getList);
+		assertPresent(Arrays.asList("La", "Le", "Lu"), String.class, parameterData::getList);
+		assertPresent(Arrays.asList(1L, 2L, 4L), Long.class, parameterData::getList);
+		assertPresent(Arrays.asList(new TimeStamp(55), new TimeStamp(22)), TimeStamp.class, parameterData::getList);
 	}
 
 	@Test
-	public void testGetDoubleFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getDouble("Any.Path"));
-	}
-
-	@Test
-	public void testGetDoubleListFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getDoubleList("Any.Path"));
-	}
-
-	@Test
-	public void testGetEnumFailMissing() {
-		assertThrowsMessage(MissingDataException.class, ParameterData.EX_UNKNOWN_PARAM,
-				() -> parameterData.getEnum("Any.Path", Dummy.class));
-	}
-
-	@Test
-	public void testGetTimeSeries() throws MissingDataException {
-		input.put("Group.A", timeSeries);
-		assertEquals(timeSeries, parameterData.getTimeSeries("Group.A"));
-	}
-
-	@Test
-	public void testGetDoubleList() throws MissingDataException {
-		input.put("Group.A", doubleList);
-		assertEquals(doubleList, parameterData.getDoubleList("Group.A"));
-	}
-
-	@Test
-	public void testGetDouble() throws MissingDataException {
-		input.put("Group.A", dble);
-		assertEquals(4.2, parameterData.getDouble("Group.A"), 1e-14);
-	}
-
-	@Test
-	public void testGetInteger() throws MissingDataException {
-		input.put("Group.A", integer);
-		assertEquals(42, (int) parameterData.getInteger("Group.A"));
-	}
-
-	@Test
-	public void testGetString() throws MissingDataException {
-		input.put("Group.A", string);
-		assertEquals(string, parameterData.getString("Group.A"));
-	}
-
-	@Test
-	public void testGetEnum() throws MissingDataException {
-		input.put("Group.A", enm);
-		assertEquals(Dummy.A, parameterData.getEnum("Group.A", Dummy.class));
-	}
-
-	@Test
-	public void testGetStringWrongClass() {
+	public void getString_WrongClass() {
 		input.put("Group.A", integer);
 		assertThrowsFatalMessage(ParameterData.WRONG_TYPE, () -> parameterData.getString("Group.A"));
 	}
 
 	@Test
-	public void testGetTimeSeriesOrDefault_default() {
-		TimeSeries value = mock(TimeSeries.class);
-		assertEquals(value, parameterData.getTimeSeriesOrDefault("Missing.Item", value));
+	public void getOrDefault_ReturnsDefault() {
+		assertReturnsDefaultOnMissing(timeSeries, parameterData::getTimeSeriesOrDefault);
+		assertReturnsDefaultOnMissing(dble, parameterData::getDoubleOrDefault);
+		assertReturnsDefaultOnMissing(string, parameterData::getStringOrDefault);
+		assertReturnsDefaultOnMissing(integer, parameterData::getIntegerOrDefault);
+		assertReturnsDefaultOnMissing(lng, parameterData::getLongOrDefault);
+		assertReturnsDefaultOnMissing(timeStamp, parameterData::getTimeStampOrDefault);
+		assertReturnsDefaultOnMissing(Dummy.A, Dummy.class, parameterData::getEnumOrDefault);
+	}
+
+	/** asserts that given function returns given default for a missing item */
+	private <R> void assertReturnsDefaultOnMissing(R defaultValue, BiFunction<String, R, R> function) {
+		assertEquals(defaultValue, function.apply("Missing.Item", defaultValue));
+	}
+
+	/** asserts that given function returns given default for a missing item */
+	private <R, T> void assertReturnsDefaultOnMissing(R defaultValue, T type, TriFunction<String, T, R, R> function) {
+		assertEquals(defaultValue, function.apply("Missing.Item", type, defaultValue));
 	}
 
 	@Test
-	public void testGetTimeSeriesOrDefault_defaultNull() {
-		assertNull(parameterData.getTimeSeriesOrDefault("Missing.Item", null));
+	public void getOrDefault_ReturnsValue() {
+		assertReturnsValueIfPresent(timeSeries, parameterData::getTimeSeriesOrDefault);
+		assertReturnsValueIfPresent(dble, parameterData::getDoubleOrDefault);
+		assertReturnsValueIfPresent(string, parameterData::getStringOrDefault);
+		assertReturnsValueIfPresent(integer, parameterData::getIntegerOrDefault);
+		assertReturnsValueIfPresent(lng, parameterData::getLongOrDefault);
+		assertReturnsValueIfPresent(timeStamp, parameterData::getTimeStampOrDefault);
+		assertReturnsValueIfPresent(Dummy.A, Dummy.class, parameterData::getEnumOrDefault);
+	}
+
+	/** asserts that given function returns the stored value but not the default */
+	private <R> void assertReturnsValueIfPresent(R value, BiFunction<String, R, R> function) {
+		input.put("Group.A", value);
+		assertEquals(value, function.apply("Group.A", null));
+	}
+
+	/** asserts that given function returns the stored value but not the default */
+	private <R, T> void assertReturnsValueIfPresent(R value, T type, TriFunction<String, T, R, R> function) {
+		input.put("Group.A", value);
+		assertEquals(value, function.apply("Group.A", type, null));
+	}
+
+	@FunctionalInterface
+	public interface TriFunction<T, U, V, R> {
+		R apply(T t, U u, V v);
 	}
 
 	@Test
-	public void testGetDoubleOrDefault_default() {
-		Double value = 5.099;
-		assertEquals(value, parameterData.getDoubleOrDefault("Missing.Item", value));
+	public void getListOrDefault_ReturnsDefault() {
+		assertListReturnsValue(Arrays.asList(1.0, 2.0, 3.0), Double.class, parameterData::getListOrDefault);
+		assertListReturnsValue(Arrays.asList(1, 2, 3), Integer.class, parameterData::getListOrDefault);
+		assertListReturnsValue(Arrays.asList(Dummy.A, Dummy.B), Dummy.class, parameterData::getListOrDefault);
+		assertListReturnsValue(Arrays.asList("La", "Le", "Lu"), String.class, parameterData::getListOrDefault);
+		assertListReturnsValue(Arrays.asList(1L, 2L, 4L), Long.class, parameterData::getListOrDefault);
+		assertListReturnsValue(Arrays.asList(new TimeStamp(55), new TimeStamp(22)), TimeStamp.class,
+				parameterData::getListOrDefault);
+	}
+
+	private <R, T> void assertListReturnsValue(List<R> value, T type, TriFunction<String, T, List<R>, List<R>> function) {
+		input.put("Group.A", value);
+		assertEquals(value, function.apply("Group.A", type, null));
 	}
 
 	@Test
-	public void testGetStringOrDefault_default() {
-		String value = "ABC";
-		assertEquals(value, parameterData.getStringOrDefault("Missing.Item", value));
+	public void getListOrDefault_ReturnsList() {
+		assertListReturnsDefault(Arrays.asList(1.0, 2.0, 3.0), Double.class, parameterData::getListOrDefault);
+		assertListReturnsDefault(Arrays.asList(1, 2, 3), Integer.class, parameterData::getListOrDefault);
+		assertListReturnsDefault(Arrays.asList(Dummy.A, Dummy.B), Dummy.class, parameterData::getListOrDefault);
+		assertListReturnsDefault(Arrays.asList("La", "Le", "Lu"), String.class, parameterData::getListOrDefault);
+		assertListReturnsDefault(Arrays.asList(1L, 2L, 4L), Long.class, parameterData::getListOrDefault);
+		assertListReturnsDefault(Arrays.asList(new TimeStamp(55), new TimeStamp(22)), TimeStamp.class,
+				parameterData::getListOrDefault);
 	}
 
-	@Test
-	public void testGetIntegerOrDefault_default() {
-		Integer value = 56;
-		assertEquals(value, parameterData.getIntegerOrDefault("Missing.Item", value));
-	}
-
-	@Test
-	public void testGetEnumOrDefault_default() {
-		Dummy value = Dummy.A;
-		assertEquals(value, parameterData.getEnumOrDefault("Missing.Item", Dummy.class, value));
-	}
-
-	@Test
-	public void testGetDoubleListOrDefault_default() {
-		List<Double> value = new ArrayList<>();
-		assertEquals(value, parameterData.getDoubleListOrDefault("Missing.Item", value));
-	}
-
-	@Test
-	public void testGetTimeSeriesOrDefault() throws MissingDataException {
-		input.put("Group.A", timeSeries);
-		assertEquals(timeSeries, parameterData.getTimeSeriesOrDefault("Group.A", null));
-	}
-
-	@Test
-	public void testGetDoubleListOrDefault() throws MissingDataException {
-		input.put("Group.A", doubleList);
-		assertEquals(doubleList, parameterData.getDoubleListOrDefault("Group.A", null));
-	}
-
-	@Test
-	public void testGetDoubleOrDefault() throws MissingDataException {
-		input.put("Group.A", dble);
-		assertEquals(4.2, parameterData.getDoubleOrDefault("Group.A", null), 1e-14);
-	}
-
-	@Test
-	public void testGetIntegerOrDefault() throws MissingDataException {
-		input.put("Group.A", integer);
-		assertEquals(42, (int) parameterData.getIntegerOrDefault("Group.A", null));
-	}
-
-	@Test
-	public void testGetStringOrDefault() throws MissingDataException {
-		input.put("Group.A", string);
-		assertEquals(string, parameterData.getStringOrDefault("Group.A", null));
-	}
-
-	@Test
-	public void testGetEnumOrDefault() throws MissingDataException {
-		input.put("Group.A", enm);
-		assertEquals(Dummy.A, parameterData.getEnumOrDefault("Group.A", Dummy.class, null));
+	private <R, T> void assertListReturnsDefault(List<R> value, T type,
+			TriFunction<String, T, List<R>, List<R>> function) {
+		assertEquals(value, function.apply("Missing.Value", type, value));
 	}
 }
