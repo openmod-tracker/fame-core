@@ -82,6 +82,12 @@ public class ParameterBuilderTest {
 	}
 
 	@Test
+	public void list_Disallowed() {
+		builder.setType(Type.TIMESERIES);
+		assertThrowsFatalMessage(ParameterBuilder.LIST_DISALLOWED, () -> builder.list());
+	}
+
+	@Test
 	public void optional() {
 		verify(builder.build()).setOptional(false);
 		assertEquals(builder, builder.optional());

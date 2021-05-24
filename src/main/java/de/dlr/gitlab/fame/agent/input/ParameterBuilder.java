@@ -6,6 +6,7 @@ import de.dlr.gitlab.fame.util.Util;
 public final class ParameterBuilder extends ElementBuilder {
 	static final String ENUM_REQUIRED = "It is required to call setEnum() since DataType.ENUM is selected for Parameter: ";
 	static final String DATA_TYPE_NEEDED = "DataType must be defined but was null.";
+	static final String LIST_DISALLOWED = "List not supported for Type: ";
 
 	private boolean isOptional = false;
 	private String defaultValue;
@@ -26,12 +27,17 @@ public final class ParameterBuilder extends ElementBuilder {
 	}
 
 	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br />
+	 * {@link Type#TIMESERIES} does not support this feature.<br />
 	 * If only one value shall be assigned - simply do not call this method.
 	 * 
 	 * @return the ParameterBuilder of which this method was call from */
 	@Override
 	public ParameterBuilder list() {
-		super.setList();
+		if (dataType == Type.TIMESERIES) {
+			throw new RuntimeException(LIST_DISALLOWED + dataType);
+		} else {
+			super.setList();
+		}
 		return this;
 	}
 

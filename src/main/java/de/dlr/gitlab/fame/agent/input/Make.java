@@ -8,7 +8,7 @@ public final class Make {
 
 	/** Supported input data types */
 	public enum Type {
-		DOUBLE, INTEGER, STRING, TIMESERIES, ENUM
+		DOUBLE, INTEGER, LONG, TIMESTAMP, TIMESERIES, STRING, ENUM
 	}
 
 	private Make() {
