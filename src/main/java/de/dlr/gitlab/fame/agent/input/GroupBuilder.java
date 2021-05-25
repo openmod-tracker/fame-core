@@ -18,7 +18,8 @@ public final class GroupBuilder extends ElementBuilder {
 	}
 
 	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format.<br />
-	 * If inner items shall be unique - simply do not call this method.
+	 * If inner items shall be unique - simply do not call this method.<br />
+	 * Note that the Tree group annotated with {@link Input} cannot be a list itself.
 	 * 
 	 * @return the GroupBuilder of which this method was call from */
 	@Override
@@ -39,7 +40,7 @@ public final class GroupBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Adds the given element under the given name to this group - can be used to insert other parameter tree
+	/** Adds the given element under the given name to this group - can be used to insert another parameter tree
 	 * 
 	 * @param name the new name attached to the given element
 	 * @param element (root) element from another parameter tree
