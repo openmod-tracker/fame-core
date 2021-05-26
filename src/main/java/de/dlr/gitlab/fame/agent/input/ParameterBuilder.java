@@ -50,13 +50,13 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to provide a default value for configuration in e.g. FAME-Io.<br />
+	/** Sets this Parameter to fill in a default value for configuration in e.g. FAME-Io.<br />
 	 * The given String is not type-checked.<br />
 	 * No default is provided if this method is not called or if given String is null or empty.
 	 * 
 	 * @param defaultValue String to be used as default during configuration
 	 * @return the ParameterBuilder of which this method was call from */
-	public ParameterBuilder def(String defaultValue) {
+	public ParameterBuilder fill(String defaultValue) {
 		this.defaultValue = defaultValue;
 		return this;
 	}

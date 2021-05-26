@@ -103,7 +103,7 @@ public class ParameterBuilderTest {
 
 	@Test
 	public void def() {
-		assertEquals(builder, builder.def("Some value"));
+		assertEquals(builder, builder.fill("Some value"));
 		verify(builder.build()).setDefaultValue("Some value");
 	}
 

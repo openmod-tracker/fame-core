@@ -16,7 +16,7 @@ import de.dlr.gitlab.fame.util.Util;
  * @author Christoph Schimeczek */
 public class DataProvider {
 	static final String UNIMPLEMENTED = "Reading not implemented for DataType ";
-	static final String NOT_SINGLE_VALUE = "Field contains not exactly one value: ";
+	static final String NOT_SINGLE_VALUE = " contains not exactly one value of type ";
 	static final String NO_LIST = "Field contains no entry for list: ";
 	static final String MISSING_SERIES = "Specified TimeSeries not found for field: ";
 	static final String VALUE_NOT_ALLOWED = "Cannot match given String to any allowed value of defined ENUM. String was: ";
@@ -83,7 +83,7 @@ public class DataProvider {
 				Util.logAndThrowFatal(logger, NO_LIST + parameter.getAddress());
 			}
 		} else if (valueCount != 1) {
-			Util.logAndThrowFatal(logger, NOT_SINGLE_VALUE + parameter.getAddress());
+			Util.logAndThrowFatal(logger, parameter.getAddress() + NOT_SINGLE_VALUE + parameter.getDataType());
 		}
 	}
 
@@ -119,7 +119,7 @@ public class DataProvider {
 	/** @return a single TimeSeries from given field */
 	private TimeSeries getTimeSeries(NestedField field) {
 		if (!field.hasSeriesId()) {
-			throw Util.logFatalException(logger, NOT_SINGLE_VALUE + field.getFieldName());
+			throw Util.logFatalException(logger, field.getFieldName() + NOT_SINGLE_VALUE + "TimeSeries");
 		}
 		Integer seriesId = field.getSeriesId();
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
