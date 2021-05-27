@@ -31,6 +31,6 @@ Use the following Maven dependency to refer to FAME-Core in your model project
 <dependency>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.1.1</version>
+  <version>1.2.0</version>
 </dependency>
 ```
