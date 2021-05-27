@@ -8,7 +8,7 @@ public final class Make {
 
 	/** Supported input data types */
 	public enum Type {
-		DOUBLE, INTEGER, STRING, TIMESERIES, ENUM
+		DOUBLE, INTEGER, LONG, TIMESTAMP, TIMESERIES, STRING, ENUM
 	}
 
 	private Make() {
@@ -83,6 +83,24 @@ public final class Make {
 	 * @see #newParam(String, Type) */
 	public static ParameterBuilder newSeries(String name) {
 		return newParam(name, Type.TIMESERIES);
+	}
+
+	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#LONG}.
+	 * 
+	 * @param name of the new parameter - must not be empty or null
+	 * @return new {@link ParameterBuilder} to create the parameter
+	 * @see #newParam(String, Type) */
+	public static ParameterBuilder newLong(String name) {
+		return newParam(name, Type.LONG);
+	}
+
+	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#TIMESTAMP}.
+	 * 
+	 * @param name of the new parameter - must not be empty or null
+	 * @return new {@link ParameterBuilder} to create the parameter
+	 * @see #newParam(String, Type) */
+	public static ParameterBuilder newTimeStamp(String name) {
+		return newParam(name, Type.TIMESTAMP);
 	}
 
 	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#ENUM}.

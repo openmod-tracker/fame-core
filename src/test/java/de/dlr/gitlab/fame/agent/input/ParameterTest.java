@@ -6,7 +6,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -41,27 +40,6 @@ public class ParameterTest {
 		assertFalse(parameter.isPropagatedMandatory());
 		parameter.setOptional(false);
 		assertTrue(parameter.isPropagatedMandatory());
-	}
-
-	@Test
-	public void getEnumFromString_NotEnum() {
-		parameter.setDataType(Type.INTEGER);
-		assertThrows(Parameter.NOT_AN_ENUM, IllegalArgumentException.class, () -> parameter.getEnumFromString("SomeName"));
-	}
-
-	@Test
-	public void getEnumFromString_UnknownValue() {
-		parameter.setDataType(Type.ENUM);
-		parameter.setAllowedValues(Dummy.values());
-		assertThrows(Parameter.VALUE_NOT_ALLOWED, IllegalArgumentException.class,
-				() -> parameter.getEnumFromString("Unknown"));
-	}
-
-	@Test
-	public void getEnumFromString() {
-		parameter.setDataType(Type.ENUM);
-		parameter.setAllowedValues(Dummy.values());
-		assertEquals(Dummy.A, parameter.getEnumFromString(Dummy.A.toString()));
 	}
 
 	@Test
@@ -139,7 +117,7 @@ public class ParameterTest {
 		when(parent.isRoot()).thenReturn(true);
 		assertEquals("MyName", parameter.getAddress());
 	}
-	
+
 	@Test
 	public void get_ReturnsOtherObject() {
 		assertNotEquals(parameter, parameter.get());

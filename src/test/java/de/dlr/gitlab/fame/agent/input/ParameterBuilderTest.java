@@ -42,6 +42,13 @@ public class ParameterBuilderTest {
 	public void setName_FailEmpty() {
 		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(""));
 	}
+	
+	@Test
+	public void setName_FailIllegal() {
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("class"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("0"));
+		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("false"));
+	}
 
 	@Test
 	public void setName() {
@@ -82,6 +89,12 @@ public class ParameterBuilderTest {
 	}
 
 	@Test
+	public void list_Disallowed() {
+		builder.setType(Type.TIMESERIES);
+		assertThrowsFatalMessage(ParameterBuilder.LIST_DISALLOWED, () -> builder.list());
+	}
+
+	@Test
 	public void optional() {
 		verify(builder.build()).setOptional(false);
 		assertEquals(builder, builder.optional());
@@ -90,7 +103,7 @@ public class ParameterBuilderTest {
 
 	@Test
 	public void def() {
-		assertEquals(builder, builder.def("Some value"));
+		assertEquals(builder, builder.fill("Some value"));
 		verify(builder.build()).setDefaultValue("Some value");
 	}
 
