@@ -1,259 +1,299 @@
 package de.dlr.gitlab.fame.agent;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import org.apache.log4j.Logger;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.ContractData;
-import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
+/**
+ * Test for {@link MessageManager}
+ * 
+ * @author Christoph Schimeczek
+ */
 public class MessageManagerTest {
-	private enum Dummy {
-		None, One, Two, Three
-	};
+	/** Dummy products for testing */
+	private enum Products {
+		A, B, C, D, X, Y
+	}
+
+	@Mock
+	private TimeStamp before;
+	@Mock
+	private TimeStamp now;
+	@Mock
+	private TimeStamp after;
+	AutoCloseable closeable;
+	@Mock
+	Logger logger;
 
 	private MessageManager messageManager;
-	private Contract mockContract;
-	private Contract followUpContract;
-	private HashMap<Long, Enum<?>> spyOncontractProduct;
-	private HashMap<Enum<?>, ArrayList<Message>> spyOncontractMessages;
-	private HashMap<Enum<?>, Enum<?>[]> spyOnInputDataNeededForReasons;
-	private Logger mockLogger;
+	private ArrayList<Message> retrievedMessages;
 
-	@SuppressWarnings("unchecked")
 	@Before
-	public void setup() {
+	public void setUp() {
+		closeable = MockitoAnnotations.openMocks(this);
 		messageManager = new MessageManager();
-		mockContract = setupMockContract(1L, Dummy.None);
-		followUpContract = setupMockContract(2L, Dummy.One);
-		spyOncontractProduct = (HashMap<Long, Enum<?>>) AccessPrivates.getPrivateFieldOf("contractToProduct",
-				messageManager);
-		spyOncontractMessages = (HashMap<Enum<?>, ArrayList<Message>>) AccessPrivates.getPrivateFieldOf("contractMessages",
-				messageManager);
-		mockLogger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", messageManager, mockLogger);
-		spyOnInputDataNeededForReasons = (HashMap<Enum<?>, Enum<?>[]>) AccessPrivates.getPrivateFieldOf("inputDataNeededForReasons",
-				messageManager);
+		AccessPrivates.setPrivateFinalField("logger", messageManager, logger);
+		setupTime();
+		retrievedMessages = null;
 	}
 
-	private Contract setupMockContract(long contractId, Enum<?> product) {
-		Contract contract = mock(Contract.class);
-		when(contract.getContractId()).thenReturn(contractId);
-		doReturn(product).when(contract).getProduct();
-		return contract;
+	/** sets up time relations */
+	private void setupTime() {
+		when(before.isLessEqualTo(before)).thenReturn(true);
+		when(before.isLessEqualTo(now)).thenReturn(true);
+		when(before.isLessEqualTo(after)).thenReturn(true);
+		when(now.isLessEqualTo(before)).thenReturn(false);
+		when(now.isLessEqualTo(now)).thenReturn(true);
+		when(now.isLessEqualTo(after)).thenReturn(true);
+		when(after.isLessEqualTo(before)).thenReturn(false);
+		when(after.isLessEqualTo(now)).thenReturn(false);
+		when(now.isLessEqualTo(after)).thenReturn(true);
 	}
 
-	@Test
-	public void testRegisterContract() {
-		messageManager.registerContract(mockContract);
-		assertTrue(spyOncontractProduct.containsKey(1L));
-		assertEquals(Dummy.None, spyOncontractProduct.get(1L));
-		assertTrue(spyOncontractMessages.containsKey(Dummy.None));
+	@After
+	public void closeMocks() throws Exception {
+		closeable.close();
+		AccessPrivates.setPrivateFinalField("logger", messageManager, Logger.getLogger(MessageManager.class));
 	}
 
 	@Test
-	public void testRegisterContractEnsureNotDeleteMessageListOnSameNameContract() {
-		messageManager.registerContract(mockContract);
-		ArrayList<Message> messageList = spyOncontractMessages.get(Dummy.None);
-		messageManager.registerContract(mockContract);
-		assertEquals(messageList, spyOncontractMessages.get(Dummy.None));
+	public void handleMessage_Null() {
+		assertNull(messageManager.handleMessage(null));
 	}
 
 	@Test
-	public void testHandleMessageNoMessage() {
-		Message result = messageManager.handleMessage(null);
-		assertNull(result);
-	}
-
-	@Test
-	public void testHandleMessageNoContractData() {
-		Message input = mock(Message.class);
-		doReturn(false).when(input).containsType(ContractData.class);
-		doReturn(null).when(input).getDataItemOfType(ContractData.class);
-		Message result = messageManager.handleMessage(input);
-		assertEquals(input, result);
-	}
-
-	@Test
-	public void testHandleMessageUnregisteredProduct() {
-		Message input = mockContractMessage(0L, 0L);
-		Message result = messageManager.handleMessage(input);
-		assertEquals(input, result);
-		verify(mockLogger).error(MessageManager.ERROR_UNREGISTERED_CONTRACT + 0L);
-	}
-
-	/** @return mocked {@link Message} with {@link ContractData} with given contractId and deliveryTime */
-	private <T extends DataItem> Message mockContractMessage(long contractId, long deliveryTime) {
+	public void handleMessage_NoContractData() {
 		Message message = mock(Message.class);
-		doReturn(true).when(message).containsType(ContractData.class);
-		when(message.getDataItemOfType(ContractData.class))
-				.thenReturn(new ContractData(contractId, new TimeStamp(deliveryTime)));
+		assertEquals(message, messageManager.handleMessage(message));
+	}
+
+	@Test
+	public void handleMessage_UnknownContract() {
+		assertNull(messageManager.handleMessage(makeMessage(now, 55)));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_UNREGISTERED));
+	}
+
+	/** Creates a mocked message with given contractId */
+	private Message makeMessage(TimeStamp deliveryTime, long contractId) {
+		ContractData contractData = mock(ContractData.class);
+		when(contractData.getContractId()).thenReturn(contractId);
+		when(contractData.getDeliveryTime()).thenReturn(deliveryTime);
+		Message message = mock(Message.class);
+		when(message.getDataItemOfType(ContractData.class)).thenReturn(contractData);
+		Message copy = mock(Message.class);
+		when(message.deepCopy()).thenReturn(copy);
+		when(copy.getDataItemOfType(ContractData.class)).thenReturn(contractData);
 		return message;
 	}
 
 	@Test
-	public void testHandleMessageFollowUpNotConfigured() {
-		messageManager.registerContract(mockContract);
-		Message input = mockContractMessage(1L, 0L);
+	public void handleMessage_NotUsed() {
+		connect(Products.A);
+		register(99, Products.A);
+		assertNull(messageManager.handleMessage(makeMessage(now, 99)));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+	}
 
-		Message result = messageManager.handleMessage(input);
-		assertEquals(input, result);
-		verify(mockLogger).warn(MessageManager.WARN_NO_FOLLOW_UP + Dummy.None);
+	/** Connects given trigger at {@link #messageManager} with given inputs */
+	private void connect(Enum<?> trigger, Enum<?>... inputs) {
+		messageManager.connectInputsToTrigger(trigger, Arrays.asList(inputs));
+	}
+
+	/** Registers Contract with given Id and product at {@link #messageManager} */
+	private void register(long contractId, Enum<?> product) {
+		Contract contract = mock(Contract.class);
+		when(contract.getContractId()).thenReturn(contractId);
+		doReturn(product).when(contract).getProduct();
+		messageManager.registerContract(contract);
 	}
 
 	@Test
-	public void testHandleMessageStore() {
-		messageManager.connectInputToTrigger(Dummy.One, new Enum<?>[] {Dummy.None});
-		messageManager.registerContract(mockContract);
-		messageManager.registerContract(followUpContract);
-		Message input = mockContractMessage(1L, 0L);
-
-		Message result = messageManager.handleMessage(input);
-		assertNull(result);
-		assertTrue(spyOncontractMessages.get(Dummy.None).contains(input));
-	}
-	
-	@Test
-	public void testHandleMessageOverflow() {
-		messageManager.connectInputToTrigger(Dummy.One, new Enum<?>[] {Dummy.None});
-		messageManager.registerContract(mockContract);
-		messageManager.registerContract(followUpContract);
-		Message input = mockContractMessage(1L, 0L);
-
-		for (int i = 0; i < MessageManager.MESSAGE_OVERFLOW_LIMIT; i++) {
-			messageManager.handleMessage(input);
+	public void handleMessage_Overflow() {
+		connect(Products.A, Products.A);
+		register(99, Products.A);
+		Message message = makeMessage(now, 99);
+		for (long i = 0; i <= MessageManager.OVERFLOW_THRESHOLD + 10; i++) {
+			messageManager.handleMessage(message);
 		}
-		try {
-			messageManager.handleMessage(input);
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			String expectedErrorMessage = MessageManager.FATAL_MESSAGE_OVERFLOW + Dummy.None; 
-			verify(mockLogger).fatal(expectedErrorMessage);
-			assertEquals(expectedErrorMessage, e.getMessage());
+		verify(logger, times(1)).warn(contains(MessageManager.MESSAGE_OVERFLOW));
+	}
+
+	@Test
+	public void handleMessage_TriggerContractMissing() {
+		connect(Products.A, Products.B);
+		register(11, Products.B);
+		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_TRIGGER_DISABLED));
+	}
+
+	@Test
+	public void handleMessage_SomeTriggerContractMissing() {
+		connect(Products.A, Products.B);
+		connect(Products.B, Products.B);
+		register(11, Products.B);
+		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_TRIGGER_DISABLED));
+	}
+
+	@Test
+	public void ActionOneInputDigestOneMessage() {
+		connect(Products.A, Products.A);
+		register(99, Products.A);
+		handle(makeMessages(before, 99));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(before, 99));
+	}
+
+	/** Creates a mocked message for each given contractId with the given deliveryTime */
+	private Message[] makeMessages(TimeStamp deliveryTime, long... contractIds) {
+		Message[] messages = new Message[contractIds.length];
+		for (int i = 0; i < contractIds.length; i++) {
+			messages[i] = makeMessage(deliveryTime, contractIds[i]);
 		}
-	}
-	
-
-	@Test
-	public void testConnectInputToTrigger() {
-		Enum<?>[] products = new Enum<?>[] {Dummy.One, Dummy.Two};
-		messageManager.connectInputToTrigger(Dummy.None, products);
-		
-		assertArrayEquals(products, spyOnInputDataNeededForReasons.get(Dummy.None));
-		@SuppressWarnings("unchecked")
-		HashMap<Enum<?>, Enum<?>> triggerForInput = (HashMap<Enum<?>, Enum<?>> ) AccessPrivates.getPrivateFieldOf("triggerForInput", messageManager);
-		assertEquals(Dummy.None, triggerForInput.get(Dummy.One));
-		assertEquals(Dummy.None, triggerForInput.get(Dummy.Two));
-		@SuppressWarnings("unchecked")
-		HashMap<Enum<?>, Boolean> inputDataWithActiveFollowUpContract = (HashMap<Enum<?>, Boolean>) AccessPrivates.getPrivateFieldOf("inputDataWithActiveFollowUpContract", messageManager); 
-		assertFalse(inputDataWithActiveFollowUpContract.get(Dummy.One));
-		assertFalse(inputDataWithActiveFollowUpContract.get(Dummy.Two));
+		return messages;
 	}
 
-	@Test
-	public void testConnectInputToTriggerNoInput() {
-		messageManager.connectInputToTrigger(Dummy.None, null);
-		assertNull(spyOnInputDataNeededForReasons.get(Dummy.None));
-	}
-
-	@Test
-	public void testConnectInputToTriggerFailDoubleInputUse() {
-		Enum<?>[] products = new Enum<?>[] {Dummy.One, Dummy.Two};
-		messageManager.connectInputToTrigger(Dummy.None, products);
-		try {
-			messageManager.connectInputToTrigger(Dummy.None, new Dummy[] {Dummy.One});
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			assertEquals(MessageManager.FATAL_INPUT_DOUBLE_USE + Dummy.One, e.getMessage());
+	/** Tasks {@link #messageManager} to handle the given Messages */
+	private void handle(Message... messages) {
+		for (Message message : messages) {
+			messageManager.handleMessage(message);
 		}
 	}
 
-	@Test
-	public void testGetMessagesForReasonNoMessages() {
-		Enum<?> schedulingReason = Dummy.None;
-		Enum<?>[] inputProducts = new Enum<?>[] {Dummy.One};
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
+	/** @return retrieve Messages for given trigger before or equals given TimeStamp and save them to {@link #retrievedMessages} */
+	private void retrieve(Products trigger, TimeStamp timeStamp) {
+		retrievedMessages = messageManager.getMessagesForTrigger(trigger, timeStamp);
+	}
 
-		ArrayList<Message> result = messageManager.getMessagesForReason(schedulingReason, new TimeStamp(0L));
-		verify(mockLogger).warn(MessageManager.WARN_NO_MESSAGES + inputProducts[0]);
-		assertTrue(result.isEmpty());
+	/** counts messages in {@link #retrievedMessages} which have given Contract and TimeStamp */
+	private int countReturnedMessages(TimeStamp timeStamp, long contractId) {
+		int matching = 0;
+		for (Message message : retrievedMessages) {
+			ContractData contractData = message.getDataItemOfType(ContractData.class);
+			if (contractData.getContractId() == contractId && contractData.getDeliveryTime() == timeStamp) {
+				matching++;
+			}
+		}
+		return matching;
 	}
-	
-	@Test
-	public void testGetMessagesForReasonOneInput() {
-		Enum<?> schedulingReason = Dummy.None;
-		Enum<?>[] inputProducts = new Enum<?>[] {Dummy.One};
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
-		Message m1 = mockContractMessage(1L, 0L);
-		Message m2 = mockContractMessage(1L, 1L);
-		Message m3 = mockContractMessage(1L, 2L);
-		ArrayList<Message> storedInputs = new ArrayList<>();
-		storedInputs.add(m1);
-		storedInputs.add(m2);
-		storedInputs.add(m3);
-		spyOncontractMessages.put(inputProducts[0], storedInputs);
 
-		ArrayList<Message> result = messageManager.getMessagesForReason(schedulingReason, new TimeStamp(1L));
-		assertTrue(result.contains(m1));
-		assertTrue(result.contains(m2));
-		assertFalse(result.contains(m3));
-	}
-	
 	@Test
-	public void testGetMessagesForReasonTwoInputs() {
-		TimeStamp currentTime = new TimeStamp(1L);
-		Enum<?> schedulingReason = Dummy.None;
-		Enum<?>[] inputProducts = new Enum<?>[] {Dummy.One, Dummy.Two};
-		spyOnInputDataNeededForReasons.put(schedulingReason, inputProducts);
-		Message earlierInput1 = mockContractMessage(1L, currentTime.getStep() - 1);
-		Message onTimeInput1 = mockContractMessage(1L, currentTime.getStep());
-		Message notYetInput1 = mockContractMessage(1L, currentTime.getStep() + 1);
-		ArrayList<Message> storedInputs1 = new ArrayList<>();
-		storedInputs1.add(earlierInput1);
-		storedInputs1.add(onTimeInput1);
-		storedInputs1.add(notYetInput1);
-		spyOncontractMessages.put(inputProducts[0], storedInputs1);
-		Message earlierInput2 = mockContractMessage(2L, currentTime.getStep() - 1);
-		Message onTimeInput2 = mockContractMessage(2L, currentTime.getStep());
-		Message notYetInput2 = mockContractMessage(2L, currentTime.getStep() + 1);
-		ArrayList<Message> storedInputs2 = new ArrayList<>();
-		storedInputs2.add(earlierInput2);
-		storedInputs2.add(onTimeInput2);
-		storedInputs2.add(notYetInput2);		
-		spyOncontractMessages.put(inputProducts[1], storedInputs2);
-		Message ealierButNoInput = mockContractMessage(3L, currentTime.getStep() - 1);
-		ArrayList<Message> storedInputs3 = new ArrayList<>();
-		storedInputs3.add(ealierButNoInput);
-		spyOncontractMessages.put(Dummy.Three, storedInputs3);
-	
-		ArrayList<Message> result = messageManager.getMessagesForReason(schedulingReason, currentTime);
-		assertTrue(result.contains(earlierInput1));
-		assertTrue(result.contains(onTimeInput1));
-		assertTrue(result.contains(earlierInput2));
-		assertTrue(result.contains(onTimeInput2));
-		assertFalse(result.contains(notYetInput1));
-		assertFalse(result.contains(notYetInput2));
-		assertFalse(result.contains(ealierButNoInput));
+	public void ActionOneInputDigestMultipleMessages() {
+		connect(Products.A, Products.A);
+		register(99, Products.A);
+		handle(makeMessage(before, 99), makeMessage(now, 99), makeMessage(after, 99));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(before, 99));
+		assertEquals(1, countReturnedMessages(now, 99));
+		assertEquals(0, countReturnedMessages(after, 99));
 	}
-	
+
 	@Test
-	public void testGetMessagesForReasonNoProducts() {
-		ArrayList<Message> result = messageManager.getMessagesForReason(Dummy.None, new TimeStamp(1L));
-		assertEquals(0, result.size());
-	}	
+	public void rebindTrigger() {
+		connect(Products.D, Products.D);
+		connect(Products.A, Products.A, Products.B);
+		connect(Products.A, Products.C);
+		register(11, Products.A);
+		register(22, Products.B);
+		register(33, Products.C);
+		handle(makeMessages(before, 11, 22));
+		verify(logger, times(2)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+		handle(makeMessage(before, 33));
+		retrieve(Products.A, now);
+		assertEquals(0, countReturnedMessages(before, 11));
+		assertEquals(0, countReturnedMessages(before, 22));
+		assertEquals(1, countReturnedMessages(before, 33));
+	}
+
+	@Test
+	public void bindMultipleInputs() {
+		connect(Products.A, Products.A, Products.B);
+		register(11, Products.A);
+		register(22, Products.B);
+		handle(makeMessages(before, 11, 22));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(before, 11));
+		assertEquals(1, countReturnedMessages(before, 22));
+	}
+
+	@Test
+	public void getMessagesForTrigger_NoTrigger() {
+		retrieve(Products.A, now);
+		assertTrue(retrievedMessages.isEmpty());
+		verify(logger, times(0)).warn(contains(MessageManager.NO_MESSAGES));
+	}
+
+	@Test
+	public void getMessagesForTrigger_NothingStored() {
+		connect(Products.A, Products.B);
+		register(22, Products.B);
+		retrieve(Products.A, now);
+		assertTrue(retrievedMessages.isEmpty());
+		verify(logger, times(1)).warn(contains(MessageManager.NO_MESSAGES));
+	}
+
+	@Test
+	public void bindMultipleContracts() {
+		connect(Products.A, Products.A);
+		register(11, Products.A);
+		register(12, Products.A);
+		handle(makeMessages(before, 11, 12));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(before, 11));
+		assertEquals(1, countReturnedMessages(before, 12));
+	}
+
+	@Test
+	public void bindInputToMultipleTriggers() {
+		connect(Products.A, Products.B);
+		connect(Products.B, Products.B);
+		register(11, Products.A);
+		register(12, Products.B);
+		assertNull(messageManager.handleMessage(makeMessage(before, 12)));
+		ArrayList<Message> messagesToA = messageManager.getMessagesForTrigger(Products.A, now);
+		assertEquals(1, messagesToA.size());
+		ArrayList<Message> messagesToB = messageManager.getMessagesForTrigger(Products.B, now);
+		assertEquals(1, messagesToB.size());
+		assertNotEquals(messagesToA.get(0), messagesToB.get(0));
+	}
+
+	@Test
+	public void rebindTriggerOnMultipleInputBinds() {
+		connect(Products.A, Products.B, Products.X);
+		connect(Products.B, Products.B);
+		connect(Products.A, Products.C, Products.Y);
+		register(11, Products.A);
+		register(12, Products.B);
+		register(13, Products.C);
+		register(14, Products.Y);
+		handle(makeMessages(now, 12, 13, 14));
+		retrieve(Products.A, now);
+		assertEquals(1, countReturnedMessages(now, 13));
+		assertEquals(1, countReturnedMessages(now, 14));
+		retrieve(Products.B, now);
+		assertEquals(1, countReturnedMessages(now, 12));
+		register(15, Products.X);
+		handle(makeMessages(now, 15));
+		verify(logger, times(1)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+	}
 }

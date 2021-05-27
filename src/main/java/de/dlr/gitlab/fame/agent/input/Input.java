@@ -1,15 +1,16 @@
 package de.dlr.gitlab.fame.agent.input;
 
-import static java.lang.annotation.ElementType.TYPE;
-import static java.lang.annotation.RetentionPolicy.RUNTIME;
+import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import de.dlr.gitlab.fame.agent.Agent;
 
 /** 
- * Use to annotate input enums of agents 
+ * Use to annotate input {@link ParameterTree} of {@link Agent}s 
  * 
  * @author Christoph Schimeczek
  */
-@Retention(RUNTIME)
-@Target(TYPE)
+@Retention(RetentionPolicy.SOURCE)
+@Target(ElementType.FIELD)
 public @interface Input {}

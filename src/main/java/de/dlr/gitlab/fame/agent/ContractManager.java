@@ -3,6 +3,7 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map.Entry;
 import org.apache.log4j.Logger;
@@ -12,22 +13,26 @@ import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/** Handles all {@link Contract}s of an {@link Agent}, associated {@link Product}s and scheduling times
+/**
+ * Handles all {@link Contract}s of an {@link Agent}, associated {@link Product}s and scheduling times
  * 
- * @author Christoph Schimeczek, Marc Deissenroth */
+ * @author Christoph Schimeczek, Marc Deissenroth
+ */
 public class ContractManager {
 	public static final String CONTRACTS_OUT_OF_SYNC = "The delivery intervals for these contracts and products do not match!";
 	public static final String NO_ACTION_DEFINED = "No Action has been defined for product: ";
 	private static Logger logger = Logger.getLogger(Contract.class);
+	
 	private final long ownAgentId;
 	private boolean contractsInitialised = false;
 	private final ArrayList<Contract> contracts = new ArrayList<>();
 	private final HashMap<Long, ArrayList<Enum<?>>> productTimes = new HashMap<>();
+	/** Product -> ListOfContractsWithThatProduct */
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
-	private final ArrayList<Enum<?>> productsForSchedule = new ArrayList<>();
+	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
 	public ContractManager(long agentId) {
-		this.ownAgentId = agentId;
+		ownAgentId = agentId;
 	}
 
 	/** Adds the given {@link Contract} to this {@link ContractManager} */
@@ -36,7 +41,10 @@ public class ContractManager {
 		addContractToProductList(contract);
 	}
 
-	/** Adds the given {@link Contract} to {@link #productContracts} and ensures synchronous behaviour of Contracts with identical {@link Product}s */
+	/**
+	 * Adds the given {@link Contract} to {@link #productContracts} and ensures synchronous behaviour of Contracts with identical
+	 * {@link Product}s
+	 */
 	private void addContractToProductList(Contract contract) {
 		Enum<?> product = contract.getProduct();
 		if (!productContracts.containsKey(product)) {
@@ -57,10 +65,12 @@ public class ContractManager {
 		ensureScheduleTimesAreSynchronous(contract, referenceContract);
 	}
 
-	/** Compares delivery intervals of given two {@link Contract}s;
+	/**
+	 * Compares delivery intervals of given two {@link Contract}s;
 	 * 
 	 * @throws RuntimeException
-	 *           if delivery intervals do not match */
+	 *           if delivery intervals do not match
+	 */
 	private void ensureSameDeliveryInterval(Contract contractA, Contract contractB) {
 		TimeSpan intervalA = contractA.getDeliveryInterval();
 		TimeSpan intervalB = contractB.getDeliveryInterval();
@@ -70,11 +80,13 @@ public class ContractManager {
 		}
 	}
 
-	/** Ensures that the delta between firstDeliveryTimes of both {@link Contract}s is an integer multiple of one of the Contract's
+	/**
+	 * Ensures that the delta between firstDeliveryTimes of both {@link Contract}s is an integer multiple of one of the Contract's
 	 * {@link Contract#getDeliveryInterval() deliveryInterval}
 	 * 
 	 * @throws RuntimeException
-	 *           if the contract delivery times are not aligned */
+	 *           if the contract delivery times are not aligned
+	 */
 	private void ensureScheduleTimesAreSynchronous(Contract contractA, Contract contractB) {
 		TimeStamp firstDeliveryTimeA = contractA.getFirstDeliveryTime();
 		TimeStamp firstDeliveryTimeB = contractB.getFirstDeliveryTime();
@@ -86,10 +98,12 @@ public class ContractManager {
 		}
 	}
 
-	/** Returns a List of all {@link Agent}s that currently have active contracts with the {@link ContractManager}'s agent; if no currently active
-	 * contracts are found, an empty List is returned
+	/**
+	 * Returns a List of all {@link Agent}s that currently have active contracts with the {@link ContractManager}'s agent; if no
+	 * currently active contracts are found, an empty List is returned
 	 * 
-	 * @return {@link ArrayList} of all agent UUIDs */
+	 * @return {@link ArrayList} of all agent UUIDs
+	 */
 	public ArrayList<Long> getContractPartners(TimeStamp timeStamp) {
 		ArrayList<Long> partners = new ArrayList<>();
 		for (Contract contract : contracts) {
@@ -101,16 +115,18 @@ public class ContractManager {
 		return partners;
 	}
 
-	/** For all {@link Contract}s that schedule {@link PlannedAction}s at the given {@link TimeStamp time}, the next later {@link PlannedAction} is
+	/**
+	 * For all {@link Contract}s that schedule {@link PlannedAction}s at the given current time, the next later PlannedAction is
 	 * created and returned; be sure to call {@link #scheduleDeliveriesBeginningAt(TimeStamp)} before first use of this method
 	 * 
-	 * @return {@link ArrayList} of {@link PlannedAction}s that are next up to fulfil for schedules {@link Contract}s */
+	 * @return {@link ArrayList} of {@link PlannedAction}s that are next up to fulfil for schedules {@link Contract}s
+	 */
 	public ArrayList<PlannedAction> updateAndGetNextContractActions(TimeStamp currentTime) {
 		ArrayList<Enum<?>> products = productTimes.remove(currentTime.getStep());
 		ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 		if (products != null) {
 			for (Enum<?> product : products) {
-				Contract contract = productContracts.get(product).get(0);
+				Contract contract = productContracts.get(product).get(0); // Assumed: All contracts have the same scheduling times
 				TimeStamp nextTime = calcNextProductActionTime(currentTime, contract);
 				nextPlannedActions.add(new PlannedAction(nextTime, product));
 				linkProductToTimeStep(nextTime.getStep(), product);
@@ -119,12 +135,15 @@ public class ContractManager {
 		return nextPlannedActions;
 	}
 
-	/** @return next {@link TimeStamp} to execute the given {@link Contract} after the specified current simulation time, considering the role of the
-	 *         associated agent and the time shift between sender and receiver of this contract */
+	/**
+	 * @return next {@link TimeStamp} to execute the given {@link Contract} after the specified current simulation time, considering
+	 *         the role of the associated agent and the time shift between sender and receiver of this contract
+	 */
 	private TimeStamp calcNextProductActionTime(TimeStamp currentTime, Contract contract) {
 		TimeStamp contractedTimeOfDelivery = contract.isSender(ownAgentId) ? currentTime.laterByOne() : currentTime;
 		TimeStamp nextContractedTimeOfDelivery = contract.getNextTimeOfDeliveryAfter(contractedTimeOfDelivery);
-		TimeStamp nextTimeOfProductAction = contract.isSender(ownAgentId) ? nextContractedTimeOfDelivery.earlierByOne() : nextContractedTimeOfDelivery;
+		TimeStamp nextTimeOfProductAction = contract.isSender(ownAgentId) ? nextContractedTimeOfDelivery.earlierByOne()
+				: nextContractedTimeOfDelivery;
 		return nextTimeOfProductAction;
 	}
 
@@ -134,11 +153,13 @@ public class ContractManager {
 		productTimes.get(timeStep).add(product);
 	}
 
-	/** Prepares {@link PlannedAction}s for all {@link Contract}s with {@link #consider(Enum) considered} {@link Product}s; also saves the scheduled
-	 * Products and Times internally for later matching; once this method has been called, further calls of this function have no effect and return an
-	 * empty List
+	/**
+	 * Prepares {@link PlannedAction}s for all {@link Contract}s with {@link #consider(Enum) considered} {@link Product}s; also
+	 * saves the scheduled Products and Times internally for later matching; once this method has been called, further calls of this
+	 * function have no effect and return an empty List
 	 * 
-	 * @return on first call: {@link ArrayList} of PlannedActions to be sent to {@link Scheduler}, an empty list on all future calls */
+	 * @return on first call: {@link ArrayList} of PlannedActions to be sent to {@link Scheduler}, an empty list on all future calls
+	 */
 	public ArrayList<PlannedAction> scheduleDeliveriesBeginningAt(TimeStamp currentTime) {
 		ArrayList<PlannedAction> plannedActions = new ArrayList<>();
 		if (!contractsInitialised) {
@@ -158,21 +179,26 @@ public class ContractManager {
 		return plannedActions;
 	}
 
-	/** Creates a {@link PlannedAction} corresponding to the next {@link TimeStamp time} after the given one for the given {@link Contract} */
+	/**
+	 * Creates a {@link PlannedAction} corresponding to the next {@link TimeStamp time} after the given one for the given
+	 * {@link Contract}
+	 */
 	private PlannedAction buildActionAfter(Contract contract, TimeStamp currentTime) {
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(currentTime);
 		TimeStamp nextTime = contract.isSender(ownAgentId) ? nextDeliveryTime.earlierByOne() : nextDeliveryTime;
 		return new PlannedAction(nextTime, contract.getProduct());
 	}
 
-	/** tells this {@link ContractManager} to schedule actions for all {@link Contract}s associated with the given {@link Product} */
+	/** schedule actions for all {@link Contract}s associated with the given {@link Product} */
 	void consider(Enum<?> product) {
 		productsForSchedule.add(product);
 	}
 
-	/** Returns List of Contracts associated with the given Product. If no Contract is linked, an empty List is returned;
+	/**
+	 * Returns List of Contracts associated with the given Product. If no Contract is linked, an empty List is returned;
 	 * 
-	 * @return unmodifiable {@link List} of {@link Contract}s associated with the specified {@link Product} */
+	 * @return unmodifiable {@link List} of {@link Contract}s associated with the specified {@link Product}
+	 */
 	List<Contract> getContractsForProduct(Enum<?> product) {
 		ArrayList<Contract> contracts = productContracts.get(product);
 		if (contracts == null) {

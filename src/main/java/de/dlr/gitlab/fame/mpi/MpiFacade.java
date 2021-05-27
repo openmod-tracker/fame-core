@@ -10,7 +10,7 @@ import mpi.Request;
  *
  * @author Christoph Schimeczek */
 public abstract class MpiFacade {
-	static enum MpiMode {
+	public enum MpiMode {
 		/** Uses MPJ-Express to run one or more processes */
 		MPJ,
 		/** Uses no MPI at all and runs on one process only */
@@ -19,7 +19,6 @@ public abstract class MpiFacade {
 		NOT_IMPLEMENTED
 	};
 
-	private static final MpiMode mpiMode = getMpiMode();
 	protected static final Logger logger = Logger.getLogger(MpiFacade.class);
 	public static final String MPI_MODE_NAME_ERROR = "Unrecognized MPI mode argument: ";
 	public static final String MPI_MODE_MISSING = "MPI mode argument not implemented: ";
@@ -28,25 +27,10 @@ public abstract class MpiFacade {
 	protected int rank = Integer.MIN_VALUE;
 	protected int size = Integer.MIN_VALUE;
 
-	private static MpiMode getMpiMode() {
-		String mpiModeName = System.getProperty("mpiMode");
-		MpiMode myMpiMode;
-		if (mpiModeName == null || mpiModeName.isEmpty()) {
-			myMpiMode = MpiMode.SINGLE_CORE;
-		} else {
-			try {
-				myMpiMode = MpiMode.valueOf(mpiModeName.toUpperCase());
-			} catch (IllegalArgumentException e) {
-				throw Util.logFatalException(logger, MPI_MODE_NAME_ERROR + mpiModeName);
-			}
-		}
-		return myMpiMode;
-	}
-
 	/** Use this function to get
 	 * 
 	 * @return {@link MpiFacade} implementation matching system settings of {@link MpiMode} */
-	public static MpiFacade getMpi() {
+	public static MpiFacade getMpi(MpiMode mpiMode) {
 		switch (mpiMode) {
 			case MPJ:
 				return new MpjExpressFacade();

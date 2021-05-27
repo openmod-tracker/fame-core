@@ -1,7 +1,5 @@
 package de.dlr.gitlab.fame.agent;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** 
@@ -11,19 +9,18 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  */
 public class PlannedAction {
 	private final TimeStamp timeStamp;
-	private final ArrayList<Enum<?>> schedulingReasons;
+	private final Enum<?> schedulingReason;
 	
-	public PlannedAction(TimeStamp timeStamp, Enum<?>... schedulingReasons) {
+	public PlannedAction(TimeStamp timeStamp, Enum<?> schedulingReason) {
 		this.timeStamp = timeStamp;
-		this.schedulingReasons = new ArrayList<>();
-		this.schedulingReasons.addAll(Arrays.asList(schedulingReasons));
+		this.schedulingReason = schedulingReason;
 	}
 
 	public TimeStamp getTimeStamp() {
 		return timeStamp;
 	}
 
-	public ArrayList<Enum<?>> getSchedulingReasons() {
-		return schedulingReasons;
+	public Enum<?> getSchedulingReason() {
+		return schedulingReason;
 	}
 }

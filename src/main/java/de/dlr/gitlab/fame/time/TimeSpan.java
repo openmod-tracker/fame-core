@@ -1,14 +1,18 @@
 package de.dlr.gitlab.fame.time;
 
+import java.util.Objects;
 import org.apache.log4j.Logger;
-import de.dlr.gitlab.fame.time.Constants.Period;
+import de.dlr.gitlab.fame.time.Constants.Interval;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Represents a period of simulation time
+ * Immutable representation of a duration of simulation time
  * 
  * @author Christoph Schimeczek
  */
 public class TimeSpan {
+	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
+	
 	private static Logger logger = Logger.getLogger(TimeSpan.class);
 	protected final long steps;
 
@@ -18,8 +22,8 @@ public class TimeSpan {
 		this.steps = steps;
 	}
 
-	/** creates {@link TimeSpan} based on specified simulation time {@link Period} */
-	public TimeSpan(long amount, Period period) {
+	/** creates {@link TimeSpan} based on specified simulation time {@link Interval} */
+	public TimeSpan(long amount, Interval period) {
 		ensureNotNegative(amount);
 		this.steps = amount * Constants.calcPeriodInSteps(period);
 	}
@@ -30,8 +34,7 @@ public class TimeSpan {
 	 */
 	private void ensureNotNegative(long timeStep) {
 		if (timeStep < 0) {
-			logger.fatal("TimeSpans can only be 0 or positive.");
-			throw new IllegalArgumentException("TimeSpans can only be 0 or positive.");
+			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
 		}
 	}
 
@@ -55,5 +58,19 @@ public class TimeSpan {
 			newSteps += span.steps;
 		}
 		return new TimeSpan(newSteps);
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (obj instanceof TimeSpan) {
+			final TimeSpan other = (TimeSpan) obj;
+			return this.steps == other.steps;
+		}
+		return false;
+	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(steps);
 	}
 }

@@ -1,6 +1,5 @@
-package de.dlr.gitlab.fame.service;
+package de.dlr.gitlab.fame.service.scheduling;
 
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -12,49 +11,26 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek
  */
 public class Schedule {
-	/**
-	 * Data class to associate {@link Agent}s and reasons for their scheduling 
-	 * 
-	 * @author Ulrich Frey, Ben Fuchs
-	 */
-	class SchedulingData {
-		private Agent agent;
-		private ArrayList<Enum<?>> reasons;
-
-		SchedulingData(Agent agent, ArrayList<Enum<?>> reasons) {
-			this.agent = agent;
-			this.reasons = reasons;
-		}
-
-		/** @return {@link Agent} */
-		public Agent getAgent() {
-			return agent;
-		}
-
-		/** @return reasons for scheduling */
-		public ArrayList<Enum<?>> getReasons() {
-			return reasons;
-		}
-	}
-
+	public static final String ERR_SCHEDULED_TO_PAST = "Actions can only be scheduled for the future.";
+	
 	private final TimeStamp initialTime;
 	private final TimeStamp finalTime;
 	private TimeStamp currentTime;
-	private final TreeMap<TimeStamp, ArrayList<SchedulingData>> schedule = new TreeMap<>();
+	private final TreeMap<TimeStamp, ScheduleSlot> scheduleBoard = new TreeMap<>();
 
 	/** creates a {@link Schedule} with specified initial and final simulation time */
-	Schedule(long initialTime, long finalTime) {
+	public Schedule(long initialTime, long finalTime) {
 		this.currentTime = new TimeStamp(initialTime - 1);
 		this.finalTime = new TimeStamp(finalTime);
 		this.initialTime = new TimeStamp(initialTime);
 	}
 
-	/** adds and registers a new action for the specified {@link Agent} at given {@link TimeStamp} */
-	public void addSingleActionAt(Agent agent, TimeStamp scheduledTime, ArrayList<Enum<?>> reasons) {
+	/** registers a new action for the specified {@link Agent} at given {@link TimeStamp} */
+	public void addSingleActionAt(Agent agent, TimeStamp scheduledTime, Enum<?> reason) {
 		checkScheduleTimeIsInFuture(scheduledTime);
 		ensureScheduleContainsKey(scheduledTime);
-		ArrayList<SchedulingData> scheduledAgents = schedule.get(scheduledTime);
-		scheduledAgents.add(new SchedulingData(agent, reasons));
+		ScheduleSlot scheduleSlot = scheduleBoard.get(scheduledTime);
+		scheduleSlot.addEntry(agent, reason);
 	}
 
 	/**
@@ -63,30 +39,30 @@ public class Schedule {
 	 */
 	private void checkScheduleTimeIsInFuture(TimeStamp timeStamp) {
 		if (timeStamp.isLessEqualTo(currentTime)) {
-			throw new RuntimeException("Actions can only be scheduled for the future.");
+			throw new RuntimeException(ERR_SCHEDULED_TO_PAST);
 		}
 	}
 
-	/** Inserts new Array into {@link #schedule} if it doesn't exist already for the specified scheduled time */
+	/** Inserts new Array into {@link #scheduleBoard} if it doesn't exist already for the specified scheduled time */
 	private void ensureScheduleContainsKey(TimeStamp scheduledTime) {
-		if (!schedule.containsKey(scheduledTime)) {
-			schedule.put(scheduledTime, new ArrayList<>());
+		if (!scheduleBoard.containsKey(scheduledTime)) {
+			scheduleBoard.put(scheduledTime, new ScheduleSlot());
 		}
 	}
 
 	/**
-	 * Returns next higher Entry in the schedule; updates {@link #currentTime}; removes this Entry from {@link #schedule}
+	 * Returns next higher Entry in the schedule; updates {@link #currentTime}; removes this Entry from {@link #scheduleBoard}
 	 * 
 	 * @return next higher Entry in the schedule or, if no higher entry is present, an empty list of agents
 	 */
-	public ArrayList<SchedulingData> getNextScheduledEntry() {
-		Map.Entry<TimeStamp, ArrayList<SchedulingData>> entry = schedule.higherEntry(currentTime);
+	public ScheduleSlot getNextScheduledEntry() {
+		Map.Entry<TimeStamp, ScheduleSlot> entry = scheduleBoard.higherEntry(currentTime);
 		if (entry != null) {
 			currentTime = entry.getKey();
-			schedule.remove(currentTime);
+			scheduleBoard.remove(currentTime);
 			return entry.getValue();
 		}
-		return new ArrayList<SchedulingData>(0);
+		return new ScheduleSlot();
 	}
 
 	/**
@@ -106,7 +82,7 @@ public class Schedule {
 	 *         distant future, i.e. {@link Long#MAX_VALUE}, if no tasks are scheduled
 	 */
 	public TimeStamp getNextTimeInSchedule() {
-		Map.Entry<TimeStamp, ArrayList<SchedulingData>> entry = schedule.higherEntry(currentTime);
+		Map.Entry<TimeStamp, ScheduleSlot> entry = scheduleBoard.higherEntry(currentTime);
 		if (entry != null) {
 			return entry.getKey();
 		}
@@ -115,11 +91,11 @@ public class Schedule {
 
 	/**
 	 * In case no actions are scheduled at the given {@link TimeStamp}, an empty event is inserted into this
-	 * {@link Schedule}
+	 * {@link Schedule} if before {@link #finalTime} of the schedule
 	 */
 	public void insertTimeWhenNecessary(TimeStamp nextScheduledTime) {
-		if (nextScheduledTime.isLessEqualTo(finalTime) && !schedule.containsKey(nextScheduledTime)) {
-			schedule.put(nextScheduledTime, new ArrayList<>());
+		if (nextScheduledTime.isLessEqualTo(finalTime) && !scheduleBoard.containsKey(nextScheduledTime)) {
+			scheduleBoard.put(nextScheduledTime, new ScheduleSlot());
 		}
 	}
 
@@ -129,7 +105,7 @@ public class Schedule {
 	 * @return true if tasks remain to be scheduled up to final time of the simulation
 	 */
 	public boolean hasTasksRemaining() {
-		return !schedule.isEmpty() && getNextTimeInSchedule().isLessEqualTo(finalTime);
+		return !scheduleBoard.isEmpty() && getNextTimeInSchedule().isLessEqualTo(finalTime);
 	}
 
 	/**

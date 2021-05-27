@@ -1,17 +1,23 @@
 package de.dlr.gitlab.fame.time;
 
 import java.time.ZonedDateTime;
+import java.util.Objects;
+import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.util.Util;
 
 /**
- * Represents a time stamp of internal simulation time
+ * Immutable representation of a point in simulation time
  * 
  * @author Ulrich Frey, Benjamin Fuchs, Christoph Schimeczek
  */
 public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
+	public static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
+	private static Logger logger = Logger.getLogger(TimeStamp.class);
+	private static final Formatter FORMATTER = new Formatter();
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
@@ -56,12 +62,26 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	}
 
 	/**
-	 * Returns formatted <b>real-world</b> time correspondence of this simulation time
+	 * Returns formatted <b>real-world</b> time correspondence of this simulation time.<br />
+	 * **Warning**: FAME uses norm months of 730 hours, ignores leap years and daylight saving time. However, a real-world calendar
+	 * is use to depict the this TimeStamp. Thus, the actual time of day / actual month within the simulation may deviate from the
+	 * returned content. To get a correct representation of internal time, use {@link #toString()}
 	 * 
 	 * @return see also {@link #getRealTime()}
 	 */
-	public String toString() {
+	public String toCalendar() {
 		return Constants.DATE_TIME_FORMATTER.format(getRealTime());
+	}
+
+	/**
+	 * Returns correct internal representation of TimeStamp in format YYYY-DDD(MM/WW)_hh:mm:ss, also see
+	 * {@link Formatter#format(TimeStamp)}
+	 * 
+	 * @return formatted String
+	 */
+	@Override
+	public String toString() {
+		return FORMATTER.format(this.getStep());
 	}
 
 	/**
@@ -70,7 +90,41 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return a new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}; this TimeStamp is not modified
 	 */
 	public TimeStamp laterBy(TimeSpan timeSpan) {
-		return new TimeStamp(getStep() + timeSpan.getSteps());
+		return laterBy(timeSpan.getSteps());
+	}
+
+	/** @return new TimeStamp shifted towards the future by the given step delta */
+	private TimeStamp laterBy(Long delta) {
+		return new TimeStamp(getStep() + delta);
+	}
+
+	/**
+	 * Returns new TimeStamp shifted towards the future 'multiplier' times the given TimeSpan
+	 * 
+	 * @param timeSpan
+	 *          the base TimeSpan
+	 * @param multiplier
+	 *          the number of times the timeSpan is taken to shift the TimeStamp
+	 * @return new shifted TimeStamp
+	 */
+	public TimeStamp laterBy(TimeSpan timeSpan, int multiplier) {
+		ensurePositive(multiplier);
+		return laterBy(timeSpan.getSteps() * multiplier);
+	}
+
+	/**
+	 * @throws IllegalArgumentException
+	 *           if given value is not positive
+	 */
+	private void ensurePositive(int value) {
+		if (value < 1) {
+			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
+		}
+	}
+
+	public TimeStamp earlierBy(TimeSpan timeSpan, int multiplier) {
+		ensurePositive(multiplier);
+		return laterBy((-1) * timeSpan.getSteps() * multiplier);
 	}
 
 	/**
@@ -79,7 +133,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return new {@link TimeStamp} shifted towards the future by one time unit
 	 */
 	public TimeStamp laterByOne() {
-		return new TimeStamp(getStep() + 1L);
+		return laterBy(1L);
 	}
 
 	/**
@@ -88,7 +142,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return a new {@link TimeStamp} shifted towards the past by the given {@link TimeSpan}; this TimeStamp is not modified
 	 */
 	public TimeStamp earlierBy(TimeSpan timeSpan) {
-		return new TimeStamp(getStep() - timeSpan.getSteps());
+		return laterBy(-timeSpan.getSteps());
 	}
 
 	/**
@@ -97,7 +151,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return new {@link TimeStamp} shifted towards the past by one time unit
 	 */
 	public TimeStamp earlierByOne() {
-		return new TimeStamp(getStep() - 1L);
+		return laterBy(-1L);
 	}
 
 	/**
@@ -142,8 +196,8 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	}
 
 	/**
-	 * Returns the next {@link TimeStamp} matching the specified {@link TimeOfDay}; if this TimeStamp exactly matches the specified TimeOfDay, the next
-	 * day's matching TimeStamp is returned
+	 * Returns the next {@link TimeStamp} matching the specified {@link TimeOfDay}; if this TimeStamp exactly matches the specified
+	 * TimeOfDay, the next day's matching TimeStamp is returned
 	 * 
 	 * @return next {@link TimeStamp} matching the specified {@link TimeOfDay}
 	 */
@@ -159,15 +213,6 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		}
 	}
 
-	/**
-	 * Return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
-	 * 
-	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
-	 */
-	public boolean matches(TimeStamp other) {
-		return getStep() == other.getStep();
-	}
-
 	/** Do not use this -- required for use as Portable */
 	@Override
 	public void addComponentsTo(ComponentCollector collector) {
@@ -177,19 +222,19 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	/** Do not use this -- required for use as Portable */
 	@Override
 	public void populate(ComponentProvider provider) {
-		this.step = provider.nextLong();
+		step = provider.nextLong();
 		isValid = true;
 	}
 
 	/**
-	 * Returns a {@link Object#hashCode()} for this {@link TimeStamp}; <b>Important:</b> {@link #matches(TimeStamp) matching} TimeStamps yield <b>the
-	 * same</b> hashCode
+	 * Returns a {@link Object#hashCode()} for this {@link TimeStamp}; <b>Important:</b> {@link #matches(TimeStamp) matching}
+	 * TimeStamps yield <b>the same</b> hashCode
 	 * 
 	 * @return hashCode for this TimeStamp
 	 */
 	@Override
 	public int hashCode() {
-		return Long.hashCode(getStep());
+		return Objects.hash(getStep());
 	}
 
 	/**
@@ -198,9 +243,10 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp
 	 */
 	@Override
-	public boolean equals(Object o) {
-		if (o instanceof TimeStamp) {
-			return this.matches((TimeStamp) o);
+	public boolean equals(Object obj) {
+		if (obj instanceof TimeStamp) {
+			final TimeStamp other = (TimeStamp) obj;
+			return getStep() == other.getStep();
 		}
 		return false;
 	}
