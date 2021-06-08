@@ -17,33 +17,51 @@ public final class Joiner {
 
 	public static ParameterData join(Tree tree, DataProvider dataProvider) {
 		HashMap<String, Object> data = new HashMap<>();
-		extractData(tree, dataProvider.getFields(), dataProvider, data);
+		extractData("", tree, dataProvider.getFields(), dataProvider, data);
 		return new ParameterData(data, "");
 	}
 
 	/** Extracts data from the given dataProvider and stores it to the provided HashMap - for all inner elements (and all of their
 	 * inner elements as well) of the given TreeElement using the corresponding list of {@link NestedField}s.
 	 * 
+	 * @param path Path to parent field
 	 * @param element TreeElement that is parent to all Parameters with respect to the given nested fields
 	 * @param fields List of nested fields that contain data corresponding to the {@link #innerParameters} of the given Parameter
 	 * @param provider provides the actual data from the input file
 	 * @param data HashMap to store each parameter with its associated address */
-	private static void extractData(TreeElement element, List<NestedField> fields, DataProvider provider,
+	private static void extractData(String path, TreeElement element, List<NestedField> fields, DataProvider provider,
 			HashMap<String, Object> data) {
-		for (TreeElement innerElement : element.getInnerElements()) {
-			NestedField matchingField = searchMatchingField(fields, innerElement.getName());
-			if (matchingField == null) {
-				if (innerElement.isPropagatedMandatory()) {
-					throw new RuntimeException(EX_PARAM_MISSING + innerElement);
-				}
-			} else {
-				if (innerElement instanceof Parameter) {
-					data.put(innerElement.getAddress(), provider.getValue((Parameter) innerElement, matchingField));
-				} else {
-					extractData(innerElement, matchingField.getFieldList(), provider, data);
+		if (element.isList()) {
+			for (int index = 0; index < fields.size(); index++) {
+				String subPath = path + index + TreeElement.ADDRESS_SEPARATOR;
+				NestedField subGroupField = searchMatchingField(fields, String.valueOf(index));
+				for (TreeElement innerElement : element.getInnerElements()) {
+					String elementPath = subPath + innerElement.getName();
+					extractElement(elementPath, innerElement, subGroupField.getFieldList(), provider, data);
 				}
 			}
+		} else {
+			for (TreeElement innerElement : element.getInnerElements()) {
+				String elementPath = path + innerElement.getName();
+				extractElement(elementPath, innerElement, fields, provider, data);
+			}
 		}
+	}
+
+	private static void extractElement(String path, TreeElement element, List<NestedField> fields, DataProvider provider,
+			HashMap<String, Object> data) {
+		NestedField matchingField = searchMatchingField(fields, element.getName());
+		if (matchingField == null) {
+			if (element.isPropagatedMandatory()) {
+				throw new RuntimeException(EX_PARAM_MISSING + element);
+			}
+		} else {
+			if (element instanceof Parameter) {
+				data.put(path, provider.getValue((Parameter) element, matchingField));
+			} else {
+				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldList(), provider, data);
+			}
+		}		
 	}
 
 	/** Returns {@link NestedField} from given list matching the given name
