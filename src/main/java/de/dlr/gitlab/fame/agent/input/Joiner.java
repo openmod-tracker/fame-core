@@ -48,6 +48,28 @@ public final class Joiner {
 		}
 	}
 
+	/** Returns {@link NestedField} from given list matching the given name
+	 * 
+	 * @param nestedFields list of fields to be searched
+	 * @param name FieldName searched for
+	 * @return NestedField with matching name, null if no field name matches given name */
+	private static NestedField searchMatchingField(List<NestedField> nestedFields, String name) {
+		for (NestedField nestedField : nestedFields) {
+			if (nestedField.getFieldName().equals(name)) {
+				return nestedField;
+			}
+		}
+		return null;
+	}
+
+	/** Extracts data from the given dataProvider and stores it to the provided HashMap by searching a match among the provided
+	 * fields for the given element. If the element is a group, its inner elements are extracted in turn.
+	 * 
+	 * @param path Path to given TreeElement
+	 * @param element TreeElement that is to be matched with one of the provided fields
+	 * @param fields List of nested fields that contain data corresponding to the given TreeElement
+	 * @param provider provides the actual data from the input file
+	 * @param data HashMap to store each parameter with its associated address */
 	private static void extractElement(String path, TreeElement element, List<NestedField> fields, DataProvider provider,
 			HashMap<String, Object> data) {
 		NestedField matchingField = searchMatchingField(fields, element.getName());
@@ -61,20 +83,6 @@ public final class Joiner {
 			} else {
 				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldList(), provider, data);
 			}
-		}		
-	}
-
-	/** Returns {@link NestedField} from given list matching the given name
-	 * 
-	 * @param nestedFields list of fields to be searched
-	 * @param name FieldName searched for
-	 * @return NestedField with matching name, null if no field name matches given name */
-	private static NestedField searchMatchingField(List<NestedField> nestedFields, String name) {
-		for (NestedField nestedField : nestedFields) {
-			if (nestedField.getFieldName().equals(name)) {
-				return nestedField;
-			}
 		}
-		return null;
 	}
 }

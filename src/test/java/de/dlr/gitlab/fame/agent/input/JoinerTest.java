@@ -46,18 +46,6 @@ public class JoinerTest {
 		result = null;
 	}
 
-	/** lets given field return the given name and any specified inner fields */
-	private NestedField mockField(String name, NestedField... innerFields) {
-		NestedField field = mock(NestedField.class);
-		when(field.getFieldName()).thenReturn(name);
-		List<NestedField> fields = new ArrayList<>();
-		for (NestedField innerField : innerFields) {
-			fields.add(innerField);
-		}
-		when(field.getFieldList()).thenReturn(fields);
-		return field;
-	}
-
 	@After
 	public void releaseMocks() throws Exception {
 		closeable.close();
@@ -108,6 +96,18 @@ public class JoinerTest {
 		assertTrue(result.isEmpty());
 	}
 
+	/** lets given field return the given name and any specified inner fields */
+	private NestedField mockField(String name, NestedField... innerFields) {
+		NestedField field = mock(NestedField.class);
+		when(field.getFieldName()).thenReturn(name);
+		List<NestedField> fields = new ArrayList<>();
+		for (NestedField innerField : innerFields) {
+			fields.add(innerField);
+		}
+		when(field.getFieldList()).thenReturn(fields);
+		return field;
+	}
+
 	@Test
 	public void testJoinMissingMandatoryField() {
 		fillDataProviderFields();
@@ -122,6 +122,7 @@ public class JoinerTest {
 		when(param.getAddress()).thenReturn(address);
 		when(param.getInnerElements()).thenReturn(Collections.emptyList());
 		when(param.isPropagatedMandatory()).thenReturn(mandatory);
+		when(param.isList()).thenReturn(false);
 		when(param.getName()).thenReturn(getNameFromAddress(address));
 		return param;
 	}
@@ -162,17 +163,18 @@ public class JoinerTest {
 	@Test
 	public void testJoinInnerField() throws MissingDataException {
 		fillDataProviderFields(mockField("A", mockField("B")));
-		fillTreeMock(mockGroup("A", true, mockParam("A.B", true, value2)));
+		fillTreeMock(mockGroup("A", true, false, mockParam("A.B", true, value2)));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B"));
 		assertEquals(2, result.get("A.B"));
 	}
 
-	/** @return newly created {@link Group} mock with given name, mandatoriness and inner elements */
-	private Group mockGroup(String name, boolean mandatory, TreeElement... elementsToAdd) {
+	/** @return newly created {@link Group} mock with given name, mandatoriness, isList, and inner elements */
+	private Group mockGroup(String name, boolean mandatory, boolean isList, TreeElement... elementsToAdd) {
 		Group group = mock(Group.class);
 		when(group.getName()).thenReturn(name);
 		when(group.isPropagatedMandatory()).thenReturn(mandatory);
+		when(group.isList()).thenReturn(isList);
 		ArrayList<TreeElement> innerElements = new ArrayList<>();
 		for (TreeElement element : elementsToAdd) {
 			innerElements.add(element);
@@ -184,7 +186,7 @@ public class JoinerTest {
 	@Test
 	public void testJoinInnerInnerField() throws MissingDataException {
 		fillDataProviderFields(mockField("A", mockField("B", mockField("C"))));
-		fillTreeMock(mockGroup("A", true, mockGroup("B", true, mockParam("A.B.C", true, value3))));
+		fillTreeMock(mockGroup("A", true, false, mockGroup("B", true, false, mockParam("A.B.C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItem("A.B.C"));
 		assertEquals(3, result.get("A.B.C"));
@@ -193,12 +195,20 @@ public class JoinerTest {
 	@Test
 	public void testJoinMixedLevels() throws MissingDataException {
 		fillDataProviderFields(mockField("A"), mockField("L0", mockField("B"), mockField("L1", mockField("C"))));
-		fillTreeMock(mockParam("A", true, value1), mockGroup("L0", true, mockParam("L0.B", true, value2),
-				mockGroup("L1", true, mockParam("L0.L1.C", true, value3))));
+		fillTreeMock(mockParam("A", true, value1), mockGroup("L0", true, false, mockParam("L0.B", true, value2),
+				mockGroup("L1", true, false, mockParam("L0.L1.C", true, value3))));
 		callJoin();
 		assertThat(result.keySet(), hasItems("A", "L0.B", "L0.L1.C"));
 		assertEquals(1, result.get("A"));
 		assertEquals(2, result.get("L0.B"));
 		assertEquals(3, result.get("L0.L1.C"));
+	}
+
+	@Test
+	public void testJoinListGroup() throws MissingDataException {
+		fillDataProviderFields(mockField("MyGroup", mockField("0", mockField("A")), mockField("1", mockField("A"))));
+		fillTreeMock(mockGroup("MyGroup", true, true, mockParam("MyGroup.A", true, value1)));
+		callJoin();
+		assertThat(result.keySet(), hasItems("MyGroup.0.A", "MyGroup.1.A"));
 	}
 }
