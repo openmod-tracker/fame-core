@@ -30,6 +30,7 @@ public abstract class Agent {
 	public static final String ERR_NO_ACTION = " has no action for reason ";
 	public static final String LOG_EXECUTION = " executes contract action at ";
 	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
+	private static final long MESSAGE_OVERFLOW_THRESHOLD = (long) 1E5;
 
 	public enum WarmUpStatus {
 		INCOMPLETE, COMPLETED
@@ -40,7 +41,7 @@ public abstract class Agent {
 	private final LocalServices localServices;
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
-	private final MessageManager messageManager = new MessageManager();
+	private final MessageManager messageManager = new MessageManager(MESSAGE_OVERFLOW_THRESHOLD);
 	protected final ContractManager contractManager;
 	private OutputBuffer outputBuffer;
 

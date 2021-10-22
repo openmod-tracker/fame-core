@@ -13,11 +13,9 @@ import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Sorts incoming {@link Message}s according to its configuration and provides them according to scheduling triggers
+/** Sorts incoming {@link Message}s according to its configuration and provides them according to scheduling triggers
  * 
- * @author Christoph Schimeczek, Ulrich Frey
- */
+ * @author Christoph Schimeczek, Ulrich Frey */
 public class MessageManager {
 	public static final String NO_MESSAGES = "No messages for action scheduled on product: ";
 	public static final String IGNORE_NO_FOLLOW_UP = "Message ignore - No action uses input product: ";
@@ -26,7 +24,7 @@ public class MessageManager {
 	public static final String MESSAGE_OVERFLOW = "Lots of messages stored! Causes could be many contract partners, "
 			+ "many individual messages or a terminated Action that was supposed to use these message. Check Actions triggered by: ";
 
-	static final long OVERFLOW_THRESHOLD = (int) 1E5;
+	private final long overflowThreshold;
 	private static final Logger logger = Logger.getLogger(MessageManager.class);
 
 	/** ContractId -> ProductInContract */
@@ -38,12 +36,17 @@ public class MessageManager {
 	/** Trigger -> ListOfRequiredInputProducts */
 	private final HashMap<Enum<?>, List<Enum<?>>> inputNeededByTrigger = new HashMap<>();
 
-	/**
-	 * Returns a List of {@link Message}s that are connected to the given trigger and have a delivery {@link TimeStamp} less than or
-	 * equal to the given current time.
+	/** Construct a {@link MessageManager}
 	 * 
-	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime
-	 */
+	 * @param messageOverflowThreshold soft limit of messages per trigger - warning is issued when reached */
+	public MessageManager(long messageOverflowThreshold) {
+		this.overflowThreshold = messageOverflowThreshold;
+	}
+	
+	/** Returns a List of {@link Message}s that are connected to the given trigger and have a delivery {@link TimeStamp} less than
+	 * or equal to the given current time.
+	 * 
+	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime */
 	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) {
 		ArrayList<Message> messagesToReturn = new ArrayList<>();
 		if (requiresInput(trigger)) {
@@ -58,10 +61,8 @@ public class MessageManager {
 		return requiredInputs != null && !requiredInputs.isEmpty();
 	}
 
-	/**
-	 * Retrieves all Messages for the given Product received for delivery times before given current time and moves them from
-	 * {@link #messagesWithProduct} to the given target List
-	 */
+	/** Retrieves all Messages for the given Product received for delivery times before given current time and moves them from
+	 * {@link #messagesWithProduct} to the given target List */
 	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target) {
 		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
 		if (messagesForProduct == null || messagesForProduct.isEmpty()) {
@@ -101,14 +102,12 @@ public class MessageManager {
 		}
 	}
 
-	/**
-	 * Stores given Message if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of an armed
+	/** Stores given Message if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of an armed
 	 * action;<br />
 	 * if message is not associated with any Contract, the message is returned <br/>
 	 * in any other case the message is deleted
 	 * 
-	 * @return the given message if it is not associated with any Contract, otherwise <code>null</code>
-	 */
+	 * @return the given message if it is not associated with any Contract, otherwise <code>null</code> */
 	Message handleMessage(Message message) {
 		if (message == null) {
 			return null;
@@ -146,17 +145,15 @@ public class MessageManager {
 		}
 	}
 
-	/** raises warning if {@link #OVERFLOW_THRESHOLD} is exceeded for given trigger */
+	/** raises warning if {@link #overflowThreshold} is exceeded for given trigger */
 	private void warnOnOverflow(ArrayList<Message> messageStorage, Enum<?> trigger) {
-		if (messageStorage.size() == OVERFLOW_THRESHOLD + 1) {
+		if (messageStorage.size() == overflowThreshold + 1) {
 			logger.warn(MESSAGE_OVERFLOW + trigger);
 		}
 	}
 
-	/**
-	 * Connects a triggering {@link Product}s of {@link Contract}s to their required input Products.<br />
-	 * Any connection made previously for the given triggering product is overridden.
-	 */
+	/** Connects a triggering {@link Product}s of {@link Contract}s to their required input Products.<br />
+	 * Any connection made previously for the given triggering product is overridden. */
 	void connectInputsToTrigger(Enum<?> trigger, List<Enum<?>> requiredInputProducts) {
 		removePreviousBindingsInputsToTrigger(trigger);
 		bindInputsToTrigger(requiredInputProducts, trigger);
@@ -189,5 +186,9 @@ public class MessageManager {
 			triggersForInput.put(inputProduct, new ArrayList<>());
 		}
 		return triggersForInput.get(inputProduct);
+	}
+	
+	long getOverflowThreshold() {
+		return overflowThreshold;
 	}
 }

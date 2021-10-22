@@ -24,34 +24,30 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Test for {@link MessageManager}
+/** Test for {@link MessageManager}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MessageManagerTest {
 	/** Dummy products for testing */
 	private enum Products {
 		A, B, C, D, X, Y
 	}
 
-	@Mock
-	private TimeStamp before;
-	@Mock
-	private TimeStamp now;
-	@Mock
-	private TimeStamp after;
+	@Mock private TimeStamp before;
+	@Mock private TimeStamp now;
+	@Mock private TimeStamp after;
 	AutoCloseable closeable;
-	@Mock
-	Logger logger;
+	@Mock Logger logger;
 
 	private MessageManager messageManager;
 	private ArrayList<Message> retrievedMessages;
 
+	private final long overflowThreshold = (long) 1E3;
+
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
-		messageManager = new MessageManager();
+		messageManager = new MessageManager(overflowThreshold);
 		AccessPrivates.setPrivateFinalField("logger", messageManager, logger);
 		setupTime();
 		retrievedMessages = null;
@@ -132,7 +128,7 @@ public class MessageManagerTest {
 		connect(Products.A, Products.A);
 		register(99, Products.A);
 		Message message = makeMessage(now, 99);
-		for (long i = 0; i <= MessageManager.OVERFLOW_THRESHOLD + 10; i++) {
+		for (long i = 0; i <= overflowThreshold + 10; i++) {
 			messageManager.handleMessage(message);
 		}
 		verify(logger, times(1)).warn(contains(MessageManager.MESSAGE_OVERFLOW));
