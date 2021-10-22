@@ -10,26 +10,23 @@ import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.InputManager;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Reads given input file
+/** Reads given input file
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public abstract class FileReader {
 	public static final String INPUT_FILE_NOT_FOUND = "Could not open input file: ";
 	public static final String PARSER_ERROR = "Could not parse content of input file: ";
-	
+
 	private static Logger logger = Logger.getLogger(InputManager.class);
 
-	/**
-	 * Reads the predefined protobuffer file and returns the corresponding section for input data
+	/** Reads the predefined protobuffer file and returns the corresponding section for input data
 	 * 
-	 * @return InputData read from file
-	 */
+	 * @param inputFileName path to input file
+	 * @return InputData read from file */
 	public static InputData read(String inputFileName) {
 		byte[] inputAsBytes = readFileToByteArray(inputFileName);
 		try {
-			return parseByteInput(inputAsBytes);	
+			return parseByteInput(inputAsBytes);
 		} catch (InvalidProtocolBufferException e) {
 			throw Util.logFatalException(logger, PARSER_ERROR + inputFileName);
 		}

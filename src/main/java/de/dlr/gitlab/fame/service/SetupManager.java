@@ -14,14 +14,11 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.setup.Constants;
 import de.dlr.gitlab.fame.setup.Setup;
 
-/**
- * Manages cross-process distribution of the simulation's {@link Setup}
+/** Manages cross-process distribution of the simulation's {@link Setup}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class SetupManager extends Service {
 	public static final String ERROR_DEFAULT_SETUP = "No fameSetup.yaml found - proceeding with default.";
 
@@ -29,23 +26,25 @@ public class SetupManager extends Service {
 	private static List<String> MessagePackageNames = new ArrayList<String>();
 	private static Logger logger = Logger.getLogger(SetupManager.class);
 
-	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes */
-	public SetupManager(MpiManager mpi) {
+	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes
+	 * 
+	 * @param mpi */
+	SetupManager(MpiManager mpi) {
 		super(mpi);
 	}
 
-	/** Root node loads {@link Constants#SETUP_YAML_PATH} from file system and saves content to {@link Setup} */
+	/** Root process loads setup file and saves content to {@link #setup} member
+	 * 
+	 * @param setupFileName path to setup file */
 	public void rootLoadSetup(String setupFileName) {
 		if (mpi.isRoot()) {
 			setup = loadSetup(setupFileName);
 		}
 	}
 
-	/**
-	 * Loads {@link #FAME_SETUP_YAML} from file system; if specified file is not found, a default setup is created
+	/** Loads {@link #FAME_SETUP_YAML} from file system; if specified file is not found, a default setup is created
 	 * 
-	 * @return {@link Setup}
-	 */
+	 * @return {@link Setup} */
 	private Setup loadSetup(String setupFileName) {
 		Yaml yaml = new Yaml(new Constructor(Setup.class));
 		try {
@@ -97,11 +96,9 @@ public class SetupManager extends Service {
 		return setup;
 	}
 
-	/**
-	 * Returns an unmodifiable List of all package names containing types derived from {@link DataItem}
+	/** Returns an unmodifiable List of all package names containing types derived from {@link DataItem}
 	 * 
-	 * @return unmodifiable {@link List} of packageName {@link String}s
-	 */
+	 * @return unmodifiable {@link List} of packageName {@link String}s */
 	public static List<String> getMessagePackageNames() {
 		return Collections.unmodifiableList(MessagePackageNames);
 	}

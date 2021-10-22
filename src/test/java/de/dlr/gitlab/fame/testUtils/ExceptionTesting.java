@@ -11,13 +11,13 @@ import org.junit.function.ThrowingRunnable;
  * @author Christoph Schimeczek
  */
 public final class ExceptionTesting {
-	/** asserts that given function throws an Exception of the given type containing the specified error message */
+	/** asserts that given function throws an Exception of the given type containing the given message in its error message */
 	public static void assertThrowsMessage(Class<? extends Exception> exceptionType, String message, ThrowingRunnable runnable) {
 		Exception exception = assertThrows(exceptionType, runnable);
 		assertThat(exception.getMessage(), containsString(message));
 	}
 	
-	/** asserts that given function throws a RuntimeException containing the specified error message */
+	/** asserts that given function throws a RuntimeException containing the given message in its error message */
 	public static void assertThrowsFatalMessage(String message, ThrowingRunnable runnable) {
 		assertThrowsMessage(RuntimeException.class, message, runnable);
 	}

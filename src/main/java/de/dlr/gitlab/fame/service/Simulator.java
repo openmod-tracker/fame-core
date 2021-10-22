@@ -10,11 +10,9 @@ import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.setup.Setup;
 
-/**
- * Runs the simulation ticks and coordinates all {@link Service Services}
+/** Runs the simulation ticks and coordinates all {@link Service Services}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Simulator {
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = Logger.getLogger(Simulator.class);
@@ -23,44 +21,48 @@ public class Simulator {
 	private final Scheduler scheduler;
 	private final PostOffice postOffice;
 
-	/** sets up a simulation */
+	/** Sets up a simulation
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param inputFileName path to simulation input data file
+	 * @param setupFileName path to FAME setup file */
 	public Simulator(MpiFacade mpi, String inputFileName, String setupFileName) {
 		MpiManager mpiManager = new MpiManager(mpi);
 		processIsRoot = mpiManager.isRoot();
-		
+
 		outputManager = new OutputManager(mpiManager);
 		scheduler = new Scheduler(mpiManager);
-		
+
 		Setup setup = loadAndDistributeSetup(mpiManager, setupFileName);
 		InputManager inputManager = new InputManager(mpiManager);
 		inputManager.read(inputFileName);
 		inputManager.distribute();
-		
+
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
 		outputManager.setOutputParameters(inputManager.getOutputParameters(), setup, inputFileName);
 		scheduler.initialise(inputManager.getConfig());
-		
+
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
 
 		List<String> agentPackages = setup.getAgentPackages();
 		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
-		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider, rngProvider);
+		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
+				rngProvider);
 
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(),
+				localServices);
 		agentBuilder.createAgentsFromConfig(inputManager.getAgentConfigs());
 		localServices.armActions();
 
 		notary.setInitialContracts(inputManager.getContractPrototypes());
 	}
 
-	/**
-	 * Loads simulation Setup from file and distributes it among all nodes;
+	/** Loads simulation Setup from file and distributes it among all nodes;
 	 * 
-	 * @return {@link Setup} loaded from file
-	 */
+	 * @return {@link Setup} loaded from file */
 	static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
 		SetupManager setupManager = new SetupManager(mpi);
 		setupManager.rootLoadSetup(setupFileName);
@@ -114,11 +116,9 @@ public class Simulator {
 		}
 	}
 
-	/**
-	 * updates timeStamp of {@link OutputManager} to match upcoming simulation time, then schedules next actions; this
-	 * order of actions must be maintained in order to get correct timeStamps for the output data; afterwards synchronises
-	 * schedulers, so that each scheduler knows about the time of the next simulation step.
-	 */
+	/** updates timeStamp of {@link OutputManager} to match upcoming simulation time, then schedules next actions; this order of
+	 * actions must be maintained in order to get correct timeStamps for the output data; afterwards synchronises schedulers, so
+	 * that each scheduler knows about the time of the next simulation step. */
 	private void proceedWithSchedule() {
 		outputManager.updateTimeStamp(scheduler.getNextTimeStep());
 		scheduler.scheduleNext();

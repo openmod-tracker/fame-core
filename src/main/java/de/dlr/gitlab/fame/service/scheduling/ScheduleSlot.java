@@ -5,11 +5,9 @@ import java.util.HashMap;
 import java.util.Set;
 import de.dlr.gitlab.fame.agent.Agent;
 
-/**
- * Associates Agents and reasons for their scheduling
+/** Associates Agents and reasons for their scheduling
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ScheduleSlot {
 	private final HashMap<Agent, ArrayList<Enum<?>>> entries = new HashMap<>();
 
@@ -26,11 +24,14 @@ public class ScheduleSlot {
 		}
 	}
 
-	/** @return Scheduling reasons stored for given Agent */
+	/** Get scheduling reasons stored for given Agent
+	 * 
+	 * @param agent that is scheduled
+	 * @return List of reasons for scheduling */
 	public ArrayList<Enum<?>> getReasons(Agent agent) {
-		return entries.get(agent);		
+		return entries.get(agent);
 	}
-	
+
 	/** @return List of all Agents that registered scheduling reasons */
 	public Set<Agent> getScheduleAgents() {
 		return entries.keySet();

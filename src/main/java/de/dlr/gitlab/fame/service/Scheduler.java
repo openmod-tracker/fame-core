@@ -20,17 +20,15 @@ import de.dlr.gitlab.fame.service.scheduling.Schedule;
 import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Manages the activation of all {@link Agent Agents} on its process, the synchronisation with of all agents across the
+/** Manages the activation of all {@link Agent Agents} on its process, the synchronisation with of all agents across the
  * simulation. Keeps track of count of scheduled actions per agent and ensures agents don't "drop out of simulation" by
  * accidentally not having scheduled actions.
  * 
- * @author Christoph Schimeczek, Benjamin Fuchs
- */
+ * @author Christoph Schimeczek, Benjamin Fuchs */
 public class Scheduler extends Service {
-	public static final String ERR_NO_MORE_ACTIONS = " has no remaining actions."; 
+	public static final String ERR_NO_MORE_ACTIONS = " has no remaining actions.";
 	public static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
-	
+
 	private static final Logger logger = Logger.getLogger(Scheduler.class);
 	private Schedule schedule;
 	private HashMap<Long, Integer> scheduledActionsByAgentId = new HashMap<Long, Integer>();
@@ -52,10 +50,10 @@ public class Scheduler extends Service {
 		agentsForWarmUp.add(agent);
 	}
 
-	/**
-	 * Task this {@link Scheduler} to call the specified {@link Agent} <b>at</b> a given {@link TimeStamp} with the given
-	 * {@link ArrayList} of reasons
-	 */
+	/** Task this {@link Scheduler} to call the specified {@link Agent} when the given {@link PlannedAction} is due
+	 * 
+	 * @param agent that schedules the given Action
+	 * @param action to be scheduled */
 	public void addActionAt(Agent agent, PlannedAction action) {
 		schedule.addSingleActionAt(agent, action.getTimeStamp(), action.getSchedulingReason());
 		addActionToRegister(agent.getId());
@@ -72,10 +70,8 @@ public class Scheduler extends Service {
 		return scheduledActionsByAgentId.getOrDefault(agentId, 0);
 	}
 
-	/**
-	 * Called by {@link Simulator}; steps to next higher entry in {@link #schedule}, updates {@link #currentTime},
-	 * performs all actions scheduled for currentTime, removes entry from {@link #schedule}
-	 */
+	/** Called by {@link Simulator}; steps to next higher entry in {@link #schedule}, updates {@link #currentTime}, performs all
+	 * actions scheduled for currentTime, removes entry from {@link #schedule} */
 	void scheduleNext() {
 		ScheduleSlot scheduleSlot = schedule.getNextScheduledEntry();
 		for (Agent agent : scheduleSlot.getScheduleAgents()) {
@@ -88,16 +84,14 @@ public class Scheduler extends Service {
 	/** logs error if Agent runs out of actions */
 	private void checkHasActionsRemaining(Agent agent) {
 		if (getNumOfScheduledActions(agent.getId()) <= 0) {
-			logger.error(agent + ERR_NO_MORE_ACTIONS);	
-		}	
+			logger.error(agent + ERR_NO_MORE_ACTIONS);
+		}
 	}
 
-	/**
-	 * Returns the {@link TimeStamp} of the next timeStep - call this only after synchronisation of all {@link Scheduler
+	/** Returns the {@link TimeStamp} of the next timeStep - call this only after synchronisation of all {@link Scheduler
 	 * schedulers}
 	 * 
-	 * @return {@link TimeStamp} of the next timeStep
-	 */
+	 * @return {@link TimeStamp} of the next timeStep */
 	TimeStamp getNextTimeStep() {
 		return schedule.getNextTimeInSchedule();
 	}
@@ -111,10 +105,8 @@ public class Scheduler extends Service {
 		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
 	}
 
-	/**
-	 * Called by {@link Simulator}; synchronise with {@link Scheduler schedulers} from other processes, updates next
-	 * higher entry in schedule
-	 */
+	/** Called by {@link Simulator}; synchronise with {@link Scheduler schedulers} from other processes, updates next higher entry
+	 * in schedule */
 	void sychronise() {
 		TimeStamp nextScheduledTime = schedule.getNextTimeInSchedule();
 		Bundle bundle = reportNextScheduledTimeToRoot(nextScheduledTime);
@@ -123,23 +115,19 @@ public class Scheduler extends Service {
 		schedule.insertTimeWhenNecessary(nextScheduledTime);
 	}
 
-	/**
-	 * Sends next scheduled time to root
+	/** Sends next scheduled time to root
 	 * 
-	 * @return {@link Bundle} of all (root) or own (other processes) scheduled next time(s)
-	 */
+	 * @return {@link Bundle} of all (root) or own (other processes) scheduled next time(s) */
 	private Bundle reportNextScheduledTimeToRoot(TimeStamp nextScheduledTime) {
 		Builder scheduledTimeBuilder = ScheduledTime.newBuilder().setTimeStep(nextScheduledTime.getStep());
 		Bundle bundle = super.createBundleForScheduledTime(scheduledTimeBuilder);
 		return mpi.aggregateMessagesAt(bundle, Constants.ROOT, Tag.SCHEDULE);
 	}
 
-	/**
-	 * Root defines next TimeStamp to be addressed by schedulers
+	/** Root defines next TimeStamp to be addressed by schedulers
 	 * 
-	 * @return {@link Bundle} of next TimeStamp closest to and higher than current time (root) or own next scheduled time
-	 *         (other processes)
-	 */
+	 * @return {@link Bundle} of next TimeStamp closest to and higher than current time (root) or own next scheduled time (other
+	 *         processes) */
 	private Bundle whenRootThenBundleNextTime(Bundle bundle) {
 		if (mpi.isRoot()) {
 			long nextScheduledTimeStep = findLowestNextScheduledTime(bundle.getMessageList());
@@ -148,11 +136,9 @@ public class Scheduler extends Service {
 		return bundle;
 	}
 
-	/**
-	 * Returns the closest {@link TimeStamp} later than {@link #currentTime} from a list of {@link MpiMessage}s
+	/** Returns the closest {@link TimeStamp} later than {@link #currentTime} from a list of {@link MpiMessage}s
 	 * 
-	 * @return the lowest next scheduled time step from a list of {@link ScheduledTime} messages
-	 */
+	 * @return the lowest next scheduled time step from a list of {@link ScheduledTime} messages */
 	private long findLowestNextScheduledTime(List<MpiMessage> messages) {
 		long nextScheduledTime = Long.MAX_VALUE;
 		for (MpiMessage message : messages) {
@@ -162,40 +148,32 @@ public class Scheduler extends Service {
 		return nextScheduledTime;
 	}
 
-	/**
-	 * Receive next scheduled time broadcasted from root
+	/** Receive next scheduled time broadcasted from root
 	 * 
-	 * @return the next scheduled time higher than and closest to the current time from any of the schedulers
-	 */
+	 * @return the next scheduled time higher than and closest to the current time from any of the schedulers */
 	private TimeStamp receiveNextScheduledTimeFromRoot(Bundle bundle) {
 		bundle = mpi.broadcast(bundle, Constants.ROOT);
 		ScheduledTime scheduledTimeMessage = bundle.getMessage(0).getScheduledTime();
 		return new TimeStamp(scheduledTimeMessage.getTimeStep());
 	}
 
-	/**
-	 * Returns true if any process has remaining tasks to be scheduled up to final time of the simulation
+	/** Returns true if any process has remaining tasks to be scheduled up to final time of the simulation
 	 * 
-	 * @return true if any process has remaining tasks to be scheduled up to final time of the simulation
-	 */
+	 * @return true if any process has remaining tasks to be scheduled up to final time of the simulation */
 	boolean hasTasksRemaining() {
 		return schedule.hasTasksRemaining();
 	}
 
-	/**
-	 * Returns current simulation time
+	/** Returns current simulation time
 	 * 
-	 * @return current simulation time
-	 */
+	 * @return current simulation time */
 	public TimeStamp getCurrentTime() {
 		return schedule.getCurrentTime();
 	}
 
-	/**
-	 * Returns true if any process needs further warm-up for its local agents
+	/** Returns true if any process needs further warm-up for its local agents
 	 * 
-	 * @return true, if any process needs further warm-up for its local agents
-	 */
+	 * @return true, if any process needs further warm-up for its local agents */
 	public boolean needsFurtherWarmUp() {
 		return needsFurtherWarmUp;
 	}
@@ -223,10 +201,7 @@ public class Scheduler extends Service {
 		needsFurtherWarmUp = bundle.getMessage(0).getWarmUp().getNeeded();
 	}
 
-	/**
-	 * @return a {@link Bundle} with {@link WarmUpMessage}, that equals true if any process needs another warm-up
-	 *         iteration
-	 */
+	/** @return a {@link Bundle} with {@link WarmUpMessage}, that equals true if any process needs another warm-up iteration */
 	private Bundle anyProcessNeedsWarmUp(Bundle bundle) {
 		boolean warmUpNeeded = false;
 		for (MpiMessage message : bundle.getMessageList()) {
@@ -238,11 +213,9 @@ public class Scheduler extends Service {
 		return super.createBundleForWarmUpMessage(warmUpBuilder);
 	}
 
-	/**
-	 * Returns the set of local {@link Agent agents} that haven't yet completed their warm-up phase
+	/** Returns the set of local {@link Agent agents} that haven't yet completed their warm-up phase
 	 * 
-	 * @return the set of local {@link Agent agents} that haven't yet completed their warm-up phase
-	 */
+	 * @return the set of local {@link Agent agents} that haven't yet completed their warm-up phase */
 	public ArrayList<Agent> getRemainingAgentsForWarmUp() {
 		return agentsForWarmUp;
 	}

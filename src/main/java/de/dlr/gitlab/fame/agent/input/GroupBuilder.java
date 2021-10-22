@@ -17,8 +17,8 @@ public final class GroupBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format.<br />
-	 * If inner items shall be unique - simply do not call this method.<br />
+	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format.<br>
+	 * If inner items shall be unique - simply do not call this method.<br>
 	 * Note that the Tree group annotated with {@link Input} cannot be a list itself.
 	 * 
 	 * @return the GroupBuilder of which this method was call from */

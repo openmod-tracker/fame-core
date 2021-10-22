@@ -9,33 +9,30 @@ import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
 
-/**
- * Links actions of an {@link Agent} to its possible scheduling reasons
+/** Links actions of an {@link Agent} to its possible scheduling reasons
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ActionManager {
 	public static final String OVERRIDE = "Overriding method binding for trigger ";
 	private static Logger logger = Logger.getLogger(ActionManager.class);
 	private final HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = new HashMap<>();
 
-	/**
-	 * Connects the given scheduling reason to the execution of the specified method's reference; any existing binding for
-	 * the specified reason is overridden.
-	 */
+	/** Connects the given scheduling reason to the execution of the specified method's reference; any existing binding for the
+	 * specified reason is overridden.
+	 * 
+	 * @param reason product that causes this action to be executed
+	 * @param action function to be executed */
 	public void configure(Enum<?> reason, BiConsumer<ArrayList<Message>, List<Contract>> action) {
 		if (reasonToAction.containsKey(reason)) {
 			logger.info(OVERRIDE + reason);
 		}
 		reasonToAction.put(reason, action);
 	}
-	
-	/** 
-	 * Returns action associated with the given reason of scheduling, i.e. {@link Product} of a {@link Contract}
+
+	/** Returns action associated with the given reason of scheduling, i.e. {@link Product} of a {@link Contract}
 	 * 
-	 * @param reason
-	 * @return {@link BiConsumer} representing the associated action, or null if no action is associated.
-	 */
+	 * @param reason the scheduling reason that is assigned to the action
+	 * @return {@link BiConsumer} representing the associated action, or null if no action is associated. */
 	public BiConsumer<ArrayList<Message>, List<Contract>> getActionFor(Enum<?> reason) {
 		return reasonToAction.get(reason);
 	}

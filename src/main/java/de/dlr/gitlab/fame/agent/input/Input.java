@@ -7,7 +7,7 @@ import java.lang.annotation.Target;
 import de.dlr.gitlab.fame.agent.Agent;
 
 /** 
- * Use to annotate input {@link ParameterTree} of {@link Agent}s 
+ * Use to annotate input {@link Tree}s of {@link Agent}s 
  * 
  * @author Christoph Schimeczek
  */

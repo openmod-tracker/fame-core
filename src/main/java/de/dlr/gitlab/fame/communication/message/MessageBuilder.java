@@ -10,11 +10,9 @@ import de.dlr.gitlab.fame.util.Util;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 
-/**
- * Used to construct new {@link Message}s
+/** Used to construct new {@link Message}s
  * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public class MessageBuilder {
 	public static final String TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message factory!";
 	public static final String INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
@@ -25,16 +23,20 @@ public class MessageBuilder {
 	private ArrayList<Portable> portables = new ArrayList<>();
 	private final Composer composer;
 
-	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s */
+	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s
+	 * 
+	 * @param setup simulation {@link Setup} containing required classes
+	 * @param timeSeriesProvider provides TimeSeries from input data */
 	public MessageBuilder(Setup setup, TimeSeriesProvider timeSeriesProvider) {
 		composer = new Composer(setup, timeSeriesProvider);
 		Message.setComposer(composer);
 	}
 
-	/**
-	 * Adds the given {@link DataItem} to this {@link MessageBuilder} of {@link Message}; any type of DataItem may only
-	 * occur once, otherwise a {@link RuntimeException} is thrown; null pointers are ignored and not added to the list
-	 */
+	/** Adds the given {@link DataItem} to this {@link MessageBuilder} of {@link Message}; any type of DataItem may only occur once,
+	 * otherwise a {@link RuntimeException} is thrown; null pointers are ignored and not added to the list
+	 * 
+	 * @param dataItem to add to the message to be built
+	 * @return the modified MessageBuilder */
 	public MessageBuilder add(DataItem dataItem) {
 		if (dataItem == null) {
 			return this;
@@ -55,20 +57,20 @@ public class MessageBuilder {
 		return false;
 	}
 
+	/** Adds the given {@link Portable} to this {@link MessageBuilder}; Any number of portables can be added;
+	 * 
+	 * @param portable to be added to the message to be built
+	 * @return the modified MessageBuilder */
 	public MessageBuilder add(Portable portable) {
 		portables.add(portable);
 		return this;
 	}
 
-	/**
-	 * Returns the {@link Message} containing sender, receiver and all {@link DataItem}s and {@link Portable}s added to
-	 * this {@link MessageBuilder}
+	/** Returns the {@link Message} containing sender, receiver and all {@link DataItem}s and {@link Portable}s added to this
+	 * {@link MessageBuilder}
 	 * 
 	 * @return built Message
-	 * 
-	 * @throws RuntimeException
-	 *           in case that Message {@link #isNotComplete()}
-	 */
+	 * @throws RuntimeException in case that Message {@link #isNotComplete()} */
 	public Message build() {
 		if (isNotComplete()) {
 			throw Util.logFatalException(logger, INCOMPLETE);
@@ -101,8 +103,10 @@ public class MessageBuilder {
 		}
 		return portableItems;
 	}
-	
-	/** Sets senderId and receiverId to {@link Long#MIN_VALUE} and empties List of stored {@link DataItem}s and {@link Portable}s */
+
+	/** Sets senderId and receiverId to {@link Long#MIN_VALUE} and empties List of stored {@link DataItem}s and {@link Portable}s
+	 * 
+	 * @return the modified MessageBuilder */
 	public MessageBuilder clear() {
 		dataItems.clear();
 		portables.clear();
@@ -111,11 +115,19 @@ public class MessageBuilder {
 		return this;
 	}
 
+	/** Sets the UUID of the sender for the {@link Message} under construction
+	 * 
+	 * @param senderId id of the sender for the Message to be built
+	 * @return the modified MessageBuilder */
 	public MessageBuilder setSenderId(long senderId) {
 		this.senderId = senderId;
 		return this;
 	}
 
+	/** Sets the UUID of the receiver for the {@link Message} under construction
+	 * 
+	 * @param receiverId id of the receiver for the Message to be built
+	 * @return the modified MessageBuilder */
 	public MessageBuilder setReceiverId(long receiverId) {
 		this.receiverId = receiverId;
 		return this;

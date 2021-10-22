@@ -9,18 +9,18 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Represents a time series of double values, offering different interpolation mechanics
+/** Represents a time series of double values, offering different interpolation mechanics
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class TimeSeries {
 	static Logger logger = Logger.getLogger(TimeSeries.class);
 	private final ArrayList<DataEntry> data = new ArrayList<>();
 	private final String name;
 	private final int id;
 
-	/** Construct a {@link TimeSeries} from its protobuf {@link TimeSeriesDao representation} */
+	/** Construct a {@link TimeSeries} from its protobuf {@link TimeSeriesDao representation}
+	 * 
+	 * @param rawData protobuf representation of a TimeSeries */
 	public TimeSeries(TimeSeriesDao rawData) {
 		name = rawData.getSeriesName();
 		id = rawData.getSeriesId();
@@ -36,16 +36,12 @@ public class TimeSeries {
 		}
 	}
 
-	/**
-	 * Ensures no duplicate items for same timeStep exist;
+	/** Ensures no duplicate items for same timeStep exist;
 	 * <p>
 	 * Assumes that {@link DataEntry}s are sorted by timeStep
 	 * </p>
 	 * 
-	 * @throws RuntimeException
-	 *           in case duplicate entries are found
-	 * 
-	 */
+	 * @throws RuntimeException in case duplicate entries are found */
 	private void checkNoDuplicates() {
 		for (int i = 1; i < data.size(); i++) {
 			long timeStep = data.get(i).timeStep;
@@ -61,27 +57,25 @@ public class TimeSeries {
 		return "Series(" + id + ": " + name + ")";
 	}
 
-	/**
-	 * Returns value for the specified timeStep;
+	/** Returns value for the specified timeStamp;
 	 * <p>
 	 * If no value is stored for the specified time the value of the next earlier time is returned.
 	 * <p>
 	 * If no element exists for the next earlier time, the value of the first element is returned.
 	 * 
-	 * @return Value for specified time, next lower time or lowest time element stored
-	 */
+	 * @param timeStamp the time for which to return a value
+	 * @return Value for specified time, next lower time or lowest time element stored */
 	public double getValueLowerEqual(TimeStamp timeStamp) {
 		return getValueLowerEqual(timeStamp.getStep());
 	}
-	
+
 	/** @return Value for specified time, next lower time or lowest time element stored */
 	private double getValueLowerEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		return data.get(arrayIndex).value;
 	}
 
-	/**
-	 * Returns the index of a {@link DataEntry} at the specified time.
+	/** Returns the index of a {@link DataEntry} at the specified time.
 	 * <p>
 	 * If no DataItem with the specified time exists, the index of the next earlier time will be returned.
 	 * <p>
@@ -89,8 +83,7 @@ public class TimeSeries {
 	 * <p>
 	 * If the specified time is later as the latest DataItem the index of the latest DataItem is returned.
 	 *
-	 * @return index
-	 */
+	 * @return index */
 	private int getArrayIndexLowerEqual(long timeIndex) {
 		int searchResult = Collections.binarySearch(data, new DataEntry(timeIndex, 0L));
 		if (searchResult < 0) {
@@ -101,19 +94,18 @@ public class TimeSeries {
 		}
 	}
 
-	/**
-	 * Returns value for the specified timeStep;
+	/** Returns value for the specified timeStamp;
 	 * <p>
 	 * If no value is stored for the specified time the value of the next later time is returned.
 	 * <p>
 	 * If no element exists for the next later time, the value of the last element is returned.
 	 * 
-	 * @return Value for specified time, next higher time or highest time element stored
-	 */
+	 * @param timeStamp the time for which to return a value
+	 * @return Value for specified time, next higher time or highest time element stored */
 	public double getValueHigherEqual(TimeStamp timeStamp) {
 		return getValueHigherEqual(timeStamp.getStep());
 	}
-	
+
 	/** @return Value for specified time, next higher time or highest time element stored */
 	private double getValueHigherEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
@@ -132,8 +124,7 @@ public class TimeSeries {
 		return index == (data.size() - 1);
 	}
 
-	/**
-	 * Returns value for the specified timeStep;
+	/** Returns value for the specified timeStamp;
 	 * <p>
 	 * If no value is stored for the specified time the value is interpolated from direct neighbouring elements
 	 * <p>
@@ -141,12 +132,12 @@ public class TimeSeries {
 	 * <p>
 	 * If no element is stored for higher times, the value of the highest element is returned.
 	 * 
-	 * @return Interpolated value for specified time, lowest time or highest time stored
-	 */
+	 * @param timeStamp the time for which to return a value
+	 * @return Interpolated value for specified time, lowest time or highest time stored */
 	public double getValueLinear(TimeStamp timeStamp) {
 		return getValueLinear(timeStamp.getStep());
 	}
-	
+
 	private double getValueLinear(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
@@ -159,10 +150,8 @@ public class TimeSeries {
 		return interpolateBetween(timeStep, data.get(arrayIndex), data.get(arrayIndex + 1));
 	}
 
-	/**
-	 * @return Interpolated value at timeStep, where timeStep lies between time of lowerTimeItem and
-	 *         upperTimeItem or at the boundary of this interval
-	 */
+	/** @return Interpolated value at timeStep, where timeStep lies between time of lowerTimeItem and upperTimeItem or at the
+	 *         boundary of this interval */
 	private double interpolateBetween(long requestedTime, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
 		long t0 = lowerTimeItem.timeStep;
 		long t1 = upperTimeItem.timeStep;

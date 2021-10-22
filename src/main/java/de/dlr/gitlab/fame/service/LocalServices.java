@@ -9,11 +9,9 @@ import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Holds services of this computation node
+/** Holds services of this computation node
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class LocalServices {
 	private final Scheduler scheduler;
 	private final PostOffice postOffice;
@@ -41,39 +39,55 @@ public class LocalServices {
 		return timeSeriesProvider;
 	}
 
-	/** registers agent at {@link Scheduler}, {@link PostOffice}, {@link OutputManager}, {@link Notary} */
+	/** Register agent at {@link Scheduler}, {@link PostOffice}, {@link OutputManager} and {@link Notary}
+	 * 
+	 * @param agent to register at local services */
 	public void registerAgent(Agent agent) {
 		postOffice.registerAgent(agent);
-		outputManager.connectAgentToOutputBuffer(agent);
 		scheduler.registerAgent(agent);
 		notary.registerLocalAgent(agent);
+		outputManager.connectAgentToOutputBuffer(agent);		
 	}
-	
-	/** @return Current simulation time*/
+
+	/** @return Current simulation time */
 	public TimeStamp getCurrentTime() {
 		return scheduler.getCurrentTime();
 	}
 
-	/** schedule an upcoming PlannedAction for the given Agent */
+	/** Schedule an upcoming PlannedAction for the given Agent
+	 * 
+	 * @param agent that plans the given Action
+	 * @param plannedAction to be scheduled */
 	public void addActionAt(Agent agent, PlannedAction plannedAction) {
 		scheduler.addActionAt(agent, plannedAction);
 	}
-	
-	/** send a message */
+
+	/** Send a message
+	 * 
+	 * @param senderId ID of sending agent
+	 * @param receiverId ID of receiving Agent
+	 * @param portable 0..1 {@link Portable} to include in message
+	 * @param dataItems 0..N {@link DataItem}s to include in message */
 	public void sendMessage(long senderId, long receiverId, Portable portable, DataItem... dataItems) {
 		postOffice.sendMessage(senderId, receiverId, portable, dataItems);
 	}
-	
-	/** @return a new Random number generator seeded according to the Agent's ID and the simulation's random seed */
+
+	/** Get a new seeded {@link Random} number generator. Seed is calculated from the Agent's ID and the simulation's random seed.
+	 * 
+	 * @param agentId ID of the agent, used to calculate seed
+	 * @return an appropriately seeded random number generator */
 	public Random getNewRandomNumberGeneratorForAgent(Long agentId) {
 		return rngProvider.getNewRandomNumberGeneratorForAgent(agentId);
 	}
-	
-	/** registers the given ActionBuilder for the specified Agent at the node's ActionActivator */
+
+	/** Register the given ActionBuilder for the specified Agent at the node's ActionActivator
+	 * 
+	 * @param agent the {@link Agent} that has actions to activate
+	 * @param builder the {@link ActionBuilder} describing an Action ready for activation */
 	public void registerActionBuilder(Agent agent, ActionBuilder builder) {
 		actionActivator.registerBuilder(agent, builder);
 	}
-	
+
 	/** activates all actions of all Agents */
 	void armActions() {
 		actionActivator.armAllActions();

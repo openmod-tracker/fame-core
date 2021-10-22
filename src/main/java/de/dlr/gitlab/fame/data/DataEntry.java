@@ -1,15 +1,16 @@
 package de.dlr.gitlab.fame.data;
 
-/**
- * A data entry of a {@link TimeSeries}; specifies a value at a time step
+/** A data entry of a {@link TimeSeries}; specifies a value at a time step
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class DataEntry implements Comparable<DataEntry> {
 	final long timeStep;
 	final double value;
 
-	/** Creates a {@link DataEntry} from the specified time step and given value */
+	/** Creates a {@link DataEntry} from the specified time step and given value
+	 * 
+	 * @param timeStep time to which the value is associated with
+	 * @param value associated to the given time */
 	public DataEntry(long timeStep, double value) {
 		this.timeStep = timeStep;
 		this.value = value;

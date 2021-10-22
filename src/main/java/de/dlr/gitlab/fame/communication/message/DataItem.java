@@ -15,19 +15,16 @@ import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Util;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
-/**
- * Abstract base class for data items as part of a {@link Message}; Extend this class if you wish to create a new type
- * of data payload to be transferred with {@link Message}s.<br>
- * 
+/** Abstract base class for data items as part of a {@link Message}; Extend this class if you wish to create a new type of data
+ * payload to be transferred with {@link Message}s.<br>
  * All non-abstract <b>subtypes must implement</b> a Constructor with signature ({@link ProtoDataItem}) -&gt; &lt;? extends
  * DataItem&gt;
  * 
- * @author Christoph Schimeczek, Ben Fuchs, Ulrich Frey
- */
+ * @author Christoph Schimeczek, Ben Fuchs, Ulrich Frey */
 public abstract class DataItem {
 	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
 	public static final String ERR_MISSING_CONSTRUCTOR = "Cannot find Constructor for DataItem ";
-	
+
 	private static Logger logger = Logger.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
 	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId = mapClassesToUniqueId();
@@ -68,14 +65,14 @@ public abstract class DataItem {
 		return builder.build();
 	}
 
-	/** Fills given {@link ProtoData.Builder Builder} with all data of this {@link DataItem} */
+	/** Fills given {@link Builder} with all data of this {@link DataItem}
+	 * 
+	 * @param builder to be filled with data */
 	protected abstract void fillDataFields(Builder builder);
 
-	/**
-	 * Creates a {@link DataItem} from the matching {@link ProtoDataItem}
+	/** Creates a {@link DataItem} from the matching {@link ProtoDataItem}
 	 * 
-	 * @return {@link DataItem} from the matching {@link ProtoDataItem}
-	 */
+	 * @return {@link DataItem} from the matching {@link ProtoDataItem} */
 	static DataItem createFromProtobuf(ProtoDataItem protoDataItem) {
 		Integer classId = protoDataItem.getDataTypeId();
 		return constructFromDataAndId(protoDataItem, classId);
@@ -92,7 +89,7 @@ public abstract class DataItem {
 			throw new RuntimeException(message);
 		}
 	}
-	
+
 	/** @return unique ID of the specified subclass of {@link DataItem} */
 	static int getIdOfType(Class<? extends DataItem> classType) {
 		Integer result = mapClassToId.get(classType);

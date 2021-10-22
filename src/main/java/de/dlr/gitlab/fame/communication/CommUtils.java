@@ -52,7 +52,7 @@ public final class CommUtils {
 	}
 
 	/**
-	 * Returns all Messages where the sender has the given agentId<br />
+	 * Returns all Messages where the sender has the given agentId<br>
 	 * <b>Important:</b> Returned Messages are removed from the provided ArrayList
 	 * 
 	 * @param messages
@@ -79,7 +79,7 @@ public final class CommUtils {
 	}
 
 	/**
-	 * Returns all Messages from given messages that contain specified type of {@link DataItem}<br />
+	 * Returns all Messages from given messages that contain specified type of {@link DataItem}<br>
 	 * <b>Important:</b> Returned Messages are removed from the provided ArrayList
 	 * 
 	 * @param messages

@@ -19,11 +19,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
-/**
- * Coordinates {@link BufferManager}s on all processes and the {@link FileWriter} for output files
+/** Coordinates {@link BufferManager}s on all processes and the {@link FileWriter} for output files
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class OutputManager extends Service {
 	private int centralOutputProcess;
 	private FileWriter fileWriter;
@@ -84,7 +82,9 @@ public class OutputManager extends Service {
 		}
 	}
 
-	/** Let a specified {@link Agent} connect to an {@link OutputBuffer} via the {@link #bufferManager} */
+	/** Connect a specified {@link Agent} to an {@link OutputBuffer} via the {@link #bufferManager}
+	 * 
+	 * @param agent {@link Agent} to set up for output */
 	public void connectAgentToOutputBuffer(Agent agent) {
 		agent.createOutputBuffer(bufferManager);
 	}

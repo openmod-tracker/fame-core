@@ -10,11 +10,9 @@ import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.util.Util;
 import mpi.Request;
 
-/**
- * Manages all communication via MPI between processes
+/** Manages all (faked or real) MPI communication between processes
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MpiManager {
 	public static final String PARSER_ERROR = "Unable to parse message bundle - data corruption during transmission occured.";
 	private final Logger logger = Logger.getLogger(MpiManager.class);
@@ -23,7 +21,9 @@ public class MpiManager {
 	protected final int processCount;
 	private Builder bundleBuilder = Bundle.newBuilder();
 
-	/** Construct a {@link MpiManager} */
+	/** Construct a {@link MpiManager}
+	 * 
+	 * @param mpi the MPI-Facade to be managed */
 	public MpiManager(MpiFacade mpi) {
 		this.mpi = mpi;
 		this.rank = mpi.getRank();
@@ -34,47 +34,34 @@ public class MpiManager {
 		}
 	}
 
-	/**
-	 * Returns true if the process is the MPI root process
-	 * 
-	 * @return true if the process is the MPI root process
-	 */
+	/** @return true if the process is the MPI root process */
 	public boolean isRoot() {
 		return rank == Constants.ROOT;
 	}
 
-	/**
-	 * Returns true if the process has the specified MPI rank
+	/** Returns true if the process has the specified MPI rank
 	 * 
-	 * @return true if the process has the specified MPI rank
-	 */
+	 * @param rank to test for
+	 * @return true if the process has the specified MPI rank */
 	public boolean isRank(int rank) {
 		return this.rank == rank;
 	}
 
-	/**
-	 * Returns the MPI process rank
-	 * 
-	 * @return the MPI process rank
-	 */
+	/** @return the MPI process rank */
 	public int getRank() {
 		return rank;
 	}
 
-	/**
-	 * Returns the total number of MPI processes
-	 * 
-	 * @return total number of MPI processes
-	 */
+	/** @return total number of MPI processes */
 	public int getProcessCount() {
 		return processCount;
 	}
 
-	/**
-	 * sends a {@link Bundle} of {@link MpiMessage MpiMessages} from the source process to all other processes
+	/** Send a {@link Bundle} of {@link MpiMessage}s from the source process to all other processes
 	 * 
-	 * @return the transmitted (source) / received Bundle (other processes)
-	 */
+	 * @param bundle the data to be sent
+	 * @param source processID of the data source
+	 * @return the transmitted (source) / received Bundle (other processes) */
 	public Bundle broadcast(Bundle bundle, int source) {
 		if (processCount > 1) {
 			byte[] bytes = null;
@@ -89,7 +76,10 @@ public class MpiManager {
 		return bundle;
 	}
 
-	/** Parses an array of bytes to it's corresponding representation as {@link Bundle} */
+	/** Parse an array of bytes to it's corresponding representation as {@link Bundle}
+	 * 
+	 * @param bytes data to be parsed
+	 * @return parsed Bundle */
 	private Bundle parseBundleFrom(byte[] bytes) {
 		try {
 			return Bundle.parseFrom(bytes);
@@ -99,11 +89,12 @@ public class MpiManager {
 		}
 	}
 
-	/**
-	 * sends a {@link Bundle} of messages from all processes to a single target under a given {@link Tag}
+	/** Send a {@link Bundle} of messages from all processes to a single target under a given {@link Tag}
 	 * 
-	 * @return bundle input + on target process: Aggregated messages from all received bundles
-	 */
+	 * @param bundle data to be send
+	 * @param target ID of the target process
+	 * @param tag data stream identifier
+	 * @return bundle input + on target process: Aggregated messages from all received bundles */
 	public Bundle aggregateMessagesAt(Bundle bundle, int target, Tag tag) {
 		if (rank != target) {
 			byte[] bytes = bundle.toByteArray();
@@ -114,9 +105,11 @@ public class MpiManager {
 		return bundle;
 	}
 
-	/**
-	 * Receives {@link Bundle Bundles} from all other processes and adds their messages to the messages in the given Bundle
-	 */
+	/** Receive {@link Bundle}s from all other processes and adds their messages to the messages in the given Bundle
+	 * 
+	 * @param myBundle container to add incoming data to; previous content is kept
+	 * @param tag identifier for data streams to receive
+	 * @return updated Bundle with previous + received content */
 	private Bundle addBundlesFromAllOtherProcessesToMy(Bundle myBundle, Tag tag) {
 		bundleBuilder.clear();
 		bundleBuilder.addAllMessage(myBundle.getMessageList());
@@ -128,23 +121,22 @@ public class MpiManager {
 		return bundleBuilder.build();
 	}
 
-	/**
-	 * Send {@link Bundle bundles} <b>from all</b> processes aggregated <b>to all</b> processes
+	/** Send {@link Bundle bundles} <b>from all</b> processes aggregated <b>to all</b> processes
 	 * 
-	 * @return on all processes: identical aggregated messages from all processes
-	 */
+	 * @param bundle on each process: data to be shared with other processes
+	 * @param tag data stream identifier
+	 * @return on each process: one Bundle containing all messages from all processes */
 	public Bundle aggregateAll(Bundle bundle, Tag tag) {
 		bundle = aggregateMessagesAt(bundle, Constants.ROOT, tag);
 		return broadcast(bundle, Constants.ROOT);
 	}
 
-	/**
-	 * Each process sends an <b>individual</b> {@link Bundle} <b>to each other</b> process
+	/** Each process sends an <b>individual</b> {@link Bundle} <b>to each other</b> process
 	 * 
-	 * @param bundles
-	 *          must contain one Bundle for each process including own process; position in ArrayList must correspond to MPI rank
-	 * @return on all processes: individual aggregated messages from all processes
-	 */
+	 * @param bundles must contain one Bundle for each process including own process; position in ArrayList must correspond to MPI
+	 *          rank
+	 * @param tag data stream identifier
+	 * @return on each process: one Bundle with aggregated messages sent specifically to this process */
 	public Bundle individualAllToAll(ArrayList<Bundle> bundles, Tag tag) {
 		ArrayList<Request> sendRequests = new ArrayList<>(processCount);
 		for (int offset = 1; offset < processCount; offset++) {
@@ -158,9 +150,11 @@ public class MpiManager {
 		return newBundle;
 	}
 
-	/** Wait for completion of a given list of requests */
-	private void waitForAll(ArrayList<Request> sendRequests) {
-		for (Request request : sendRequests) {
+	/** Wait for completion of a given list of requests
+	 * 
+	 * @param requests list of requests to wait for completion */
+	private void waitForAll(ArrayList<Request> requests) {
+		for (Request request : requests) {
 			request.Wait();
 		}
 	}

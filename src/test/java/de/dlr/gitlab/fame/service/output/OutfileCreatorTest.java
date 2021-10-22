@@ -41,6 +41,6 @@ public class OutfileCreatorTest {
 	@Test
 	public void testFullFileNameUseTimeStamp() {
 		String result = OutfileCreator.fullFileName(WORKING_PATH, fileNamePrefix, true);
-		assertTrue(result.matches(".*[0-9]{4}-[A-Za-z]{3}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.pb"));
+		assertTrue(result.matches(".*[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.pb"));
 	}
 }

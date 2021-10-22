@@ -12,11 +12,9 @@ import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 
-/**
- * Manages writing operations of output data to file stream
+/** Manages writing operations of output data to file stream
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class FileWriter {
 	public static final String WRITE_FAILED = "Could not write to output file!";
 	public static final String CLOSE_FAILED = "Could not close output file!";
@@ -26,12 +24,16 @@ public class FileWriter {
 	private final DataStorage.Builder dataStorageBuilder = DataStorage.newBuilder();
 	private final Output.Builder outputBuilder = Output.newBuilder();
 
-	/** Constructs a {@link FileWriter} writing to the specified path with the given file name prefix */
+	/** Constructs a {@link FileWriter} writing to the specified FileOutputStream
+	 * 
+	 * @param fileStream data stream directed to the output file */
 	public FileWriter(FileOutputStream fileStream) {
 		this.fileStream = fileStream;
 	}
 
-	/** Writes all output data from this bundle to file */
+	/** Writes all output data from this Bundle to file
+	 * 
+	 * @param bundledOutputData Bundle containing data for output */
 	public void writeBundledOutput(Bundle bundledOutputData) {
 		dataStorageBuilder.clear();
 		outputBuilder.clear();
@@ -54,10 +56,8 @@ public class FileWriter {
 				.collect(Collectors.toList());
 	}
 
-	/**
-	 * adds new {@link AgentType headers} to {@link #dataStorageBuilder} and marks them as written in
-	 * {@link #headersWrittenForAgent}
-	 */
+	/** adds new {@link AgentType headers} to {@link #dataStorageBuilder} and marks them as written in
+	 * {@link #headersWrittenForAgent} */
 	private void updateAndAddNewHeadersToOutput(Output output) {
 		for (AgentType agentType : output.getAgentTypeList()) {
 			String className = agentType.getClassName();
@@ -86,7 +86,9 @@ public class FileWriter {
 		}
 	}
 
-	/** Reads given input file and writes its content to the output */
+	/** Stores content of given InputData to the output file
+	 * 
+	 * @param inputData to be written to the output file */
 	public void writeInput(InputData inputData) {
 		dataStorageBuilder.clear();
 		dataStorageBuilder.setInput(inputData);

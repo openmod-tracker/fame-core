@@ -31,7 +31,10 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 		isList = true;
 	}
 
-	/** sets {@link #name} to give value if not null or empty */
+	/** Sets {@link #name} to give value if not null or empty
+	 * 
+	 * @param name to be assigned to this element
+	 * @return the ElementBuilder this function is called from */
 	protected ElementBuilder setName(String name) {
 		ensureNotNullOrEmpty(name);
 		ensureIsValidIdentifier(name);
@@ -39,7 +42,8 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 		return this;
 	}
 
-	/** @throws RuntimeException if given String is null or empty */
+	/** @throws RuntimeException if given String is null or empty
+	 * @param name to be checked */
 	protected void ensureNotNullOrEmpty(String name) {
 		if (name == null || name.isEmpty()) {
 			throw new RuntimeException(NAME_NEEDED);
@@ -53,7 +57,9 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 		}
 	}
 
-	/** copies this Builder's Attributes (name, isList) to the given Element */
+	/** Copies this Builder's attributes (name, isList) to the given Element
+	 * 
+	 * @param element to filled with this Builder's attributes */
 	protected void setAttributes(TreeElement element) {
 		element.setName(name);
 		element.setIsList(isList);

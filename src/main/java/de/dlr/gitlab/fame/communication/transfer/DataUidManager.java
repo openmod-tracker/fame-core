@@ -12,11 +12,9 @@ import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Creates and stores unique identification numbers for all class types implementing {@link Portable}
+/** Creates and stores unique identification numbers for all class types implementing {@link Portable}
  * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public class DataUidManager {
 	private static Logger logger = Logger.getLogger(DataUidManager.class);
 	public static final String WARN_NO_PORTABLES = "No Portables found";
@@ -42,7 +40,11 @@ public class DataUidManager {
 		constructorsById = createConstructorList(classList);
 	}
 
-	/** @return a sorted {@link ArrayList} of the given {@link Set} of {@link Class}es */
+	/** Orders a Set of classes by their name
+	 * 
+	 * @param <T> class type of parent class for Set and List
+	 * @param dataItemClasses Set of classes to be ordered
+	 * @return {@link ArrayList} of the given {@link Set} of {@link Class}es sorted by name */
 	public static <T> ArrayList<Class<? extends T>> sortClassTypesByName(Set<Class<? extends T>> dataItemClasses) {
 		ArrayList<Class<? extends T>> classes = new ArrayList<>(dataItemClasses.size());
 		for (Class<? extends T> item : dataItemClasses) {
@@ -52,9 +54,11 @@ public class DataUidManager {
 		return classes;
 	}
 
-	/**
-	 * @return a {@link HashMap} mapping {@link Class}es to an int &ge; 0 based on the order of the given {@link ArrayList}
-	 */
+	/** Creates a HashMap of class types to match unique IDs
+	 * 
+	 * @param <T> parent type of class
+	 * @param classTypes list of classes to be assigned with an ID
+	 * @return a {@link HashMap} mapping {@link Class}es to an int &ge; 0 based on their order in the given {@link ArrayList} */
 	public static <T> HashMap<Class<? extends T>, Integer> createClassToIdMap(ArrayList<Class<? extends T>> classTypes) {
 		HashMap<Class<? extends T>, Integer> map = new HashMap<>();
 		int index = 0;
@@ -79,7 +83,10 @@ public class DataUidManager {
 		return constructors;
 	}
 
-	/** @return unique dataTypeId for object of given class type */
+	/** Get the unique ID of the given class of Portable
+	 * 
+	 * @param type class of Portable to be matched
+	 * @return unique dataTypeId for given class type */
 	public int getTypeIdOfClass(Class<? extends Portable> type) {
 		Integer result = mapClassToId.get(type);
 		if (result == null) {
@@ -88,6 +95,10 @@ public class DataUidManager {
 		return result;
 	}
 
+	/** Get {@link Constructor} for a class identified by its unique typeID
+	 * 
+	 * @param dataTypeId unique id of this class type
+	 * @return constructor for Portable class associated with the given typeID */
 	public Constructor<? extends Portable> getConstructorById(int dataTypeId) {
 		return constructorsById.get(dataTypeId);
 	}
