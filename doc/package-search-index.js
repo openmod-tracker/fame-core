@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","url":"allpackages-index.html"},{"l":"de.dlr.fame.agent.exception"},{"l":"de.dlr.fame.setup"}]
