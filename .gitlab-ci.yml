@@ -1,7 +1,7 @@
 # This template will build and test your projects
 # * Caches downloaded dependencies and plugins between invocation.
 # * Verify but don't deploy merge requests.
-# * Deploy built artifacts from master branch only.
+# * Updates gitlab Pages with javaDoc on merge requests to main
 
 variables:
   # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
@@ -21,26 +21,17 @@ cache:
   paths:
     - .m2/repository
 
-# For merge requests do not `deploy` but only run `verify`.
-# See https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html
-.verify: &verify
+verify:
   stage: test
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS verify'
     - "cat target/site/jacoco/index.html | grep -o 'Total[^%]*%'"
-#  except:
-#    variables:
-#      - $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
     expire_in: 1 day
     paths:
       - target/site/apidocs
-
-# Verify merge requests using JDK8
-verify:jdk8:
-  <<: *verify
 
 pages:
   script:
@@ -53,3 +44,7 @@ pages:
 
   only:
     - main
+
+stages:
+  - test
+  - pages
