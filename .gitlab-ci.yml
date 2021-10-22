@@ -12,10 +12,6 @@ variables:
   # `installAtEnd` and `deployAtEnd` are only effective with recent version of the corresponding plugins.
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
 
-#stages:
-#  - test
-#  - pages
-
 # Cache downloaded dependencies and plugins between builds.
 # To keep cache across branches add 'key: "$CI_JOB_NAME"'
 cache:
@@ -31,20 +27,25 @@ verify:
     - 'mvn $MAVEN_CLI_OPTS verify'
     - "cat target/site/jacoco/index.html | grep -o 'Total[^%]*%'"
   coverage: '/Total.*?([0-9]{1,3})%/'
+
+javadoc:
+  stage: deploy
+  image: maven:3.3.9-jdk-8
+  script:
+    - 'mvn javadoc:javadoc'
   artifacts:
-    expire_in: 1 day
     paths:
       - target/site/apidocs
+  only:
+    - main
 
 pages:
   stage: .post
   script:
     - mkdir public
     - cp -r target/site/apidocs/* public
-
   artifacts:
     paths:
       - public
-
   only:
     - main
