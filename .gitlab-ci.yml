@@ -12,8 +12,9 @@ variables:
   # `installAtEnd` and `deployAtEnd` are only effective with recent version of the corresponding plugins.
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
 
-# This template uses jdk8 for verifying and deploying images
-image: maven:3.3.9-jdk-8
+#stages:
+#  - test
+#  - pages
 
 # Cache downloaded dependencies and plugins between builds.
 # To keep cache across branches add 'key: "$CI_JOB_NAME"'
@@ -23,6 +24,8 @@ cache:
 
 verify:
   stage: test
+  # This template uses jdk8 verification
+  image: maven:3.3.9-jdk-8
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS verify'
@@ -34,6 +37,7 @@ verify:
       - target/site/apidocs
 
 pages:
+  stage: .post
   script:
     - mkdir public
     - cp -r target/site/apidocs/* public
@@ -44,7 +48,3 @@ pages:
 
   only:
     - main
-
-stages:
-  - test
-  - pages
