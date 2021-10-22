@@ -6,20 +6,21 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import de.dlr.gitlab.fame.setup.Setup;
 
-/**
- * Creates output file
+/** Creates output file
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public final class OutfileCreator {
 	public static final String ERR_ILLEGAL_PATH = "Illegal Path to output file: ";
 
 	private static final String OUT_FILE_ENDING = ".pb";
 	private static final String PATH_SEPARATOR = "/";
 	private static final String TIMESTAMP_SEPARATOR = ".";
-	private static final String TIMESTAMP_FORMAT = "yyyy-MMM-dd_HH-mm-ss";
+	private static final String TIMESTAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss";
 
-	/** @return new FileOutputStream based on setup */
+	/** Get new file stream to write simulation output to based on given Setup
+	 * 
+	 * @param setup Setup that defines path, prefix and TimeStamp usage of output file
+	 * @return new FileOutputStream */
 	public static FileOutputStream getFileStream(Setup setup) {
 		String fileName = fullFileName(setup.getOutputPath(), setup.getOutputFilePrefix(), setup.getOutputFileTimeStamp());
 		try {

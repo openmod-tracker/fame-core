@@ -1,5 +1,6 @@
 package de.dlr.gitlab.fame.reflection;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -69,12 +70,7 @@ public class ReflectionTest {
 	@Test
 	public void testConstructorFailOnIllegalPackage() {
 		packagesNames.add("IllegalPackageName");
-		try {
-			new Reflection(ReflectionType.AGENT, packagesNames);
-			fail("exceptionExpected");
-		} catch (RuntimeException e) {
-			assertEquals(Reflection.ERR_ILLEGAL_PACKAGE + "IllegalPackageName", e.getMessage());
-		}
+		assertThrowsFatalMessage(Reflection.ERR_ILLEGAL_PACKAGE, () -> new Reflection(ReflectionType.AGENT, packagesNames));
 	}
 
 	@Test

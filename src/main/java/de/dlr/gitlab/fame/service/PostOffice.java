@@ -17,11 +17,9 @@ import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.setup.Setup;
 
-/**
- * Manages delivery of messages between agents on any processes
+/** Manages delivery of messages between agents on any processes
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class PostOffice extends Service {
 	/** stores processID for every {@link Agent} in simulation */
 	private final HashMap<Long, Integer> processIdByAgent = new HashMap<>();
@@ -48,10 +46,8 @@ public class PostOffice extends Service {
 		}
 	}
 
-	/**
-	 * called by {@link Simulator}; delivers messages to their respective target {@link Agent Agents} thereby synchronises
-	 * across all processes
-	 */
+	/** called by {@link Simulator}; delivers messages to their respective target {@link Agent Agents} thereby synchronises across
+	 * all processes */
 	void deliverMessages() {
 		clearPostBoxesBuilders();
 		sortMessagesByPostOffice();
@@ -121,10 +117,8 @@ public class PostOffice extends Service {
 		return myAgents;
 	}
 
-	/**
-	 * update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the
-	 * processes they reside on
-	 */
+	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes
+	 * they reside on */
 	private void updateAddressBook(Bundle bundle) {
 		processIdByAgent.clear();
 		for (MpiMessage mpiMessage : bundle.getMessageList()) {
@@ -135,21 +129,20 @@ public class PostOffice extends Service {
 			}
 		}
 	}
-	
-	/**
-	 * sends a {@link Message} to specified receiver containing all given {@link Portable}s and {@link DataItem}s 
+
+	/** Send a {@link Message} to specified receiver containing all given {@link Portable}s and {@link DataItem}s
+	 * 
 	 * @param senderId UUID of sending agent
 	 * @param receiverId UUID of receiving agent
-	 * @param portable
-	 * @param dataItems
-	 */
+	 * @param portable 0..1 {@link Portable} to include in message
+	 * @param dataItems 0..N {@link DataItem}s to include in message */
 	public void sendMessage(long senderId, long receiverId, Portable portable, DataItem... dataItems) {
 		messageBuilder.clear();
 		messageBuilder.setSenderId(senderId).setReceiverId(receiverId);
 		addItems(portable, dataItems);
 		post(messageBuilder.build());
 	}
-	
+
 	/** adds {@link DataItem}s and {@link Portable}s to the {@link #messageBuilder} */
 	private void addItems(Portable portable, DataItem... dataItems) {
 		for (DataItem dataItem : dataItems) {
@@ -159,7 +152,7 @@ public class PostOffice extends Service {
 			messageBuilder.add(portable);
 		}
 	}
-	
+
 	/** saves given {@link Message} to {@link #messageHeap} */
 	private void post(Message message) {
 		ProtoMessage protobufRepresentation = message.createProtobufRepresentation();

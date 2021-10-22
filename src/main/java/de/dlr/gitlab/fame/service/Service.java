@@ -10,9 +10,9 @@ import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
+import de.dlr.gitlab.fame.setup.Setup;
 
-/**
- * Abstract representation of all services, which
+/** Abstract representation of all services, which
  * <ul>
  * <li>are coordinated by the {@link Simulator}</li>
  * <li>exist on all simulation processes</li>
@@ -20,19 +20,23 @@ import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
  * <li>are known by all process-local agents</li>
  * </ul>
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public abstract class Service {
 	protected MpiManager mpi;
 	private Builder bundleBuilder = Bundle.newBuilder();
 	private de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
 
-	/** creates this Service connected to the specified {@link MpiManager} */
+	/** Create Service connected to the specified {@link MpiManager}
+	 * 
+	 * @param mpi an MpiManager to coordinate inter-process communication */
 	public Service(MpiManager mpi) {
 		this.mpi = mpi;
 	}
 
-	/** Returns a {@link Bundle} built from the specified inputBuilder */
+	/** Create a {@link Bundle} to transmit protobuf input data
+	 * 
+	 * @param inputData to be transmitted
+	 * @return created Bundle containing the given data */
 	protected Bundle createBundleForInput(InputData inputData) {
 		clearBuilders();
 		mpiMessageBuilder.setInput(inputData);
@@ -48,34 +52,50 @@ public abstract class Service {
 		return bundleBuilder.addMessage(mpiMessageBuilder).build();
 	}
 
-	/** Returns a {@link Bundle} built from the specified scheduledTimeBuilder */
+	/** Returns a {@link Bundle} to transmit ScheduledTimes
+	 * 
+	 * @param scheduledTimeBuilder builder for protobuf ScheduledTimes
+	 * @return created Bundle */
 	protected Bundle createBundleForScheduledTime(ScheduledTime.Builder scheduledTimeBuilder) {
 		clearBuilders();
 		mpiMessageBuilder.setScheduledTime(scheduledTimeBuilder);
 		return buildBundleFromBuilders();
 	}
 
+	/** Returns a {@link Bundle} to transmit WarmUpMessages
+	 * 
+	 * @param warmUpBuilder builder for protobuf WarmUpMessages
+	 * @return created Bundle */
 	public Bundle createBundleForWarmUpMessage(WarmUpMessage.Builder warmUpBuilder) {
 		clearBuilders();
 		mpiMessageBuilder.setWarmUp(warmUpBuilder);
 		return buildBundleFromBuilders();
 	}
 
-	/** Returns a {@link Bundle} built from the specified addressBookBuilder */
+	/** Returns a {@link Bundle} to transmit AddressBook data
+	 * 
+	 * @param addressBookBuilder builder for protobuf AddressBooks
+	 * @return created Bundle */
 	protected Bundle createBundleForAddressBook(AddressBook.Builder addressBookBuilder) {
 		clearBuilders();
 		mpiMessageBuilder.setAddressBook(addressBookBuilder);
 		return buildBundleFromBuilders();
 	}
 
-	/** Returns a {@link Bundle} built from the specified outputBuilder */
+	/** Returns a {@link Bundle} to transmit Output dta
+	 * 
+	 * @param outputBuilder builder for protobuf Output
+	 * @return created Bundle */
 	protected Bundle createBundleForOutput(Output.Builder outputBuilder) {
 		clearBuilders();
 		mpiMessageBuilder.setOutput(outputBuilder);
 		return buildBundleFromBuilders();
 	}
 
-	/** Returns a {@link Bundle} build from the specified ProtoSetupBuilder */
+	/** Returns a {@link Bundle} to transmit simulation {@link Setup} data
+	 * 
+	 * @param setupBuilder builder for protobuf ProtoSetup
+	 * @return created Bundle */
 	protected Bundle createBundleForSetup(ProtoSetup.Builder setupBuilder) {
 		clearBuilders();
 		mpiMessageBuilder.setSetup(setupBuilder);

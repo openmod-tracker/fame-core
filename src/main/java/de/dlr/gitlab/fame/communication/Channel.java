@@ -9,30 +9,28 @@ import de.dlr.gitlab.fame.communication.message.ChannelAdmin.Topic;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.service.PostOffice;
 
-/**
- * Multiplies messages to a List of subscribers
+/** Multiplies messages to a List of subscribers
  * 
- * @author Ulrich Frey, Christoph Schimeczek
- */
+ * @author Ulrich Frey, Christoph Schimeczek */
 public class Channel {
 	private static Logger logger = Logger.getLogger(Channel.class);
 	private final ArrayList<Long> subscribers = new ArrayList<>();
 	private final Agent owner;
 	private final MessageContext context;
 
-	/** Constructs a {@link Channel} */
+	/** Constructs a {@link Channel} for a given owner with a specific context of messages
+	 * 
+	 * @param owner the Agent that can send messages over this channel
+	 * @param context identifying the channel */
 	public Channel(Agent owner, MessageContext context) {
 		this.owner = owner;
 		this.context = context;
 	}
 
-	/**
-	 * Subscribes specified agent to this channel; the agent will receive all subsequent published messages until
+	/** Subscribe specified agent to this channel; the agent will receive all subsequent published messages until
 	 * {@link #unsubscribe(long)} is called; issues a warning if agent has already subscribed to this channel
 	 * 
-	 * @param agentId
-	 *          ID of the subscribing agent
-	 */
+	 * @param agentId ID of the subscribing agent */
 	public void subscribe(long agentId) {
 		if (!subscribers.contains(agentId)) {
 			subscribers.add(agentId);
@@ -41,21 +39,19 @@ public class Channel {
 		}
 	}
 
-	/**
-	 * Unsubscribes specified agent from this channel; the agent will no longer receive messages published here; if the
-	 * agent hasn't {@link #subscribe(long) subscribed} to this channel, a warning is issued
-	 */
+	/** Unsubscribe specified agent from this channel; the agent will no longer receive messages published here; if the agent
+	 * hasn't {@link #subscribe(long) subscribed} to this channel, a warning is issued.
+	 * 
+	 * @param agentId the Id of the agent that no longer wants to receive messages from this channel */
 	public void unsubscribe(long agentId) {
 		if (!subscribers.remove(agentId)) {
 			logger.warn("Unable to unsubscribe agent " + agentId + " from " + this + ":: Agent hasn't subscribed.");
 		}
 	}
-	
-	/**
-	 * Send given {@link DataItem}s to all subscribers of this {@link Channel}
+
+	/** Send given {@link DataItem}s to all subscribers of this {@link Channel}
 	 * 
-	 * @param dataItems to be published to all subscribers
-	 */
+	 * @param dataItems to be published to all subscribers */
 	public void publish(DataItem... dataItems) {
 		PostOffice postOffice = owner.getPostOffice();
 		long senderId = owner.getId();
@@ -63,7 +59,7 @@ public class Channel {
 			postOffice.sendMessage(senderId, receiverId, null, dataItems);
 		}
 	}
-	
+
 	/** Emits close message to all subscribers; removes all subscribers from list */
 	public void close() {
 		PostOffice postOffice = owner.getPostOffice();
@@ -72,9 +68,9 @@ public class Channel {
 		}
 		subscribers.clear();
 	}
-	
+
 	@Override
 	public String toString() {
 		return "Channel(" + owner.getId() + ", " + context + ")";
-	}	
+	}
 }

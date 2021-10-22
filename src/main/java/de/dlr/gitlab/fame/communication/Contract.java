@@ -7,11 +7,9 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * An information delivery contract between two agents
+/** An information delivery contract between two agents
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Contract {
 	private static Logger logger = Logger.getLogger(Contract.class);
 	private final long contractId;
@@ -33,12 +31,9 @@ public class Contract {
 		this.expirationTime = new TimeStamp(protoType.getExpirationTime());
 	}
 
-	/**
-	 * Ensures that the given two {@link String}s are identical
+	/** Ensures that the given two {@link String}s are identical
 	 * 
-	 * @throws RuntimeException
-	 *           if the two strings are not identical
-	 */
+	 * @throws RuntimeException if the two strings are not identical */
 	private void ensureEqualOrThrow(String productName, String nameOfProduct) {
 		if (!productName.equals(nameOfProduct)) {
 			String errorMessage = "Product names do not match in Contract protobuffer and @Product";
@@ -59,54 +54,45 @@ public class Contract {
 		return receiverId;
 	}
 
-	/**
-	 * Returns the {@link Product} of the sender agent this contract refers to
+	/** Returns the {@link Product} of the sender agent this contract refers to
 	 * 
-	 * @return {@link Product} of the sender agent this contract refers to
-	 */
+	 * @return {@link Product} of the sender agent this contract refers to */
 	public Enum<?> getProduct() {
 		return product;
 	}
 
-	/**
-	 * Returns the {@link TimeStamp} of the first delivery, i.e. where the sender guarantees the receiver to have received
-	 * the contract's information
+	/** Returns the {@link TimeStamp} of the first delivery, i.e. where the sender guarantees the receiver to have received the
+	 * contract's information
 	 * 
-	 * @return {@link TimeStamp} of first delivery
-	 */
+	 * @return {@link TimeStamp} of first delivery */
 	public TimeStamp getFirstDeliveryTime() {
 		return firstDeliveryTime;
 	}
 
-	/**
-	 * Returns the {@link TimeSpan} of the delivery interval: The sender guarantees the delivery of update informations
-	 * each "delivery interval" times
+	/** Returns the {@link TimeSpan} of the delivery interval: The sender guarantees the delivery of update informations each
+	 * "delivery interval" times
 	 * 
-	 * @return {@link TimeStamp} delivery interval of promised information
-	 */
+	 * @return {@link TimeStamp} delivery interval of promised information */
 	public TimeSpan getDeliveryInterval() {
 		return deliveryInterval;
 	}
 
-	/**
-	 * Returns the {@link TimeStamp} at which the contract will automatically expire and end without further notice, i.e.
-	 * no further information is to be delivered <b>after</b> the expiration time.
+	/** Returns the {@link TimeStamp} at which the contract will automatically expire and end without further notice, i.e. no
+	 * further information is to be delivered <b>after</b> the expiration time.
 	 * 
-	 * @return expiration TimeStamp
-	 */
+	 * @return expiration TimeStamp */
 	public TimeStamp getExpirationTime() {
 		return expirationTime;
 	}
 
-	/**
-	 * Returns the next {@link TimeStamp} where at this contract guarantees delivery <b>after</b> the given TimeStamp
+	/** Returns the next {@link TimeStamp} where at this contract guarantees delivery <b>after</b> the given TimeStamp
 	 * 
+	 * @param givenTime the given TimeStamp
 	 * @return next {@link TimeStamp} where at this contract guarantees delivery <b>after</b> the given TimeStamp. <br>
 	 *         If the contract will be expired by then, the largest possible future time is returned<br>
-	 *         If the given TimeStamp is before the first delivery time, the initial first time of delivery is returned.  
-	 */
-	public TimeStamp getNextTimeOfDeliveryAfter(TimeStamp currentTime) {
-		long timeAfterContractBegin = currentTime.getStep() - firstDeliveryTime.getStep();
+	 *         If the given TimeStamp is before the first delivery time, the initial first time of delivery is returned. */
+	public TimeStamp getNextTimeOfDeliveryAfter(TimeStamp givenTime) {
+		long timeAfterContractBegin = givenTime.getStep() - firstDeliveryTime.getStep();
 		if (timeAfterContractBegin < 0) {
 			return firstDeliveryTime;
 		} else if (timeAfterContractBegin == 0) {
@@ -115,29 +101,34 @@ public class Contract {
 		} else {
 			long timeAfterLastDelivery = timeAfterContractBegin % deliveryInterval.getSteps();
 			long remainingTimeToNextDelivery = deliveryInterval.getSteps() - timeAfterLastDelivery;
-			TimeStamp nextDelivery = currentTime.laterBy(new TimeSpan(remainingTimeToNextDelivery));
+			TimeStamp nextDelivery = givenTime.laterBy(new TimeSpan(remainingTimeToNextDelivery));
 			return nextDelivery.isLessEqualTo(expirationTime) ? nextDelivery : TimeStamp.LATEST;
 		}
 	}
 
-	public boolean isSender(long ownAgentId) {
-		return ownAgentId == senderId;
+	/** Returns true if given AgentId is sender in this Contract
+	 * 
+	 * @param agentId id to be checked
+	 * @return true if given Id is the sender */
+	public boolean isSender(long agentId) {
+		return agentId == senderId;
 	}
 
-	/**
-	 * Returns true if this {@link Contract} is active at the given {@link TimeStamp time}, i.e. the given time is greater
-	 * than or equal to the {@link #firstDeliveryTime} and lesser than or equal to {@link #expirationTime}
-	 */
+	/** Returns true if this {@link Contract} is active at the given {@link TimeStamp time}, i.e. the given time is greater than or
+	 * equal to the {@link #firstDeliveryTime} and lesser than or equal to {@link #expirationTime}
+	 * 
+	 * @param time at which the Contract is tested for activity
+	 * @return true, if the Contract is active at the given time */
 	public boolean isActiveAt(TimeStamp time) {
 		return time.isLessEqualTo(expirationTime) && time.isGreaterEqualTo(firstDeliveryTime);
 	}
 
-	/**
-	 * Returns a {@link ContractData} item that can be added to a {@link Message} to indicate that this {@link Contract}
-	 * will be fulfilled for the next contracted {@link TimeStamp} after the given one.
+	/** Returns a {@link ContractData} item that can be added to a {@link Message} to indicate that this {@link Contract} is to be
+	 * fulfilled; the TimeStamp of fulfillment is searched based on the given {@link TimeStamp}: the next greater time of contract
+	 * fulfillment is selected.
 	 * 
-	 * @return {@link ContractData} matching this {@link Contract}
-	 */
+	 * @param time used to search the next time of delivery after this TimeStamp
+	 * @return {@link ContractData} matching this {@link Contract} */
 	public ContractData fulfilAfter(TimeStamp time) {
 		return new ContractData(getContractId(), getNextTimeOfDeliveryAfter(time));
 	}

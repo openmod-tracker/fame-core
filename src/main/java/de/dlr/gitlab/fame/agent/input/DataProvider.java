@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.apache.log4j.Logger;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;

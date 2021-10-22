@@ -14,11 +14,9 @@ import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
+/** Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Composer {
 	static Logger logger = Logger.getLogger(Composer.class);
 	public static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
@@ -33,13 +31,11 @@ public class Composer {
 		this.timeSeriesProvider = timeSeriesProvider;
 	}
 
-	/**
-	 * Decomposes any given {@link Object} implementing the {@link Portable}-interface and returns a {@link NestedItem}
-	 * ready to be transported in a {@link Message} to any Agent
+	/** Decomposes any given {@link Object} implementing the {@link Portable}-interface and returns a {@link NestedItem} ready to be
+	 * transported in a {@link Message} to any Agent
 	 * 
-	 * @return {@link NestedItem} containing all data necessary to construct the given Object using
-	 *         {@link #compose(NestedItem)}
-	 */
+	 * @param item {@link Portable} object to be decomposed into a {@link NestedItem}
+	 * @return {@link NestedItem} containing all data necessary to construct the given Object using {@link #compose(NestedItem)} */
 	public NestedItem decompose(Portable item) {
 		int typeId = dataUidManager.getTypeIdOfClass(item.getClass());
 		Builder builder = NestedItem.newBuilder().setDataTypeId(typeId);
@@ -47,10 +43,8 @@ public class Composer {
 		return builder.build();
 	}
 
-	/**
-	 * Recursive function to decompose a {@link Portable} item by adding all its components and primitives to the given
-	 * {@link Builder}
-	 */
+	/** Recursive function to decompose a {@link Portable} item by adding all its components and primitives to the given
+	 * {@link Builder} */
 	private void decompose(int depth, Builder parentBuilder, Portable parentItem) {
 		ensureDepthBelowMax(depth);
 		ComponentCollector collector = new ComponentCollector(parentBuilder);
@@ -63,22 +57,19 @@ public class Composer {
 		}
 	}
 
-	/**
-	 * Ensures that the given depth is equal to or lower than {@link #maxHierarchyDepth}
+	/** Ensures that the given depth is equal to or lower than {@link #maxHierarchyDepth}
 	 * 
-	 * @throws RuntimeException
-	 *           if depth exceeds {@link #maxHierarchyDepth}
-	 */
+	 * @throws RuntimeException if depth exceeds {@link #maxHierarchyDepth} */
 	private void ensureDepthBelowMax(int depth) {
 		if (depth > maxHierarchyDepth) {
 			throw Util.logFatalException(logger, MAX_DEPTH_EXCEEDED);
 		}
 	}
 
-	/**
-	 * Returns a {@link Portable} object composed from the given {@link NestedItem}, including all relevant components and
-	 * primitive data
-	 */
+	/** Builds a {@link Portable} composed from the given {@link NestedItem}, including all relevant components and primitive data
+	 * 
+	 * @param item {@link NestedItem} to build the {@link Portable} from
+	 * @return {@link Portable} built from given item */
 	public Portable compose(NestedItem item) {
 		ComponentProvider componentProvider = new ComponentProvider();
 		componentProvider.setPrimitives(item);
@@ -112,12 +103,10 @@ public class Composer {
 		return components;
 	}
 
-	/**
-	 * Creates and {@link Portable#populate(ComponentProvider) populates} a {@link Portable} object using given
+	/** Creates and {@link Portable#populate(ComponentProvider) populates} a {@link Portable} object using given
 	 * {@link ComponentProvider} filled with all required components and {@link Primitive}s
 	 * 
-	 * @return created {@link Portable} object
-	 */
+	 * @return created {@link Portable} object */
 	private Portable readyInstance(Constructor<? extends Portable> constructor, ComponentProvider componentProvider) {
 		Portable instance = instantiate(constructor);
 		instance.populate(componentProvider);
@@ -133,6 +122,11 @@ public class Composer {
 		}
 	}
 
+	/** FAME-internal method -- <b>Do not call in simulation</b>!<br>
+	 * Return type-ID of given class of {@link Portable}
+	 * 
+	 * @param classType class of Portable
+	 * @return ID matching given classType */
 	public int getIdOfDataType(Class<? extends Portable> classType) {
 		return dataUidManager.getTypeIdOfClass(classType);
 	}

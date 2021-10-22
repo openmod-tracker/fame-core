@@ -16,7 +16,7 @@ public final class Make {
 	}
 
 	/** Returns new {@link GroupBuilder} to create a new parameter tree group with the provided name. This {@link GroupBuilder}
-	 * should be added to any other GroupBuilder (or root GroupBuilder) without calling its get() method.<br />
+	 * should be added to any other GroupBuilder (or root GroupBuilder) without calling its get() method.<br>
 	 * Call {@link GroupBuilder#buildTree()} only in case a stand-alone parameter group shall be obtained, e.g. for reuse in
 	 * multiple parameter trees.
 	 * 
@@ -26,7 +26,7 @@ public final class Make {
 		return (new GroupBuilder()).setName(name);
 	}
 
-	/** Returns new {@link GroupBuilder} to create a root group of a new parameter tree.<br />
+	/** Returns new {@link GroupBuilder} to create a root group of a new parameter tree.<br>
 	 * To complete parameter tree definition call {@link GroupBuilder#buildTree()}.
 	 * 
 	 * @return new {@link GroupBuilder} to create an unnamed group serving as root element of a new parameter tree */
@@ -38,7 +38,7 @@ public final class Make {
 	 * GroupBuilder without calling its get() method.<br />
 	 * Call {@link ParameterBuilder#get()} only in case a stand-alone Parameter shall be obtained, e.g. for reuse in multiple
 	 * parameter trees.<br />
-	 * To take effect, Parameter or their Builders need to be added to a ParameterGroup.<br />
+	 * To take effect, Parameter or their Builders need to be added to a ParameterGroup.<br>
 	 * One can also use the Type-specific ShortCuts {@link #newInt(String)}, {@link #newDouble(String)}, {@link #newString(String)}
 	 * {@link #newSeries(String)} or {@link #newEnum(String, Class)}
 	 * 
@@ -67,7 +67,7 @@ public final class Make {
 		return newParam(name, Type.DOUBLE);
 	}
 
-	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#String}.
+	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#STRING}.
 	 * 
 	 * @param name of the new parameter - must not be empty or null
 	 * @return new {@link ParameterBuilder} to create the parameter

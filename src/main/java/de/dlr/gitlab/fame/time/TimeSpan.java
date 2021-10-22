@@ -5,53 +5,50 @@ import org.apache.log4j.Logger;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Immutable representation of a duration of simulation time
+/** Immutable representation of a duration of simulation time
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class TimeSpan {
 	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
-	
+
 	private static Logger logger = Logger.getLogger(TimeSpan.class);
 	protected final long steps;
 
-	/** creates {@link TimeSpan} based on specified number of simulation steps */
+	/** Create {@link TimeSpan} based on specified number of simulation steps
+	 * 
+	 * @param steps long representation of TimeSpan in Steps */
 	public TimeSpan(long steps) {
 		ensureNotNegative(steps);
 		this.steps = steps;
 	}
 
-	/** creates {@link TimeSpan} based on specified simulation time {@link Interval} */
+	/** Create {@link TimeSpan} based on given simulation time {@link Interval}s
+	 * 
+	 * @param amount multiplier of interval duration; non-negative
+	 * @param period predefined time {@link Interval} */
 	public TimeSpan(long amount, Interval period) {
 		ensureNotNegative(amount);
 		this.steps = amount * Constants.calcPeriodInSteps(period);
 	}
 
-	/**
-	 * @throws IllegalArgumentException
-	 *           if the specified time span is not positive
-	 */
+	/** @throws IllegalArgumentException if the specified time span is not positive */
 	private void ensureNotNegative(long timeStep) {
 		if (timeStep < 0) {
 			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
 		}
 	}
 
-	/**
-	 * Returns the number of simulations steps equivalent to this {@link TimeSpan}
+	/** Returns the number of simulations steps equivalent to this {@link TimeSpan}
 	 * 
-	 * @return number of simulations steps equivalent to this {@link TimeSpan}
-	 */
+	 * @return number of simulations steps equivalent to this {@link TimeSpan} */
 	public long getSteps() {
 		return steps;
 	}
 
-	/**
-	 * Returns new {@link TimeSpan} equal to the sum of the given TimeSpans
+	/** Returns new {@link TimeSpan} equal to the sum of the given TimeSpans
 	 * 
-	 * @return new {@link TimeSpan} equal to the sum of the given TimeSpans
-	 */
+	 * @param spans 0..N {@link TimeSpan}s of any duration that are to be summed up
+	 * @return new {@link TimeSpan} equal to the sum of the given TimeSpans */
 	public static TimeSpan combine(TimeSpan... spans) {
 		long newSteps = 0;
 		for (TimeSpan span : spans) {
@@ -59,7 +56,7 @@ public class TimeSpan {
 		}
 		return new TimeSpan(newSteps);
 	}
-	
+
 	@Override
 	public boolean equals(Object obj) {
 		if (obj instanceof TimeSpan) {
@@ -68,7 +65,7 @@ public class TimeSpan {
 		}
 		return false;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(steps);

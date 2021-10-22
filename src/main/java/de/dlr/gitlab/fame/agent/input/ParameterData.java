@@ -41,7 +41,7 @@ public class ParameterData {
 	}
 
 	/** Returns a new {@link ParameterData} linking to the subset of data available at the given path of the associated
-	 * {@link Tree}.<br />
+	 * {@link Tree}.<br>
 	 * <b>Disallowed</b> for Groups that are lists - use {@link #getGroupList(String)} for those instead.
 	 * 
 	 * @param path of the group in the {@link Tree}
@@ -74,7 +74,7 @@ public class ParameterData {
 	}
 
 	/** Returns a new List of {@link ParameterData}. Each List entry refers to the n-th subset of data available at the given path
-	 * of the associated {@link Tree}.<br />
+	 * of the associated {@link Tree}.<br>
 	 * <b>Disallowed</b> for Groups that aren't lists - use {@link #getGroup(String)} for those instead.
 	 * 
 	 * @param path of the group-list in the {@link Tree}
@@ -211,9 +211,9 @@ public class ParameterData {
 		return getOrDefault(subPath, Integer.class, defaultValue);
 	}
 
-	/** Returns Enum<?> of the given type T at the specified subPath of the associated {@link Tree} group
+	/** Returns Enum of the given type T at the specified subPath of the associated {@link Tree} group
 	 * 
-	 * @param <T>
+	 * @param <T> type of the enum
 	 * @param subPath Path within the associated {@link Tree} group
 	 * @param clas type of the Enum to be retrieved
 	 * @return stored Enum
@@ -222,9 +222,11 @@ public class ParameterData {
 		return getParameterOrThrow(subPath, clas);
 	}
 
-	/** Returns Enum at the given subPath of the associated {@link Tree} group or a given default
+	/** Returns Enum of given Type at the given subPath of the associated {@link Tree} group or a given default
 	 * 
+	 * @param <T> type of the enum
 	 * @param subPath Path within the associated {@link Tree} group
+	 * @param clas type of the Enum to be retrieved
 	 * @param defaultValue to be returned if no item is found at specified subPath
 	 * @return value at given subPath or given default */
 	public <T extends Enum<T>> T getEnumOrDefault(String subPath, Class<T> clas, T defaultValue) {
@@ -267,7 +269,7 @@ public class ParameterData {
 		return getOrDefault(subPath, TimeStamp.class, defaultValue);
 	}
 
-	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group.<br />
+	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group.<br>
 	 * This method performs a type check ensuring that the specified type applies to all List elements.
 	 * 
 	 * @param <T> supported types are {@link Integer}, {@link Double}, {@link Long}, {@link TimeStamp}, {@link String} and
@@ -299,7 +301,7 @@ public class ParameterData {
 		return getParameterOrThrow(subPath, List.class);
 	}
 
-	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group or a given default.<br />
+	/** Returns List of values of given type at the specified subPath of the associated {@link Tree} group or a given default.<br>
 	 * This method performs a type check ensuring that the specified type applies to all List elements.
 	 * 
 	 * @param <T> supported types are {@link Integer}, {@link Double}, {@link Long}, {@link TimeStamp}, {@link String} and

@@ -4,20 +4,19 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Time constants
+/** Time constants
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public final class Constants {
 	public static enum Interval {
 		SECONDS, MINUTES, HOURS, DAYS, WEEKS, MONTHS, YEARS
 	};
 
-	/** number of simulation steps corresponding to one real-world second */
+	/** Number of simulation steps corresponding to one real-world second */
 	static final int STEPS_PER_SECOND = 1;
 	static final int START_YEAR = 2000;
-	static final ZonedDateTime START_IN_REAL_TIME = ZonedDateTime.of(START_YEAR, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC+01:00"));
+	static final ZonedDateTime START_IN_REAL_TIME = ZonedDateTime.of(START_YEAR, 1, 1, 0, 0, 0, 0,
+			ZoneId.of("UTC+01:00"));
 	static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
 	public static final int SECONDS_PER_MINUTE = 60;
@@ -38,11 +37,9 @@ public final class Constants {
 	static final long STEPS_PER_MONTH = STEPS_PER_HOUR * HOURS_PER_NORM_MONTH;
 	static final long STEPS_PER_YEAR = STEPS_PER_MONTH * MONTHS_PER_YEAR;
 
-	/**
-	 * Returns simulation step equivalent of specified simulation time {@link Interval}
+	/** Returns simulation step equivalent of specified simulation time {@link Interval}
 	 * 
-	 * @return simulation step equivalent of specified simulation time {@link Interval}
-	 */
+	 * @return simulation step equivalent of specified simulation time {@link Interval} */
 	static long calcPeriodInSteps(Interval period) {
 		switch (period) {
 			case SECONDS:

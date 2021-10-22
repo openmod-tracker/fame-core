@@ -5,16 +5,17 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
 
-/**
- * Indicates which {@link Contract} is to be fulfilled the {@link Message} containing this DataItem and for what TimeStamp
+/** Indicates which {@link Contract} is to be fulfilled the {@link Message} containing this DataItem and for what TimeStamp
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ContractData extends DataItem {
 	public final long contractId;
 	public final TimeStamp deliveryTime;
 
-	/** Constructs a new {@link ContractData} */
+	/** Constructs a new {@link ContractData}
+	 * 
+	 * @param contractId id of the associated contract
+	 * @param deliveryTime time at which the contract shall be fulfilled */
 	public ContractData(long contractId, TimeStamp deliveryTime) {
 		this.contractId = contractId;
 		this.deliveryTime = deliveryTime;
@@ -31,12 +32,12 @@ public class ContractData extends DataItem {
 		builder.addLongValue(contractId);
 		builder.addLongValue(deliveryTime.getStep());
 	}
-	
+
 	/** @return id of associated {@link Contract} */
 	public long getContractId() {
 		return contractId;
 	}
-	
+
 	/** @return {@link TimeStamp} of delivery */
 	public TimeStamp getDeliveryTime() {
 		return deliveryTime;

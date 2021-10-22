@@ -6,16 +6,16 @@ import mpi.MPI;
 import mpi.Request;
 
 /** Serves as facade to the {@link MPI MessagePassingInterface(MPI)};<br>
- * call function {@link #getMpi()} to get the correct implementation of MPI depending on your system variables
+ * call function {@link #getMpi(MpiMode)} to get the correct implementation of MPI depending on your system variables
  *
  * @author Christoph Schimeczek */
 public abstract class MpiFacade {
 	public enum MpiMode {
-		/** Uses MPJ-Express to run one or more processes */
-		MPJ,
-		/** Uses no MPI at all and runs on one process only */
+		/** Use MPI to run simulations one or more processes */
+		PARALLEL,
+		/** Use no MPI at all and run simulations on one process only */
 		SINGLE_CORE,
-		/** For testing purposes*/
+		/** For testing purposes only */
 		NOT_IMPLEMENTED
 	};
 
@@ -27,12 +27,13 @@ public abstract class MpiFacade {
 	protected int rank = Integer.MIN_VALUE;
 	protected int size = Integer.MIN_VALUE;
 
-	/** Use this function to get
+	/** Get an abstract MPI representation matching the given {@link MpiMode}
 	 * 
-	 * @return {@link MpiFacade} implementation matching system settings of {@link MpiMode} */
+	 * @param mpiMode parallel or sequential simulation execution
+	 * @return matching {@link MpiFacade} implementation */
 	public static MpiFacade getMpi(MpiMode mpiMode) {
 		switch (mpiMode) {
-			case MPJ:
+			case PARALLEL:
 				return new MpjExpressFacade();
 			case SINGLE_CORE:
 				return new NoMpiFacade();
@@ -43,8 +44,7 @@ public abstract class MpiFacade {
 
 	/** Initialises MPI
 	 * 
-	 * @param args
-	 *          Parameter for MPI and main program
+	 * @param args Parameter for MPI and main program
 	 * @return Parameters for main program */
 	public final String[] initialise(String[] args) {
 		String[] mainProgramArguments = init(args);
@@ -53,8 +53,9 @@ public abstract class MpiFacade {
 		return mainProgramArguments;
 	}
 
-	/** Initialises MPI
+	/** Initialises MPI, extracts MPI command line arguments and returns remaining main program arguments
 	 * 
+	 * @param args all command line arguments
 	 * @return main program arguments */
 	protected abstract String[] init(String[] args);
 
@@ -67,18 +68,36 @@ public abstract class MpiFacade {
 	/** Finalises MPI */
 	public abstract void finalize();
 
-	/** Copies an array of {@link Byte} from source process to all other processes
+	/** Copies an array of Bytes from source process to all other processes
 	 * 
+	 * @param data byte array to be copied
+	 * @param source processID hosting the original byte array
 	 * @return On all processes: The copied byte array */
 	public abstract byte[] broadcastBytes(byte[] data, int source);
 
-	/** Sends an array of {@link Byte} to the specified target process with given tag*/
+	/** Sends an array of Bytes to the specified target process with given tag; <br>
+	 * This method <b>blocks</b>, does not return until the receiver has accepted the message.
+	 * 
+	 * @param data byte array to be send
+	 * @param target processID to receive the data
+	 * @param tag data stream identifier */
 	public abstract void sendBytesTo(byte[] data, int target, int tag);
 
+	/** Receive an array of Bytes with a given tag
+	 * 
+	 * @param tag data stream identifier
+	 * @return received byte array */
 	public abstract byte[] receiveBytesWithTag(int tag);
-	
-	public abstract Request iSendBytesTo(byte[] data, int target, int tag); 
-	
+
+	/** Sends an array of Bytes to the specified target process with given tag; <br>
+	 * This method <b>does not block</b>, i.e. returns immediately after dispatching the data, not confirming its receival.
+	 * 
+	 * @param data byte array to be send
+	 * @param target processID to receive the data
+	 * @param tag data stream identifier
+	 * @return Request object that allows querying the status of the transmission */
+	public abstract Request iSendBytesTo(byte[] data, int target, int tag);
+
 	/** @return MPI rank of this process */
 	public int getRank() {
 		if (rank == Integer.MIN_VALUE) {

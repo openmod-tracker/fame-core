@@ -52,25 +52,25 @@ public class InputManager extends Service {
 	}
 
 	/**
-	 * Returns {@link OutputParameters} read from input file
+	 * Returns output parameters read from input file
 	 * 
-	 * @return {@link OutputParameters} read from input file
+	 * @return {@link OutputParam} read from input file
 	 */
 	OutputParam getOutputParameters() {
 		return inputData.getOutput();
 	}
 
 	/**
-	 * Returns {@link Config} read from input file
+	 * Returns simulation parameters read from input file
 	 * 
-	 * @return {@link Config} read from input file
+	 * @return {@link SimulationParam} read from input file
 	 */
 	public SimulationParam getConfig() {
 		return inputData.getSimulation();
 	}
 
 	/**
-	 * Returns an unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file
+	 * Returns an unmodifiable Map linking {@link TimeSeries} to their ID as specified in the input file
 	 * 
 	 * @return unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file
 	 */

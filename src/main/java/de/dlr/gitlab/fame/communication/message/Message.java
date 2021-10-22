@@ -8,12 +8,10 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage.Builder;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 
-/**
- * Container class for messages between agents: Transmission information and any amount of {@link DataItem}s and
+/** Container class for messages between agents: Transmission information and any amount of {@link DataItem}s and
  * {@link NestedItem}s
  * 
- * @author Christoph Schimeczek, Ben Fuchs
- */
+ * @author Christoph Schimeczek, Ben Fuchs */
 public class Message {
 	public final long senderId;
 	public final long receiverId;
@@ -34,7 +32,10 @@ public class Message {
 		this.nestedItems = nestedItems;
 	}
 
-	/** Constructs a new {@link Message} from its protobuf representation */
+	/** <b>FAME-internal routine - do not call</b>!<br>
+	 * Constructs a new {@link Message} from its protobuf representation
+	 * 
+	 * @param messagePrototype protobuf representation of message */
 	public Message(ProtoMessage messagePrototype) {
 		senderId = messagePrototype.getSenderId();
 		receiverId = messagePrototype.getReceiverId();
@@ -42,11 +43,9 @@ public class Message {
 		nestedItems = messagePrototype.getNestedItemList().toArray(new NestedItem[0]);
 	}
 
-	/**
-	 * Returns protobuf {@link ProtoMessage} representing this {@link Message}
+	/** <b>FAME-internal routine - do not call</b>!<br>
 	 * 
-	 * @return protobuf {@link ProtoMessage} representing this {@link Message}
-	 */
+	 * @return protobuf {@link ProtoMessage} representing this {@link Message} */
 	public ProtoMessage createProtobufRepresentation() {
 		return createProtobufRepresentationWithReceiver(receiverId);
 	}
@@ -64,24 +63,18 @@ public class Message {
 		return messageBuilder.build();
 	}
 
-	/**
-	 * Returns a deep copy of this {@link Message} targeted at the specified receiverId
+	/** Returns a deep copy of this {@link Message} targeted at the specified receiverId
 	 * 
-	 * @param newReceiverId
-	 *          id of the receiver of the copied message1
-	 * 
-	 * @return deep copy of this {@link Message} with the specified receiverId
-	 */
+	 * @param newReceiverId id of the receiver of the copied message1
+	 * @return deep copy of this {@link Message} with the specified receiverId */
 	public Message createCopyWithNewReceiver(long newReceiverId) {
 		ProtoMessage serialisedMessage = createProtobufRepresentationWithReceiver(newReceiverId);
 		return new Message(serialisedMessage);
 	}
 
-	/**
-	 * Returns a deep copy of this {@link Message} without any changes, see also {@link #createCopyWithNewReceiver(long)}
+	/** Returns a deep copy of this {@link Message} without any changes, see also {@link #createCopyWithNewReceiver(long)}
 	 * 
-	 * @return deep copy of this Message
-	 */
+	 * @return deep copy of this Message */
 	public Message deepCopy() {
 		return createCopyWithNewReceiver(receiverId);
 	}
@@ -90,11 +83,10 @@ public class Message {
 		return senderId;
 	}
 
-	/**
-	 * Returns true if this {@link Message} contains at least one {@link DataItem} of the given type, false otherwise
+	/** Returns true if this {@link Message} contains at least one {@link DataItem} of the given type
 	 * 
-	 * @return true if this {@link Message} contains at least one {@link DataItem} of the given type, false otherwise
-	 */
+	 * @param classType type of DataItem to search for in this message
+	 * @return true if this {@link Message} contains at least one {@link DataItem} of the given type, false otherwise */
 	public boolean containsType(Class<? extends DataItem> classType) {
 		int idOfrequestedType = DataItem.getIdOfType(classType);
 		for (ProtoDataItem item : dataItems) {
@@ -105,11 +97,11 @@ public class Message {
 		return false;
 	}
 
-	/**
-	 * Returns a {@link DataItem}s matching the given type
+	/** Returns a {@link DataItem}s matching the given type
 	 * 
-	 * @return a {@link DataItem}s matching the given type; if no matching item is found, <code>null</code> is returned
-	 */
+	 * @param <T> type of DataItem
+	 * @param classType type of DataItem to return
+	 * @return {@link DataItem}s matching the given type; if no matching item is found, <code>null</code> is returned */
 	@SuppressWarnings("unchecked")
 	public <T extends DataItem> T getDataItemOfType(Class<T> classType) {
 		int idOfrequestedType = DataItem.getIdOfType(classType);
@@ -121,12 +113,12 @@ public class Message {
 		return null;
 	}
 
-	/**
-	 * Returns a List of all {@link Portable} Objects of the specified {@link Class} in this {@link Message} <br>
+	/** Returns List of all {@link Portable} objects of the specified {@link Class} in this {@link Message}<br>
 	 * if no matching objects are found, an empty list is returned
 	 * 
-	 * @return {@link ArrayList} of {@link Portable}s extending given {@link Class}type;
-	 */
+	 * @param <T> type of Portable
+	 * @param classType type of Portable to return
+	 * @return {@link ArrayList} of {@link Portable}s extending given {@link Class}type */
 	@SuppressWarnings("unchecked")
 	public <T extends Portable> ArrayList<T> getAllPortableItemsOfType(Class<T> classType) {
 		ArrayList<T> portables = new ArrayList<>();
@@ -139,12 +131,12 @@ public class Message {
 		return portables;
 	}
 
-	/**
-	 * Returns the first {@link Portable} Object of the specified {@link Class} in this {@link Message} <br>
+	/** Returns the first {@link Portable} Object of the specified {@link Class} in this {@link Message} <br>
 	 * if no matching object is found, <code>null</code> is returned.
 	 * 
-	 * @return {@link Portable} of specified class type if present, else null
-	 */
+	 * @param <T> type of Portable
+	 * @param classType type of Portable to return
+	 * @return single {@link Portable} object of specified class type if present, else null */
 	@SuppressWarnings("unchecked")
 	public <T extends Portable> T getFirstPortableItemOfType(Class<T> classType) {
 		int requestedDataTypeId = composer.getIdOfDataType(classType);

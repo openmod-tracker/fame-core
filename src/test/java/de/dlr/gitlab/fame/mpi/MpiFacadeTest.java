@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 public class MpiFacadeTest {
 	@Test
 	public void testGetMpiMPJ() {
-		MpiFacade mpi = MpiFacade.getMpi(MpiMode.MPJ);
+		MpiFacade mpi = MpiFacade.getMpi(MpiMode.PARALLEL);
 		assertTrue(mpi instanceof MpjExpressFacade);
 	}
 

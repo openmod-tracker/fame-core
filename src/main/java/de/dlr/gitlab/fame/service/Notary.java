@@ -14,11 +14,9 @@ import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Util;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
-/**
- * Assigns {@link Contract}s specified in the configuration file to their sender and receiver
+/** Assigns {@link Contract}s specified in the configuration file to their sender and receiver
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Notary extends Service {
 	public static final String AGENT_NOT_FOUND = "Contracted Agent not configured - AgentID: ";
 	public static final String NO_PRODUCTS_FOUND = "Could not find any products for class: ";
@@ -29,7 +27,11 @@ public class Notary extends Service {
 	private final HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> instantiableAgentProducts;
 	private final ArrayList<Class<?>> instantiableAgents;
 
-	/** Constructs a new {@link Notary} */
+	/** Constructs a new {@link Notary}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param agentPackages list of package names that may contain Agent classes used in this simulation
+	 * @param agentConfigs list of protobuf representations of Agent configurations */
 	public Notary(MpiManager mpi, List<String> agentPackages, List<AgentDao> agentConfigs) {
 		super(mpi);
 		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackages);
@@ -38,14 +40,14 @@ public class Notary extends Service {
 		registerAllAgents(agentConfigs);
 	}
 
-	/** registers all agents by Id and ClassName of this simulation - necessary match Products by agent-Id only */
+	/** Register all agents by Id and ClassName of this simulation - necessary match Products by agent-Id only */
 	private void registerAllAgents(List<AgentDao> agentConfigs) {
 		for (AgentDao agentConfig : agentConfigs) {
 			storeAgentClassAndId(agentConfig.getId(), agentConfig.getClassName());
 		}
 	}
 
-	/** registers a new {@link Agent} by Id and {@link Class#getSimpleName() SimpleName} of its class */
+	/** Register a new {@link Agent} by Id and {@link Class#getSimpleName() SimpleName} of its class */
 	void storeAgentClassAndId(long agentId, String className) {
 		for (Class<?> agentClass : instantiableAgents) {
 			if (agentClass.getSimpleName().equals(className)) {
@@ -56,12 +58,16 @@ public class Notary extends Service {
 		throw Util.logFatalException(logger, "Could not find agent class of name:" + className);
 	}
 
-	/** register a local {@link Agent} managed by this {@link Notary} */
+	/** Register a local {@link Agent} managed by this {@link Notary}
+	 * 
+	 * @param agent to be registered */
 	public void registerLocalAgent(Agent agent) {
 		localAgents.add(agent);
 	}
 
-	/** Adds all specified {@link Contract}s to their sender and receiver agents' contract list */
+	/** Add all specified {@link Contract}s to their sender and receiver agents' contract list
+	 * 
+	 * @param contractPrototypes list of protobuf representations for Contracts */
 	public void setInitialContracts(ArrayList<ProtoContract> contractPrototypes) {
 		ensureAllContractedAgentsExist(contractPrototypes);
 		ArrayList<Contract> contractList = buildContractsFromProto(contractPrototypes);
@@ -69,12 +75,10 @@ public class Notary extends Service {
 		updateContractsOfLocalAgents(contractMap);
 	}
 
-	/**
-	 * Ensures that all referenced {@link Agent}s in the given List of {@link ProtoContract}s have been reported for this simulation
+	/** Ensures that all referenced {@link Agent}s in the given List of {@link ProtoContract}s have been reported for this
+	 * simulation
 	 * 
-	 * @throws RuntimeException
-	 *           if any contracted sending or receiving agent is not reported
-	 */
+	 * @throws RuntimeException if any contracted sending or receiving agent is not reported */
 	private void ensureAllContractedAgentsExist(ArrayList<ProtoContract> contractPrototypes) {
 		for (ProtoContract contract : contractPrototypes) {
 			ensureAgentIdIsReported(contract.getSenderId());
@@ -82,21 +86,16 @@ public class Notary extends Service {
 		}
 	}
 
-	/**
-	 * Ensures that the specified AgentId has been reported to the {@link Notary} before
+	/** Ensures that the specified AgentId has been reported to the {@link Notary} before
 	 * 
-	 * @throws RuntimeException
-	 *           if given agentId is not contained in {@link #allAgentClasses}
-	 */
+	 * @throws RuntimeException if given agentId is not contained in {@link #allAgentClasses} */
 	private void ensureAgentIdIsReported(long agentId) {
 		if (!allAgentClasses.containsKey(agentId)) {
 			throw Util.logFatalException(logger, AGENT_NOT_FOUND + agentId);
 		}
 	}
 
-	/**
-	 * @return an ArrayList of {@link Contract}s built from the available data of {@link Agent}s and {@link ProtoContract}
-	 */
+	/** @return an ArrayList of {@link Contract}s built from the available data of {@link Agent}s and {@link ProtoContract} */
 	private ArrayList<Contract> buildContractsFromProto(ArrayList<ProtoContract> contractPrototypes) {
 		ArrayList<Contract> contracts = new ArrayList<>(2 * contractPrototypes.size());
 		long contractId = 0;

@@ -26,8 +26,8 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br />
-	 * {@link Type#TIMESERIES} does not support this feature.<br />
+	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br>
+	 * {@link Type#TIMESERIES} does not support this feature.<br>
 	 * If only one value shall be assigned - simply do not call this method.
 	 * 
 	 * @return the ParameterBuilder of which this method was call from */
@@ -41,7 +41,7 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to be optional. If so it needs not to be specified during configuration.<br />
+	/** Sets this Parameter to be optional. If so it needs not to be specified during configuration.<br>
 	 * If this Parameter shall be mandatory, simply do not call this method.
 	 * 
 	 * @return the ParameterBuilder of which this method was call from */
@@ -50,8 +50,8 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to fill in a default value for configuration in e.g. FAME-Io.<br />
-	 * The given String is not type-checked.<br />
+	/** Sets this Parameter to fill in a default value for configuration in e.g. FAME-Io.<br>
+	 * The given String is not type-checked.<br>
 	 * No default is provided if this method is not called or if given String is null or empty.
 	 * 
 	 * @param defaultValue String to be used as default during configuration
@@ -61,7 +61,7 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to provide a help text for configuration e.g. in FAME-Gui.<br />
+	/** Sets this Parameter to provide a help text for configuration e.g. in FAME-Gui.<br>
 	 * No help text is provided if this method is not called or if given String is null or empty.
 	 * 
 	 * @param helpText to be shown during configuration
@@ -71,8 +71,8 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** <b>Must</b> be called if this Parameter is of type {@link Type#ENUM} - Must <b>not</b> be called otherwise.<br />
-	 * Defines which Enum values are valid for this parameter.<br />
+	/** <b>Must</b> be called if this Parameter is of type {@link Type#ENUM} - Must <b>not</b> be called otherwise.<br>
+	 * Defines which Enum values are valid for this parameter.<br>
 	 * This also restricts the options during configuration with FAME-Io or FAME-Gui.
 	 * 
 	 * @param <T> any Enum can be used

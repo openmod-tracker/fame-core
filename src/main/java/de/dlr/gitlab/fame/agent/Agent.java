@@ -13,20 +13,18 @@ import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.service.PostOffice;
 import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.service.output.BufferManager;
+import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Abstract representation of an autonomous agent in the simulation
+/** Abstract representation of an autonomous agent in the simulation
  * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public abstract class Agent {
 	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandled message from: ";
 	public static final String ERR_NO_ACTION = " has no action for reason ";
@@ -46,7 +44,9 @@ public abstract class Agent {
 	protected final ContractManager contractManager;
 	private OutputBuffer outputBuffer;
 
-	/** Construct an agent from the specified {@link AgentDao} data access object */
+	/** Construct an agent from the specified data provider object
+	 * 
+	 * @param dataProvider input for this agent read from file */
 	public Agent(DataProvider dataProvider) {
 		id = dataProvider.getAgentId();
 		contractManager = new ContractManager(id);
@@ -54,32 +54,42 @@ public abstract class Agent {
 		localServices.registerAgent(this);
 	}
 
-	/**
-	 * Returns unique ID of this agent
+	/** Returns unique ID of this agent
 	 * 
-	 * @return Id unique in this simulation
-	 */
+	 * @return Id unique in this simulation */
 	public long getId() {
 		return id;
 	}
 
-	/** adds a {@link Contract} to this {@link Agent}'s list of Contracts */
+	/** Add a {@link Contract} to this {@link Agent}'s list of Contracts
+	 * 
+	 * @param contract associated with this agent */
 	public void addContract(Contract contract) {
 		contractManager.addContract(contract);
 		messageManager.registerContract(contract);
 	}
 
-	/** Stores given value of the specified type in the agent's associated {@link OutputBuffer} */
-	protected void store(Enum<?> type, double value) {
-		outputBuffer.store(type, value);
+	/** Write a value to the agent's associated output file.<br>
+	 * Value will appear in the specified column and with the time stamp matching the simulation time when this method is called.
+	 * 
+	 * @param column an Enum denoting the column to associate the value with; Enum definition must be annotated with {@link Output}
+	 * @param value value to be written to file */
+	protected void store(Enum<?> column, double value) {
+		outputBuffer.store(column, value);
 	}
 
-	/** Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager} */
+	/** Internal FAME function - <b>do not call</b> in simulations!<br>
+	 * Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager}.
+	 * 
+	 * @param bufferManager manager of all output buffers */
 	public void createOutputBuffer(BufferManager bufferManager) {
 		outputBuffer = bufferManager.createBuffer(getClass(), id);
 	}
 
-	/** Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp} */
+	/** Internal FAME function - <b>do not call</b> in simulations!<br>
+	 * Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp}.
+	 * 
+	 * @param reasons list of reasons for why this Agent is being scheduled */
 	public final void executeActions(ArrayList<Enum<?>> reasons) {
 		TimeStamp currentTime = localServices.getCurrentTime();
 		for (Enum<?> reason : reasons) {
@@ -110,11 +120,12 @@ public abstract class Agent {
 		}
 	}
 
-	/**
-	 * Called by {@link PostOffice} to deliver a {@link Message} to this agent; <br>
+	/** Internal FAME function - <b>do not call</b> in simulations!<br>
+	 * Called by {@link PostOffice} to deliver a {@link Message} to this agent.<br>
 	 * {@link Channel} (un-)subscriptions are handled by the {@link ChannelManager}; <br>
 	 * Messages regarding active {@link Contract}s are handled by the {@link MessageManager}
-	 */
+	 * 
+	 * @param message to be received and handled */
 	public final void receive(Message message) {
 		message = channelManager.handleMessage(message);
 		message = messageManager.handleMessage(message);
@@ -123,41 +134,51 @@ public abstract class Agent {
 		}
 	}
 
-	/**
-	 * Override this to handle non-Contract messages (i.e. that have no {@link ContractData} item). By default, the messages are not
-	 * handled and an error is logged.
+	/** Function to react to non-contract messages;<br>
+	 * By default, such messages are not handled and an error is logged. Override this method to handle non-contract messages (i.e.
+	 * that have no {@link ContractData} item).
 	 * 
-	 * @param message
-	 *          message to be handled
-	 */
+	 * @param message message to be handled */
 	protected void handleMessage(Message message) {
 		logger.error(ERROR_UNHANDLED_MESSAGE + message.getSenderId());
 	}
 
-	/** Dispatches a {@link Message} to the {@link PostOffice}. */
+	/** Manually dispatch a non-contract {@link Message}. To send a message connected with a contract, use
+	 * {@link #fulfilNext(Contract, DataItem...)} instead.
+	 * 
+	 * @param receiverId the targeted agent to receive this message
+	 * @param dataItems the contents of this message */
 	protected void sendMessageTo(long receiverId, DataItem... dataItems) {
 		localServices.sendMessage(id, receiverId, null, dataItems);
 	}
 
-	/** Dispatches a {@link Message} to the {@link PostOffice}. */
+	/** Manually dispatch a non-contract {@link Message}. To send a message connected with a contract, use
+	 * {@link #fulfilNext(Contract, DataItem...)} instead.
+	 * 
+	 * @param receiverId the targeted agent to receive this message
+	 * @param portable a single complex {@link Portable} content of this message
+	 * @param dataItems the contents of this message */
 	protected void sendMessageTo(long receiverId, Portable portable, DataItem... dataItems) {
 		localServices.sendMessage(id, receiverId, portable, dataItems);
 	}
 
-	/**
-	 * fulfills the given {@link Contract} by sending a Contract-{@link Message} to the receiver of the given contract, by adding to
-	 * the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp time} after
-	 * the current time
-	 */
+	/** Fulfills the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
+	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
+	 * time} after the current time.
+	 * 
+	 * @param contract to be fulfilled
+	 * @param dataItems to be sent to the contracted receiver */
 	protected final void fulfilNext(Contract contract, DataItem... dataItems) {
 		fulfilNext(contract, null, dataItems);
 	}
 
-	/**
-	 * fulfills the given {@link Contract} by sending a {@link Message} to the receiver of the given contract, by adding to the
-	 * specified {@link DataItem}s and {@link Portable} a {@link ContractData}-item which matches the next contracted
-	 * {@link TimeStamp time} after the current time
-	 */
+	/** Fulfills the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
+	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
+	 * time} after the current time.
+	 * 
+	 * @param contract to be fulfilled
+	 * @param portable a single complex {@link Portable} to be sent to the receiver
+	 * @param dataItems to be sent to the contracted receiver */
 	protected final void fulfilNext(Contract contract, Portable portable, DataItem... dataItems) {
 		DataItem[] extendedItems = new DataItem[dataItems.length + 1];
 		extendedItems[0] = contract.fulfilAfter(now());
@@ -165,24 +186,31 @@ public abstract class Agent {
 		sendMessageTo(contract.getReceiverId(), portable, extendedItems);
 	}
 
+	/** @return the {@link PostOffice} that handle's this agents messages */
 	public PostOffice getPostOffice() {
 		return localServices.getPostOffice();
 	}
 
-	/** Creates a new {@link Channel} for the given {@link MessageContext} */
+	/** <b> Warning: functionality is missing </b>! Create a new {@link Channel} for the given {@link MessageContext}. Use
+	 * {@link #publish(MessageContext, DataItem...)} to send messages to registered channel clients.
+	 * 
+	 * @param context of the channel to be opened */
 	protected void openChannel(MessageContext context) {
 		channelManager.openChannel(context);
 	}
 
-	/** If a {@link Channel} exists for the specified {@link MessageContext}, it is closed and clients informed */
+	/** <b> Warning: functionality is missing </b>! If a {@link Channel} exists for the specified {@link MessageContext}, it is
+	 * closed and clients are informed. After closing, messages can no longer be published.
+	 * 
+	 * @param context of the channel to be closed */
 	protected void closeChannel(MessageContext context) {
 		channelManager.closeChannel(context);
 	}
 
-	/**
-	 * <b> Warning: functionality is missing </b> publishes the given message on the channel associated with the
-	 * {@link MessageContext} of the specified {@link AgentMessage message}
-	 */
+	/** <b> Warning: functionality is missing </b>! Publish the given message on the channel with the given {@link MessageContext}
+	 * 
+	 * @param context of the channel where this message is to be published
+	 * @param dataItems contents of the message to be send to registered channel clients */
 	protected void publish(MessageContext context, DataItem... dataItems) {
 		// TODO Implement functionality of publishing via channel
 		throw new RuntimeException("Publish via channel not implemented!");
@@ -193,17 +221,13 @@ public abstract class Agent {
 		return "Agent(" + getClass().getSimpleName() + ", " + id + ")";
 	}
 
-	/**
-	 * Executes warm-up functionalities at the beginning of the simulation.<br>
+	/** Executes warm-up functionalities at the beginning of the simulation.<br>
 	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * In order to create agent-specific warm-up behaviour override function {@link #warmUp(TimeStamp)}.
 	 * 
-	 * @param initialTime
-	 *          first time step to be considered by the simulation
-	 * 
+	 * @param initialTime first time step to be considered by the simulation
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed<br>
-	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required
-	 */
+	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required */
 	public final WarmUpStatus executeWarmUp(TimeStamp initialTime) {
 		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
 		WarmUpStatus needsFurtherWarmUp = warmUp(initialTime);
@@ -211,14 +235,13 @@ public abstract class Agent {
 		return needsFurtherWarmUp;
 	}
 
-	/**
-	 * <b>Override</b> this method to define agent-specific warm-up. <br>
+	/** <b>Override</b> this method to define agent-specific warm-up. <br>
 	 * Executes warm-up functionalities at the beginning of the simulation.
 	 * 
-	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed --> this method is not called again;<br>
-	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required --> this method is called again after exchanging
-	 *         messages with all other {@link Agent}s
-	 */
+	 * @param initialTime first time step to be considered by the simulation
+	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed, this method is not called again;<br>
+	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required, this method is called again after exchanging
+	 *         messages with all other {@link Agent}s */
 	protected WarmUpStatus warmUp(TimeStamp initialTime) {
 		return WarmUpStatus.COMPLETED;
 	}
@@ -228,31 +251,29 @@ public abstract class Agent {
 		return localServices.getCurrentTime();
 	}
 
-	/**
-	 * Creates an ActionBuilder to build a scheduled Action calling the given method when the {@link #on(Enum) trigger} is met
+	/** Creates an ActionBuilder to build a scheduled Action calling the given method when the defined {@link ActionBuilder#on(Enum)
+	 * trigger} is met.
 	 * 
-	 * @return an new ActionBuilder for the given method
-	 */
+	 * @param actionToExecute a function pointer defining which function to be executed when conditions are met
+	 * @return an new ActionBuilder for the given method */
 	protected final ActionBuilder call(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
 		ActionBuilder builder = new ActionBuilder(actionToExecute);
 		localServices.registerActionBuilder(this, builder);
 		return builder;
 	}
-	
+
 	/** Register the scheduled action defined in this builder */
 	void activateAction(ActionBuilder builder) {
 		builder.arm(contractManager, actionManager, messageManager);
 	}
 
-	/**
-	 * Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this
+	/** Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this
 	 * function. The seeds are generated based on the simulation seed specified in the config file and the agent's UUID. Thus, the
 	 * sequence of returned number generators is identical for every execution of the simulation with the same simulation seed -
 	 * regardless of the number of computational nodes that are used to run the simulation.
 	 * 
 	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation
-	 *         nodes
-	 */
+	 *         nodes */
 	protected final Random getNextRandomNumberGenerator() {
 		return localServices.getNewRandomNumberGeneratorForAgent(id);
 	}
