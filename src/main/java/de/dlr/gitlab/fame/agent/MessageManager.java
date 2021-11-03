@@ -6,7 +6,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map.Entry;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.ContractData;
@@ -25,7 +26,7 @@ public class MessageManager {
 			+ "many individual messages or a terminated Action that was supposed to use these message. Check Actions triggered by: ";
 
 	private final long overflowThreshold;
-	private static final Logger logger = Logger.getLogger(MessageManager.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(MessageManager.class);
 
 	/** ContractId -> ProductInContract */
 	private final HashMap<Long, Enum<?>> productByContractId = new HashMap<>();
@@ -66,7 +67,7 @@ public class MessageManager {
 	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target) {
 		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
 		if (messagesForProduct == null || messagesForProduct.isEmpty()) {
-			logger.warn(NO_MESSAGES + trigger);
+			LOGGER.warn(NO_MESSAGES + trigger);
 		} else {
 			extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
 		}
@@ -118,12 +119,12 @@ public class MessageManager {
 		}
 		Enum<?> product = productByContractId.get(contractData.getContractId());
 		if (product == null) {
-			logger.error(IGNORE_UNREGISTERED);
+			LOGGER.error(IGNORE_UNREGISTERED);
 			return null;
 		}
 		List<Enum<?>> associatedTriggers = triggersForInput.get(product);
 		if (associatedTriggers == null || associatedTriggers.isEmpty()) {
-			logger.error(IGNORE_NO_FOLLOW_UP + product);
+			LOGGER.error(IGNORE_NO_FOLLOW_UP + product);
 			return null;
 		}
 		storeMessageToTriggers(message, associatedTriggers);
@@ -136,7 +137,7 @@ public class MessageManager {
 		for (Enum<?> trigger : triggers) {
 			ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
 			if (messageStorage == null) {
-				logger.error(IGNORE_TRIGGER_DISABLED + trigger);
+				LOGGER.error(IGNORE_TRIGGER_DISABLED + trigger);
 				continue;
 			}
 			messageStorage.add(messageUsed ? message.deepCopy() : message);
@@ -148,7 +149,7 @@ public class MessageManager {
 	/** raises warning if {@link #overflowThreshold} is exceeded for given trigger */
 	private void warnOnOverflow(ArrayList<Message> messageStorage, Enum<?> trigger) {
 		if (messageStorage.size() == overflowThreshold + 1) {
-			logger.warn(MESSAGE_OVERFLOW + trigger);
+			LOGGER.warn(MESSAGE_OVERFLOW + trigger);
 		}
 	}
 

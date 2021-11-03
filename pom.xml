@@ -208,6 +208,12 @@
     </dependency>
 
     <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>1.7.25</version>
+    </dependency>
+
+    <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-inline</artifactId>
       <version>3.12.4</version>
@@ -243,6 +249,13 @@
       <groupId>de.dlr.gitlab.fame</groupId>
       <artifactId>protobuf</artifactId>
       <version>1.1.5</version>
+    </dependency>
+
+    <dependency>
+      <groupId>io.github.hakky54</groupId>
+      <artifactId>logcaptor</artifactId>
+      <version>2.6.1</version>
+      <scope>test</scope>
     </dependency>
 
     <dependency>
