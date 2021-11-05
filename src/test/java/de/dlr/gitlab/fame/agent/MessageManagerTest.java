@@ -4,15 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
-import org.apache.log4j.Logger;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -21,38 +17,35 @@ import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
+import de.dlr.gitlab.fame.testUtils.LogTesting;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Test for {@link MessageManager}
+/** Test for {@link MessageManager}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MessageManagerTest {
 	/** Dummy products for testing */
 	private enum Products {
 		A, B, C, D, X, Y
 	}
 
-	@Mock
-	private TimeStamp before;
-	@Mock
-	private TimeStamp now;
-	@Mock
-	private TimeStamp after;
+	@Mock private TimeStamp before;
+	@Mock private TimeStamp now;
+	@Mock private TimeStamp after;
 	AutoCloseable closeable;
-	@Mock
-	Logger logger;
+	LogChecker logChecker;
 
 	private MessageManager messageManager;
 	private ArrayList<Message> retrievedMessages;
 
+	private final long overflowThreshold = (long) 1E3;
+
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
-		messageManager = new MessageManager();
-		AccessPrivates.setPrivateFinalField("logger", messageManager, logger);
+		messageManager = new MessageManager(overflowThreshold);
+		logChecker = LogTesting.prepareLogCheckerForClass(MessageManager.class);
 		setupTime();
 		retrievedMessages = null;
 	}
@@ -73,7 +66,6 @@ public class MessageManagerTest {
 	@After
 	public void closeMocks() throws Exception {
 		closeable.close();
-		AccessPrivates.setPrivateFinalField("logger", messageManager, Logger.getLogger(MessageManager.class));
 	}
 
 	@Test
@@ -90,7 +82,7 @@ public class MessageManagerTest {
 	@Test
 	public void handleMessage_UnknownContract() {
 		assertNull(messageManager.handleMessage(makeMessage(now, 55)));
-		verify(logger, times(1)).error(contains(MessageManager.IGNORE_UNREGISTERED));
+		logChecker.assertLogsContain(MessageManager.IGNORE_UNREGISTERED);
 	}
 
 	/** Creates a mocked message with given contractId */
@@ -111,7 +103,7 @@ public class MessageManagerTest {
 		connect(Products.A);
 		register(99, Products.A);
 		assertNull(messageManager.handleMessage(makeMessage(now, 99)));
-		verify(logger, times(1)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+		logChecker.assertLogsContain(MessageManager.IGNORE_NO_FOLLOW_UP);
 	}
 
 	/** Connects given trigger at {@link #messageManager} with given inputs */
@@ -132,10 +124,10 @@ public class MessageManagerTest {
 		connect(Products.A, Products.A);
 		register(99, Products.A);
 		Message message = makeMessage(now, 99);
-		for (long i = 0; i <= MessageManager.OVERFLOW_THRESHOLD + 10; i++) {
+		for (long i = 0; i <= overflowThreshold + 10; i++) {
 			messageManager.handleMessage(message);
 		}
-		verify(logger, times(1)).warn(contains(MessageManager.MESSAGE_OVERFLOW));
+		logChecker.assertLogsContain(MessageManager.MESSAGE_OVERFLOW);
 	}
 
 	@Test
@@ -143,7 +135,7 @@ public class MessageManagerTest {
 		connect(Products.A, Products.B);
 		register(11, Products.B);
 		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
-		verify(logger, times(1)).error(contains(MessageManager.IGNORE_TRIGGER_DISABLED));
+		logChecker.assertLogsContain(MessageManager.IGNORE_TRIGGER_DISABLED);
 	}
 
 	@Test
@@ -152,7 +144,7 @@ public class MessageManagerTest {
 		connect(Products.B, Products.B);
 		register(11, Products.B);
 		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
-		verify(logger, times(1)).error(contains(MessageManager.IGNORE_TRIGGER_DISABLED));
+		logChecker.assertLogsContain(MessageManager.IGNORE_TRIGGER_DISABLED);
 	}
 
 	@Test
@@ -217,7 +209,7 @@ public class MessageManagerTest {
 		register(22, Products.B);
 		register(33, Products.C);
 		handle(makeMessages(before, 11, 22));
-		verify(logger, times(2)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+		logChecker.assertLogsContain(MessageManager.IGNORE_NO_FOLLOW_UP);
 		handle(makeMessage(before, 33));
 		retrieve(Products.A, now);
 		assertEquals(0, countReturnedMessages(before, 11));
@@ -240,7 +232,7 @@ public class MessageManagerTest {
 	public void getMessagesForTrigger_NoTrigger() {
 		retrieve(Products.A, now);
 		assertTrue(retrievedMessages.isEmpty());
-		verify(logger, times(0)).warn(contains(MessageManager.NO_MESSAGES));
+		logChecker.assertLogsDoNotContain(MessageManager.NO_MESSAGES);
 	}
 
 	@Test
@@ -249,7 +241,7 @@ public class MessageManagerTest {
 		register(22, Products.B);
 		retrieve(Products.A, now);
 		assertTrue(retrievedMessages.isEmpty());
-		verify(logger, times(1)).warn(contains(MessageManager.NO_MESSAGES));
+		logChecker.assertLogsContain(MessageManager.NO_MESSAGES);
 	}
 
 	@Test
@@ -294,6 +286,6 @@ public class MessageManagerTest {
 		assertEquals(1, countReturnedMessages(now, 12));
 		register(15, Products.X);
 		handle(makeMessages(now, 15));
-		verify(logger, times(1)).error(contains(MessageManager.IGNORE_NO_FOLLOW_UP));
+		logChecker.assertLogsContain(MessageManager.IGNORE_NO_FOLLOW_UP);
 	}
 }
