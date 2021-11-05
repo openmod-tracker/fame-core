@@ -1,6 +1,8 @@
 package de.dlr.gitlab.fame.mpi;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.util.Util;
 import mpi.MPI;
 import mpi.Request;
@@ -19,7 +21,7 @@ public abstract class MpiFacade {
 		NOT_IMPLEMENTED
 	};
 
-	protected static final Logger logger = Logger.getLogger(MpiFacade.class);
+	protected static final Logger logger = LoggerFactory.getLogger(MpiFacade.class);
 	public static final String MPI_MODE_NAME_ERROR = "Unrecognized MPI mode argument: ";
 	public static final String MPI_MODE_MISSING = "MPI mode argument not implemented: ";
 	public static final String NOT_INITIALISED = "Cannot get Rank/Size - MPI not yet initialised!";

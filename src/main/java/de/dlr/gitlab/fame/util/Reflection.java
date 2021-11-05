@@ -7,9 +7,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.apache.log4j.Logger;
 import org.reflections.Reflections;
 import org.reflections.ReflectionsException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.setup.Constants;
 
 /** Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
@@ -22,7 +23,7 @@ public class Reflection {
 
 	public static final String ERR_ILLEGAL_PACKAGE = "Invalide package name: ";
 	public static final String ERR_REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented";
-	private static Logger logger = Logger.getLogger(Reflection.class);
+	private static Logger logger = LoggerFactory.getLogger(Reflection.class);
 	private final ArrayList<Reflections> reflectionList = new ArrayList<>();
 
 	/** Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific

@@ -3,7 +3,8 @@ package de.dlr.gitlab.fame.communication;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.util.Util;
@@ -17,7 +18,7 @@ public final class CommUtils {
 	public static final String NOT_ONE_ENTRY = "List has not exactly one entry!";
 	public static final String NO_MESSAGES = "Nothing to extract data from - given message list missing or empty.";
 	public static final String NO_TYPE = "No type of DataItem specified.";
-	private static final Logger logger = Logger.getLogger(CommUtils.class);
+	private static final Logger logger = LoggerFactory.getLogger(CommUtils.class);
 
 	private CommUtils() {
 		throw new IllegalStateException(CommUtils.class.getName() + " must not be instantiated.");

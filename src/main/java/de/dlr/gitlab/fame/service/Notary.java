@@ -3,7 +3,8 @@ package de.dlr.gitlab.fame.service;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
@@ -21,7 +22,7 @@ public class Notary extends Service {
 	public static final String AGENT_NOT_FOUND = "Contracted Agent not configured - AgentID: ";
 	public static final String NO_PRODUCTS_FOUND = "Could not find any products for class: ";
 
-	private static Logger logger = Logger.getLogger(Notary.class);
+	private static Logger logger = LoggerFactory.getLogger(Notary.class);
 	private final HashMap<Long, Class<?>> allAgentClasses = new HashMap<>();
 	private final ArrayList<Agent> localAgents = new ArrayList<>();
 	private final HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> instantiableAgentProducts;

@@ -2,7 +2,8 @@ package de.dlr.gitlab.fame.service.input;
 
 import java.io.File;
 import java.io.IOException;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.google.common.io.Files;
 import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
@@ -17,7 +18,7 @@ public abstract class FileReader {
 	public static final String INPUT_FILE_NOT_FOUND = "Could not open input file: ";
 	public static final String PARSER_ERROR = "Could not parse content of input file: ";
 
-	private static Logger logger = Logger.getLogger(InputManager.class);
+	private static Logger logger = LoggerFactory.getLogger(InputManager.class);
 
 	/** Reads the predefined protobuffer file and returns the corresponding section for input data
 	 * 

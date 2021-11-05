@@ -1,20 +1,18 @@
 package de.dlr.gitlab.fame.agent;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.HashMap;
-import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.Channel;
@@ -25,30 +23,30 @@ import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.service.PostOffice;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
+import de.dlr.gitlab.fame.testUtils.LogTesting;
 
 public class ChannelManagerTest {
 	private long dummySender = 0L;
 	private ChannelManager manager;
 	private Agent mockOwner;
-	private Logger logger;
+	private LogChecker logChecker;
 	private PostOffice mockPostOffice;
 	private final long ownerAgentId = 1701L;
 
 	@Before
 	public void setup() {
-		this.mockPostOffice = mock(PostOffice.class);
-		this.mockOwner = mock(Agent.class);
+		mockPostOffice = mock(PostOffice.class);
+		mockOwner = mock(Agent.class);
 		when(mockOwner.getPostOffice()).thenReturn(mockPostOffice);
 		when(mockOwner.getId()).thenReturn(ownerAgentId);
-		this.manager = new ChannelManager(mockOwner);
-		this.logger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", manager, logger);
+		manager = new ChannelManager(mockOwner);
+		logChecker = LogTesting.prepareLogCheckerForClass(ChannelManager.class);
 	}
 
 	@Test
 	public void testOpenChannel() {
-		@SuppressWarnings("unchecked")
-		HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
 				.getPrivateFieldOf("channels", manager);
 		manager.openChannel(MessageContext.NONE);
 		assertTrue(channels.containsKey(MessageContext.NONE));
@@ -59,44 +57,32 @@ public class ChannelManagerTest {
 		manager.openChannel(MessageContext.CLEARING_PRICE);
 		manager.openChannel(MessageContext.NONE);
 		manager.openChannel(MessageContext.DEMAND_ASK);
-		try {
-			manager.openChannel(MessageContext.NONE);
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			assertEquals("Channel " + MessageContext.NONE + " does already exist!", e.getMessage());
-		}
-		verify(logger, times(1)).fatal("Channel " + MessageContext.NONE + " does already exist!");
+		assertThrowsFatalMessage(ChannelManager.DOUBLE_CHANNEL, () -> manager.openChannel(MessageContext.NONE));
+		logChecker.assertLogsContain(ChannelManager.DOUBLE_CHANNEL);
 	}
 
 	@Test
 	public void testCloseChannel() {
-		@SuppressWarnings("unchecked")
-		HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
 				.getPrivateFieldOf("channels", manager);
 		channels.put(MessageContext.NONE, mock(Channel.class));
 		manager.closeChannel(MessageContext.NONE);
 		assertFalse(channels.containsKey(MessageContext.NONE));
 		manager.closeChannel(MessageContext.NONE);
-		verify(logger, times(1)).warn("Channel " + MessageContext.NONE + " not removed: does not exist!");
+		logChecker.assertLogsContain(ChannelManager.REMOVE_MISSING);
 	}
 
 	@Test
 	public void testPublishWithContextNoChannel() {
-		try {
-			DataItem mockDataItem = mock(DataItem.class);
-			manager.publish(MessageContext.NONE, mockDataItem);
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			assertEquals("Channel " + MessageContext.NONE + " does not exist!", e.getMessage());
-		}
-		verify(logger).fatal("Channel " + MessageContext.NONE + " does not exist!");
+		DataItem mockDataItem = mock(DataItem.class);
+		assertThrowsFatalMessage(ChannelManager.PUBLISH_MISSING, () -> manager.publish(MessageContext.NONE, mockDataItem));
+		logChecker.assertLogsContain(ChannelManager.PUBLISH_MISSING);
 	}
 
 	@Test
 	public void testPublish() {
 		Channel mockChannel = mock(Channel.class);
-		@SuppressWarnings("unchecked")
-		HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
 				.getPrivateFieldOf("channels", manager);
 		channels.put(MessageContext.NONE, mockChannel);
 		DataItem mockDataItem = mock(DataItem.class);
@@ -150,7 +136,7 @@ public class ChannelManagerTest {
 		Message input = mockMessage(ChannelAdmin.class, new ChannelAdmin(Topic.SUBSCRIBE, MessageContext.NONE));
 		Message result = manager.handleMessage(input);
 		assertNull(result);
-		verify(logger).error(anyString());
+		logChecker.assertLogsContain(ChannelManager.SUBSCRIBE_MISSING);
 		verify(mockPostOffice).sendMessage(eq(ownerAgentId), eq(dummySender), eq(null), any());
 	}
 
@@ -163,14 +149,11 @@ public class ChannelManagerTest {
 		verify(mockChannel).subscribe(0L);
 	}
 
-	/**
-	 * injects a mocked {@link Channel} with given {@link MessageContext} into the {@link #manager}s channel list
+	/** injects a mocked {@link Channel} with given {@link MessageContext} into the {@link #manager}s channel list
 	 * 
-	 * @return injected mocked channel
-	 */
+	 * @return injected mocked channel */
 	private Channel injectChannel(MessageContext context) {
-		@SuppressWarnings("unchecked")
-		HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<MessageContext, Channel> channels = (HashMap<MessageContext, Channel>) AccessPrivates
 				.getPrivateFieldOf("channels", manager);
 		Channel mockChannel = mock(Channel.class);
 		channels.put(context, mockChannel);

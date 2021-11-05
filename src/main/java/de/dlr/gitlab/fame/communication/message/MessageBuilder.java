@@ -1,14 +1,15 @@
 package de.dlr.gitlab.fame.communication.message;
 
 import java.util.ArrayList;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.util.Util;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
-import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 
 /** Used to construct new {@link Message}s
  * 
@@ -16,7 +17,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 public class MessageBuilder {
 	public static final String TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message factory!";
 	public static final String INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
-	private static Logger logger = Logger.getLogger(MessageBuilder.class);
+	private static Logger logger = LoggerFactory.getLogger(MessageBuilder.class);
 	private long senderId = Long.MIN_VALUE;
 	private long receiverId = Long.MIN_VALUE;
 	private ArrayList<DataItem> dataItems = new ArrayList<>();

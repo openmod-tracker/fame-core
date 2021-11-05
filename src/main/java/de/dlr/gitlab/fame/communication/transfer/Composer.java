@@ -4,12 +4,13 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.util.Util;
@@ -18,7 +19,7 @@ import de.dlr.gitlab.fame.util.Util;
  * 
  * @author Christoph Schimeczek */
 public class Composer {
-	static Logger logger = Logger.getLogger(Composer.class);
+	static Logger logger = LoggerFactory.getLogger(Composer.class);
 	public static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
 	public static final String INIT_FAIL = "Could not instantiate - ensure default constructor exists for ";
 	private final int maxHierarchyDepth;

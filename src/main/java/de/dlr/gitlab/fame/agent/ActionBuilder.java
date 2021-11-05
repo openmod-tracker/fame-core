@@ -3,7 +3,8 @@ package de.dlr.gitlab.fame.agent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
@@ -16,7 +17,7 @@ public class ActionBuilder {
 	static final String ARGUMENT_IS_NULL = "Arguments must not be null.";
 	static final String MISSING_TRIGGER = "Action cannot be activated: Missing a triggering product.";
 
-	private static final Logger logger = Logger.getLogger(ActionBuilder.class);
+	private static final Logger logger = LoggerFactory.getLogger(ActionBuilder.class);
 	private final BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute;
 	private Enum<?> triggeringProduct;
 	private ArrayList<Enum<?>> productsOfInputMessages = new ArrayList<>();

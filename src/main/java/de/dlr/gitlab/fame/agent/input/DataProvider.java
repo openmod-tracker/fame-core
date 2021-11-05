@@ -3,11 +3,12 @@ package de.dlr.gitlab.fame.agent.input;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.data.TimeSeries;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
@@ -22,7 +23,7 @@ public class DataProvider {
 	static final String MISSING_SERIES = "Specified TimeSeries not found for field: ";
 	static final String VALUE_NOT_ALLOWED = "Cannot match given String to any allowed value of defined ENUM. String was: ";
 
-	private static Logger logger = Logger.getLogger(DataProvider.class);
+	private static Logger logger = LoggerFactory.getLogger(DataProvider.class);
 
 	private final AgentDao agentDao;
 	private final LocalServices localServices;

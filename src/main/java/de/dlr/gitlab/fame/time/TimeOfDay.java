@@ -1,6 +1,7 @@
 package de.dlr.gitlab.fame.time;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.util.Util;
 
 /** Represents a time of day, i.e. a certain point of time repeated every day, i.e. a time span one has to wait for starting at
@@ -12,7 +13,7 @@ public class TimeOfDay extends TimeSpan {
 	public static final String NEGATIVE = "Negative values for hour, minute or second are strongly discouraged.";
 	public static final String TOO_BIG = "Time of day can only be between 00:00:00h and 23:59:59h";
 
-	private static Logger logger = Logger.getLogger(TimeOfDay.class);
+	private static Logger logger = LoggerFactory.getLogger(TimeOfDay.class);
 	/** Last second of each day */
 	public static final TimeOfDay END_OF_DAY = new TimeOfDay(23, 59, 59);
 

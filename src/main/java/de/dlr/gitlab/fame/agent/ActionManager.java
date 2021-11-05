@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiConsumer;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
@@ -14,7 +15,7 @@ import de.dlr.gitlab.fame.communication.message.Message;
  * @author Christoph Schimeczek */
 public class ActionManager {
 	public static final String OVERRIDE = "Overriding method binding for trigger ";
-	private static Logger logger = Logger.getLogger(ActionManager.class);
+	private static Logger logger = LoggerFactory.getLogger(ActionManager.class);
 	private final HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = new HashMap<>();
 
 	/** Connects the given scheduling reason to the execution of the specified method's reference; any existing binding for the

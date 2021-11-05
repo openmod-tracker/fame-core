@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.BiConsumer;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Channel;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
@@ -36,7 +37,7 @@ public abstract class Agent {
 		INCOMPLETE, COMPLETED
 	};
 
-	protected static Logger logger = Logger.getLogger(Agent.class);
+	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
 	private final long id;
 	private final LocalServices localServices;
 	private final ChannelManager channelManager = new ChannelManager(this);
