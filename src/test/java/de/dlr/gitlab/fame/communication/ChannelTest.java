@@ -1,64 +1,62 @@
 package de.dlr.gitlab.fame.communication;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import java.util.ArrayList;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.service.PostOffice;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class ChannelTest {
 	private Channel channel;
 	private Agent mockedOwner;
-	private Logger mockedLogger;
+	private LogChecker logChecker = new LogChecker(Channel.class);
 	private PostOffice mockedPostOffice;
 	private final long ownerAgentId = 1701L;
 	
 	@Before
 	public void setup() {
-		this.mockedOwner = mock(Agent.class);
+		mockedOwner = mock(Agent.class);
 		when(mockedOwner.getId()).thenReturn(ownerAgentId);
-		this.channel = new Channel(mockedOwner, MessageContext.NONE);
-		
-		this.mockedLogger =  mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", channel, mockedLogger);
-		
-		this.mockedPostOffice = mock(PostOffice.class);
+		channel = new Channel(mockedOwner, MessageContext.NONE);
+		logChecker.clear();
+		mockedPostOffice = mock(PostOffice.class);
 		when(mockedOwner.getPostOffice()).thenReturn(mockedPostOffice);
 	}
 	
 	@Test
 	public void testSubscribe() {
 		channel.subscribe(123L);
-		@SuppressWarnings("unchecked")
-		ArrayList<Long> subscribers = (ArrayList<Long>) AccessPrivates.getPrivateFieldOf("subscribers", channel);
-		assertTrue(subscribers.contains(123L));
-		
+		assertTrue(channel.hasSubscriber(123L));
+	}
+	
+	@Test
+	public void testSubscribe_LogDoubleSubscription() {
 		channel.subscribe(123L);
-		verify(mockedLogger).warn(anyString());
+		channel.subscribe(123L);
+		logChecker.assertLogsContain(Channel.DOUBLE_SUBSCRIPTION);
 	}
 	
 	@Test
 	public void testUnsubscribe() {
-		@SuppressWarnings("unchecked")
-		ArrayList<Long> subscribers = (ArrayList<Long>) AccessPrivates.getPrivateFieldOf("subscribers", channel);
-		subscribers.add(123L);
+		channel.subscribe(123L);
 		channel.unsubscribe(123L);
-		assertTrue(!subscribers.contains(123L));
-		
+		assertFalse(channel.hasSubscriber(123L));
+	}
+	
+	@Test
+	public void testUnsubscribe_LogMissingSubscriber() {
 		channel.unsubscribe(123L);
-		verify(mockedLogger).warn(anyString());
+		logChecker.assertLogsContain(Channel.UNSUBSCRIBER_MISSING);
 	}
 	
 	@Test
@@ -69,17 +67,13 @@ public class ChannelTest {
 		verify(mockedPostOffice).sendMessage(eq(ownerAgentId), eq(receivers[0]), eq(null), any(ChannelAdmin.class));
 		verify(mockedPostOffice).sendMessage(eq(ownerAgentId), eq(receivers[1]), eq(null), any(ChannelAdmin.class));
 		verify(mockedPostOffice).sendMessage(eq(ownerAgentId), eq(receivers[2]), eq(null), any(ChannelAdmin.class));
-		@SuppressWarnings("unchecked")
-		ArrayList<Long> subscribers = (ArrayList<Long>) AccessPrivates.getPrivateFieldOf("subscribers", channel);
-		assertTrue(subscribers.isEmpty());
+		assertFalse(channel.hasAnySubscribers());
 	}
 	
 	/** adds given subscribers to channel */
 	private void addSubscribers(long[] receivers) {
-		@SuppressWarnings("unchecked")
-		ArrayList<Long> subscribers = (ArrayList<Long>) AccessPrivates.getPrivateFieldOf("subscribers", channel);
 		for (long receiver: receivers) {
-			subscribers.add(receiver);
+			channel.subscribe(receiver);
 		}		
 	}
 	

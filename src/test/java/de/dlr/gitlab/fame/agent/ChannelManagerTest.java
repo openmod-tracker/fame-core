@@ -24,13 +24,12 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.service.PostOffice;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
-import de.dlr.gitlab.fame.testUtils.LogTesting;
 
 public class ChannelManagerTest {
 	private long dummySender = 0L;
 	private ChannelManager manager;
 	private Agent mockOwner;
-	private LogChecker logChecker;
+	private LogChecker logChecker = new LogChecker(ChannelManager.class);
 	private PostOffice mockPostOffice;
 	private final long ownerAgentId = 1701L;
 
@@ -41,7 +40,7 @@ public class ChannelManagerTest {
 		when(mockOwner.getPostOffice()).thenReturn(mockPostOffice);
 		when(mockOwner.getId()).thenReturn(ownerAgentId);
 		manager = new ChannelManager(mockOwner);
-		logChecker = LogTesting.prepareLogCheckerForClass(ChannelManager.class);
+		logChecker.clear();
 	}
 
 	@Test

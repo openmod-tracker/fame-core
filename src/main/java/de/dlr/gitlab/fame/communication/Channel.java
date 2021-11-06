@@ -14,6 +14,9 @@ import de.dlr.gitlab.fame.service.PostOffice;
  * 
  * @author Ulrich Frey, Christoph Schimeczek */
 public class Channel {
+	static final String DOUBLE_SUBSCRIPTION = " :Channel has already a subscriber with that AgentId: ";
+	static final String UNSUBSCRIBER_MISSING = " :Channel cannot unsubscribe - has no registered agentId: ";
+
 	private static Logger logger = LoggerFactory.getLogger(Channel.class);
 	private final ArrayList<Long> subscribers = new ArrayList<>();
 	private final Agent owner;
@@ -36,17 +39,17 @@ public class Channel {
 		if (!subscribers.contains(agentId)) {
 			subscribers.add(agentId);
 		} else {
-			logger.warn("Agent " + agentId + " has already subscribed to " + this);
+			logger.warn(this + DOUBLE_SUBSCRIPTION + agentId);
 		}
 	}
 
-	/** Unsubscribe specified agent from this channel; the agent will no longer receive messages published here; if the agent
-	 * hasn't {@link #subscribe(long) subscribed} to this channel, a warning is issued.
+	/** Unsubscribe specified agent from this channel; the agent will no longer receive messages published here; if the agent hasn't
+	 * {@link #subscribe(long) subscribed} to this channel, a warning is issued.
 	 * 
 	 * @param agentId the Id of the agent that no longer wants to receive messages from this channel */
 	public void unsubscribe(long agentId) {
 		if (!subscribers.remove(agentId)) {
-			logger.warn("Unable to unsubscribe agent " + agentId + " from " + this + ":: Agent hasn't subscribed.");
+			logger.warn(this + UNSUBSCRIBER_MISSING + agentId);
 		}
 	}
 
@@ -73,5 +76,20 @@ public class Channel {
 	@Override
 	public String toString() {
 		return "Channel(" + owner.getId() + ", " + context + ")";
+	}
+
+	/** Returns true if a given agent is listed as subscriber
+	 * 
+	 * @param agentId subscriber to search for
+	 * @return true if given agent is a listed subscriber */
+	boolean hasSubscriber(long agentId) {
+		return subscribers.contains(agentId);
+	}
+
+	/** Returns true if any agent is registered
+	 * 
+	 * @return true if any agent is registered */
+	boolean hasAnySubscribers() {
+		return !subscribers.isEmpty();
 	}
 }

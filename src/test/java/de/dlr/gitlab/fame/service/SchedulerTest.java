@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -18,7 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
 import de.dlr.gitlab.fame.agent.PlannedAction;
@@ -33,13 +31,14 @@ import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 import de.dlr.gitlab.fame.service.scheduling.Schedule;
 import de.dlr.gitlab.fame.service.scheduling.ScheduleTest.Reasons;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 public class SchedulerTest {
 	private Scheduler scheduler;
 	private Schedule mockSchedule;
 	private MpiManager mockedMpi;
-	private Logger mockLogger;
+	private LogChecker logChecker = new LogChecker(Scheduler.class);
 
 	@Before
 	public void beforeEachTest() {
@@ -49,8 +48,7 @@ public class SchedulerTest {
 		scheduler.initialise(config);
 		mockSchedule = mock(Schedule.class);
 		AccessPrivates.setPrivateField("schedule", scheduler, mockSchedule);
-		mockLogger = mock(Logger.class);
-		AccessPrivates.setPrivateFinalField("logger", scheduler, mockLogger);
+		logChecker.clear();
 	}
 
 	@Test
@@ -195,7 +193,7 @@ public class SchedulerTest {
 				.getPrivateFieldOf("scheduledActionsByAgentId", scheduler);
 		scheduledActionCount.put(agentId, startCount);
 		AccessPrivates.callPrivateMethodOn("removeActionFromRegister", scheduler, agentId);
-		verify(mockLogger, times(1)).error(contains(Scheduler.ERR_ACTION_COUNT_NEGATIVE));
+		logChecker.assertLogsContain(Scheduler.ERR_ACTION_COUNT_NEGATIVE);
 	}
 
 	@Test
