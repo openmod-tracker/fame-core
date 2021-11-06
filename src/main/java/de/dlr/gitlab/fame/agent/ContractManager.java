@@ -6,12 +6,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map.Entry;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
+import de.dlr.gitlab.fame.util.Util;
 
 /** Handles all {@link Contract}s of an {@link Agent}, associated {@link Product}s and scheduling times
  * 
@@ -19,7 +21,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 public class ContractManager {
 	public static final String CONTRACTS_OUT_OF_SYNC = "The delivery intervals for these contracts and products do not match!";
 	public static final String NO_ACTION_DEFINED = "No Action has been defined for product: ";
-	private static Logger logger = Logger.getLogger(Contract.class);
+	private static Logger logger = LoggerFactory.getLogger(Contract.class);
 
 	private final long ownAgentId;
 	private boolean contractsInitialised = false;
@@ -70,8 +72,7 @@ public class ContractManager {
 		TimeSpan intervalA = contractA.getDeliveryInterval();
 		TimeSpan intervalB = contractB.getDeliveryInterval();
 		if (intervalB.getSteps() != intervalA.getSteps()) {
-			logger.fatal(CONTRACTS_OUT_OF_SYNC);
-			throw new RuntimeException(CONTRACTS_OUT_OF_SYNC);
+			throw Util.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 
@@ -85,8 +86,7 @@ public class ContractManager {
 		long deltaSteps = firstDeliveryTimeB.getStep() - firstDeliveryTimeA.getStep();
 		TimeSpan deliveryInterval = contractB.getDeliveryInterval();
 		if (deltaSteps % deliveryInterval.getSteps() != 0) {
-			logger.fatal(CONTRACTS_OUT_OF_SYNC);
-			throw new RuntimeException(CONTRACTS_OUT_OF_SYNC);
+			throw Util.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 

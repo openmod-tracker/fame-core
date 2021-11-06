@@ -1,13 +1,13 @@
 package de.dlr.gitlab.fame.communication.transfer;
 
-import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.*;
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
-import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
@@ -17,7 +17,8 @@ import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
+import de.dlr.gitlab.fame.testUtils.LogTesting;
 
 /**
  * Tests for {@link Composer}
@@ -29,7 +30,8 @@ public class ComposerTest {
 	private static final int HIERARCHY_LEVEL = 2;
 	private static final String DUMMY_ERROR = "DUMMY_ERROR";
 	public static final TimeSeries[] timeSeries = new TimeSeries[COUNT];
-	private Logger logger;
+
+	private LogChecker logChecker;
 	private Composer composer;
 	private DataUidManager dataUidManager;
 
@@ -40,10 +42,10 @@ public class ComposerTest {
 			when(timeSeries[i].getId()).thenReturn(i);
 		}
 		prepareComposer(HIERARCHY_LEVEL);
+		logChecker = LogTesting.prepareLogCheckerForClass(Composer.class);
 	}
 
 	private void prepareComposer(int hierarchyLevel) throws MissingSeriesException {
-		logger = mock(Logger.class);
 		Setup setup = mock(Setup.class);
 		when(setup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
 		when(setup.getMaxPortableHierarchyDepth()).thenReturn(hierarchyLevel);
@@ -53,7 +55,6 @@ public class ComposerTest {
 			doReturn(timeSeries[i]).when(tsProvider).getSeriesById(i);
 		}
 		composer = new Composer(setup, tsProvider);
-		AccessPrivates.setPrivateField("logger", composer, logger);
 		dataUidManager = new DataUidManager(setup);
 	}
 
@@ -81,13 +82,8 @@ public class ComposerTest {
 	public void testDecomposeFailHierachyLevelExceeded() throws MissingSeriesException {
 		prepareComposer(0);
 		DummyPortableWithSubcomponents originalItem = new DummyPortableWithSubcomponents(COUNT);
-		try {
-			composer.decompose(originalItem);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			verify(logger).fatal(Composer.MAX_DEPTH_EXCEEDED);
-			assertEquals(Composer.MAX_DEPTH_EXCEEDED, e.getMessage());
-		}
+		assertThrowsFatalMessage(Composer.MAX_DEPTH_EXCEEDED, () -> composer.decompose(originalItem));
+		logChecker.assertLogsContain(Composer.MAX_DEPTH_EXCEEDED);
 	}
 
 	@Test
@@ -138,12 +134,7 @@ public class ComposerTest {
 	public void testComposeMissingSeries() {
 		int seriesId = COUNT + 10;
 		NestedItem nestedItem = prepareNestedItemWithPrimivites(seriesId);
-		try {
-			composer.compose(nestedItem);
-			fail("Exception expected");
-		} catch (RuntimeException e) {
-			verify(logger).fatal(DUMMY_ERROR);
-			assertEquals(DUMMY_ERROR, e.getMessage());
-		}
+		assertThrowsFatalMessage(DUMMY_ERROR, () -> composer.compose(nestedItem));
+		logChecker.assertLogsContain(DUMMY_ERROR);
 	}	
 }

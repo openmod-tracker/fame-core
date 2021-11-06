@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Util;
@@ -20,7 +21,7 @@ public class ParameterData {
 	static final String GROUP_IS_LIST = "Group is a list - use getGroupList(<Path>) instead for: ";
 	static final String GROUP_NOT_LIST = "Group is not a list - use getGroup(<Path>) instead for: ";
 
-	private static final Logger logger = Logger.getLogger(ParameterData.class);
+	private static final Logger logger = LoggerFactory.getLogger(ParameterData.class);
 
 	public final String parentPath;
 	private final HashMap<String, Object> data;

@@ -3,7 +3,8 @@ package de.dlr.gitlab.fame.service;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
 import de.dlr.gitlab.fame.agent.PlannedAction;
@@ -29,7 +30,7 @@ public class Scheduler extends Service {
 	public static final String ERR_NO_MORE_ACTIONS = " has no remaining actions.";
 	public static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
 
-	private static final Logger logger = Logger.getLogger(Scheduler.class);
+	private static final Logger logger = LoggerFactory.getLogger(Scheduler.class);
 	private Schedule schedule;
 	private HashMap<Long, Integer> scheduledActionsByAgentId = new HashMap<Long, Integer>();
 	private ArrayList<Agent> agentsForWarmUp = new ArrayList<>();

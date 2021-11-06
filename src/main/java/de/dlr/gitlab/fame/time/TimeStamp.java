@@ -2,7 +2,8 @@ package de.dlr.gitlab.fame.time;
 
 import java.time.ZonedDateTime;
 import java.util.Objects;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
@@ -14,7 +15,7 @@ import de.dlr.gitlab.fame.util.Util;
 public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
 	public static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
-	private static Logger logger = Logger.getLogger(TimeStamp.class);
+	private static Logger logger = LoggerFactory.getLogger(TimeStamp.class);
 	private static final Formatter FORMATTER = new Formatter();
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */

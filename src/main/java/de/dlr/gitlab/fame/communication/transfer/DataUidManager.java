@@ -6,7 +6,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Set;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
@@ -16,7 +17,7 @@ import de.dlr.gitlab.fame.util.Util;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class DataUidManager {
-	private static Logger logger = Logger.getLogger(DataUidManager.class);
+	private static Logger logger = LoggerFactory.getLogger(DataUidManager.class);
 	public static final String WARN_NO_PORTABLES = "No Portables found";
 	public static final String NO_DEFAULT_CONSTRUCTOR = "Default constructor missing for ";
 	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure portablePackages cover class ";

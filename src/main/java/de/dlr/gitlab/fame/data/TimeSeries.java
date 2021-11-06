@@ -3,7 +3,8 @@ package de.dlr.gitlab.fame.data;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -13,7 +14,7 @@ import de.dlr.gitlab.fame.util.Util;
  * 
  * @author Christoph Schimeczek */
 public class TimeSeries {
-	static Logger logger = Logger.getLogger(TimeSeries.class);
+	static Logger logger = LoggerFactory.getLogger(TimeSeries.class);
 	private final ArrayList<DataEntry> data = new ArrayList<>();
 	private final String name;
 	private final int id;

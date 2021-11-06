@@ -1,17 +1,20 @@
 package de.dlr.gitlab.fame.communication;
 
-import org.apache.log4j.Logger;
-import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
+import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
+import de.dlr.gitlab.fame.util.Util;
 
 /** An information delivery contract between two agents
  * 
  * @author Christoph Schimeczek */
 public class Contract {
-	private static Logger logger = Logger.getLogger(Contract.class);
+	static final String ERR_PRODUCT_NAME = "Product names do no match: ";
+	private static Logger logger = LoggerFactory.getLogger(Contract.class);
 	private final long contractId;
 	private final long senderId;
 	private final long receiverId;
@@ -36,9 +39,7 @@ public class Contract {
 	 * @throws RuntimeException if the two strings are not identical */
 	private void ensureEqualOrThrow(String productName, String nameOfProduct) {
 		if (!productName.equals(nameOfProduct)) {
-			String errorMessage = "Product names do not match in Contract protobuffer and @Product";
-			logger.fatal(errorMessage);
-			throw new RuntimeException(errorMessage);
+			throw Util.logFatalException(logger, ERR_PRODUCT_NAME + productName);
 		}
 	}
 

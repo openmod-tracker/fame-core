@@ -1,7 +1,9 @@
 package de.dlr.gitlab.fame.agent;
 
 import java.util.HashMap;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.google.protobuf.Extension.MessageType;
 import de.dlr.gitlab.fame.communication.Channel;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
@@ -10,14 +12,17 @@ import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.util.Util;
 
-/**
- * Manages all {@link Channel channels} of an {@link Agent}
+/** Manages all {@link Channel channels} of an {@link Agent}
  * 
- * @author Christoph Schimeczek, Ben Fuchs
- */
+ * @author Christoph Schimeczek, Ben Fuchs */
 public class ChannelManager {
-	public static final String ERROR_WRONG_TOPIC = "Topic not one of SUBSCRIBE / UNSUBSCRIBE.";
-	static Logger logger = Logger.getLogger(ChannelManager.class);
+	static final String ERROR_WRONG_TOPIC = "Topic not one of SUBSCRIBE / UNSUBSCRIBE.";
+	static final String DOUBLE_CHANNEL = "Cannot open channel! Channel already exists with context: ";
+	static final String PUBLISH_MISSING = "Cannot publish! Channel context unknown: ";
+	static final String REMOVE_MISSING = "Cannot remove channel! Channel context unknown: ";
+	static final String SUBSCRIBE_MISSING = " has no channel with context: ";
+	
+	private static Logger logger = LoggerFactory.getLogger(ChannelManager.class);
 	private final HashMap<MessageContext, Channel> channels = new HashMap<>();
 	private final Agent owner;
 
@@ -26,16 +31,12 @@ public class ChannelManager {
 		this.owner = owner;
 	}
 
-	/**
-	 * Creates a new {@link Channel} for the given {@link MessageContext};
+	/** Creates a new {@link Channel} for the given {@link MessageContext};
 	 * 
-	 * @throws RuntimeException
-	 *           if a channel already exists for this {@link MessageContext}
-	 */
+	 * @throws RuntimeException if a channel already exists for this {@link MessageContext} */
 	void openChannel(MessageContext context) {
 		if (channels.containsKey(context)) {
-			logger.fatal("Channel " + context + " does already exist!");
-			throw new RuntimeException("Channel " + context + " does already exist!");
+			Util.logAndThrowFatal(logger, DOUBLE_CHANNEL + context);
 		}
 		channels.put(context, new Channel(owner, context));
 	}
@@ -46,16 +47,14 @@ public class ChannelManager {
 			Channel channel = channels.remove(context);
 			channel.close();
 		} else {
-			logger.warn("Channel " + context + " not removed: does not exist!");
+			logger.warn(REMOVE_MISSING + context);
 		}
 	}
 
-	/**
-	 * Handles given {@link Message} if it regards subscription of a {@link Channel} of this {@link Agent}; <br />
+	/** Handles given {@link Message} if it regards subscription of a {@link Channel} of this {@link Agent}; <br />
 	 * if message cannot be handled, the message is returned, otherwise null
 	 * 
-	 * @return the given message if it has not been handled, otherwise <code>null</code>
-	 */
+	 * @return the given message if it has not been handled, otherwise <code>null</code> */
 	Message handleMessage(Message message) {
 		if (message == null) {
 			return null;
@@ -67,12 +66,10 @@ public class ChannelManager {
 		}
 	}
 
-	/**
-	 * Returns True if the given message regards subscription of a {@link Channel} of this {@link Agent}
+	/** Returns True if the given message regards subscription of a {@link Channel} of this {@link Agent}
 	 * 
-	 * @return true if {@link Message} is of type {@link MessageType#CHANNEL_MESSAGE CHANNEL} with Topic {@link Topic#SUBSCRIBE SUBSCRIBE} or
-	 *         {@link Topic#UNSUBSCRIBE UNSUBSCRIBE}
-	 */
+	 * @return true if {@link Message} is of type {@link MessageType#CHANNEL_MESSAGE CHANNEL} with Topic {@link Topic#SUBSCRIBE
+	 *         SUBSCRIBE} or {@link Topic#UNSUBSCRIBE UNSUBSCRIBE} */
 	private boolean canHandleMessage(Message message) {
 		if (message.containsType(ChannelAdmin.class)) {
 			ChannelAdmin channelAdminData = message.getDataItemOfType(ChannelAdmin.class);
@@ -81,22 +78,20 @@ public class ChannelManager {
 		return false;
 	}
 
-	/**
-	 * Subscribes or unsubscribes sender of given {@link ChannelMessage message} to or from one of the open {@link Channel}s corresponding to the
-	 * {@link MessageContext} specified in message;
+	/** Subscribes or unsubscribes sender of given {@link ChannelMessage message} to or from one of the open {@link Channel}s
+	 * corresponding to the {@link MessageContext} specified in message;
 	 * <p>
-	 * If the corresponding channel is not open, an error is logged and a message informing about Channel closure is returned to the sender of the
-	 * original subscription message
+	 * If the corresponding channel is not open, an error is logged and a message informing about Channel closure is returned to the
+	 * sender of the original subscription message
 	 * 
-	 * @throws RuntimeException
-	 *           if the message's {@link Topic} is not {@link Topic#SUBSCRIBE SUBSCRIBE} or {@link Topic#UNSUBSCRIBE UNSUBSCRIBE}
-	 */
+	 * @throws RuntimeException if the message's {@link Topic} is not {@link Topic#SUBSCRIBE SUBSCRIBE} or {@link Topic#UNSUBSCRIBE
+	 *           UNSUBSCRIBE} */
 	private void manageSubscriptionMessage(Message message) {
 		ChannelAdmin channelAdmin = message.getDataItemOfType(ChannelAdmin.class);
 		MessageContext messageContext = channelAdmin.context;
 		Channel channel = channels.get(messageContext);
 		if (channel == null) {
-			logger.error("Channel " + messageContext + " does not exist for " + owner);
+			logger.error(owner + SUBSCRIBE_MISSING + messageContext);
 			submitCloseMessage(message, messageContext);
 			return;
 		}
@@ -119,17 +114,13 @@ public class ChannelManager {
 				new ChannelAdmin(Topic.CLOSE, channelName));
 	}
 
-	/**
-	 * Publishes the given {@link Message} on the channel of its {@link MessageContext context}
+	/** Publishes the given {@link Message} on the channel of its {@link MessageContext context}
 	 * 
-	 * @throws RuntimeException
-	 *           if no channel exists for the context of the given message
-	 */
+	 * @throws RuntimeException if no channel exists for the context of the given message */
 	void publish(MessageContext context, DataItem... dataItems) {
 		Channel channel = channels.get(context);
 		if (channel == null) {
-			logger.fatal("Channel " + context + " does not exist!");
-			throw new RuntimeException("Channel " + context + " does not exist!");
+			Util.logAndThrowFatal(logger, PUBLISH_MISSING + context);
 		}
 		channel.publish(dataItems);
 	}

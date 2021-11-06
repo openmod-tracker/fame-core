@@ -4,9 +4,9 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMes
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import org.apache.log4j.Logger;
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.Logger;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class TimeOfDayTest {

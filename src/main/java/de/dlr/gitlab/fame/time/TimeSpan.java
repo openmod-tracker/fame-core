@@ -1,7 +1,8 @@
 package de.dlr.gitlab.fame.time;
 
 import java.util.Objects;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 import de.dlr.gitlab.fame.util.Util;
 
@@ -11,7 +12,7 @@ import de.dlr.gitlab.fame.util.Util;
 public class TimeSpan {
 	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
 
-	private static Logger logger = Logger.getLogger(TimeSpan.class);
+	private static Logger logger = LoggerFactory.getLogger(TimeSpan.class);
 	protected final long steps;
 
 	/** Create {@link TimeSpan} based on specified number of simulation steps

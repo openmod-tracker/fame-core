@@ -5,7 +5,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.data.TimeSeries;
@@ -28,7 +29,7 @@ public final class AgentBuilder {
 	static final String ERR_NO_CONSTRUCTOR = "Public constructor with argument DataProvider is missing for class: ";
 	static final String ERR_FAME_BROKEN = "This should not have happend. Please contact FAME developers.";
 	
-	static Logger logger = Logger.getLogger(AgentBuilder.class);
+	private static Logger logger = LoggerFactory.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
 	private HashMap<String, Class<?>> mapOfAgentClasses = new HashMap<>();
 	private final int processCount;

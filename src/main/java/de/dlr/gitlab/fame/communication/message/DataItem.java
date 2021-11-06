@@ -6,14 +6,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map.Entry;
 import java.util.Set;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.communication.transfer.DataUidManager;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
-import de.dlr.gitlab.fame.communication.transfer.DataUidManager;
 import de.dlr.gitlab.fame.service.SetupManager;
 import de.dlr.gitlab.fame.util.Reflection;
-import de.dlr.gitlab.fame.util.Util;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
+import de.dlr.gitlab.fame.util.Util;
 
 /** Abstract base class for data items as part of a {@link Message}; Extend this class if you wish to create a new type of data
  * payload to be transferred with {@link Message}s.<br>
@@ -25,7 +26,7 @@ public abstract class DataItem {
 	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
 	public static final String ERR_MISSING_CONSTRUCTOR = "Cannot find Constructor for DataItem ";
 
-	private static Logger logger = Logger.getLogger(DataItem.class);
+	private static Logger logger = LoggerFactory.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
 	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId = mapClassesToUniqueId();
 	private static HashMap<Integer, Constructor<?>> mapIdToConstructor = mapIdsToConstructors();
@@ -85,8 +86,7 @@ public abstract class DataItem {
 			return (DataItem) constructor.newInstance(data);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 			String message = "Cannot create DataItem " + constructor.getName();
-			logger.fatal(message);
-			throw new RuntimeException(message);
+			throw Util.logFatalException(logger, message);
 		}
 	}
 

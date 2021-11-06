@@ -4,18 +4,20 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.setup.Setup;
+import de.dlr.gitlab.fame.util.Util;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
  * 
  * @author Christoph Schimeczek */
 public class Simulator {
 	private static final int MAX_WARM_UP_TICKS = 100;
-	private static final Logger logger = Logger.getLogger(Simulator.class);
+	private static final Logger logger = LoggerFactory.getLogger(Simulator.class);
 	private final boolean processIsRoot;
 	private final OutputManager outputManager;
 	private final Scheduler scheduler;
@@ -82,7 +84,7 @@ public class Simulator {
 			warmUpTick++;
 			if (warmUpTick > MAX_WARM_UP_TICKS) {
 				for (Agent agent : scheduler.getRemainingAgentsForWarmUp()) {
-					logger.fatal("Warm-up not completed for " + agent);
+					logger.error(Util.LOGGER_FATAL, "Warm-up not completed for " + agent);
 				}
 				throw new RuntimeException("Simulation warm-up not completed after " + MAX_WARM_UP_TICKS + " steps.");
 			}

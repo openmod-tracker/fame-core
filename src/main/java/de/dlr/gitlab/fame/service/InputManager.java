@@ -5,7 +5,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -26,7 +27,7 @@ import de.dlr.gitlab.fame.util.Util;
  */
 public class InputManager extends Service {
 	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: ";
-	static Logger logger = Logger.getLogger(InputManager.class);
+	static Logger logger = LoggerFactory.getLogger(InputManager.class);
 	private InputData inputData;
 
 	/** Create new InputManager connected to a given {@link MpiManager} */

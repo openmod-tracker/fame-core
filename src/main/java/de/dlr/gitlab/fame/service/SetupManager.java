@@ -7,13 +7,14 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
-import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
-import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Manages cross-process distribution of the simulation's {@link Setup}
@@ -24,7 +25,7 @@ public class SetupManager extends Service {
 
 	private Setup setup;
 	private static List<String> MessagePackageNames = new ArrayList<String>();
-	private static Logger logger = Logger.getLogger(SetupManager.class);
+	private static Logger logger = LoggerFactory.getLogger(SetupManager.class);
 
 	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes
 	 * 

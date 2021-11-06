@@ -1,7 +1,8 @@
 package de.dlr.gitlab.fame.mpi;
 
 import java.util.ArrayList;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
@@ -15,7 +16,7 @@ import mpi.Request;
  * @author Christoph Schimeczek */
 public class MpiManager {
 	public static final String PARSER_ERROR = "Unable to parse message bundle - data corruption during transmission occured.";
-	private final Logger logger = Logger.getLogger(MpiManager.class);
+	private final Logger logger = LoggerFactory.getLogger(MpiManager.class);
 	private final MpiFacade mpi;
 	protected final int rank;
 	protected final int processCount;

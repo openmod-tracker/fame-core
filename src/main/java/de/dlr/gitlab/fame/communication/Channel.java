@@ -1,7 +1,8 @@
 package de.dlr.gitlab.fame.communication;
 
 import java.util.ArrayList;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
@@ -13,7 +14,7 @@ import de.dlr.gitlab.fame.service.PostOffice;
  * 
  * @author Ulrich Frey, Christoph Schimeczek */
 public class Channel {
-	private static Logger logger = Logger.getLogger(Channel.class);
+	private static Logger logger = LoggerFactory.getLogger(Channel.class);
 	private final ArrayList<Long> subscribers = new ArrayList<>();
 	private final Agent owner;
 	private final MessageContext context;

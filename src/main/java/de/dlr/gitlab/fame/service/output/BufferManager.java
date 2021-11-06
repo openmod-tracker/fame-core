@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
@@ -21,7 +22,7 @@ import de.dlr.gitlab.fame.service.Scheduler;
  * @author Christoph Schimeczek
  */
 public class BufferManager {
-	static Logger logger = Logger.getLogger(BufferManager.class);
+	static Logger logger = LoggerFactory.getLogger(BufferManager.class);
 	private int outputIntervall;
 	private List<String> activeClasses;
 	private HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists;
