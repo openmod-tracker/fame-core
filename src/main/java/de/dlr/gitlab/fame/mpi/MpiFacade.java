@@ -2,7 +2,6 @@ package de.dlr.gitlab.fame.mpi;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.util.Util;
 import mpi.MPI;
 import mpi.Request;
