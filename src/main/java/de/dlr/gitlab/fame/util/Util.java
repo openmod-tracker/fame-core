@@ -26,7 +26,7 @@ public final class Util {
 		return new RuntimeException(errorMessage);
 	}
 
-	/** Throws the given uncaught Exception and logs its message at logging level {@link Level#LOGGER_FATAL}
+	/** Throws the given uncaught Exception and logs its message at logging level FATAL
 	 * 
 	 * @param <T> Type of the exception
 	 * @param logger logger to append the exception's message to
@@ -36,7 +36,7 @@ public final class Util {
 		throw exception;
 	}
 
-	/** Throws a new RuntimeException and logs its message at logging level {@link Level#LOGGER_FATAL}
+	/** Throws a new RuntimeException and logs its message at logging level FATAL
 	 * 
 	 * @param logger logger to append the exception's message to
 	 * @param message the message to be logged and put on the thrown RuntimeException */
