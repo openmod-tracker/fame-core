@@ -28,6 +28,7 @@ public final class AgentBuilder {
 	static final String ERR_CLASS_NOT_FOUND = "Agent class not found: ";
 	static final String ERR_NO_CONSTRUCTOR = "Public constructor with argument DataProvider is missing for class: ";
 	static final String ERR_FAME_BROKEN = "This should not have happend. Please contact FAME developers.";
+	static final String AGENT_CREATED = " created.";
 	
 	private static Logger logger = LoggerFactory.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
@@ -62,7 +63,7 @@ public final class AgentBuilder {
 				continue;
 			}
 			Agent agent = createAgentFromConfig(agentConfig);
-			logger.info(agent + " created.");
+			logger.info(agent + AGENT_CREATED);
 		}
 	}
 

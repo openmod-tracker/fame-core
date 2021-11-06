@@ -3,7 +3,6 @@ package de.dlr.gitlab.fame.agent;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -13,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Random;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
@@ -24,6 +22,7 @@ import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 public class AgentTest {
@@ -52,7 +51,7 @@ public class AgentTest {
 	private MessageManager mockMessageManager;
 	private LocalServices mockLocalServices;
 	private long id = 12L;
-	private Logger logger;
+	private LogChecker logChecker = new LogChecker(Agent.class);
 
 	@Before
 	public void setup() {
@@ -60,11 +59,10 @@ public class AgentTest {
 		when(agentDaoMock.getId()).thenReturn(id);
 		mockLocalServices = mock(LocalServices.class);
 		agent = new DummyAgent(agentDaoMock, mockLocalServices);
-
+		logChecker.clear();
+		
 		mockChannelManager = mock(ChannelManager.class);
 		AccessPrivates.setPrivateField("channelManager", agent, mockChannelManager);
-		logger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", agent, logger);
 		mockContractManager = mock(ContractManager.class);
 		AccessPrivates.setPrivateField("contractManager", agent, mockContractManager);
 		mockActionManager = mock(ActionManager.class);
@@ -148,7 +146,7 @@ public class AgentTest {
 		when(mockLocalServices.getCurrentTime()).thenReturn(time);
 		mockContractManagerReturn();
 		agent.executeActions(new ArrayList<>());
-		verify(logger).info(contains(Agent.INFO_NO_FOLLOW_UP));
+		logChecker.assertLogsContain(Agent.INFO_NO_FOLLOW_UP);
 		verify(mockLocalServices, times(0)).addActionAt(any(), any());
 	}
 
@@ -168,7 +166,7 @@ public class AgentTest {
 		PlannedAction mockActionB = mock(PlannedAction.class);
 		mockContractManagerReturn(mockActionA, mockActionB);
 		agent.executeActions(new ArrayList<>());
-		verify(logger, times(0)).info(contains(Agent.INFO_NO_FOLLOW_UP));
+		logChecker.assertLogsDoNotContain(Agent.INFO_NO_FOLLOW_UP);
 		verify(mockLocalServices, times(1)).addActionAt(agent, mockActionA);
 		verify(mockLocalServices, times(1)).addActionAt(agent, mockActionB);
 	}

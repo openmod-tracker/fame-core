@@ -1,35 +1,32 @@
 package de.dlr.gitlab.fame.service;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.agent.ChannelManager;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummy;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummyAbstract;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummyConstructorThrows;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummyPrivateConstructor;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
-import de.dlr.gitlab.fame.agent.ChannelManager;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class AgentBuilderTest {
 	private AgentBuilder agentBuilder;
 	private MpiManager mockMpiManager;
-	private Logger mockedLogger;
+	private LogChecker logChecker = new LogChecker(AgentBuilder.class);
 	private LocalServices mockedServices;
 
 	@Before
@@ -37,8 +34,7 @@ public class AgentBuilderTest {
 		this.mockMpiManager = mock(MpiManager.class);
 		this.mockedServices = mock(LocalServices.class);
 		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
-		this.mockedLogger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", agentBuilder, mockedLogger);
+		logChecker.clear();
 	}
 
 	@Test
@@ -63,12 +59,8 @@ public class AgentBuilderTest {
 
 	@Test
 	public void testGetClassForFailUnknown() {
-		try {
-			AccessPrivates.callPrivateMethodOn("getClassFor", agentBuilder, "AXAXAX");
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(AgentBuilder.ERR_CLASS_NOT_FOUND + "AXAXAX", e.getMessage());
-		}
+		assertThrowsFatalMessage(AgentBuilder.ERR_CLASS_NOT_FOUND,
+				() -> AccessPrivates.callPrivateMethodOn("getClassFor", agentBuilder, "AXAXAX"));
 	}
 
 	@Test
@@ -80,13 +72,8 @@ public class AgentBuilderTest {
 
 	@Test
 	public void testGetConstructorForFailWrongClass() {
-		try {
-			AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder, ChannelManager.class);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(AgentBuilder.ERR_NO_CONSTRUCTOR + ChannelManager.class.getSimpleName(),
-					e.getMessage());
-		}
+		assertThrowsFatalMessage(AgentBuilder.ERR_NO_CONSTRUCTOR,
+				() -> AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder, ChannelManager.class));
 	}
 
 	@Test
@@ -108,58 +95,39 @@ public class AgentBuilderTest {
 	public void testInstatiateConstructorAccessFail() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = AgentDummyPrivateConstructor.class.getDeclaredConstructor(DataProvider.class);
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
-		try {
-			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentBuilder.ERR_NOT_PUBLIC;
-			assertEquals(message, e.getMessage());
-		}
+		assertThrowsFatalMessage(AgentBuilder.ERR_CREATION_FAILED,
+				() -> AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao));
 	}
 
 	@Test
 	public void testInstatiateAbstractClassFail() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = AgentDummyAbstract.class.getDeclaredConstructor(DataProvider.class);
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
-		try {
-			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentBuilder.ERR_ABSTRACT;
-			assertEquals(message, e.getMessage());
-		}
+		assertThrowsFatalMessage(AgentBuilder.ERR_CREATION_FAILED,
+				() -> AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao));
 	}
-	
+
 	@Test
 	public void testInstantiateConstructionFail() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = AgentDummyConstructorThrows.class.getDeclaredConstructor(DataProvider.class);
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
-		try {
-			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			String message = AgentBuilder.ERR_CREATION_FAILED + "Irrelevant: " + AgentDummyConstructorThrows.INTERNAL_ERROR;
-			assertEquals(message, e.getMessage());
-		}		
+		assertThrowsFatalMessage(AgentBuilder.ERR_CREATION_FAILED,
+				() -> AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao));
 	}
 
 	@Test
 	public void testInstantiateBrokenConstructor() throws NoSuchMethodException, SecurityException {
 		Constructor<?> constructor = AgentBuilderTest.class.getDeclaredConstructor();
 		AgentDao dao = AgentDao.newBuilder().setId(0L).setClassName("Irrelevant").build();
-		try {
-			AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(AgentBuilder.ERR_FAME_BROKEN, e.getMessage());
-		}
+		assertThrowsFatalMessage(AgentBuilder.ERR_FAME_BROKEN,
+				() -> AccessPrivates.callPrivateMethodOn("instantiate", agentBuilder, constructor, dao));
 	}
 
 	@Test
 	public void testCreateAgentsFromConfig() {
 		when(mockMpiManager.getRank()).thenReturn(0);
 		when(mockMpiManager.getProcessCount()).thenReturn(2);
-		this.agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
+		agentBuilder = new AgentBuilder(mockMpiManager, new ArrayList<>(), null, mockedServices);
 
 		List<AgentDao> agentConfigs = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
@@ -167,6 +135,6 @@ public class AgentBuilderTest {
 			agentConfigs.add(dao);
 		}
 		agentBuilder.createAgentsFromConfig(agentConfigs);
-		verify(mockedLogger, times(5)).info(anyString());
+		logChecker.assertLogsContain(AgentBuilder.AGENT_CREATED);
 	}
 }

@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.communication.DummyBrokenPortable;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
@@ -22,18 +20,18 @@ import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSub
 import de.dlr.gitlab.fame.communication.transfer.portablesB.DummyPortableSingleBoolean;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 /** Tests for {@link DataUidManager} */
 public class DataUidManagerTest {
 	private DataUidManager dataUidManager;
-	private Logger mockedLogger;
+	private LogChecker logChecker = new LogChecker(DataUidManager.class);
 
 	@Before
 	public void setupTest() {
 		Setup mockSetup = prepareMockSetup("de.dlr.gitlab.fame.communication.transfer.portablesA");
 		dataUidManager = new DataUidManager(mockSetup);
-		mockedLogger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", dataUidManager, mockedLogger);
+		logChecker.clear();
 	}
 
 	/** Creates a mocked {@link Setup} returning given Strings as "portablePackages" */
@@ -48,14 +46,14 @@ public class DataUidManagerTest {
 	public void testConstructorNoPortablesInPackage() {
 		Setup mockSetup = prepareMockSetup("de.dlr.gitlab.fame.testUtils");
 		dataUidManager = new DataUidManager(mockSetup);
-		verify(mockedLogger).warn(DataUidManager.WARN_NO_PORTABLES);
+		logChecker.assertLogsContain(DataUidManager.WARN_NO_PORTABLES);
 	}
 
 	@Test
 	public void testConstructorNoPackage() {
 		Setup mockSetup = prepareMockSetup();
 		dataUidManager = new DataUidManager(mockSetup);
-		verify(mockedLogger).warn(DataUidManager.WARN_NO_PORTABLES);
+		logChecker.assertLogsContain(DataUidManager.WARN_NO_PORTABLES);
 	}
 
 	@Test

@@ -2,20 +2,16 @@ package de.dlr.gitlab.fame.time;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class TimeOfDayTest {
-	private Logger loggerMock;
+	private LogChecker logChecker = new LogChecker(TimeOfDay.class);
 
 	@Before
 	public void setUp() {
-		loggerMock = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", new TimeOfDay(0, 0, 0), loggerMock);
+		logChecker.clear();
 	}
 
 	@Test
@@ -38,37 +34,37 @@ public class TimeOfDayTest {
 	@Test
 	public void testConstructorNegativeHourWarn() {
 		new TimeOfDay(-1, 61, 1);
-		verify(loggerMock).warn(TimeOfDay.NEGATIVE);
+		logChecker.assertLogsContain(TimeOfDay.NEGATIVE);
 	}
 
 	@Test
 	public void testConstructorNegativeMinuteWarn() {
 		new TimeOfDay(1, -59, 1);
-		verify(loggerMock).warn(TimeOfDay.NEGATIVE);
+		logChecker.assertLogsContain(TimeOfDay.NEGATIVE);
 	}
 
 	@Test
 	public void testConstructorNegativeSecondWarn() {
 		new TimeOfDay(1, 59, -1);
-		verify(loggerMock).warn(TimeOfDay.NEGATIVE);
+		logChecker.assertLogsContain(TimeOfDay.NEGATIVE);
 	}
 
 	@Test
 	public void testConstructorTooLargeSecondWarn() {
 		new TimeOfDay(1, 59, 61);
-		verify(loggerMock).error(TimeOfDay.INVALID);
+		logChecker.assertLogsContain(TimeOfDay.INVALID);
 	}
 
 	@Test
 	public void testConstructorTooLargeMinuteWarn() {
 		new TimeOfDay(1, 60, 59);
-		verify(loggerMock).error(TimeOfDay.INVALID);
+		logChecker.assertLogsContain(TimeOfDay.INVALID);
 	}
 
 	@Test
 	public void testConstructorTooLargeHourWarn() {
 		new TimeOfDay(24, -5, 0);
-		verify(loggerMock).error(TimeOfDay.INVALID);
+		logChecker.assertLogsContain(TimeOfDay.INVALID);
 	}
 
 	@Test

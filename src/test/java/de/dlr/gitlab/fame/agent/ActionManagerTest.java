@@ -3,32 +3,28 @@ package de.dlr.gitlab.fame.agent;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiConsumer;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class ActionManagerTest {
 	private enum Dummy{None, One, Two};
 	private ActionManager actionManager;
-	private Logger mockLogger;
+	private LogChecker logChecker = new LogChecker(ActionManager.class);
 	private int functionCallCounterA;
 	private int functionCallCounterB;
 
 	@Before
 	public void setup() {
 		actionManager = new ActionManager();
-		mockLogger = mock(Logger.class);
-		AccessPrivates.setPrivateField("logger", actionManager, mockLogger);
+		logChecker.clear();
 		functionCallCounterA = 0;
 		functionCallCounterB = 0;
 	}
@@ -77,7 +73,7 @@ public class ActionManagerTest {
 		reasonToAction.get(Dummy.One).accept(null, null);
 		assertEquals(0, functionCallCounterA);
 		assertEquals(1, functionCallCounterB);
-		verify(mockLogger).info(contains(ActionManager.OVERRIDE));
+		logChecker.assertLogsContain(ActionManager.OVERRIDE);
 	}
 	
 	@Test
