@@ -18,7 +18,6 @@ import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
-import de.dlr.gitlab.fame.testUtils.LogTesting;
 
 /**
  * Tests for {@link Composer}
@@ -31,7 +30,7 @@ public class ComposerTest {
 	private static final String DUMMY_ERROR = "DUMMY_ERROR";
 	public static final TimeSeries[] timeSeries = new TimeSeries[COUNT];
 
-	private LogChecker logChecker;
+	private LogChecker logChecker = new LogChecker(Composer.class);
 	private Composer composer;
 	private DataUidManager dataUidManager;
 
@@ -42,7 +41,7 @@ public class ComposerTest {
 			when(timeSeries[i].getId()).thenReturn(i);
 		}
 		prepareComposer(HIERARCHY_LEVEL);
-		logChecker = LogTesting.prepareLogCheckerForClass(Composer.class);
+		logChecker.clear();
 	}
 
 	private void prepareComposer(int hierarchyLevel) throws MissingSeriesException {

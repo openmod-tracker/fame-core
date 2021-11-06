@@ -9,7 +9,6 @@ import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.ExceptionTesting;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
-import de.dlr.gitlab.fame.testUtils.LogTesting;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Test cases for class {@link Contract}
@@ -35,7 +34,7 @@ public class ContractTest {
 
 	@Test
 	public void testEnsureEqualOrThrowDifferent() {
-		LogChecker logChecker = LogTesting.prepareLogCheckerForClass(Contract.class);
+		LogChecker logChecker = new LogChecker(Contract.class);
 		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 0L, 0L, 0L, Products.NoProduct);
 		ExceptionTesting.assertThrowsFatalMessage(Contract.ERR_PRODUCT_NAME,
 				() -> AccessPrivates.callPrivateMethodOn("ensureEqualOrThrow", contract, "Y", "X"));

@@ -16,7 +16,6 @@ import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
-import de.dlr.gitlab.fame.testUtils.LogTesting;
 
 /** Tests for {@link MessageBuilder}
  * 
@@ -27,7 +26,7 @@ public class MessageBuilderTest {
 	private MessageBuilder builder;
 	private ArrayList<DataItem> dataItems;
 	private ArrayList<Portable> portables;
-	private LogChecker logChecker;
+	private LogChecker logChecker = new LogChecker(MessageBuilder.class);
 
 	@Before
 	public void setup() {
@@ -42,7 +41,7 @@ public class MessageBuilderTest {
 		portables = new ArrayList<>();
 		portables.add(new DummyPortableEmpty());
 		AccessPrivates.setPrivateField("portables", builder, portables);
-		logChecker = LogTesting.prepareLogCheckerForClass(MessageBuilder.class);
+		logChecker.clear();
 	}
 
 	@Test

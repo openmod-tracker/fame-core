@@ -18,7 +18,6 @@ import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
-import de.dlr.gitlab.fame.testUtils.LogTesting;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Test for {@link MessageManager}
@@ -34,7 +33,7 @@ public class MessageManagerTest {
 	@Mock private TimeStamp now;
 	@Mock private TimeStamp after;
 	AutoCloseable closeable;
-	LogChecker logChecker;
+	LogChecker logChecker = new LogChecker(MessageManager.class);
 
 	private MessageManager messageManager;
 	private ArrayList<Message> retrievedMessages;
@@ -45,7 +44,7 @@ public class MessageManagerTest {
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
 		messageManager = new MessageManager(overflowThreshold);
-		logChecker = LogTesting.prepareLogCheckerForClass(MessageManager.class);
+		logChecker.clear();
 		setupTime();
 		retrievedMessages = null;
 	}
