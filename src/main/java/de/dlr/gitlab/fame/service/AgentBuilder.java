@@ -32,7 +32,7 @@ public final class AgentBuilder {
 	
 	private static Logger logger = LoggerFactory.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
-	private HashMap<String, Class<?>> mapOfAgentClasses = new HashMap<>();
+	private HashMap<String, Class<? extends Agent>> mapOfAgentClasses = new HashMap<>();
 	private final int processCount;
 	private final int processRank;
 	private final LocalServices localServices;
@@ -46,7 +46,7 @@ public final class AgentBuilder {
 	}
 
 	/** Uses {@link Reflection} to map all detected {@link Agent}-types in the specified packages to their simple name */
-	private HashMap<String, Class<?>> mapAgentTypesToNames(List<String> agentPackages) {
+	private HashMap<String, Class<? extends Agent>> mapAgentTypesToNames(List<String> agentPackages) {
 		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackages);
 		return reflection.findAllChildsOfByName(Agent.class);
 	}
