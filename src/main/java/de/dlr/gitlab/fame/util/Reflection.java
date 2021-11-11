@@ -71,16 +71,17 @@ public class Reflection {
 		}
 	}
 
-	/** Returns a HashMap of all child-classes of given {@link Class} mapping the classes {@link Class#getSimpleName() SimpleName}
-	 * to the class
+	/** Returns all child-classes of given classType in a HashMap, mapping the classes {@link Class#getSimpleName() SimpleName}
 	 * 
+	 * @param <T> type of class
 	 * @param classType parent class
-	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class */
-	public HashMap<String, Class<?>> findAllChildsOfByName(Class<?> classType) {
-		HashMap<String, Class<?>> classNameToClass = new HashMap<>();
-		Set<?> allClassesExtendingClassType = getSubTypesOf(classType);
-		for (Object object : allClassesExtendingClassType) {
-			Class<?> classObject = (Class<?>) object;
+	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class
+	 */
+	public <T> HashMap<String, Class<? extends T>> findAllChildsOfByName(Class<T> classType) {
+		HashMap<String, Class<? extends T>> classNameToClass = new HashMap<>();
+		Set<Class<? extends T>> allClassesExtendingClassType = getSubTypesOf(classType);
+		for (Class<? extends T> clas : allClassesExtendingClassType) {
+			Class<? extends T> classObject = clas;
 			classNameToClass.put(classObject.getSimpleName(), classObject);
 		}
 		return classNameToClass;

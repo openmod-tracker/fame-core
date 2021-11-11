@@ -77,7 +77,7 @@ public class ReflectionTest {
 	public void testFindAllChildsOfByName() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		HashMap<String, Class<?>> childrenByName = reflection.findAllChildsOfByName(Mother.class);
+		HashMap<String, Class<? extends Mother>> childrenByName = reflection.findAllChildsOfByName(Mother.class);
 		assertTrue(childrenByName.containsKey("Child"));
 		Class<?> classOfChild = childrenByName.get("Child");
 		assertEquals(Child.class, classOfChild);

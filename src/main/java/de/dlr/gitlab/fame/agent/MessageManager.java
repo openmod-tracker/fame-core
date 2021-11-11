@@ -19,7 +19,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Ulrich Frey */
 public class MessageManager {
 	public static final String NO_MESSAGES = "No messages for action scheduled on product: ";
-	public static final String IGNORE_NO_FOLLOW_UP = "Message ignore - No action uses input product: ";
+	public static final String IGNORE_NO_FOLLOW_UP = "Message ignored - No action uses input product: ";
 	public static final String IGNORE_UNREGISTERED = "Message ignored - Contains reference to unregistered contract";
 	public static final String IGNORE_TRIGGER_DISABLED = "Message ignored - Trigger not contracted: ";
 	public static final String MESSAGE_OVERFLOW = "Lots of messages stored! Causes could be many contract partners, "
