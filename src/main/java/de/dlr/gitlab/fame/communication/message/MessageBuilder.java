@@ -9,7 +9,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Used to construct new {@link Message}s
  * 
@@ -42,7 +42,7 @@ public class MessageBuilder {
 		if (dataItem == null) {
 			return this;
 		} else if (typeIsalreadyListed(dataItem)) {
-			throw Util.logFatalException(logger, TYPE_ALREADY_EXISTS);
+			throw Logging.logFatalException(logger, TYPE_ALREADY_EXISTS);
 		}
 		dataItems.add(dataItem);
 		return this;
@@ -74,7 +74,7 @@ public class MessageBuilder {
 	 * @throws RuntimeException in case that Message {@link #isNotComplete()} */
 	public Message build() {
 		if (isNotComplete()) {
-			throw Util.logFatalException(logger, INCOMPLETE);
+			throw Logging.logFatalException(logger, INCOMPLETE);
 		}
 		ProtoDataItem[] protoItems = getProtoDataItems();
 		NestedItem[] portableItems = getProtoPortables();

@@ -1,10 +1,8 @@
 package de.dlr.gitlab.fame.mpi;
 
-/** 
- * Constants of package {@link mpi}
+/** Constants of package mpi
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Constants {
 	/** ID of the root process */
 	public static final int ROOT = 0;

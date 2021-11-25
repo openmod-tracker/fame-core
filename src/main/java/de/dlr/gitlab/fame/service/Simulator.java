@@ -10,7 +10,7 @@ import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
  * 
@@ -84,7 +84,7 @@ public class Simulator {
 			warmUpTick++;
 			if (warmUpTick > MAX_WARM_UP_TICKS) {
 				for (Agent agent : scheduler.getRemainingAgentsForWarmUp()) {
-					logger.error(Util.LOGGER_FATAL, "Warm-up not completed for " + agent);
+					logger.error(Logging.LOGGER_FATAL, "Warm-up not completed for " + agent);
 				}
 				throw new RuntimeException("Simulation warm-up not completed after " + MAX_WARM_UP_TICKS + " steps.");
 			}

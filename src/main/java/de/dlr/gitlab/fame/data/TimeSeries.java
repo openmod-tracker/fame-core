@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
 
 /** Represents a time series of double values, offering different interpolation mechanics
  * 
@@ -48,7 +48,7 @@ public class TimeSeries {
 			long timeStep = data.get(i).timeStep;
 			long previousTimeStep = data.get(i - 1).timeStep;
 			if (timeStep == previousTimeStep) {
-				throw Util.logFatalException(logger, "Duplicate time steps found in series " + name);
+				throw Logging.logFatalException(logger, "Duplicate time steps found in series " + name);
 			}
 		}
 	}

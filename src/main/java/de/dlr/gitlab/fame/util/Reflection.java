@@ -11,6 +11,7 @@ import org.reflections.Reflections;
 import org.reflections.ReflectionsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.setup.Constants;
 
 /** Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
@@ -52,7 +53,7 @@ public class Reflection {
 		try {
 			reflections.getSubTypesOf(Object.class);
 		} catch (ReflectionsException e) {
-			throw Util.logFatalException(logger, ERR_ILLEGAL_PACKAGE + packageName);
+			throw Logging.logFatalException(logger, ERR_ILLEGAL_PACKAGE + packageName);
 		}
 		return reflections;
 	}
@@ -67,7 +68,7 @@ public class Reflection {
 			case PORTABLE:
 				return Constants.PORTABLE_PACKAGE_NAME;
 			default:
-				throw Util.logFatalException(logger, ERR_REFLECTION_TYPE_UNKNOWN);
+				throw Logging.logFatalException(logger, ERR_REFLECTION_TYPE_UNKNOWN);
 		}
 	}
 
@@ -140,7 +141,7 @@ public class Reflection {
 			Class<?> enclosingClass = getEnclosingClass(annotatedType, annotationName);
 			if (annotatedEnumsInClass.containsKey(enclosingClass)) {
 				String message = "Multiple annotations with @" + annotationName + " in class " + enclosingClass.getSimpleName();
-				throw Util.logFatalException(logger, message);
+				throw Logging.logFatalException(logger, message);
 			}
 			ArrayList<Enum<?>> annotatedEnums = new ArrayList<>();
 			for (Object entry : annotatedType.getEnumConstants()) {
@@ -157,7 +158,7 @@ public class Reflection {
 		Class<?> enclosingClass = clas.getEnclosingClass();
 		if (enclosingClass == null || !clas.isEnum()) {
 			String message = "Type " + clas.getSimpleName() + " annotated with @" + annotationName + " is not an enum!";
-			throw Util.logFatalException(logger, message);
+			throw Logging.logFatalException(logger, message);
 		}
 		return enclosingClass;
 	}
@@ -193,7 +194,7 @@ public class Reflection {
 		for (Enum<?> enumType : agentClassEnums) {
 			if (listContainsEnumOfName(enumList, enumType.name())) {
 				String message = "Two enum-entries " + enumType + " in class or subtypes of " + enclosingClass.getSimpleName();
-				throw Util.logFatalException(logger, message);
+				throw Logging.logFatalException(logger, message);
 			}
 			enumList.add(enumType);
 		}

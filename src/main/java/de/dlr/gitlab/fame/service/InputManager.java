@@ -18,7 +18,7 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.service.input.FileReader;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /**
  * Reads input files on root and distributes data to other processes
@@ -81,7 +81,7 @@ public class InputManager extends Service {
 			TimeSeries timeSeries = new TimeSeries(series);
 			Integer id = series.getSeriesId();
 			if (timeSeriesMap.containsKey(id)) {
-				throw Util.logFatalException(logger, TIME_SERIES_INDEX_COLLISION + id);
+				throw Logging.logFatalException(logger, TIME_SERIES_INDEX_COLLISION + id);
 			}
 			timeSeriesMap.put(id, timeSeries);
 		}

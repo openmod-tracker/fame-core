@@ -18,7 +18,6 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
-import mpi.Request;
 
 /** 
  * Tests for {@link MpiManager}
@@ -195,7 +194,7 @@ public class MpiManagerTest {
 		inputBundles.add(createBundleWithOneMessage(0));
 		inputBundles.add(createBundleWithOneMessage(1));
 		inputBundles.add(createBundleWithOneMessage(2));
-		when(mpi.iSendBytesTo(any(), anyInt(), anyInt())).thenReturn(mock(Request.class));
+		when(mpi.iSendBytesTo(any(), anyInt(), anyInt())).thenReturn(mock(MpiRequestFacade.class));
 		Tag tag = mockTag(5);
 		when(mpi.receiveBytesWithTag(5)).thenReturn(createBundleWithOneMessage(1L).toByteArray())
 				.thenReturn(createBundleWithOneMessage(2L).toByteArray());

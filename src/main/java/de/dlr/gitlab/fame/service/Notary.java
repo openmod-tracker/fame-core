@@ -12,7 +12,7 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.util.Reflection;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
 /** Assigns {@link Contract}s specified in the configuration file to their sender and receiver
@@ -56,7 +56,7 @@ public class Notary extends Service {
 				return;
 			}
 		}
-		throw Util.logFatalException(logger, "Could not find agent class of name:" + className);
+		throw Logging.logFatalException(logger, "Could not find agent class of name:" + className);
 	}
 
 	/** Register a local {@link Agent} managed by this {@link Notary}
@@ -92,7 +92,7 @@ public class Notary extends Service {
 	 * @throws RuntimeException if given agentId is not contained in {@link #allAgentClasses} */
 	private void ensureAgentIdIsReported(long agentId) {
 		if (!allAgentClasses.containsKey(agentId)) {
-			throw Util.logFatalException(logger, AGENT_NOT_FOUND + agentId);
+			throw Logging.logFatalException(logger, AGENT_NOT_FOUND + agentId);
 		}
 	}
 
@@ -115,14 +115,14 @@ public class Notary extends Service {
 
 	private Enum<?> getEnumOfProduct(String productName, Class<?> classOfSender) {
 		if (!instantiableAgentProducts.containsKey(classOfSender)) {
-			throw Util.logFatalException(logger, NO_PRODUCTS_FOUND + classOfSender.getSimpleName());
+			throw Logging.logFatalException(logger, NO_PRODUCTS_FOUND + classOfSender.getSimpleName());
 		}
 		for (Enum<?> product : instantiableAgentProducts.get(classOfSender)) {
 			if (productName.equals(product.name())) {
 				return product;
 			}
 		}
-		throw Util.logFatalException(logger, productName + " is not a known @Product of " + classOfSender.getSimpleName());
+		throw Logging.logFatalException(logger, productName + " is not a known @Product of " + classOfSender.getSimpleName());
 	}
 
 	/** @return a HashMap assigning all contracts to both their sender and receiver agent UUIDs */

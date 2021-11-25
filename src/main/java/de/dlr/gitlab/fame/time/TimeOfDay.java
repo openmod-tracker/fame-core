@@ -2,7 +2,7 @@ package de.dlr.gitlab.fame.time;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Represents a time of day, i.e. a certain point of time repeated every day, i.e. a time span one has to wait for starting at
  * mid-night until that time of day is reached
@@ -25,7 +25,7 @@ public class TimeOfDay extends TimeSpan {
 	public TimeOfDay(int hour, int minute, int second) {
 		super(hour * Constants.STEPS_PER_HOUR + minute * Constants.STEPS_PER_MINUTE + second * Constants.STEPS_PER_SECOND);
 		if (steps >= Constants.STEPS_PER_DAY) {
-			Util.logAndThrowFatal(logger, TOO_BIG);
+			Logging.logAndThrowFatal(logger, TOO_BIG);
 		}
 		if (hour < 0 || minute < 0 || second < 0) {
 			logger.warn(NEGATIVE);

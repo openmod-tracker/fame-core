@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Handles data associated with a {@link Tree}
  * 
@@ -70,7 +70,7 @@ public class ParameterData {
 	/** @throws RuntimeException if a direct subgroup with name "0" is present */
 	private void ensureNotList(String path) {
 		if (hasElements(path + "0.")) {
-			Util.logAndThrowFatal(logger, GROUP_IS_LIST + path);
+			Logging.logAndThrowFatal(logger, GROUP_IS_LIST + path);
 		}
 	}
 
@@ -91,7 +91,7 @@ public class ParameterData {
 	/** @throws RuntimeException if no direct subgroup with name "0" is present */
 	private void ensureIsList(String path) {
 		if (!hasElements(path + "0.")) {
-			Util.logAndThrowFatal(logger, GROUP_NOT_LIST + path);
+			Logging.logAndThrowFatal(logger, GROUP_NOT_LIST + path);
 		}
 	}
 
@@ -125,7 +125,7 @@ public class ParameterData {
 		try {
 			return clas.cast(data.get(address));
 		} catch (ClassCastException e) {
-			throw Util.logFatalException(logger, address + WRONG_TYPE + clas.getSimpleName());
+			throw Logging.logFatalException(logger, address + WRONG_TYPE + clas.getSimpleName());
 		}
 	}
 
@@ -290,7 +290,7 @@ public class ParameterData {
 			try {
 				typedList.add(type.cast(entry));
 			} catch (ClassCastException e) {
-				throw Util.logFatalException(logger, WRONG_TYPE + type.getSimpleName());
+				throw Logging.logFatalException(logger, WRONG_TYPE + type.getSimpleName());
 			}
 		}
 		return (List<T>) typedList;

@@ -13,7 +13,7 @@ import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Handles all {@link Contract}s of an {@link Agent}, associated {@link Product}s and scheduling times
  * 
@@ -72,7 +72,7 @@ public class ContractManager {
 		TimeSpan intervalA = contractA.getDeliveryInterval();
 		TimeSpan intervalB = contractB.getDeliveryInterval();
 		if (intervalB.getSteps() != intervalA.getSteps()) {
-			throw Util.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
+			throw Logging.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 
@@ -86,7 +86,7 @@ public class ContractManager {
 		long deltaSteps = firstDeliveryTimeB.getStep() - firstDeliveryTimeA.getStep();
 		TimeSpan deliveryInterval = contractB.getDeliveryInterval();
 		if (deltaSteps % deliveryInterval.getSteps() != 0) {
-			throw Util.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
+			throw Logging.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 

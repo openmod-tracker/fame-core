@@ -9,6 +9,7 @@ import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Sets up a single scheduled action for an {@link Agent}
  * 
@@ -64,7 +65,7 @@ public class ActionBuilder {
 	/** throws a {@link RuntimeException} if trigger of scheduled action is missing */
 	private void ensureHasTrigger() {
 		if (triggeringProduct == null) {
-			Util.logAndThrowFatal(logger, MISSING_TRIGGER);
+			Logging.logAndThrowFatal(logger, MISSING_TRIGGER);
 		}
 	}
 }

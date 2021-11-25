@@ -6,16 +6,17 @@ import java.util.Arrays;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpjExpressFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class MessageTransfer {
 	public static final int AGENT_COUNT = 7;
-	private static MpiFacade mpi = new MpjExpressFacade();
+	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
 	private static MpiManager mpiManager;
 	private static ArrayList<ArrayList<Long>> globalAddressBook = new ArrayList<>();
 	private static ArrayList<Agent> localAgents = new ArrayList<>();

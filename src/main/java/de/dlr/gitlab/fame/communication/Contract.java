@@ -7,7 +7,7 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** An information delivery contract between two agents
  * 
@@ -39,7 +39,7 @@ public class Contract {
 	 * @throws RuntimeException if the two strings are not identical */
 	private void ensureEqualOrThrow(String productName, String nameOfProduct) {
 		if (!productName.equals(nameOfProduct)) {
-			throw Util.logFatalException(logger, ERR_PRODUCT_NAME + productName);
+			throw Logging.logFatalException(logger, ERR_PRODUCT_NAME + productName);
 		}
 	}
 

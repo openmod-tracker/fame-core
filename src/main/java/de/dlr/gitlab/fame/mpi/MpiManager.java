@@ -8,8 +8,7 @@ import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.gitlab.fame.util.Util;
-import mpi.Request;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Manages all (faked or real) MPI communication between processes
  * 
@@ -86,7 +85,7 @@ public class MpiManager {
 			return Bundle.parseFrom(bytes);
 		} catch (InvalidProtocolBufferException e) {
 			e.printStackTrace();
-			throw Util.logFatalException(logger, PARSER_ERROR);
+			throw Logging.logFatalException(logger, PARSER_ERROR);
 		}
 	}
 
@@ -139,11 +138,11 @@ public class MpiManager {
 	 * @param tag data stream identifier
 	 * @return on each process: one Bundle with aggregated messages sent specifically to this process */
 	public Bundle individualAllToAll(ArrayList<Bundle> bundles, Tag tag) {
-		ArrayList<Request> sendRequests = new ArrayList<>(processCount);
+		ArrayList<MpiRequestFacade> sendRequests = new ArrayList<>(processCount);
 		for (int offset = 1; offset < processCount; offset++) {
 			int targetProcess = (rank + offset) % processCount;
 			byte[] sendBuffer = bundles.get(targetProcess).toByteArray();
-			Request request = mpi.iSendBytesTo(sendBuffer, targetProcess, tag.ordinal());
+			MpiRequestFacade request = mpi.iSendBytesTo(sendBuffer, targetProcess, tag.ordinal());
 			sendRequests.add(request);
 		}
 		Bundle newBundle = addBundlesFromAllOtherProcessesToMy(bundles.get(rank), tag);
@@ -154,9 +153,9 @@ public class MpiManager {
 	/** Wait for completion of a given list of requests
 	 * 
 	 * @param requests list of requests to wait for completion */
-	private void waitForAll(ArrayList<Request> requests) {
-		for (Request request : requests) {
-			request.Wait();
+	private void waitForAll(ArrayList<MpiRequestFacade> requests) {
+		for (MpiRequestFacade request : requests) {
+			request.waitForCompletion();
 		}
 	}
 }
