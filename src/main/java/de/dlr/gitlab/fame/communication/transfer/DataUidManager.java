@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Creates and stores unique identification numbers for all class types implementing {@link Portable}
  * 
@@ -78,7 +78,7 @@ public class DataUidManager {
 			try {
 				constructors.add(type.getConstructor());
 			} catch (NoSuchMethodException | SecurityException e) {
-				throw Util.logFatalException(logger, NO_DEFAULT_CONSTRUCTOR + type.getSimpleName());
+				throw Logging.logFatalException(logger, NO_DEFAULT_CONSTRUCTOR + type.getSimpleName());
 			}
 		}
 		return constructors;

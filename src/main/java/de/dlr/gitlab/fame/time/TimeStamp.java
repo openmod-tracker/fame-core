@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Immutable representation of a point in simulation time
  * 
@@ -109,7 +109,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	/** @throws IllegalArgumentException if given value is not positive */
 	private void ensurePositive(int value) {
 		if (value < 1) {
-			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
+			Logging.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
 		}
 	}
 

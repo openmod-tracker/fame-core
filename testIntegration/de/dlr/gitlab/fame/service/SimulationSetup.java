@@ -12,8 +12,9 @@ import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpjExpressFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
@@ -21,7 +22,7 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
  * Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder
  */
 public class SimulationSetup {
-	private static MpiFacade mpi = new MpjExpressFacade();
+	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
 	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
 	private static final String SETUP_FILE_NAME = "./fameSetup.yaml";
 	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);

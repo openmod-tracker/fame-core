@@ -9,7 +9,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.InputManager;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Reads given input file
  *
@@ -29,7 +29,7 @@ public abstract class FileReader {
 		try {
 			return parseByteInput(inputAsBytes);
 		} catch (InvalidProtocolBufferException e) {
-			throw Util.logFatalException(logger, PARSER_ERROR + inputFileName);
+			throw Logging.logFatalException(logger, PARSER_ERROR + inputFileName);
 		}
 	}
 
@@ -38,7 +38,7 @@ public abstract class FileReader {
 		try {
 			return Files.toByteArray(new File(inputFileName));
 		} catch (IOException e) {
-			throw Util.logFatalException(logger, INPUT_FILE_NOT_FOUND + inputFileName);
+			throw Logging.logFatalException(logger, INPUT_FILE_NOT_FOUND + inputFileName);
 		}
 	}
 

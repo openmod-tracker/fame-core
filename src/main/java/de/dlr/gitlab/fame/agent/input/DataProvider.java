@@ -11,7 +11,7 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Combines raw input data of {@link Agent agents} from protobuffer
  * 
@@ -68,7 +68,7 @@ public class DataProvider {
 			case ENUM:
 				return getEnumOrList(parameter, field);
 			default:
-				throw Util.logFatalException(logger, UNIMPLEMENTED + parameter.getDataType());
+				throw Logging.logFatalException(logger, UNIMPLEMENTED + parameter.getDataType());
 		}
 	}
 
@@ -82,10 +82,10 @@ public class DataProvider {
 	private void checkValueCount(Parameter parameter, int valueCount) {
 		if (parameter.isList()) {
 			if (valueCount == 0) {
-				Util.logAndThrowFatal(logger, NO_LIST + parameter.getAddress());
+				Logging.logAndThrowFatal(logger, NO_LIST + parameter.getAddress());
 			}
 		} else if (valueCount != 1) {
-			Util.logAndThrowFatal(logger, parameter.getAddress() + NOT_SINGLE_VALUE + parameter.getDataType());
+			Logging.logAndThrowFatal(logger, parameter.getAddress() + NOT_SINGLE_VALUE + parameter.getDataType());
 		}
 	}
 
@@ -121,11 +121,11 @@ public class DataProvider {
 	/** @return a single TimeSeries from given field */
 	private TimeSeries getTimeSeries(NestedField field) {
 		if (!field.hasSeriesId()) {
-			throw Util.logFatalException(logger, field.getFieldName() + NOT_SINGLE_VALUE + "TimeSeries");
+			throw Logging.logFatalException(logger, field.getFieldName() + NOT_SINGLE_VALUE + "TimeSeries");
 		}
 		Integer seriesId = field.getSeriesId();
 		if (!mapOfTimeSeries.containsKey(seriesId)) {
-			throw Util.logFatalException(logger, MISSING_SERIES + field.getFieldName());
+			throw Logging.logFatalException(logger, MISSING_SERIES + field.getFieldName());
 		}
 		return mapOfTimeSeries.get(seriesId);
 	}

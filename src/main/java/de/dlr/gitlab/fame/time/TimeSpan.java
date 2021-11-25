@@ -4,7 +4,7 @@ import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.time.Constants.Interval;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Immutable representation of a duration of simulation time
  * 
@@ -35,7 +35,7 @@ public class TimeSpan {
 	/** @throws IllegalArgumentException if the specified time span is not positive */
 	private void ensureNotNegative(long timeStep) {
 		if (timeStep < 0) {
-			Util.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
+			Logging.logAndThrowFatal(logger, new IllegalArgumentException(ERR_NOT_POSITIVE));
 		}
 	}
 

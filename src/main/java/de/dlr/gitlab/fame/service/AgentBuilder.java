@@ -14,7 +14,7 @@ import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /**
  * Builds {@link Agent}s from given input
@@ -86,7 +86,7 @@ public final class AgentBuilder {
 	private Class<?> getClassFor(String className) {
 		Class<?> clas = mapOfAgentClasses.get(className);
 		if (clas == null) {
-			throw Util.logFatalException(logger, ERR_CLASS_NOT_FOUND + className);
+			throw Logging.logFatalException(logger, ERR_CLASS_NOT_FOUND + className);
 		}
 		return clas;
 	}
@@ -96,7 +96,7 @@ public final class AgentBuilder {
 		try {
 			return clas.getDeclaredConstructor(DataProvider.class);
 		} catch (NoSuchMethodException | SecurityException e) {
-			throw Util.logFatalException(logger, ERR_NO_CONSTRUCTOR + clas.getSimpleName());
+			throw Logging.logFatalException(logger, ERR_NO_CONSTRUCTOR + clas.getSimpleName());
 		}
 	}
 
@@ -106,7 +106,7 @@ public final class AgentBuilder {
 			DataProvider inputParameters = new DataProvider(agentConfig, mapOfTimeSeries, localServices);
 			return (Agent) constructor.newInstance(inputParameters);
 		} catch (IllegalArgumentException e) {
-			throw Util.logFatalException(logger, ERR_FAME_BROKEN);
+			throw Logging.logFatalException(logger, ERR_FAME_BROKEN);
 		} catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
 			String message = ERR_CREATION_FAILED + agentConfig.getClassName() + ": ";
 			if (e instanceof InvocationTargetException) {
@@ -116,7 +116,7 @@ public final class AgentBuilder {
 			} else if (e instanceof InstantiationException) {
 				message += ERR_ABSTRACT;
 			}
-			throw Util.logFatalException(logger, message);
+			throw Logging.logFatalException(logger, message);
 		}
 	}
 }

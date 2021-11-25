@@ -5,7 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /**
  * Contains setup information about packages and paths
@@ -81,10 +81,10 @@ public class Setup {
 	/** ensures that all required lists of packages are specified and or not null */
 	public void ensurePackageListsAreConsistent() {
 		if (agentPackages == null || agentPackages.isEmpty()) {
-			throw Util.logFatalException(logger, MISSING_AGENT_PACKAGES);
+			throw Logging.logFatalException(logger, MISSING_AGENT_PACKAGES);
 		}
 		if (messagePackages == null || messagePackages.isEmpty()) {
-			throw Util.logFatalException(logger, MISSING_MESSAGE_PACKAGES);
+			throw Logging.logFatalException(logger, MISSING_MESSAGE_PACKAGES);
 		}
 		if (portablePackages == null) {
 			portablePackages = new ArrayList<String>();

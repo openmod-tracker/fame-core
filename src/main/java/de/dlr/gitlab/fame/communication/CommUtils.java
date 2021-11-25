@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /**
  * Helper functions for tasks related to Messages and Contracts
@@ -92,7 +92,7 @@ public final class CommUtils {
 	public static ArrayList<Message> extractMessagesWith(ArrayList<Message> messages, Class<? extends DataItem> clas) {
 		ArrayList<Message> messagesWithRequestedDataItem = new ArrayList<>();
 		if (clas == null) {
-			throw Util.logFatalException(logger, NO_TYPE);
+			throw Logging.logFatalException(logger, NO_TYPE);
 		} else if (messages == null || messages.size() == 0) {
 			logger.warn(NO_MESSAGES);
 		} else {

@@ -1,6 +1,7 @@
 package de.dlr.gitlab.fame.setup;
 
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
@@ -13,13 +14,13 @@ import picocli.CommandLine.Parameters;
  * @author Christoph Schimeczek
  */
 public class FameRunner implements Runnable {
-	@Parameters(paramLabel = "MpiArgs", description = "3 positional arguments to specify when MPI is used (<myrank> <conf_file> <device_name>)")
+	@Parameters(paramLabel = "MpiArgs", description = "3 positional arguments to specify when PARALLEL mode is used (<myrank> <conf_file> <device_name>)")
 	String[] mpiArgs;
 	
 	@Option(names = {"-h", "--help"}, usageHelp = true, description = "show a help message")
 	private boolean helpRequested = false;
 	
-	@Option(names = {"-m", "--mode"}, description = "select execution mode: [SINGLE_CORE(default), MPJ]" )
+	@Option(names = {"-m", "--mode"}, description = "select execution mode: [SINGLE_CORE(default), PARALLEL]" )
 	private MpiMode mode = MpiMode.SINGLE_CORE;
 	
 	@Option(names = {"-s", "--setup"}, description = "path to fame setup file")
@@ -41,7 +42,7 @@ public class FameRunner implements Runnable {
 	
 	@Override
 	public void run() {
-		MpiFacade mpi = MpiFacade.getMpi(mode);
+		MpiFacade mpi = MpiInstantiator.getMpi(mode);
 		mpi.initialise(mpiArgs);
 
 		Simulator simulator = new Simulator(mpi, pathToInputFile, pathToSetup);

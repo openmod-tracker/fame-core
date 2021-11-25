@@ -10,7 +10,7 @@ import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin.Topic;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Manages all {@link Channel channels} of an {@link Agent}
  * 
@@ -36,7 +36,7 @@ public class ChannelManager {
 	 * @throws RuntimeException if a channel already exists for this {@link MessageContext} */
 	void openChannel(MessageContext context) {
 		if (channels.containsKey(context)) {
-			Util.logAndThrowFatal(logger, DOUBLE_CHANNEL + context);
+			Logging.logAndThrowFatal(logger, DOUBLE_CHANNEL + context);
 		}
 		channels.put(context, new Channel(owner, context));
 	}
@@ -104,7 +104,7 @@ public class ChannelManager {
 				channel.unsubscribe(senderId);
 				break;
 			default:
-				throw Util.logFatalException(logger, ERROR_WRONG_TOPIC);
+				throw Logging.logFatalException(logger, ERROR_WRONG_TOPIC);
 		}
 	}
 
@@ -120,7 +120,7 @@ public class ChannelManager {
 	void publish(MessageContext context, DataItem... dataItems) {
 		Channel channel = channels.get(context);
 		if (channel == null) {
-			Util.logAndThrowFatal(logger, PUBLISH_MISSING + context);
+			Logging.logAndThrowFatal(logger, PUBLISH_MISSING + context);
 		}
 		channel.publish(dataItems);
 	}

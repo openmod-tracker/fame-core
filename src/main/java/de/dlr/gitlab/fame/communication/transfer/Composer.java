@@ -13,7 +13,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
  * 
@@ -63,7 +63,7 @@ public class Composer {
 	 * @throws RuntimeException if depth exceeds {@link #maxHierarchyDepth} */
 	private void ensureDepthBelowMax(int depth) {
 		if (depth > maxHierarchyDepth) {
-			throw Util.logFatalException(logger, MAX_DEPTH_EXCEEDED);
+			throw Logging.logFatalException(logger, MAX_DEPTH_EXCEEDED);
 		}
 	}
 
@@ -88,7 +88,7 @@ public class Composer {
 			try {
 				timeSeries = timeSeriesProvider.getSeriesById(timeSeriesId);
 			} catch (MissingSeriesException e) {
-				throw Util.logFatalException(logger, e.getMessage());
+				throw Logging.logFatalException(logger, e.getMessage());
 			}
 			timeSeriesList.add(timeSeries);
 		}
@@ -119,7 +119,7 @@ public class Composer {
 		try {
 			return constructor.newInstance();
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-			throw Util.logFatalException(logger, INIT_FAIL + constructor.getDeclaringClass().getSimpleName());
+			throw Logging.logFatalException(logger, INIT_FAIL + constructor.getDeclaringClass().getSimpleName());
 		}
 	}
 

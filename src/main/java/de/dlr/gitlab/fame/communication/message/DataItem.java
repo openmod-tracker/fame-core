@@ -14,7 +14,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
 import de.dlr.gitlab.fame.service.SetupManager;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
-import de.dlr.gitlab.fame.util.Util;
+import de.dlr.gitlab.fame.logging.Logging;
 
 /** Abstract base class for data items as part of a {@link Message}; Extend this class if you wish to create a new type of data
  * payload to be transferred with {@link Message}s.<br>
@@ -48,7 +48,7 @@ public abstract class DataItem {
 				map.put(entry.getValue(), constructor);
 			} catch (NoSuchMethodException | SecurityException e) {
 				String message = ERR_MISSING_CONSTRUCTOR + entry.getKey().getName();
-				throw Util.logFatalException(logger, message);
+				throw Logging.logFatalException(logger, message);
 			}
 		}
 		return map;
@@ -59,7 +59,7 @@ public abstract class DataItem {
 		builder.clear();
 		Integer dataItemClassNumber = mapClassToId.get(getClass());
 		if (dataItemClassNumber == null) {
-			throw Util.logFatalException(logger, CLASS_NOT_KNOWN + getClass().getName());
+			throw Logging.logFatalException(logger, CLASS_NOT_KNOWN + getClass().getName());
 		}
 		builder.setDataTypeId(dataItemClassNumber);
 		fillDataFields(builder);
@@ -86,7 +86,7 @@ public abstract class DataItem {
 			return (DataItem) constructor.newInstance(data);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 			String message = "Cannot create DataItem " + constructor.getName();
-			throw Util.logFatalException(logger, message);
+			throw Logging.logFatalException(logger, message);
 		}
 	}
 

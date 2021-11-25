@@ -4,17 +4,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.WarmUpAgent;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiInstantiator;
+import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
-import de.dlr.gitlab.fame.mpi.MpiFacade;
-import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpjExpressFacade;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Tests warm-up of simulation: MPI, Scheduler */
 public class SimulationWarmUp {
 	private static final int MAX_WARM_UP_TICKS = 100;
-	private static MpiFacade mpi = new MpjExpressFacade();
+	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
 	
 	public static void main(String[] args) {
 		mpi.initialise(args);
