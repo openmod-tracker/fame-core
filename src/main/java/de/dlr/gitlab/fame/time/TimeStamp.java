@@ -1,7 +1,6 @@
 package de.dlr.gitlab.fame.time;
 
 import java.time.ZonedDateTime;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
@@ -21,16 +20,30 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
 	private long step;
-	boolean isValid = false;
-
-	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
-	public TimeStamp() {};
+	boolean isValid = true;
 
 	/** Constructs a {@link TimeStamp} that represents the specified number of simulation steps
 	 * 
 	 * @param step numeric representation of simulation time */
 	public TimeStamp(long step) {
 		this.step = step;
+	}
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	public TimeStamp() {
+		isValid = false;
+	};
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	@Override
+	public void addComponentsTo(ComponentCollector collector) {
+		collector.storeLongs(getStep());
+	}
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	@Override
+	public void populate(ComponentProvider provider) {
+		step = provider.nextLong();
 		isValid = true;
 	}
 
@@ -75,7 +88,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	 * @return formatted String */
 	@Override
 	public String toString() {
-		return FORMATTER.format(this.getStep());
+		return FORMATTER.format(getStep());
 	}
 
 	/** Returns new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}
@@ -194,26 +207,13 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		}
 	}
 
-	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
-	@Override
-	public void addComponentsTo(ComponentCollector collector) {
-		collector.storeLongs(getStep());
-	}
-
-	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
-	@Override
-	public void populate(ComponentProvider provider) {
-		step = provider.nextLong();
-		isValid = true;
-	}
-
 	/** Returns a {@link Object#hashCode()} for this {@link TimeStamp}; <b>Important:</b> {@link #equals(Object) matching}
 	 * TimeStamps yield <b>the same</b> hashCode
 	 * 
 	 * @return hashCode for this TimeStamp */
 	@Override
 	public int hashCode() {
-		return Objects.hash(getStep());
+		return Long.hashCode(getStep());
 	}
 
 	/** Return true if this {@link TimeStamp} represents the same simulation time as the specified TimeStamp

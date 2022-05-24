@@ -10,14 +10,18 @@ public final class Util {
 		throw new IllegalStateException(NO_INSTANCE + getClass().getCanonicalName());
 	}
 
-	/** Throws a RuntimeException with the given message in case the given Object is null
+	/** In case the given Object is null: throws RuntimeException by concatenating given message part(s) 
 	 * 
-	 * @param object to be tested
-	 * @param message of the thrown Exception if test failed
-	 * @throws RuntimeException if the given object is null */
-	public static void ensureNotNull(Object object, String message) {
-		if (object == null) {
-			throw new RuntimeException(message);
+	 * @param objectToTest to be tested for existence
+	 * @param messageParts any number of objects (e.g. Strings) to be transformed to a single String
+	 * @throws RuntimeException if the given object is null */  
+	public static void ensureNotNull(Object objectToTest, Object... messageParts) {
+		if (objectToTest == null) {
+			StringBuilder builder = new StringBuilder();
+			for (Object messagePart : messageParts) {
+				builder.append(messagePart);
+			}
+			throw new RuntimeException(builder.toString());
 		}
 	}
 }

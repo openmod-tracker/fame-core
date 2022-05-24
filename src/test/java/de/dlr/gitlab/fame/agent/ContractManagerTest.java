@@ -21,11 +21,9 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Tests for {@link ContractManager}
+/** Tests for {@link ContractManager}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ContractManagerTest {
 	private enum Dummy {
 		None, One, Two
@@ -34,7 +32,7 @@ public class ContractManagerTest {
 	private final long agentId = 0L;
 	private ContractManager contractManager;
 	private ArrayList<Contract> spyOnContracts;
-	private HashMap<Long, ArrayList<Enum<?>>> spyOnProductTimes;
+	private ProductTimes spyOnProductTimes;
 	private HashMap<Enum<?>, ArrayList<Contract>> spyOnProductContracts;
 	private HashSet<Enum<?>> spyOnProductsForSchedule;
 
@@ -43,8 +41,7 @@ public class ContractManagerTest {
 	public void setup() {
 		contractManager = new ContractManager(agentId);
 		spyOnContracts = (ArrayList<Contract>) AccessPrivates.getPrivateFieldOf("contracts", contractManager);
-		spyOnProductTimes = (HashMap<Long, ArrayList<Enum<?>>>) AccessPrivates.getPrivateFieldOf("productTimes",
-				contractManager);
+		spyOnProductTimes = (ProductTimes) AccessPrivates.getPrivateFieldOf("productTimes", contractManager);
 		spyOnProductContracts = (HashMap<Enum<?>, ArrayList<Contract>>) AccessPrivates.getPrivateFieldOf("productContracts",
 				contractManager);
 		spyOnProductsForSchedule = (HashSet<Enum<?>>) AccessPrivates.getPrivateFieldOf("productsForSchedule",
@@ -235,10 +232,8 @@ public class ContractManagerTest {
 	@Test
 	public void testUpdateAndGetNextContractActions() {
 		TimeStamp now = new TimeStamp(5L);
-		ArrayList<Enum<?>> products = new ArrayList<>();
-		products.add(Dummy.One);
-		products.add(Dummy.Two);
-		spyOnProductTimes.put(now.getStep(), products);
+		spyOnProductTimes.linkProductToTime(now, Dummy.One);
+		spyOnProductTimes.linkProductToTime(now, Dummy.Two);
 
 		Contract mockContractA = mock(Contract.class);
 		when(mockContractA.getNextTimeOfDeliveryAfter(any())).thenReturn(new TimeStamp(11L));
@@ -259,7 +254,7 @@ public class ContractManagerTest {
 		assertEquals(Dummy.Two, actionB.getSchedulingReason());
 		assertEquals(12L, actionB.getTimeStamp().getStep());
 
-		assertTrue(spyOnProductTimes.containsKey(11L));
-		assertTrue(spyOnProductTimes.containsKey(12L));
+		assertFalse(spyOnProductTimes.drawProductsForTime(new TimeStamp(11L)).isEmpty());
+		assertFalse(spyOnProductTimes.drawProductsForTime(new TimeStamp(12L)).isEmpty());
 	}
 }

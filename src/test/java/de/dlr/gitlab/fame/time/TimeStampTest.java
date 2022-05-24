@@ -250,7 +250,7 @@ public class TimeStampTest {
 	@Test
 	public void testEquals_NoInstance() {
 		TimeStamp timeStamp = new TimeStamp(21L);
-		assertFalse(timeStamp.equals(new Long(21L)));
+		assertFalse(timeStamp.equals("NotATimeStamp"));
 	}
 
 	@Test

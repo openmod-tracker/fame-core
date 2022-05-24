@@ -74,7 +74,7 @@ public class ChannelTest {
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
 		}
-		postOffice.synchroniseAddressBooks();
+		postOffice.synchroniseAddressBookUpdates();
 	}
 	
 	private static void openAllChannels() {
