@@ -76,7 +76,7 @@ public class Simulator {
 	public void warmUp() {
 		int warmUpTick = 0;
 		while (scheduler.needsFurtherWarmUp()) {
-			postOffice.synchroniseAddressBooks();
+			postOffice.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
 			scheduler.executeWarmUp();
 			scheduler.sychroniseWarmUp();
@@ -102,7 +102,7 @@ public class Simulator {
 		long tick = 0;
 		proceedWithSchedule();
 		while (scheduler.hasTasksRemaining()) {
-			postOffice.synchroniseAddressBooks();
+			postOffice.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
 			outputManager.tickBuffersAndWriteOutData();
 			proceedWithSchedule();

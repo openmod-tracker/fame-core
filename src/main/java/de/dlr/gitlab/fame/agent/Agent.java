@@ -21,7 +21,6 @@ import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.util.Util;
 
 /** Abstract representation of an autonomous agent in the simulation
  * 
@@ -104,10 +103,14 @@ public abstract class Agent {
 	/** Executes an Action for a specific scheduling reason at the current time */
 	private final void executeAction(Enum<?> reason, TimeStamp currentTime) {
 		BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(reason);
-		Util.ensureNotNull(action, this + ERR_NO_ACTION + reason);
+		if (action == null) {
+			throw new RuntimeException(this + ERR_NO_ACTION + reason);
+		}
 		ArrayList<Message> inputMessages = messageManager.getMessagesForTrigger(reason, currentTime);
 		List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
-		logger.debug(this + LOG_EXECUTION + currentTime);
+		if (logger.isDebugEnabled()) {
+			logger.debug(this + LOG_EXECUTION + currentTime);
+		}
 		action.accept(inputMessages, contractsToFulfil);
 	}
 

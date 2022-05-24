@@ -40,7 +40,7 @@ public class SimulationWarmUp {
 
 		int warmUpTick = 0;
 		while (scheduler.needsFurtherWarmUp()) {
-			postOffice.synchroniseAddressBooks();
+			postOffice.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
 			scheduler.executeWarmUp();
 			scheduler.sychroniseWarmUp();

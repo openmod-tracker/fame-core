@@ -34,7 +34,7 @@ public class MessageTransfer {
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
 		}
-		postOffice.synchroniseAddressBooks();
+		postOffice.synchroniseAddressBookUpdates();
 		assertAddressBooksAreSychnronized(postOffice);
 
 		int tickCount = 10;

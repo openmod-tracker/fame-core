@@ -26,7 +26,7 @@ public class ContractManager {
 	private final long ownAgentId;
 	private boolean contractsInitialised = false;
 	private final ArrayList<Contract> contracts = new ArrayList<>();
-	private final HashMap<Long, ArrayList<Enum<?>>> productTimes = new HashMap<>();
+	private final ProductTimes productTimes = new ProductTimes();
 	/** Product -> ListOfContractsWithThatProduct */
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
 	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
@@ -112,14 +112,14 @@ public class ContractManager {
 	 * @param currentTime time of action scheduling
 	 * @return {@link ArrayList} of {@link PlannedAction}s that are next up to fulfil for schedules {@link Contract}s */
 	public ArrayList<PlannedAction> updateAndGetNextContractActions(TimeStamp currentTime) {
-		ArrayList<Enum<?>> products = productTimes.remove(currentTime.getStep());
+		ArrayList<Enum<?>> products = productTimes.drawProductsForTime(currentTime);
 		ArrayList<PlannedAction> nextPlannedActions = new ArrayList<>();
 		if (products != null) {
 			for (Enum<?> product : products) {
 				Contract contract = productContracts.get(product).get(0); // Assumed: All contracts have the same scheduling times
 				TimeStamp nextTime = calcNextProductActionTime(currentTime, contract);
 				nextPlannedActions.add(new PlannedAction(nextTime, product));
-				linkProductToTimeStep(nextTime.getStep(), product);
+				productTimes.linkProductToTime(nextTime, product);
 			}
 		}
 		return nextPlannedActions;
@@ -133,12 +133,6 @@ public class ContractManager {
 		TimeStamp nextTimeOfProductAction = contract.isSender(ownAgentId) ? nextContractedTimeOfDelivery.earlierByOne()
 				: nextContractedTimeOfDelivery;
 		return nextTimeOfProductAction;
-	}
-
-	/** links a time to the given product */
-	private void linkProductToTimeStep(long timeStep, Enum<?> product) {
-		productTimes.putIfAbsent(timeStep, new ArrayList<Enum<?>>());
-		productTimes.get(timeStep).add(product);
 	}
 
 	/** Prepares {@link PlannedAction}s for all {@link Contract}s with {@link #consider(Enum) considered} {@link Product}s; also
@@ -156,7 +150,7 @@ public class ContractManager {
 				if (productsForSchedule.contains(product)) {
 					PlannedAction plannedAction = buildActionAfter(contract, currentTime);
 					plannedActions.add(plannedAction);
-					linkProductToTimeStep(plannedAction.getTimeStamp().getStep(), product);
+					productTimes.linkProductToTime(plannedAction.getTimeStamp(), product);
 				} else {
 					logger.debug(NO_ACTION_DEFINED + product + " of agent " + ownAgentId);
 				}
