@@ -1,98 +1,112 @@
 package de.dlr.gitlab.fame.service.output;
 
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.stream.Collectors;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
-import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
-import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.gitlab.fame.protobuf.Services.Output;
-import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
-import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
+import java.nio.ByteBuffer;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.setup.Setup;
 
-/** Manages writing operations of output data to file stream
- * 
- * @author Christoph Schimeczek */
-public class FileWriter {
-	public static final String WRITE_FAILED = "Could not write to output file!";
-	public static final String CLOSE_FAILED = "Could not close output file!";
+/** Writes binary data to an output file
+ *
+ * @author Christoph Schimeczek, Achraf A. El Ghazi */
+public final class FileWriter {
+	static final String ERR_ILLEGAL_PATH = "Illegal Path to output file: ";
+	static final String ERR_WRITE_FAILED = "Could not write to output file!";
+	static final String ERR_CLOSE_FAILED = "Could not close output file!";
+	static final String ERR_MISSING_PATH = "Output path is missing, empty or all whitespaces.";
+	static final String ERR_MISSING_FILE_PREFIX = "Output file prefix is missing, empty or all whitespaces.";
+	static final String WARN_EMPTY_CONTENT = "Output FileWriter received no data to write - nothing written.";
+
+	private static final String OUT_FILE_ENDING = ".pb";
+	private static final String PATH_SEPARATOR = "/";
+	private static final String TIMESTAMP_SEPARATOR = ".";
+	private static final String TIMESTAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss";
+
+	static Logger logger = LoggerFactory.getLogger(FileWriter.class);
 
 	private final FileOutputStream fileStream;
-	private final HashMap<String, Boolean> headersWrittenForAgent = new HashMap<>();
-	private final DataStorage.Builder dataStorageBuilder = DataStorage.newBuilder();
-	private final Output.Builder outputBuilder = Output.newBuilder();
 
-	/** Constructs a {@link FileWriter} writing to the specified FileOutputStream
+	/** Create a FileWriter based on the given Setup parameters
 	 * 
-	 * @param fileStream data stream directed to the output file */
-	public FileWriter(FileOutputStream fileStream) {
+	 * @param setup defining the output parameters */
+	public FileWriter(Setup setup) {
+		this(getFileOutputStream(fullFileName(setup)));
+	}
+
+	/** Creates a FileWriter for the given fileStream - use for testing purposes only
+	 * 
+	 * @param fileStream to write to */
+	FileWriter(FileOutputStream fileStream) {
 		this.fileStream = fileStream;
 	}
 
-	/** Writes all output data from this Bundle to file
+	/** Creates a FileOutputStream for writing data to
 	 * 
-	 * @param bundledOutputData Bundle containing data for output */
-	public void writeBundledOutput(Bundle bundledOutputData) {
-		dataStorageBuilder.clear();
-		outputBuilder.clear();
-		List<Output> outputs = extractOutputList(bundledOutputData);
-		for (Output output : outputs) {
-			updateAndAddNewHeadersToOutput(output);
-			outputBuilder.addAllSeries(output.getSeriesList());
+	 * @param fileName including fully qualified path - overwrites file (if existing)
+	 * @return created file stream */
+	private static FileOutputStream getFileOutputStream(String fileName) {
+		try {
+			return new FileOutputStream(fileName);
+		} catch (FileNotFoundException e) {
+			throw new RuntimeException(ERR_ILLEGAL_PATH + fileName);
 		}
-		dataStorageBuilder.setOutput(outputBuilder);
-		DataStorage dataStorage = dataStorageBuilder.build();
-		write(dataStorage.toByteArray());
 	}
 
-	/** @return List of {@link Output} protobuf extracted from given {@link Bundle} of messages */
-	private List<Output> extractOutputList(Bundle bundledOutputData) {
-		return bundledOutputData
-				.getMessageList()
-				.stream()
-				.map(MpiMessage::getOutput)
-				.collect(Collectors.toList());
+	/** @return the full file name, including its path, name-prefix, an optional TimeStamp and the file ending */
+	static String fullFileName(Setup setup) {
+		String path = setup.getOutputPath();
+		if (path == null || path.trim().isEmpty()) {
+			throw new IllegalArgumentException(ERR_MISSING_PATH);
+		}
+		String filePrefix = setup.getOutputFilePrefix();
+		if (filePrefix == null || filePrefix.trim().isEmpty()) {
+			throw new IllegalArgumentException(ERR_MISSING_FILE_PREFIX);
+		}
+
+		String fileName = path + PATH_SEPARATOR + filePrefix;
+		if (setup.getOutputFileTimeStamp()) {
+			fileName += TIMESTAMP_SEPARATOR + getCurrentTimeStamp();
+		}
+		return fileName + OUT_FILE_ENDING;
 	}
 
-	/** adds new {@link AgentType headers} to {@link #dataStorageBuilder} and marks them as written in
-	 * {@link #headersWrittenForAgent} */
-	private void updateAndAddNewHeadersToOutput(Output output) {
-		for (AgentType agentType : output.getAgentTypeList()) {
-			String className = agentType.getClassName();
-			if (!headersWrittenForAgent.containsKey(className)) {
-				outputBuilder.addAgentType(agentType);
-				headersWrittenForAgent.put(className, true);
+	/** @return {@link String} representing the wall-time in human readable format */
+	private static String getCurrentTimeStamp() {
+		SimpleDateFormat sdfDate = new SimpleDateFormat(TIMESTAMP_FORMAT);
+		return sdfDate.format(new Date());
+	}
+
+	/** Write an array of bytes to {@link #fileStream}, preceded by the length of the bytes */
+	void write(byte[] bytes) {
+		if (bytes == null || bytes.length == 0) {
+			logger.warn(WARN_EMPTY_CONTENT);
+		} else {
+			try {
+				fileStream.write(byteRepresentationOf(bytes.length));
+				fileStream.write(bytes);
+			} catch (IOException e) {
+				throw new RuntimeException(ERR_WRITE_FAILED, e);
 			}
 		}
 	}
 
-	/** Writes an array of bytes to {@link #fileStream} */
-	private void write(byte[] bytes) {
-		try {
-			fileStream.write(bytes);
-		} catch (IOException e) {
-			throw new RuntimeException(WRITE_FAILED, e);
-		}
+	/** @return byte[] representation of given int in BigEndian */
+	private byte[] byteRepresentationOf(int number) {
+		ByteBuffer buffer = ByteBuffer.allocate(4);
+		buffer.putInt(number);
+		return buffer.array();
 	}
 
 	/** Closes the associated file stream */
-	public void close() {
+	void close() {
 		try {
 			fileStream.close();
 		} catch (IOException e) {
-			throw new RuntimeException(CLOSE_FAILED, e);
+			throw new RuntimeException(ERR_CLOSE_FAILED, e);
 		}
-	}
-
-	/** Stores content of given InputData to the output file
-	 * 
-	 * @param inputData to be written to the output file */
-	public void writeInput(InputData inputData) {
-		dataStorageBuilder.clear();
-		dataStorageBuilder.setInput(inputData);
-		DataStorage dataStorage = dataStorageBuilder.build();
-		write(dataStorage.toByteArray());
 	}
 }

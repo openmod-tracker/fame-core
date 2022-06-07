@@ -10,8 +10,8 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.service.input.FileReader;
 import de.dlr.gitlab.fame.service.output.Buffer;
 import de.dlr.gitlab.fame.service.output.BufferManager;
+import de.dlr.gitlab.fame.service.output.OutputSerializer;
 import de.dlr.gitlab.fame.service.output.FileWriter;
-import de.dlr.gitlab.fame.service.output.OutfileCreator;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.setup.Setup;
@@ -19,12 +19,12 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
-/** Coordinates {@link BufferManager}s on all processes and the {@link FileWriter} for output files
+/** Coordinates {@link BufferManager}s on all processes and the {@link OutputSerializer} for output files
  * 
  * @author Christoph Schimeczek */
 public class OutputManager extends Service {
 	private int centralOutputProcess;
-	private FileWriter fileWriter;
+	private OutputSerializer outputSerializer;
 	private BufferManager bufferManager = new BufferManager();
 
 	/** Constructs an {@link OutputManager} that uses the specified {@link MpiManager} */
@@ -36,8 +36,8 @@ public class OutputManager extends Service {
 	void setOutputParameters(OutputParam outputParameters, Setup setup, String inputFileName) {
 		centralOutputProcess = outputParameters.getProcess();
 		if (mpi.isRank(centralOutputProcess)) {
-			fileWriter = new FileWriter(OutfileCreator.getFileStream(setup));
-			fileWriter.writeInput(FileReader.read(inputFileName));
+			outputSerializer = new OutputSerializer(new FileWriter(setup));
+			outputSerializer.writeInput(FileReader.read(inputFileName));
 		}
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages());
 		HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists = reflection
@@ -63,7 +63,7 @@ public class OutputManager extends Service {
 	private void writeAllBufferDataToFile() {
 		Bundle bundledOutputData = gatherOutputData();
 		if (mpi.isRank(centralOutputProcess)) {
-			fileWriter.writeBundledOutput(bundledOutputData);
+			outputSerializer.writeBundledOutput(bundledOutputData);
 		}
 	}
 
@@ -77,8 +77,8 @@ public class OutputManager extends Service {
 	public void closeAll() {
 		bufferManager.tick();
 		writeAllBufferDataToFile();
-		if (fileWriter != null) {
-			fileWriter.close();
+		if (outputSerializer != null) {
+			outputSerializer.close();
 		}
 	}
 
