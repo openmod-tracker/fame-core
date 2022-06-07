@@ -14,8 +14,8 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.service.output.BufferManager;
-import de.dlr.gitlab.fame.service.output.FileWriter;
-import de.dlr.gitlab.fame.service.output.OutfileCreatorTest;
+import de.dlr.gitlab.fame.service.output.OutputSerializer;
+import de.dlr.gitlab.fame.service.output.FileWriterTest;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -32,7 +32,7 @@ public class OutputManagerTest {
 	private final int outputInterval = 21;
 	private OutputManager outputManager;
 	private MpiManager mockMpi;
-	private FileWriter fileWriter;
+	private OutputSerializer serializer;
 	private BufferManager bufferManager;
 	private OutputParam outputParameters;
 	private Setup setup;
@@ -46,10 +46,10 @@ public class OutputManagerTest {
 		AccessPrivates.setPrivateField("bufferManager", outputManager, bufferManager);
 		outputParameters = updateOutputParameters(rank);
 		setup = mock(Setup.class);
-		when(setup.getOutputPath()).thenReturn(OutfileCreatorTest.WORKING_PATH);
+		when(setup.getOutputPath()).thenReturn(FileWriterTest.WORKING_PATH);
 		when(setup.getOutputFilePrefix()).thenReturn(outputFilePrefix);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
-		fileWriter = (FileWriter) AccessPrivates.getPrivateFieldOf("fileWriter", outputManager);
+		serializer = (OutputSerializer) AccessPrivates.getPrivateFieldOf("outputSerializer", outputManager);
 	}
 
 	/** @return {@link OutputParameters} created with given central output process */
@@ -64,7 +64,7 @@ public class OutputManagerTest {
 
 	@Test
 	public void testSetOutputParametersRoot() {
-		assertNotNull(fileWriter);
+		assertNotNull(serializer);
 		assertEquals(rank, AccessPrivates.getPrivateFieldOf("centralOutputProcess", outputManager));
 		verify(bufferManager).setBufferParameters(eq(outputInterval), any(), any());
 	}
@@ -74,10 +74,10 @@ public class OutputManagerTest {
 		when(mockMpi.isRank(anyInt())).thenReturn(false);
 		outputManager = new OutputManager(mockMpi);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
-		fileWriter = (FileWriter) AccessPrivates.getPrivateFieldOf("fileWriter", outputManager);
+		serializer = (OutputSerializer) AccessPrivates.getPrivateFieldOf("outputSerializer", outputManager);
 		AccessPrivates.setPrivateField("bufferManager", outputManager, bufferManager);
 
-		assertNull(fileWriter);
+		assertNull(serializer);
 		assertEquals(rank, AccessPrivates.getPrivateFieldOf("centralOutputProcess", outputManager));
 		verify(bufferManager).setBufferParameters(eq(outputInterval), any(), any());
 	}
