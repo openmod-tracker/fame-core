@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
@@ -67,7 +68,8 @@ public class FileWriterTest {
 
 		fileWriter = new FileWriter(mockSetup);
 		fileWriter.close();
-		assertEquals(0, Files.size(Paths.get(outFileName)));
+		int expected_length = FileWriter.FILE_HEADER.length() + FileWriter.FILE_HEADER_VERSION.length();
+		assertEquals(expected_length, Files.size(Paths.get(outFileName)));
 	}
 
 	@Test
@@ -124,49 +126,64 @@ public class FileWriterTest {
 	}
 
 	@Test
+	public void FileWriter_WritesHeader() throws IOException {
+		ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
+		verify(mockFos, times(1)).write(captor.capture());
+		byte[] result = captor.getValue();
+		String expected = FileWriter.FILE_HEADER + FileWriter.FILE_HEADER_VERSION;
+		assertEquals(expected, new String(result, StandardCharsets.UTF_8));
+	}
+	
+	@Test
+	public void FileWriter_ThrowsOnErrorWriteHeader() throws IOException {
+		doThrow(IOException.class).when(mockFos).write(any(byte[].class));
+		assertThrowsFatalMessage(FileWriter.ERR_WRITE_FAILED, () -> new FileWriter(mockFos));
+	}
+
+	@Test
 	public void write_NullData() {
 		fileWriter.write(null);
 		logChecker.assertLogsContain(FileWriter.WARN_EMPTY_CONTENT);
 	}
-	
+
 	@Test
 	public void write_EmptyData() {
 		fileWriter.write(new byte[] {});
 		logChecker.assertLogsContain(FileWriter.WARN_EMPTY_CONTENT);
 	}
-	
+
 	@Test
 	public void write_SingleByte_WritesHeaderFirst_OneByte() throws IOException {
 		byte[] payload = new byte[] {1};
 		fileWriter.write(payload);
 		ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
-		verify(mockFos, times(2)).write(captor.capture());
+		verify(mockFos, times(3)).write(captor.capture());
 		List<byte[]> results = captor.getAllValues();
-		int bytesAsInt = ByteBuffer.wrap(results.get(0)).getInt(); 
+		int bytesAsInt = ByteBuffer.wrap(results.get(1)).getInt();
 		assertEquals(payload.length, bytesAsInt);
-		assertEquals(payload, results.get(1));
+		assertEquals(payload, results.get(2));
 	}
-	
+
 	@Test
 	public void write_SingleByte_WritesHeaderFirst_ManyBytes() throws IOException {
-		byte[] payload = new byte[] {1,22,1,3,2,3,4};
+		byte[] payload = new byte[] {1, 22, 1, 3, 2, 3, 4};
 		fileWriter.write(payload);
 		ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
-		verify(mockFos, times(2)).write(captor.capture());
+		verify(mockFos, times(3)).write(captor.capture());
 		List<byte[]> results = captor.getAllValues();
-		int bytesAsInt = ByteBuffer.wrap(results.get(0)).getInt(); 
+		int bytesAsInt = ByteBuffer.wrap(results.get(1)).getInt();
 		assertEquals(payload.length, bytesAsInt);
-		assertEquals(payload, results.get(1));
+		assertEquals(payload, results.get(2));
 	}
-	
+
 	@Test
 	public void write_ExceptionOnError_Header() throws IOException {
 		doThrow(IOException.class).when(mockFos).write(any(byte[].class));
 		assertThrowsFatalMessage(FileWriter.ERR_WRITE_FAILED, () -> fileWriter.write(new byte[] {1}));
 	}
-	
+
 	@Test
-	public void write_ExceptionOnError_Content() throws IOException {				
+	public void write_ExceptionOnError_Content() throws IOException {
 		doNothing().doThrow(IOException.class).when(mockFos).write(any(byte[].class));
 		assertThrowsFatalMessage(FileWriter.ERR_WRITE_FAILED, () -> fileWriter.write(new byte[] {1}));
 	}
