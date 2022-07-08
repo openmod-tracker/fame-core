@@ -7,6 +7,7 @@ import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.PlannedAction;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Holds services of this computation node
@@ -41,12 +42,13 @@ public class LocalServices {
 
 	/** Register agent at {@link Scheduler}, {@link PostOffice}, {@link OutputManager} and {@link Notary}
 	 * 
-	 * @param agent to register at local services */
-	public void registerAgent(Agent agent) {
+	 * @param agent to register at local services
+	 * @return {@link OutputBuffer} for that agent */
+	public OutputBuffer registerAgent(Agent agent) {
 		postOffice.registerAgent(agent);
 		scheduler.registerAgent(agent);
 		notary.registerLocalAgent(agent);
-		outputManager.connectAgentToOutputBuffer(agent);		
+		return outputManager.registerAgent(agent);
 	}
 
 	/** @return Current simulation time */

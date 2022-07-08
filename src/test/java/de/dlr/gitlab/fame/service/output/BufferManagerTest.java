@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
@@ -14,13 +14,13 @@ import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
-import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
-import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class BufferManagerTest {
 	private BufferManager bufferManager;
@@ -38,7 +38,7 @@ public class BufferManagerTest {
 	private ArrayList<Enum<?>> columnList = new ArrayList<>();
 	private ArrayList<Enum<?>> otherColumnList = new ArrayList<>();
 	private HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists;
-	private final int outputInterval = 2;
+	private HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
 
 	public class ActiveClassA extends Agent {
 		public ActiveClassA(DataProvider param) {
@@ -62,7 +62,9 @@ public class BufferManagerTest {
 	public void setup() {
 		bufferManager = new BufferManager();
 		outputColumnLists = new HashMap<>();
-		bufferManager.setBufferParameters(outputInterval, activeClasses, outputColumnLists);
+		complexColumnLists = new HashMap<>();
+
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists);
 		columnList.clear();
 		columnList.addAll(Arrays.asList(Columns.values()));
 		otherColumnList.clear();
@@ -70,233 +72,164 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void testBufferCreationNullColumns() {
+	public void createBuffer_returnsNullIfAgentNotRegistered() {
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
 		assertNull(buffer);
 	}
 
 	@Test
-	public void testBufferCreationZeroColumns() {
+	public void createBuffer_returnsNullIfAgentHasNoOutputColumns() {
 		outputColumnLists.put(ActiveClassA.class, new ArrayList<Enum<?>>());
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
 		assertNull(buffer);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
-	public void testWriteToChannelHeaders() {
+	public void createBuffer_flushAllBuffersToOutputBuilder_containsAgentClassHeader() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
-		bufferManager.createBuffer(ActiveClassA.class, 0);
-		HashMap<String, ArrayList<String>> channelHeaders = (HashMap<String, ArrayList<String>>) AccessPrivates
-				.getPrivateFieldOf("channelHeaders", bufferManager);
-		ArrayList<String> columnNames = channelHeaders.get(ActiveClassA.class.getSimpleName());
-		assertEquals("A", columnNames.get(0));
-		assertEquals("B", columnNames.get(1));
-		assertEquals("C", columnNames.get(2));
+		bufferManager.createBuffer(ActiveClassA.class, 4);
+		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
+		AgentType agentType = outputBuilder.getAgentType(0);
+		assertEquals("ActiveClassA", agentType.getClassName());
+		assertEquals("A", agentType.getField(0).getFieldName());
+		assertEquals("B", agentType.getField(1).getFieldName());
+		assertEquals("C", agentType.getField(2).getFieldName());
 	}
 
 	@Test
-	public void testGetActiveBuffer() {
+	public void createBuffer_flushAllBuffersToOutputBuilder_notRepeatClassHeader() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
-		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
-		assertTrue(buffer instanceof Buffer);
-	}
-
-	@Test
-	public void testGetDummyBufferIfInactive() {
-		outputColumnLists.put(InactiveClass.class, columnList);
-		OutputBuffer buffer = bufferManager.createBuffer(InactiveClass.class, 0);
-		assertTrue(buffer instanceof DummyBuffer);
-	}
-
-	@Test
-	public void testEmptyActiveClassesGetBuffer() {
-		bufferManager.setBufferParameters(2, null, outputColumnLists);
-		outputColumnLists.put(ActiveClassA.class, columnList);
-		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
-		assertTrue(buffer instanceof Buffer);
-	}
-
-	@SuppressWarnings("unchecked")
-	@Test
-	public void testGetAgentTypeList() {
-		outputColumnLists.put(ActiveClassA.class, columnList);
-		outputColumnLists.put(ActiveClassB.class, otherColumnList);
-		bufferManager.createBuffer(ActiveClassA.class, 0);
-		bufferManager.createBuffer(ActiveClassB.class, 0);
-		bufferManager.createBuffer(InactiveClass.class, 0);
-		ArrayList<AgentType> agentTypes = (ArrayList<AgentType>) AccessPrivates.callPrivateMethodOn("getAgentTypeList",
-				bufferManager);
-		assertEquals(2, agentTypes.size());
-		for (AgentType typeHeader : agentTypes) {
-			String className = typeHeader.getClassName();
-			assertTrue(activeClasses.contains(className));
-		}
-	}
-
-	@Test
-	public void testBuildProtobufForHeaders() {
-		ArrayList<String> columnNames = new ArrayList<>();
-		columnNames.add("One");
-		columnNames.add("Two");
-		columnNames.add("Five");
-		AgentType agentType = (AgentType) AccessPrivates.callPrivateMethodOn("buildProtobufForHeaders", bufferManager,
-				"ClassA", columnNames);
-		assertEquals("ClassA", agentType.getClassName());
-		List<Field> fields = agentType.getFieldList();
-		assertEquals("One", fields.get(0).getFieldName());
-		assertEquals("Two", fields.get(1).getFieldName());
-		assertEquals("Five", fields.get(2).getFieldName());
-	}
-
-	@Test
-	public void testClearAllBuffers() {
-		@SuppressWarnings("unchecked")
-		ArrayList<OutputBuffer> buffers = (ArrayList<OutputBuffer>) AccessPrivates.getPrivateFieldOf("buffers",
-				bufferManager);
-		buffers.add(mock(OutputBuffer.class));
-		buffers.add(mock(OutputBuffer.class));
-		buffers.add(mock(OutputBuffer.class));
-
-		AccessPrivates.callPrivateMethodOn("clearAllBuffers", bufferManager);
-		for (OutputBuffer buffer : buffers) {
-			verify(buffer).clear();
-		}
-	}
-
-	@Test
-	public void testTick() {
-		Buffer.setBufferIndex(0);
-		bufferManager.tick();
-		assertEquals(1, Buffer.getBufferIndex());
-	}
-
-	@Test
-	public void testIsLastTickInInterval() {
-		Buffer.setBufferIndex(outputInterval - 1);
-		assertFalse(bufferManager.isLastTickInInverval());
-
-		Buffer.setBufferIndex(outputInterval);
-		assertTrue(bufferManager.isLastTickInInverval());
-	}
-
-	@Test
-	public void testFlushAllBuffersToOutputBuilderEmpty() {
-		try {
-			bufferManager.flushAllBuffersToOutputBuilder();
-		} catch (Exception e) {
-			fail("Should work even when empty!");
-		}
-	}
-
-	@Test
-	public void testFlushAllBuffersToOutputBuilderClearsBuffers() {
-		@SuppressWarnings("unchecked")
-		ArrayList<OutputBuffer> buffers = (ArrayList<OutputBuffer>) AccessPrivates.getPrivateFieldOf("buffers",
-				bufferManager);
-		buffers.add(mock(OutputBuffer.class));
-		Buffer.setBufferIndex(outputInterval - 1);
+		bufferManager.createBuffer(ActiveClassA.class, 4);
 		bufferManager.flushAllBuffersToOutputBuilder();
-		verify(buffers.get(0)).clear();
-		assertEquals(0, Buffer.getBufferIndex());
+		bufferManager.createBuffer(ActiveClassA.class, 2);
+		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
+		assertEquals(0, outputBuilder.getAgentTypeCount());
 	}
 
 	@Test
-	public void testSetTimeStepOfCurrentTick() {
-		Buffer.setBufferIndex(0);
-		bufferManager.setTimeStepOfCurrentTick(15L);
-		Buffer.setBufferIndex(1);
-		bufferManager.setTimeStepOfCurrentTick(200L);
-
-		long[] stepOfTick = (long[]) AccessPrivates.getPrivateFieldOf("timeStepOfBufferedTick", bufferManager);
-		assertEquals(15L, stepOfTick[0]);
-		assertEquals(200L, stepOfTick[1]);
+	public void createBuffer_flushAllBuffersToOutputBuilder_noHeaderForInactiveClass() {
+		outputColumnLists.put(InactiveClass.class, columnList);
+		bufferManager.createBuffer(InactiveClass.class, 4);
+		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
+		assertEquals(0, outputBuilder.getAgentTypeCount());
 	}
-
+	
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testGetSeriesListFromActiveClasses() {
+	public void createBuffer_flushAllBuffersToOutputBuilder_HeaderHasComplexColumn() {
+		ArrayList<ComplexIndex<? extends Enum<?>>> indices = new ArrayList<>();
+		ComplexIndex<OtherColumns> complexIndex = mock(ComplexIndex.class);
+		indices.add(complexIndex);
+		complexColumnLists.put(ActiveClassA.class.getSimpleName(), indices);
+		when(complexIndex.getFieldName()).thenReturn("A");
+		when(complexIndex.getKeyLabels()).thenReturn(OtherColumns.values());
+		
+		outputColumnLists.put(ActiveClassA.class, columnList);
+		bufferManager.createBuffer(ActiveClassA.class, 4);
+		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
+		AgentType agentType = outputBuilder.getAgentType(0);
+		assertTrue(agentType.getField(0).getIndexNameList().contains("X"));
+		assertFalse(agentType.getField(1).getIndexNameList().contains("X"));
+		assertFalse(agentType.getField(2).getIndexNameList().contains("X"));
+	}
+
+	@Test
+	public void createBuffer_returnsIgnoreBufferForInactiveClass() {
+		outputColumnLists.put(InactiveClass.class, columnList);
+		OutputBuffer buffer = bufferManager.createBuffer(InactiveClass.class, 4);
+		assertTrue(buffer instanceof IgnoreBuffer);
+	}
+
+	@Test
+	public void createBuffer_returnsBufferForActiveClass() {
+		outputColumnLists.put(ActiveClassA.class, columnList);
+		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
+		assertTrue(buffer instanceof Buffer);
+	}
+
+	@Test
+	public void createBuffer_ForwardsAgentId() {
+		outputColumnLists.put(ActiveClassA.class, columnList);
+		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 99);
+		assertEquals(99L, buffer.getAgentId());
+	}
+
+	@Test
+	public void flushAllBuffersToOutputBuilder_FetchSeriesForActiveClass() {
+		outputColumnLists.put(ActiveClassA.class, columnList);
+		OutputBuffer mockedBuffer;
+		try (MockedConstruction<Buffer> mocked = Mockito.mockConstruction(Buffer.class)) {
+			mockedBuffer = bufferManager.createBuffer(ActiveClassA.class, 4);
+		}
+		when(mockedBuffer.getSeries()).thenReturn(mock(Series.class));
+
+		bufferManager.flushAllBuffersToOutputBuilder();
+		verify(mockedBuffer, times(1)).getSeries();
+	}
+
+	@Test
+	public void flushAllBuffersToOutputBuilder_IgnoreInactiveClass() {
+		outputColumnLists.put(InactiveClass.class, columnList);
+		OutputBuffer mockedBuffer;
+		try (MockedConstruction<IgnoreBuffer> mocked = Mockito.mockConstruction(IgnoreBuffer.class)) {
+			mockedBuffer = bufferManager.createBuffer(InactiveClass.class, 4);
+		}
+		when(mockedBuffer.getSeries()).thenReturn(mock(Series.class));
+
+		bufferManager.flushAllBuffersToOutputBuilder();
+		verify(mockedBuffer, times(0)).getSeries();
+	}
+
+	@Test
+	public void isActive_TrueForActiveClass() {
+		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
+	}
+
+	@Test
+	public void isActive_FalseForInactiveClass() {
+		assertFalse(bufferManager.isActive(InactiveClass.class.getSimpleName()));
+	}
+
+	@Test
+	public void isActive_TrueAllClassesIfListIsNull() {
+		bufferManager.setBufferParameters(null, outputColumnLists, complexColumnLists);
+		assertTrue(bufferManager.isActive(InactiveClass.class.getSimpleName()));
+		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
+		assertTrue(bufferManager.isActive(ActiveClassB.class.getSimpleName()));
+	}
+
+	@Test
+	public void isActive_TrueAllClassesIfListIsEmpty() {
+		bufferManager.setBufferParameters(new ArrayList<String>(), outputColumnLists, complexColumnLists);
+		assertTrue(bufferManager.isActive(InactiveClass.class.getSimpleName()));
+		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
+		assertTrue(bufferManager.isActive(ActiveClassB.class.getSimpleName()));
+	}
+
+	@Test
+	public void finishTick_ticksAllActiveBuffers() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		outputColumnLists.put(ActiveClassB.class, otherColumnList);
+
+		OutputBuffer bufferA;
+		OutputBuffer bufferB;
+		try (MockedConstruction<Buffer> mocked = Mockito.mockConstruction(Buffer.class)) {
+			bufferA = bufferManager.createBuffer(ActiveClassA.class, 4);
+			bufferB = bufferManager.createBuffer(ActiveClassA.class, 2);
+		}
+		bufferManager.finishTick(42L);
+		verify(bufferA, times(1)).tick(42L);
+		verify(bufferB, times(1)).tick(42L);
+	}
+
+	@Test
+	public void finishTick_notTickInactiveBuffers() {
 		outputColumnLists.put(InactiveClass.class, columnList);
-
-		bufferManager.createBuffer(ActiveClassA.class, 0);
-		bufferManager.createBuffer(ActiveClassB.class, 0);
-		bufferManager.createBuffer(InactiveClass.class, 0);
-		ArrayList<Series> seriesList = (ArrayList<Series>) AccessPrivates.callPrivateMethodOn("getSeriesList",
-				bufferManager);
-		assertEquals(2, seriesList.size());
-	}
-
-	@SuppressWarnings("unchecked")
-	@Test
-	public void testGetSeriesListRemovesNanEntries() {
-		long agentId = 22L;
-
-		outputColumnLists.put(ActiveClassA.class, columnList);
-		bufferManager.setBufferParameters(3, activeClasses, outputColumnLists);
-		ArrayList<OutputBuffer> buffers = (ArrayList<OutputBuffer>) AccessPrivates.getPrivateFieldOf("buffers",
-				bufferManager);
-		OutputBuffer buffer = mock(OutputBuffer.class);
-		buffers.add(buffer);
-		HashMap<String, ArrayList<String>> channelHeaders = (HashMap<String, ArrayList<String>>) AccessPrivates
-				.getPrivateFieldOf("channelHeaders", bufferManager);
-		ArrayList<String> headers = new ArrayList<>();
-		headers.add(Columns.A.name());
-		headers.add(Columns.B.name());
-		headers.add(Columns.C.name());
-		channelHeaders.put(ActiveClassA.class.getSimpleName(), headers);
-		double[] valueTime0 = new double[] {1.0, Double.NaN, -2.};
-		double[] valueTime1 = new double[] {Double.NaN, Double.NaN, 42.};
-		double[] valueTime2 = new double[] {Double.NaN, Double.NaN, Double.NaN};
-		when(buffer.getValues(0)).thenReturn(valueTime0);
-		when(buffer.getValues(1)).thenReturn(valueTime1);
-		when(buffer.getValues(2)).thenReturn(valueTime2);
-		when(buffer.getClassName()).thenReturn(ActiveClassA.class.getSimpleName());
-		when(buffer.getAgentId()).thenReturn(agentId);
-		Buffer.setBufferIndex(2);
-
-		ArrayList<Series> seriesList = (ArrayList<Series>) AccessPrivates.callPrivateMethodOn("getSeriesList",
-				bufferManager);
-		assertEquals(1, seriesList.size());
-		Series result = seriesList.get(0);
-		assertEquals(agentId, result.getAgentId());
-		assertEquals(2, result.getLineCount());
-		Line line = result.getLine(0);
-		assertEquals(2, line.getColumnCount());
-		assertEquals(1.0, line.getColumn(0).getValue(), 1E-10);
-		assertEquals(-2.0, line.getColumn(1).getValue(), 1E-10);
-		line = result.getLine(1);
-		assertEquals(1, line.getColumnCount());
-		assertEquals(42.0, line.getColumn(0).getValue(), 1E-10);
-	}
-
-	@Test
-	public void testIsActiveNoList() {
-		List<String> activeClasses = null;
-		bufferManager.setBufferParameters(outputInterval, activeClasses, outputColumnLists);
-		boolean active = (boolean) AccessPrivates.callPrivateMethodOn("isActive", bufferManager, "anyClassName");
-		assertTrue(active);
-	}
-
-	@Test
-	public void testIsActiveEmptyList() {
-		List<String> activeClasses = new ArrayList<>();
-		bufferManager.setBufferParameters(outputInterval, activeClasses, outputColumnLists);
-		boolean active = (boolean) AccessPrivates.callPrivateMethodOn("isActive", bufferManager, "anyClassName");
-		assertTrue(active);
-	}
-
-	@Test
-	public void testIsActiveEmptyOnList() {
-		boolean active = (boolean) AccessPrivates.callPrivateMethodOn("isActive", bufferManager,
-				ActiveClassA.class.getSimpleName());
-		assertTrue(active);
-	}
-
-	@Test
-	public void testIsActiveEmptyNotOnList() {
-		boolean active = (boolean) AccessPrivates.callPrivateMethodOn("isActive", bufferManager, "ClassNotOnList");
-		assertFalse(active);
+		OutputBuffer mockedBuffer;
+		try (MockedConstruction<IgnoreBuffer> mocked = Mockito.mockConstruction(IgnoreBuffer.class)) {
+			mockedBuffer = bufferManager.createBuffer(InactiveClass.class, 4);
+		}
+		bufferManager.finishTick(42L);
+		verify(mockedBuffer, times(0)).tick(42L);
 	}
 }

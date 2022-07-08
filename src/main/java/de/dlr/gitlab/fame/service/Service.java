@@ -38,12 +38,12 @@ public abstract class Service {
 	 * @param inputData to be transmitted
 	 * @return created Bundle containing the given data */
 	protected Bundle createBundleForInput(InputData inputData) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setInput(inputData);
 		return buildBundleFromBuilders();
 	}
 
-	private void clearBuilders() {
+	private void clearMessageBuilders() {
 		bundleBuilder.clear();
 		mpiMessageBuilder.clear();
 	}
@@ -57,7 +57,7 @@ public abstract class Service {
 	 * @param scheduledTimeBuilder builder for protobuf ScheduledTimes
 	 * @return created Bundle */
 	protected Bundle createBundleForScheduledTime(ScheduledTime.Builder scheduledTimeBuilder) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setScheduledTime(scheduledTimeBuilder);
 		return buildBundleFromBuilders();
 	}
@@ -67,7 +67,7 @@ public abstract class Service {
 	 * @param warmUpBuilder builder for protobuf WarmUpMessages
 	 * @return created Bundle */
 	public Bundle createBundleForWarmUpMessage(WarmUpMessage.Builder warmUpBuilder) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setWarmUp(warmUpBuilder);
 		return buildBundleFromBuilders();
 	}
@@ -77,7 +77,7 @@ public abstract class Service {
 	 * @param addressBookBuilder builder for protobuf AddressBooks
 	 * @return created Bundle */
 	protected Bundle createBundleForAddressBook(AddressBook.Builder addressBookBuilder) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setAddressBook(addressBookBuilder);
 		return buildBundleFromBuilders();
 	}
@@ -87,7 +87,7 @@ public abstract class Service {
 	 * @param outputBuilder builder for protobuf Output
 	 * @return created Bundle */
 	protected Bundle createBundleForOutput(Output.Builder outputBuilder) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setOutput(outputBuilder);
 		return buildBundleFromBuilders();
 	}
@@ -97,7 +97,7 @@ public abstract class Service {
 	 * @param setupBuilder builder for protobuf ProtoSetup
 	 * @return created Bundle */
 	protected Bundle createBundleForSetup(ProtoSetup.Builder setupBuilder) {
-		clearBuilders();
+		clearMessageBuilders();
 		mpiMessageBuilder.setSetup(setupBuilder);
 		return buildBundleFromBuilders();
 	}

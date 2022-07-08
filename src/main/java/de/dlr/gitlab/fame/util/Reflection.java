@@ -1,6 +1,7 @@
 package de.dlr.gitlab.fame.util;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,19 +12,27 @@ import org.reflections.Reflections;
 import org.reflections.ReflectionsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.logging.Logging;
+import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.setup.Constants;
 
 /** Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
  * 
- * @author Christoph Schimeczek */
+ * @author Christoph Schimeczek, A. Achraf El Ghazi */
 public class Reflection {
 	public static enum ReflectionType {
 		AGENT, COMMUNICATION, PORTABLE
 	};
 
 	public static final String ERR_ILLEGAL_PACKAGE = "Invalide package name: ";
-	public static final String ERR_REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented";
+	public static final String ERR_REFLECTION_TYPE_UNKNOWN = "Default packages for reflection type not implemented.";
+	public static final String ERR_MODIFIERS_MISSING = " : ComplexIndex definitions must be 'static final' in class: ";
+	public static final String ERR_FIELD_ACCESS = " : ComplexField could not be read of class: ";
+	public static final String ERR_NOT_ENUM = " : is not an enum type, but was annotated with: ";
+	public static final String ERR_DOUBLE_DECLARATION = " is already used for another enum in class hierarchy of: ";
+	public static final String ERR_MULTI_USE = " : annotation was used more than once in class: ";
+
 	private static Logger logger = LoggerFactory.getLogger(Reflection.class);
 	private final ArrayList<Reflections> reflectionList = new ArrayList<>();
 
@@ -76,8 +85,7 @@ public class Reflection {
 	 * 
 	 * @param <T> type of class
 	 * @param classType parent class
-	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class
-	 */
+	 * @return HashMap of all child-classes of Agent mapping the classes SimpleName to the class */
 	public <T> HashMap<String, Class<? extends T>> findAllChildsOfByName(Class<T> classType) {
 		HashMap<String, Class<? extends T>> classNameToClass = new HashMap<>();
 		Set<Class<? extends T>> allClassesExtendingClassType = getSubTypesOf(classType);
@@ -140,8 +148,7 @@ public class Reflection {
 			String annotationName = annotation.getSimpleName();
 			Class<?> enclosingClass = getEnclosingClass(annotatedType, annotationName);
 			if (annotatedEnumsInClass.containsKey(enclosingClass)) {
-				String message = "Multiple annotations with @" + annotationName + " in class " + enclosingClass.getSimpleName();
-				throw Logging.logFatalException(logger, message);
+				throw Logging.logFatalException(logger, annotationName + ERR_MULTI_USE + enclosingClass.getSimpleName());
 			}
 			ArrayList<Enum<?>> annotatedEnums = new ArrayList<>();
 			for (Object entry : annotatedType.getEnumConstants()) {
@@ -157,8 +164,7 @@ public class Reflection {
 	private Class<?> getEnclosingClass(Class<?> clas, String annotationName) {
 		Class<?> enclosingClass = clas.getEnclosingClass();
 		if (enclosingClass == null || !clas.isEnum()) {
-			String message = "Type " + clas.getSimpleName() + " annotated with @" + annotationName + " is not an enum!";
-			throw Logging.logFatalException(logger, message);
+			throw Logging.logFatalException(logger, clas.getSimpleName() + ERR_NOT_ENUM + annotationName);
 		}
 		return enclosingClass;
 	}
@@ -193,8 +199,7 @@ public class Reflection {
 		ArrayList<Enum<?>> agentClassEnums = enumsByClass.getOrDefault(enclosingClass, new ArrayList<>(0));
 		for (Enum<?> enumType : agentClassEnums) {
 			if (listContainsEnumOfName(enumList, enumType.name())) {
-				String message = "Two enum-entries " + enumType + " in class or subtypes of " + enclosingClass.getSimpleName();
-				throw Logging.logFatalException(logger, message);
+				throw Logging.logFatalException(logger, enumType + ERR_DOUBLE_DECLARATION + enclosingClass.getSimpleName());
 			}
 			enumList.add(enumType);
 		}
@@ -212,5 +217,55 @@ public class Reflection {
 			}
 		}
 		return false;
+	}
+
+	/** For all children of {@link Agent}, returns map of class names to a list of all ComplexIndex created in this class or any of
+	 * its parents.
+	 *
+	 * @return HashMap of Agent class name to list of ComplexIndex */
+	public HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> findComplexIndexHierarchyForAgents() {
+		Set<Class<? extends Agent>> classesInHierarchy = getSubTypesOf(Agent.class);
+		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> result = new HashMap<>();
+		for (Class<? extends Agent> clas : classesInHierarchy) {
+			ArrayList<ComplexIndex<? extends Enum<?>>> indices = new ArrayList<>();
+			result.put(clas.getSimpleName(), indices);
+			addComplexIndicesOfClassAndSuperClasses(clas, indices);
+		}
+		return result;
+	}
+
+	/** Adds ComplexIndexes to the give List, that are created in the given Agent class or its super classes.
+	 * 
+	 * @param clas (and its super classes) to search for ComplexIndex definitions
+	 * @param indices list to add the found ComplexIndexes to */
+	@SuppressWarnings("unchecked")
+	private void addComplexIndicesOfClassAndSuperClasses(
+			Class<? extends Agent> clas, ArrayList<ComplexIndex<? extends Enum<?>>> indices) {
+		for (Field field : clas.getDeclaredFields()) {
+			if (ComplexIndex.class.isAssignableFrom(field.getType())) {
+				ComplexIndex<?> complexIndex = getComplexIndexFromField(clas, field);
+				indices.add(complexIndex);
+			}
+		}
+		Class<?> superClass = clas.getSuperclass();
+		if (Agent.class.isAssignableFrom(superClass)) {
+			addComplexIndicesOfClassAndSuperClasses((Class<? extends Agent>) superClass, indices);
+		}
+	}
+
+	/** @return the ComplexIndex defined in the given static field */
+	@SuppressWarnings("unchecked")
+	private ComplexIndex<?> getComplexIndexFromField(Class<?> clas, Field field) {
+		int fieldModifiers = field.getModifiers();
+		if (!Modifier.isFinal(fieldModifiers) || !Modifier.isStatic(fieldModifiers)) {
+			throw new RuntimeException(field.getName() + ERR_MODIFIERS_MISSING + clas.getSimpleName());
+		}
+
+		try {
+			field.setAccessible(true);
+			return (ComplexIndex<? extends Enum<?>>) field.get(null);
+		} catch (IllegalAccessException | RuntimeException e) {
+			throw new RuntimeException(field.getName() + ERR_FIELD_ACCESS + clas.getSimpleName(), e);
+		}
 	}
 }

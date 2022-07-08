@@ -3,6 +3,7 @@ package de.dlr.gitlab.fame.service.output;
 import static org.junit.Assert.assertEquals;
 import org.junit.Before;
 import org.junit.Test;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class OutputBufferTest {
@@ -16,14 +17,17 @@ public class OutputBufferTest {
 		public void store(Enum<?> type, double value) {}
 
 		@Override
-		public void clear() {}
+		public void store(ComplexIndex<?> complexField, Object value) {}
 
 		@Override
-		public double[] getValues(int timeIndex) {
+		protected void tick(long timeStep) {}
+
+		@Override
+		protected Series getSeries() {
 			return null;
 		}
 	}
-	
+
 	private BufferTester buffer;
 
 	@Before
@@ -36,7 +40,7 @@ public class OutputBufferTest {
 		long agentId = (long) AccessPrivates.callMethodOfClassXOnY("getAgentId", OutputBuffer.class, buffer);
 		assertEquals(14L, agentId);
 	}
-	
+
 	@Test
 	public void testClassName() {
 		String className = (String) AccessPrivates.callMethodOfClassXOnY("getClassName", OutputBuffer.class, buffer);

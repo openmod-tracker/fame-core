@@ -102,13 +102,13 @@ public class Simulator {
 		long tick = 0;
 		proceedWithSchedule();
 		while (scheduler.hasTasksRemaining()) {
+			tick++;
 			postOffice.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
-			outputManager.tickBuffersAndWriteOutData();
+			outputManager.tickBuffersAndWriteOutData(tick, scheduler.getCurrentTime());
 			proceedWithSchedule();
-			tick++;
 		}
-		outputManager.closeAll();
+		outputManager.flushAndCloseAll();
 
 		long stopTime = System.currentTimeMillis();
 		DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
@@ -118,11 +118,8 @@ public class Simulator {
 		}
 	}
 
-	/** updates timeStamp of {@link OutputManager} to match upcoming simulation time, then schedules next actions; this order of
-	 * actions must be maintained in order to get correct timeStamps for the output data; afterwards synchronises schedulers, so
-	 * that each scheduler knows about the time of the next simulation step. */
+	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
 	private void proceedWithSchedule() {
-		outputManager.updateTimeStamp(scheduler.getNextTimeStep());
 		scheduler.scheduleNext();
 		scheduler.sychronise();
 	}

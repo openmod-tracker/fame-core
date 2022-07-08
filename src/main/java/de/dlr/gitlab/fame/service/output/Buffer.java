@@ -1,53 +1,54 @@
 package de.dlr.gitlab.fame.service.output;
 
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column.Map;
 
-/**
- * A data output buffer of a single agent that buffers data for later storage to disc
+/** A data output buffer of a single agent that buffers data for later storage to disc
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek, A. Achraf El Ghazi */
 public final class Buffer extends OutputBuffer {
-	private static final HashMap<String, HashMap<String, Integer>> columnNameMap = new HashMap<>();
-	private static int bufferIndex = 0;
-	private final HashMap<String, Integer> columnNames;
-	private double[][] values;
+	static final String EX_OVERWRITE_COLUMN = " tried to overwrite stored column: ";
+	static final String EX_MIXED_COLUMN = " tried to mix simple and complex output in column: ";
+	static final String EX_UNKNOWN_COLUMN = " is not a known column of agent: ";
 
-	/**
-	 * Constructs a {@link Buffer}
+	private static final HashMap<String, HashMap<String, Integer>> COLUMN_NAME_MAP = new HashMap<>();
+	private final HashMap<String, Integer> columnNames;
+	private final Series.Builder seriesBuilder = Series.newBuilder();
+	private final Line.Builder lineBuilder = Line.newBuilder();
+	private final Column.Builder[] columnBuilders;
+	private final Map.Builder mapBuilder = Map.newBuilder();
+
+	/** Constructs a {@link Buffer}
 	 * 
-	 * @param className
-	 *          of the associated agent
-	 * @param agentId
-	 *          of the associated agent
-	 * @param outputInterval
-	 *          tick count between file writing operations
-	 * @param columnList
-	 *          all possible output column {@link Enum}s of the associated agent
-	 */
-	public Buffer(String className, long agentId, int outputInterval, ArrayList<Enum<?>> columnList) {
+	 * @param className of the associated agent
+	 * @param agentId of the associated agent
+	 * @param columnList all possible output column {@link Enum}s of the associated agent */
+	public Buffer(String className, long agentId, List<Enum<?>> columnList) {
 		super(className, agentId);
-		this.columnNames = getOrCreateClassSpecificMap(className);
-		insertColumnNamesIfRequired(columnList);
-		values = new double[outputInterval][columnList.size()];
-		clear();
+		columnNames = getOrCreateClassSpecificMap(className);
+		updateColumnNamesIfRequired(columnList);
+		columnBuilders = new Column.Builder[columnNames.size()];
+		for (int i = 0; i < columnNames.size(); i++) {
+			columnBuilders[i] = Column.newBuilder();
+		}
 	}
 
-	/**
-	 * @return the output columnName to output columnId HashMap for the given class name; if the entry does not exist, a new entry is created and
-	 *         returned
-	 */
+	/** @return the output columnName to output columnId HashMap for the given class name; if the entry does not exist, a new entry
+	 *         is created and returned */
 	private HashMap<String, Integer> getOrCreateClassSpecificMap(String className) {
-		if (!columnNameMap.containsKey(className)) {
-			columnNameMap.put(className, new HashMap<String, Integer>());
+		if (!COLUMN_NAME_MAP.containsKey(className)) {
+			COLUMN_NAME_MAP.put(className, new HashMap<String, Integer>());
 		}
-		return columnNameMap.get(className);
+		return COLUMN_NAME_MAP.get(className);
 	}
 
 	/** adds the given output columns to the class specific HashMap, if no mapping exists yet */
-	private void insertColumnNamesIfRequired(ArrayList<Enum<?>> columnList) {
-		if (columnNames.isEmpty()) {
+	private void updateColumnNamesIfRequired(List<Enum<?>> columnList) {
+		if (columnNames.isEmpty() && columnList != null) {
 			for (int i = 0; i < columnList.size(); i++) {
 				columnNames.put(columnList.get(i).name(), i);
 			}
@@ -57,38 +58,74 @@ public final class Buffer extends OutputBuffer {
 	/** stores data in a buffer for later write-out */
 	@Override
 	public void store(Enum<?> type, double value) {
-		int columnId = columnNames.get(type.name());
-		int timeIndex = bufferIndex;
-		values[timeIndex][columnId] = value;
+		Integer columnId = columnNames.get(type.name());
+		if (columnId == null) {
+			throw new RuntimeException(type + EX_UNKNOWN_COLUMN + agentId);
+		}
+
+		Column.Builder columnBuilder = columnBuilders[columnId];
+		if (columnBuilder.hasFieldId()) {
+			if (columnBuilder.hasValue()) {
+				throw new RuntimeException(agentId + EX_OVERWRITE_COLUMN + type);
+			} else {
+				throw new RuntimeException(agentId + EX_MIXED_COLUMN + type);
+			}
+		}
+
+		columnBuilder.setFieldId(columnId).setValue(value);
 	}
 
-	/** clears all values from data storage */
 	@Override
-	public void clear() {
-		for (int i = 0; i < values.length; i++) {
-			for (int j = 0; j < values[i].length; j++) {
-				values[i][j] = Double.NaN;
+	public void store(ComplexIndex<?> complexIndex, Object value) {
+		Integer columnId = columnNames.get(complexIndex.getFieldName());
+		if (columnId == null) {
+			throw new RuntimeException(complexIndex.getFieldName() + EX_UNKNOWN_COLUMN + agentId);
+		}
+
+		Column.Builder columnBuilder = columnBuilders[columnId];
+		if (columnBuilder.hasValue()) {
+			throw new RuntimeException(agentId + EX_MIXED_COLUMN + complexIndex.getFieldName());
+		}
+
+		mapBuilder.setValue(value.toString());
+		for (Object indexValue : complexIndex.getKeyValues()) {
+			mapBuilder.addIndexValue(indexValue.toString());
+		}
+
+		if (!columnBuilder.hasFieldId()) {
+			columnBuilder.setFieldId(columnId);
+		}
+		columnBuilder.addEntry(mapBuilder);
+		mapBuilder.clear();
+		complexIndex.clear();
+	}
+
+	@Override
+	protected void tick(long timeStep) {
+		addColumnsToLineAndClear();
+		if (!lineBuilder.getColumnList().isEmpty()) {
+			lineBuilder.setTimeStep(timeStep);
+			seriesBuilder.addLine(lineBuilder.build());
+			lineBuilder.clear();
+		}
+	}
+
+	/** adds all non-empty columns to the current line and clears column builders */
+	private void addColumnsToLineAndClear() {
+		for (int columnId = 0; columnId < columnBuilders.length; columnId++) {
+			Column.Builder columnBuilder = columnBuilders[columnId];
+			if (columnBuilder.isInitialized()) {
+				lineBuilder.addColumn(columnBuilder);
+				columnBuilder.clear();
 			}
 		}
 	}
 
-	/** @return all values in the order of this buffer of this agent at the specified output timeIndex */
 	@Override
-	public double[] getValues(int timeIndex) {
-		return values[timeIndex];
-	}
-
-	/** the current buffering index of {@link OutputBuffer buffers} corresponding to the current simulation time */
-	static void setBufferIndex(int newBufferIndex) {
-		bufferIndex = newBufferIndex;
-	}
-
-	/**
-	 * Returns the current buffering index corresponding to the current simulation time
-	 * 
-	 * @return current index to the {@link OutputBuffer} data buffer
-	 */
-	static int getBufferIndex() {
-		return bufferIndex;
+	protected Series getSeries() {
+		seriesBuilder.setAgentId(getAgentId()).setClassName(getClassName());
+		Series series = seriesBuilder.build();
+		seriesBuilder.clear();
+		return series;
 	}
 }

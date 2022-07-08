@@ -4,7 +4,6 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMes
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,15 +15,14 @@ import de.dlr.gitlab.fame.reflection.packA.GrandChild.GrandChildEnum;
 import de.dlr.gitlab.fame.reflection.packA.GrandDaughter;
 import de.dlr.gitlab.fame.reflection.packA.Mother;
 import de.dlr.gitlab.fame.reflection.packA.Mother.MotherEnum;
+import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
-/**
- * Tests for {@link Reflection}
+/** Tests for {@link Reflection}
  * 
- * @author Christoph Schimeczek, Achraf El Ghazi
- */
+ * @author Christoph Schimeczek, Achraf El Ghazi */
 public class ReflectionTest {
 	private List<String> packagesNames = new ArrayList<>();
 
@@ -41,10 +39,8 @@ public class ReflectionTest {
 		testReflectionCreated(packagesNames, ReflectionType.PORTABLE, 1); // No FAME standard PORTABLE package
 	}
 
-	/**
-	 * Creates Reflection with given packageNames of given Type and tests if length of Reflection#reflectionList matches given
-	 * expectedListLength
-	 */
+	/** Creates Reflection with given packageNames of given Type and tests if length of Reflection#reflectionList matches given
+	 * expectedListLength */
 	private void testReflectionCreated(List<String> packagesNames, ReflectionType type, int expectedListLength) {
 		Reflection reflection = new Reflection(type, packagesNames);
 		ArrayList<?> reflectionList = (ArrayList<?>) AccessPrivates.getPrivateFieldOf("reflectionList", reflection);
@@ -96,8 +92,7 @@ public class ReflectionTest {
 	public void testMapAnnotatedEnumsToEnclosingClass() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		@SuppressWarnings("unchecked")
-		HashMap<Class<?>, ArrayList<Enum<?>>> enumMap = (HashMap<Class<?>, ArrayList<Enum<?>>>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<Class<?>, ArrayList<Enum<?>>> enumMap = (HashMap<Class<?>, ArrayList<Enum<?>>>) AccessPrivates
 				.callPrivateMethodOn("mapAnnotatedEnumsToEnclosingClass", reflection, Dummy.class);
 		assertTrue(enumMap.containsKey(Mother.class));
 		assertTrue(enumMap.containsKey(GrandChild.class));
@@ -108,19 +103,15 @@ public class ReflectionTest {
 	}
 
 	@Test
-	public void testMapAnnotatedEnumsToEnclosingClassFail() {
+	public void mapAnnotatedEnumsToEnclosingClass_FailIfMultipleUsage() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleAnnotation");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		try {
-			AccessPrivates.callPrivateMethodOn("mapAnnotatedEnumsToEnclosingClass", reflection, Dummy.class);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals("Multiple annotations with @Dummy in class DummyClass", e.getMessage());
-		}
+		assertThrowsFatalMessage(Reflection.ERR_MULTI_USE,
+				() -> AccessPrivates.callPrivateMethodOn("mapAnnotatedEnumsToEnclosingClass", reflection, Dummy.class));
 	}
 
 	@Test
-	public void testFindEnumHierarchyAnnotatedWithMissingAnnotationInChildClass() {
+	public void findEnumHierarchyAnnotatedWithForSubtypes_MissingAnnotationInChildClass() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		HashMap<Class<? extends Mother>, ArrayList<Enum<?>>> result = reflection
@@ -135,39 +126,81 @@ public class ReflectionTest {
 	}
 
 	@Test
-	public void testFindEnumHierarchyAnnotatedWithDoubleDeclaration() {
+	public void findEnumHierarchyAnnotatedWithForSubtypes_FailOnDoubleDeclaration() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleEnum");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		try {
-			reflection.findEnumHierarchyAnnotatedWithForSubtypes(Dummy.class, Mother.class);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals("Two enum-entries MotherA in class or subtypes of Mother", e.getMessage());
-		}
+		assertThrowsFatalMessage(Reflection.ERR_DOUBLE_DECLARATION,
+				() -> reflection.findEnumHierarchyAnnotatedWithForSubtypes(Dummy.class, Mother.class));
 	}
 
 	@Test
-	public void testGetEnclosingClassNotInnerClass() {
+	public void getEnclosingClass_FailIfNotInnerClass() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		try {
-			AccessPrivates.callPrivateMethodOn("getEnclosingClass", reflection, Mother.class, "ANNOTATION");
-			fail("Exception expected!");
-		} catch (RuntimeException e) {
-			assertEquals("Type Mother annotated with @ANNOTATION is not an enum!", e.getMessage());
-		}
+		assertThrowsFatalMessage(Reflection.ERR_NOT_ENUM,
+				() -> AccessPrivates.callPrivateMethodOn("getEnclosingClass", reflection, Mother.class, "ANNOTATION"));
 	}
 
 	@Test
-	public void testGetEnclosingClassNotEnum() {
+	public void getEnclosingClass_FailIfNotEnum() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		try {
-			AccessPrivates.callPrivateMethodOn("getEnclosingClass", reflection, Mother.InnerClass.class, "ANNOTATION");
-			fail("Exception expected!");
-		} catch (RuntimeException e) {
-			assertEquals("Type InnerClass annotated with @ANNOTATION is not an enum!", e.getMessage());
-		}
+		assertThrowsFatalMessage(Reflection.ERR_NOT_ENUM, () -> AccessPrivates
+				.callPrivateMethodOn("getEnclosingClass", reflection, Mother.InnerClass.class, "ANNOTATION"));
+	}
+
+	@Test
+	public void findComplexIndexHierarchyForAgents_failIfNotStatic() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.indexNonStatic");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		assertThrowsFatalMessage(Reflection.ERR_MODIFIERS_MISSING,
+				() -> reflection.findComplexIndexHierarchyForAgents());
+	}
+
+	@Test
+	public void findComplexIndexHierarchyForAgents_failIfNotFinal() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.indexNonFinal");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		assertThrowsFatalMessage(Reflection.ERR_MODIFIERS_MISSING,
+				() -> reflection.findComplexIndexHierarchyForAgents());
+	}
+
+	@Test
+	public void findComplexIndexHierarchyForAgents_AgentsHaveOwnIndex() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> results = reflection
+				.findComplexIndexHierarchyForAgents();
+
+		ArrayList<ComplexIndex<? extends Enum<?>>> motherResults = results.get(Mother.class.getSimpleName());
+		assertTrue(motherResults.contains(Mother.complexIndexMother));
+
+		ArrayList<ComplexIndex<? extends Enum<?>>> grandChildResults = results.get(GrandChild.class.getSimpleName());
+		assertTrue(grandChildResults.contains(GrandChild.complexIndexChild1));
+		assertTrue(grandChildResults.contains(GrandChild.complexIndexChild2));
+	}
+
+	@Test
+	public void findComplexIndexHierarchyForAgents_AgentsHaveParentIndex() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> results = reflection
+				.findComplexIndexHierarchyForAgents();
+
+		ArrayList<ComplexIndex<? extends Enum<?>>> motherResults = results.get(Mother.class.getSimpleName());
+		assertEquals(1, motherResults.size());
+		
+		ArrayList<ComplexIndex<? extends Enum<?>>> childResults = results.get(Child.class.getSimpleName());
+		assertTrue(childResults.contains(Mother.complexIndexMother));
+		assertEquals(1, childResults.size());
+		
+		ArrayList<ComplexIndex<? extends Enum<?>>> grandChildResults = results.get(GrandChild.class.getSimpleName());
+		assertTrue(grandChildResults.contains(Mother.complexIndexMother));
+		assertEquals(3, grandChildResults.size());
+		
+		ArrayList<ComplexIndex<? extends Enum<?>>> grandDaughterResults = results.get(GrandDaughter.class.getSimpleName());
+		assertTrue(grandDaughterResults.contains(Mother.complexIndexMother));
+		assertEquals(1, grandDaughterResults.size());		
 	}
 }
