@@ -19,17 +19,11 @@ import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.service.LocalServices;
-import de.dlr.gitlab.fame.service.output.BufferManager;
-import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 public class AgentTest {
-	private enum OutputColumns {
-		DummyEntry
-	};
-
 	private class DummyAgent extends Agent {
 		public boolean warmedUp = false;
 
@@ -60,7 +54,7 @@ public class AgentTest {
 		mockLocalServices = mock(LocalServices.class);
 		agent = new DummyAgent(agentDaoMock, mockLocalServices);
 		logChecker.clear();
-		
+
 		mockChannelManager = mock(ChannelManager.class);
 		AccessPrivates.setPrivateField("channelManager", agent, mockChannelManager);
 		mockContractManager = mock(ContractManager.class);
@@ -94,13 +88,8 @@ public class AgentTest {
 	}
 
 	@Test
-	public void testOutput() {
-		BufferManager mockManager = mock(BufferManager.class);
-		OutputBuffer mockBuffer = mock(OutputBuffer.class);
-		when(mockManager.createBuffer(DummyAgent.class, id)).thenReturn(mockBuffer);
-		agent.createOutputBuffer(mockManager);
-		agent.store(OutputColumns.DummyEntry, 15.5);
-		verify(mockBuffer, times(1)).store(OutputColumns.DummyEntry, 15.5);
+	public void constructor_registers_agent() {
+		verify(mockLocalServices, times(1)).registerAgent(agent);
 	}
 
 	@Test

@@ -17,7 +17,7 @@ import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.service.PostOffice;
 import de.dlr.gitlab.fame.service.Scheduler;
-import de.dlr.gitlab.fame.service.output.BufferManager;
+import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -52,7 +52,7 @@ public abstract class Agent {
 		id = dataProvider.getAgentId();
 		contractManager = new ContractManager(id);
 		localServices = dataProvider.getLocalServices();
-		localServices.registerAgent(this);
+		outputBuffer = localServices.registerAgent(this);
 	}
 
 	/** Returns unique ID of this agent
@@ -79,12 +79,12 @@ public abstract class Agent {
 		outputBuffer.store(column, value);
 	}
 
-	/** Internal FAME function - <b>do not call</b> in simulations!<br>
-	 * Connects an {@link OutputBuffer} to this {@link Agent} based on its class and ID and the specified {@link BufferManager}.
+	/** Stores data of a complex column for later write out
 	 * 
-	 * @param bufferManager manager of all output buffers */
-	public void createOutputBuffer(BufferManager bufferManager) {
-		outputBuffer = bufferManager.createBuffer(getClass(), id);
+	 * @param complexField that contains the data to write - will be reset during this call - no extra call to clear() is required.
+	 * @param value to be stored in the given column as string */
+	protected void store(ComplexIndex<?> complexField, Object value) {
+		outputBuffer.store(complexField, value);
 	}
 
 	/** Internal FAME function - <b>do not call</b> in simulations!<br>

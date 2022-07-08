@@ -5,11 +5,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Use to annotate output columns of agents 
+/** Use to annotate output columns of agents
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 @Target(ElementType.TYPE)
-@Retention(RetentionPolicy.CLASS)
+@Retention(RetentionPolicy.RUNTIME)
 public @interface Output {}

@@ -1,5 +1,7 @@
 package de.dlr.gitlab.fame.service.output;
 
+import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
+
 /** Abstract data output buffer of a single agent
  * 
  * @author Christoph Schimeczek */
@@ -23,8 +25,16 @@ public abstract class OutputBuffer {
 	 * @param value to be stored in the given column */
 	public abstract void store(Enum<?> column, double value);
 
-	/** Clears all values from data storage */
-	public abstract void clear();
+	/** Stores data of a complex column for later write out
+	 * 
+	 * @param complexField contains all keys and their values
+	 * @param value to be stored in the given column as string - make sure string conversion is meaningful */
+	public abstract void store(ComplexIndex<?> complexField, Object value);
+
+	/** Concludes writing of a buffered line
+	 * 
+	 * @param timeStep current time (at the end) of the tick */
+	protected abstract void tick(long timeStep);
 
 	/** Returns the ID of the associated agent
 	 * 
@@ -33,14 +43,13 @@ public abstract class OutputBuffer {
 		return agentId;
 	};
 
-	/** Returns all buffered values at the specified output timeIndex
+	/** Returns class name of the associated agent
 	 * 
-	 * @param timeIndex maps current tick count to position in the data storage arrays of all the buffers
-	 * @return all values at the specified output timeIndex; order of the values reflects that of the header corresponding to the
-	 *         associated agent's className */
-	public abstract double[] getValues(int timeIndex);
-
+	 * @return class name of the associated agent */
 	final String getClassName() {
 		return className;
 	}
+
+	/** @return series containing all stored data */
+	protected abstract Series getSeries();
 }
