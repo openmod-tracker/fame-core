@@ -1,4 +1,4 @@
-# [Cartwheel - v1.4 (tba)]()
+# [Cartwheel - v1.4 (2022-07-08)](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.4)
 ## breaking changes
 * Changed: Format of output files - now contains a file header and stores multiple protobuf messages
 

@@ -11,6 +11,7 @@ These components are:
 - **FAME-Gui**: A graphical user interface for convenient configuration of FAME-based models.
 - **FAME-Protobuf**: Basic definitions for input and output formats of FAME-Core.
 - **FAME-Demo**: A simplistic FAME-based simulation demonstrating the most important features of FAME and their application in energy systems analysis.
+- **FAME-Mpi**: Components for parallelisation of FAME-Core applications
 
 Please visit the [FAME-Wiki](https://gitlab.com/fame-framework/wiki/-/wikis/home) to access detailed manuals and explanations for FAME-components.
 
@@ -60,7 +61,7 @@ Use the following Maven dependency to refer to FAME-Core in your model project
 <dependency>
   <groupId>de.dlr.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 ```
 
