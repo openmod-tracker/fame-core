@@ -1,10 +1,8 @@
 package de.dlr.gitlab.fame.time;
 
-/**
- * Formats TimeStamp to String representation corresponding to FAME's internal normed time intervals
+/** Formats TimeStamp to String representation corresponding to FAME's internal normed time intervals
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Formatter {
 	/** Encapsules result if integer division */
 	private class DivisionResult {
@@ -17,9 +15,8 @@ public class Formatter {
 		}
 	}
 
-	/**
-	 * Returns String representation of TimeStamp-step using norm length for every day(24h), week(168h), month(730h) and year(8760h)
-	 * in the format YYYY-DDD(MM/WW)_hh:mm:ss, with
+	/** Returns String representation of TimeStamp-step using norm length for every day(24h), week(168h), month(730h) and
+	 * year(8760h) in the format YYYY-DDD(MM/WW)_hh:mm:ss, with
 	 * <ul>
 	 * <li>YYYY - year</li>
 	 * <li>DDD - day of year</li>
@@ -28,10 +25,8 @@ public class Formatter {
 	 * <li>hh:mm:ss - time of day in hours:minutes:seconds</li>
 	 * </ul>
 	 * 
-	 * @param step
-	 *          step of a TimeStamp to create the String representation from
-	 * @return formatted String
-	 */
+	 * @param step step of a TimeStamp to create the String representation from
+	 * @return formatted String */
 	String format(long step) {
 		StringBuilder builder = new StringBuilder();
 
@@ -52,13 +47,10 @@ public class Formatter {
 		return builder.toString();
 	}
 
-	/**
-	 * Returns result of Euclidean division <code>dividend = multiple * divisor + remainder</code> for positive dividend, but
+	/** Returns result of Euclidean division <code>dividend = multiple * divisor + remainder</code> for positive dividend, but
 	 * deviates for negative dividends: the divisor is added until remainder gets positive
 	 * 
-	 * @return division result ensuring zero or positive remainder
-	 * 
-	 */
+	 * @return division result ensuring zero or positive remainder */
 	private DivisionResult division(long dividend, long divisor) {
 		long multiple;
 		long remainder;

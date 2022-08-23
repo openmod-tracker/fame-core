@@ -3,6 +3,9 @@ package de.dlr.gitlab.fame.agent.input;
 import de.dlr.gitlab.fame.agent.input.Make.Type;
 import de.dlr.gitlab.fame.util.Util;
 
+/** Builds specifications for a single input {@link Parameter}
+ *
+ * @author Christoph Schimeczek */
 public final class ParameterBuilder extends ElementBuilder {
 	static final String ENUM_REQUIRED = "It is required to call setEnum() since DataType.ENUM is selected for Parameter: ";
 	static final String DATA_TYPE_NEEDED = "DataType must be defined but was null.";

@@ -20,11 +20,9 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.service.input.FileReader;
 import de.dlr.gitlab.fame.logging.Logging;
 
-/**
- * Reads input files on root and distributes data to other processes
+/** Reads input files on root and distributes data to other processes
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class InputManager extends Service {
 	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: ";
 	static Logger logger = LoggerFactory.getLogger(InputManager.class);
@@ -52,29 +50,23 @@ public class InputManager extends Service {
 		inputData = bundle.getMessage(0).getInput();
 	}
 
-	/**
-	 * Returns output parameters read from input file
+	/** Returns output parameters read from input file
 	 * 
-	 * @return {@link OutputParam} read from input file
-	 */
+	 * @return {@link OutputParam} read from input file */
 	OutputParam getOutputParameters() {
 		return inputData.getOutput();
 	}
 
-	/**
-	 * Returns simulation parameters read from input file
+	/** Returns simulation parameters read from input file
 	 * 
-	 * @return {@link SimulationParam} read from input file
-	 */
+	 * @return {@link SimulationParam} read from input file */
 	public SimulationParam getConfig() {
 		return inputData.getSimulation();
 	}
 
-	/**
-	 * Returns an unmodifiable Map linking {@link TimeSeries} to their ID as specified in the input file
+	/** Returns an unmodifiable Map linking {@link TimeSeries} to their ID as specified in the input file
 	 * 
-	 * @return unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file
-	 */
+	 * @return unmodifiable {@link Map} linking {@link TimeSeries} to their ID as specified in the input file */
 	public Map<Integer, TimeSeries> getTimeSeries() {
 		HashMap<Integer, TimeSeries> timeSeriesMap = new HashMap<>();
 		for (TimeSeriesDao series : inputData.getTimeSeriesList()) {
@@ -88,20 +80,16 @@ public class InputManager extends Service {
 		return Collections.unmodifiableMap(timeSeriesMap);
 	}
 
-	/**
-	 * Returns List of all {@link AgentDao AgentConfigurations} read from protobuf file
+	/** Returns List of all {@link AgentDao AgentConfigurations} read from protobuf file
 	 * 
-	 * @return List of all agent configurations read from protobuf file
-	 */
+	 * @return List of all agent configurations read from protobuf file */
 	public List<AgentDao> getAgentConfigs() {
 		return inputData.getAgentList();
 	}
 
-	/**
-	 * Returns a List of all {@link ProtoContract}s read from protobuf file
+	/** Returns a List of all {@link ProtoContract}s read from protobuf file
 	 * 
-	 * @return List of all {@link ProtoContract}s read from protobuf file
-	 */
+	 * @return List of all {@link ProtoContract}s read from protobuf file */
 	public ArrayList<ProtoContract> getContractPrototypes() {
 		ArrayList<ProtoContract> prototypes = new ArrayList<>();
 		prototypes.addAll(inputData.getContractList());

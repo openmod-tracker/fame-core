@@ -7,16 +7,14 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 
-/**
- * Contains setup information about packages and paths
+/** Contains setup information about packages and paths
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class Setup {
 	private static Logger logger = LoggerFactory.getLogger(Setup.class);
 	public static final String MISSING_AGENT_PACKAGES = "No package names for agents defined";
 	public static final String MISSING_MESSAGE_PACKAGES = "No package names for messages defined";
-	
+
 	private final int maxPortableHierarchyDepth = 100;
 	private String outputPath = Constants.DEFAULT_OUTPUT_PATH;
 	private String outputFilePrefix = Constants.DEFAULT_FILE_PREFIX;
@@ -40,11 +38,11 @@ public class Setup {
 	public String getOutputFilePrefix() {
 		return outputFilePrefix;
 	}
-	
+
 	public boolean getOutputFileTimeStamp() {
 		return outputFileTimeStamp;
 	}
-	
+
 	public void setOutputFileTimeStamp(boolean outputFileTimeStamp) {
 		this.outputFileTimeStamp = outputFileTimeStamp;
 	}

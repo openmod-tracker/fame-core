@@ -6,7 +6,7 @@ package de.dlr.gitlab.fame.agent.input;
 public abstract class ElementOrBuilder {
 	/** @return a readily built Tree Element */
 	protected abstract TreeElement get();
-	
+
 	/** @return name of this Tree Element */
 	abstract String getName();
 }

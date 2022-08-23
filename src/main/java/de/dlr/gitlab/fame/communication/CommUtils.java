@@ -9,11 +9,9 @@ import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.logging.Logging;
 
-/**
- * Helper functions for tasks related to Messages and Contracts
+/** Helper functions for tasks related to Messages and Contracts
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public final class CommUtils {
 	public static final String NOT_ONE_ENTRY = "List has not exactly one entry!";
 	public static final String NO_MESSAGES = "Nothing to extract data from - given message list missing or empty.";
@@ -24,44 +22,32 @@ public final class CommUtils {
 		throw new IllegalStateException(CommUtils.class.getName() + " must not be instantiated.");
 	}
 
-	/**
-	 * Returns the one and only entry in the given list or throws Exception
+	/** Returns the one and only entry in the given list or throws Exception
 	 * 
-	 * @param <T>
-	 *          inner type of the given List
-	 * @param list
-	 *          must contain exactly one entry
+	 * @param <T> inner type of the given List
+	 * @param list must contain exactly one entry
 	 * @return the entry in the given List; ensures that list has exactly one entry
-	 * @throws RuntimeException
-	 *           if not exactly one entry is is present in the given List
-	 */
+	 * @throws RuntimeException if not exactly one entry is is present in the given List */
 	public static <T> T getExactlyOneEntry(List<T> list) {
 		ensureExactlyOneEntry(list);
 		return list.get(0);
 	}
 
-	/**
-	 * Ensures that given List contains exactly one entry or throws Exception
+	/** Ensures that given List contains exactly one entry or throws Exception
 	 * 
-	 * @throws RuntimeException
-	 *           if not exactly one entry is is present in the given List
-	 */
+	 * @throws RuntimeException if not exactly one entry is is present in the given List */
 	private static void ensureExactlyOneEntry(List<?> list) {
 		if (list == null || list.size() != 1) {
 			throw new RuntimeException(NOT_ONE_ENTRY);
 		}
 	}
 
-	/**
-	 * Returns all Messages where the sender has the given agentId<br>
+	/** Returns all Messages where the sender has the given agentId<br>
 	 * <b>Important:</b> Returned Messages are removed from the provided ArrayList
 	 * 
-	 * @param messages
-	 *          List of messages to search and filter from - will be modified
-	 * @param senderId
-	 *          id of the sender whose messages are to be extracted
-	 * @return new ArrayList of Messages from given ArrayList where the sender has the given senderId;
-	 */
+	 * @param messages List of messages to search and filter from - will be modified
+	 * @param senderId id of the sender whose messages are to be extracted
+	 * @return new ArrayList of Messages from given ArrayList where the sender has the given senderId; */
 	public static ArrayList<Message> extractMessagesFrom(ArrayList<Message> messages, long senderId) {
 		ArrayList<Message> messagesFromContractReceiver = new ArrayList<>();
 		if (messages == null || messages.size() == 0) {
@@ -79,16 +65,12 @@ public final class CommUtils {
 		return messagesFromContractReceiver;
 	}
 
-	/**
-	 * Returns all Messages from given messages that contain specified type of {@link DataItem}<br>
+	/** Returns all Messages from given messages that contain specified type of {@link DataItem}<br>
 	 * <b>Important:</b> Returned Messages are removed from the provided ArrayList
 	 * 
-	 * @param messages
-	 *          List of messages to search and filter from - will be modified
-	 * @param clas
-	 *          type of DataItem to filter for
-	 * @return new ArrayList of Messages from given ArrayList where each Message contains the requested DataItem
-	 */
+	 * @param messages List of messages to search and filter from - will be modified
+	 * @param clas type of DataItem to filter for
+	 * @return new ArrayList of Messages from given ArrayList where each Message contains the requested DataItem */
 	public static ArrayList<Message> extractMessagesWith(ArrayList<Message> messages, Class<? extends DataItem> clas) {
 		ArrayList<Message> messagesWithRequestedDataItem = new ArrayList<>();
 		if (clas == null) {

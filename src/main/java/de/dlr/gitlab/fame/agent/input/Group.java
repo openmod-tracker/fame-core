@@ -3,7 +3,7 @@ package de.dlr.gitlab.fame.agent.input;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A parameter Group that contains inner elements but cannot hold a value on its own
+/** A parameter group that contains inner elements but cannot hold a value on its own
  * 
  * @author Christoph Schimeczek */
 public class Group extends TreeElement {

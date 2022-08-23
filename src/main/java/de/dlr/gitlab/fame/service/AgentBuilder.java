@@ -16,11 +16,9 @@ import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 import de.dlr.gitlab.fame.logging.Logging;
 
-/**
- * Builds {@link Agent}s from given input
+/** Builds {@link Agent}s from given input
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public final class AgentBuilder {
 	static final String ERR_CREATION_FAILED = "Could not create Agent of type ";
 	static final String ERR_ABSTRACT = "Is your class abstract?";
@@ -29,7 +27,7 @@ public final class AgentBuilder {
 	static final String ERR_NO_CONSTRUCTOR = "Public constructor with argument DataProvider is missing for class: ";
 	static final String ERR_FAME_BROKEN = "This should not have happend. Please contact FAME developers.";
 	static final String AGENT_CREATED = " created.";
-	
+
 	private static Logger logger = LoggerFactory.getLogger(AgentBuilder.class);
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
 	private HashMap<String, Class<? extends Agent>> mapOfAgentClasses = new HashMap<>();
@@ -37,7 +35,8 @@ public final class AgentBuilder {
 	private final int processRank;
 	private final LocalServices localServices;
 
-	AgentBuilder(MpiManager mpiManager, List<String> agentPackages, Map<Integer, TimeSeries> mapOfSeries, LocalServices localServices) {
+	AgentBuilder(MpiManager mpiManager, List<String> agentPackages, Map<Integer, TimeSeries> mapOfSeries,
+			LocalServices localServices) {
 		processCount = mpiManager.getProcessCount();
 		processRank = mpiManager.getRank();
 		this.mapOfTimeSeries = mapOfSeries;
@@ -51,11 +50,10 @@ public final class AgentBuilder {
 		return reflection.findAllChildsOfByName(Agent.class);
 	}
 
-	/**
-	 * Builds {@link Agent agents} of this MPI process based on given {@link AgentDao} and registers them at simulation {@link Service services}
+	/** Builds {@link Agent agents} of this MPI process based on given {@link AgentDao} and registers them at simulation
+	 * {@link Service services}
 	 * 
-	 * @return List of newly created, local {@link Agent}s 
-	 */
+	 * @return List of newly created, local {@link Agent}s */
 	void createAgentsFromConfig(List<AgentDao> agentConfigs) {
 		for (int agentCount = 0; agentCount < agentConfigs.size(); agentCount++) {
 			AgentDao agentConfig = agentConfigs.get(agentCount);
@@ -67,11 +65,9 @@ public final class AgentBuilder {
 		}
 	}
 
-	/**
-	 * Simple distribution method: Equal distribution of agents on all nodes
+	/** Simple distribution method: Equal distribution of agents on all nodes
 	 * 
-	 * @return true if agent with specified ID is to be hosted on this node
-	 */
+	 * @return true if agent with specified ID is to be hosted on this node */
 	private boolean buildAgentOnThisProcess(int counter) {
 		return (counter % processCount) == processRank;
 	}

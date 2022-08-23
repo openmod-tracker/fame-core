@@ -8,7 +8,7 @@ import java.util.NoSuchElementException;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.data.TimeSeries;
 
-/** Provides components of an {@link Portable} object, allowing its population with values
+/** Provides components of a {@link Portable} object, allowing its population with values
  * 
  * @author Christoph Schimeczek */
 public final class ComponentProvider {

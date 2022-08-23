@@ -12,7 +12,7 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 
-/** Manages all local output {@link Buffer}s and their storage operations
+/** Manages all local output {@link ActiveBuffer}s and their storage operations
  * 
  * @author Christoph Schimeczek */
 public class BufferManager {
@@ -30,7 +30,7 @@ public class BufferManager {
 	/** Set parameters for output buffer
 	 * 
 	 * @param activeClasses List of Strings with class names whose output will be written to file<br>
-	 *          if <code>null</code>, <b>all</b> available {@link Buffer}s will write to disc
+	 *          if <code>null</code>, <b>all</b> available {@link ActiveBuffer}s will write to disc
 	 * @param outputColumnLists map of agent classes to their respective output column {@link Enum}s
 	 * @param complexColumnLists map of agent class names to their complex output columns */
 	public void setBufferParameters(List<String> activeClasses,
@@ -57,7 +57,7 @@ public class BufferManager {
 		OutputBuffer newBuffer;
 		if (isActive(className)) {
 			storeColumnNamesForClass(className, columnList);
-			newBuffer = new Buffer(className, agentId, columnList);
+			newBuffer = new ActiveBuffer(className, agentId, columnList);
 			activeBuffers.add(newBuffer);
 		} else {
 			logger.info("Output for AgentType " + className + " suppressed by config.");

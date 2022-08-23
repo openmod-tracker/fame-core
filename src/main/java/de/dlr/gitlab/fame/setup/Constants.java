@@ -1,10 +1,8 @@
 package de.dlr.gitlab.fame.setup;
 
-/**
- * Setup constants
+/** Setup constants
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public final class Constants {
 	public static final String DEFAULT_OUTPUT_PATH = "./result/";
 	public static final String DEFAULT_FILE_PREFIX = "FameResult";

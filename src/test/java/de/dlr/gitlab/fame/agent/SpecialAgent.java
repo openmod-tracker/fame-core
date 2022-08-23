@@ -10,7 +10,7 @@ import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
 import de.dlr.gitlab.fame.data.TimeSeries;
-import de.dlr.gitlab.fame.service.output.Buffer;
+import de.dlr.gitlab.fame.service.output.ActiveBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /**
@@ -46,7 +46,7 @@ public class SpecialAgent extends Agent {
 		}
 	}
 
-	/** sends {@link #MESSAGE_COUNT} messages to a random target agent, stores 2 values in its {@link Buffer} */
+	/** sends {@link #MESSAGE_COUNT} messages to a random target agent, stores 2 values in its {@link ActiveBuffer} */
 	public void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {
 		for (int i = 0; i < MESSAGE_COUNT; i++) {
 			sendMessageTo(targetId, new Signal(0));
