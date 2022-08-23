@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class ActionBuilder {
-	static final String ARGUMENT_IS_NULL = "Arguments must not be null.";
+	static final String ARGUMENT_IS_NULL = "Function reference must not be null.";
 	static final String MISSING_TRIGGER = "Action cannot be activated: Missing a triggering product.";
 
 	private static final Logger logger = LoggerFactory.getLogger(ActionBuilder.class);

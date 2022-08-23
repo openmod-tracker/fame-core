@@ -5,13 +5,10 @@ import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.data.TimeSeries;
 
-/**
- * Collects components and primitives of {@link Portable} objects to enable their transfer to other {@link Agent}s; acts
- * as a Facade for underlying protobuf structure
+/** Collects components and primitives of {@link Portable} objects to enable their transfer to other {@link Agent}s; acts as a
+ * Facade for underlying protobuf structure
  * 
- * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public class ComponentCollector {
 	private Builder builder;
 	private ArrayList<Portable> storedComponents = new ArrayList<>();

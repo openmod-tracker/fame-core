@@ -13,7 +13,7 @@ import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.time.TimeStamp;
 import de.dlr.gitlab.fame.logging.Logging;
 
-/** Combines raw input data of {@link Agent agents} from protobuffer
+/** Wraps all input data of {@link Agent agents} e.g. from protobuf and local services
  * 
  * @author Christoph Schimeczek */
 public class DataProvider {

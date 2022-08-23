@@ -9,7 +9,7 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.service.input.FileReader;
-import de.dlr.gitlab.fame.service.output.Buffer;
+import de.dlr.gitlab.fame.service.output.ActiveBuffer;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.service.output.FileWriter;
@@ -52,7 +52,7 @@ public class OutputManager extends Service {
 		bufferManager.setBufferParameters(outputParameters.getActiveClassNameList(), outputColumnLists, complexColumnLists);
 	}
 
-	/** tick {@link Buffer} indices and gather and write data to output files if buffers are full */
+	/** tick {@link ActiveBuffer} indices and gather and write data to output files if buffers are full */
 	void tickBuffersAndWriteOutData(long tick, TimeStamp timeStamp) {
 		bufferManager.finishTick(timeStamp.getStep());
 		if (isLastTickInInverval(tick)) {

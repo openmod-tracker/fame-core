@@ -256,11 +256,12 @@ public abstract class Agent {
 		return localServices.getCurrentTime();
 	}
 
-	/** Creates an ActionBuilder to build a scheduled Action calling the given method when the defined {@link ActionBuilder#on(Enum)
-	 * trigger} is met.
+	/** Creates an ActionBuilder to define a new scheduled Action. A scheduled Action will call the specified method when the
+	 * defined {@link ActionBuilder#on(Enum) trigger} is met and provide all messages with the defined
+	 * {@link ActionBuilder#use(Enum...) product(s)}.
 	 * 
 	 * @param actionToExecute a function pointer defining which function to be executed when conditions are met
-	 * @return an new ActionBuilder for the given method */
+	 * @return new ActionBuilder for the given method */
 	protected final ActionBuilder call(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
 		ActionBuilder builder = new ActionBuilder(actionToExecute);
 		localServices.registerActionBuilder(this, builder);

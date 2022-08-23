@@ -2,11 +2,9 @@ package de.dlr.gitlab.fame.communication;
 
 import de.dlr.gitlab.fame.communication.message.Message;
 
-/**
- * Communication constants
+/** Communication constants
  * 
- * @author Christoph Schimeczek, Ulrich Frey
- */
+ * @author Christoph Schimeczek, Ulrich Frey */
 public final class Constants {
 	/** Available contexts for {@link Message}s */
 	public static enum MessageContext {

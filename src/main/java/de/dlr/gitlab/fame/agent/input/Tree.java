@@ -1,6 +1,6 @@
 package de.dlr.gitlab.fame.agent.input;
 
-/** The root element of a Parameter Tree - containing {@link Group}s and {@link Parameter}s
+/** The root group of a Parameter Tree - containing {@link Group}s and / or {@link Parameter}s
  *
  * @author Christoph Schimeczek */
 public final class Tree extends Group {

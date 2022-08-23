@@ -4,6 +4,9 @@ import java.util.Collections;
 import java.util.List;
 import de.dlr.gitlab.fame.agent.input.Make.Type;
 
+/** A {@link TreeElement} with no inner elements but specifications for one input parameter
+ * 
+ * @author Christoph Schimeczek */
 public final class Parameter extends TreeElement {
 	private boolean isOptional;
 	private String defaultValue;

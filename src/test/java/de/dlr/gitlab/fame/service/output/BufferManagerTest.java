@@ -144,7 +144,7 @@ public class BufferManagerTest {
 	public void createBuffer_returnsBufferForActiveClass() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
-		assertTrue(buffer instanceof Buffer);
+		assertTrue(buffer instanceof ActiveBuffer);
 	}
 
 	@Test
@@ -158,7 +158,7 @@ public class BufferManagerTest {
 	public void flushAllBuffersToOutputBuilder_FetchSeriesForActiveClass() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer mockedBuffer;
-		try (MockedConstruction<Buffer> mocked = Mockito.mockConstruction(Buffer.class)) {
+		try (MockedConstruction<ActiveBuffer> mocked = Mockito.mockConstruction(ActiveBuffer.class)) {
 			mockedBuffer = bufferManager.createBuffer(ActiveClassA.class, 4);
 		}
 		when(mockedBuffer.getSeries()).thenReturn(mock(Series.class));
@@ -213,7 +213,7 @@ public class BufferManagerTest {
 
 		OutputBuffer bufferA;
 		OutputBuffer bufferB;
-		try (MockedConstruction<Buffer> mocked = Mockito.mockConstruction(Buffer.class)) {
+		try (MockedConstruction<ActiveBuffer> mocked = Mockito.mockConstruction(ActiveBuffer.class)) {
 			bufferA = bufferManager.createBuffer(ActiveClassA.class, 4);
 			bufferB = bufferManager.createBuffer(ActiveClassA.class, 2);
 		}
