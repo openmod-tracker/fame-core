@@ -15,6 +15,7 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
+import de.dlr.gitlab.fame.protobuf.Services;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.OutputSerializer;
 import de.dlr.gitlab.fame.service.output.FileWriterTest;
@@ -118,12 +119,21 @@ public class OutputManagerTest {
 	}
 
 	@Test
-	public void flushAndCloseAll_writesOut() {
+	public void flushAndCloseAll_writesToFile() {
 		outputManager = new OutputManager(mockMpi);
 		when(mockMpi.isRank(anyInt())).thenReturn(false);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
-		outputManager.flushAndCloseAll();
+		outputManager.flushAndCloseAll(new TimeStamp(5L));
 		verify(mockMpi, times(1)).aggregateMessagesAt(any(), eq(rank), eq(Tag.OUTPUT));
+	}
+
+	@Test
+	public void flushAndCloseAll_flushesBuffers() {
+		when(mockMpi.isRank(anyInt())).thenReturn(false);
+		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
+		when(bufferManager.flushAllBuffersToOutputBuilder()).thenReturn(Services.Output.newBuilder());
+		outputManager.flushAndCloseAll(new TimeStamp(5L));
+		verify(bufferManager, times(1)).finishTick(5L);
 	}
 
 	@Test
@@ -132,7 +142,7 @@ public class OutputManagerTest {
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
 		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
-		outputManager.flushAndCloseAll();
+		outputManager.flushAndCloseAll(new TimeStamp(5L));
 		verify(mockSerialiser, times(1)).close();
 	}
 }
