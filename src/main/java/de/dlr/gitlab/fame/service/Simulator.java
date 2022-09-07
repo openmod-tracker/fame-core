@@ -108,7 +108,7 @@ public class Simulator {
 			outputManager.tickBuffersAndWriteOutData(tick, scheduler.getCurrentTime());
 			proceedWithSchedule();
 		}
-		outputManager.flushAndCloseAll();
+		outputManager.flushAndCloseAll(scheduler.getCurrentTime());
 
 		long stopTime = System.currentTimeMillis();
 		DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");

@@ -80,8 +80,11 @@ public class OutputManager extends Service {
 		return mpi.aggregateMessagesAt(bundle, centralOutputProcess, Tag.OUTPUT);
 	}
 
-	/** Closes the file output stream after flushing all data to the output file */
-	public void flushAndCloseAll() {
+	/** Flushes all data to the output file and then closes the file output
+	 * 
+	 * @param timeStamp time of the last tick */
+	public void flushAndCloseAll(TimeStamp timeStamp) {
+		bufferManager.finishTick(timeStamp.getStep());
 		writeAllBufferDataToFile();
 		if (outputSerializer != null) {
 			outputSerializer.close();
