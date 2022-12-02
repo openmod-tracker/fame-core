@@ -1,3 +1,14 @@
+# [TBA - v1.5 ()](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.5)
+## breaking changes
+
+## major changes
+
+## minor changes
+
+## bug fixes
+* output of last tick is now written to file
+* removed log4j.properties from packaged files
+
 # [Cartwheel - v1.4 (2022-07-08)](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.4)
 ## breaking changes
 * Changed: Format of output files - now contains a file header and stores multiple protobuf messages
