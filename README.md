@@ -11,62 +11,49 @@ These components are:
 - **FAME-Gui**: A graphical user interface for convenient configuration of FAME-based models.
 - **FAME-Protobuf**: Basic definitions for input and output formats of FAME-Core.
 - **FAME-Demo**: A simplistic FAME-based simulation demonstrating the most important features of FAME and their application in energy systems analysis.
-- **FAME-Mpi**: Components for parallelisation of FAME-Core applications
+- **FAME-Mpi**: Components for parallelisation of FAME-Core applications.
 
-Please visit the [FAME-Wiki](https://gitlab.com/fame-framework/wiki/-/wikis/home) to access detailed manuals and explanations for FAME-components.
+Please visit the [FAME-Wiki](https://gitlab.com/fame-framework/wiki/-/wikis/home) to access detailed manuals and explanations of these FAME-components.
 
 ## Statement of need
 FAME is a general framework intended for, but not exclusive to, energy systems analysis.
 It facilitates the development of complex agent-based simulations.
 FAME enables parallel execution of simulations without any prior knowledge about parallelisation techniques.
-Models built with FAME can be executed on computer systems of any capacity – from a laptop to a high-performance computing cluster.
-Furthermore, FAME applications are binary data files are portable across Windows and Linux systems.
+Models built with FAME can be executed on computer systems of any capacity – from your laptop to high-performance computing clusters.
+Furthermore, FAME applications are binary data files that are portable across Windows and Linux systems.
 FAME's highly adaptable contracting system offers broad configuration options to control simulations without changing its code.
 
 FAME-Core has been thoroughly tested to fulfil the demand of scientific rigor and to provide a stable and reliable simulation framework.
-It provides thoroughly tested functionality common to all simulations (e.g. input, output, scheduling, communication), hence resulting in
+It provides thoroughly tested functionality common to all simulations (e.g. input, output, scheduling, communication), resulting in
 
 1. less code &rarr; less errors &rarr; less maintenance, 
-1. higher transparency of existing models, due to common interfaces and concepts of the respective framework, and 
-1. lower threshold for the development of new models by providing a well-defined starting point.
+2. higher transparency of existing models due to common interfaces and concepts of the respective framework, and 
+3. a lower threshold for developing new models by providing a well-defined starting point.
 
 ## Installation instructions
-### Prerequisites
-As long as the repository is not integrated with Maven-central, you need to package and install FAME-Protobuf locally, first. Please follow install instructions of FAME-Protobuf.
-
-### Usage with models based on FAME (e.g. FAME-Demo)
-#### Package and install
-As long as the repository is not integrated with Maven-central, the Java source files should to be packaged into a library file and installed to local Maven repository.
-
-##### With Eclipse
-Run the provided launchers
-
-1. "PrepareToInstallFameCore.launch"
-2. "InstallFameCore.launch"
-
-in that order by selecting "Run" -> "Run Configuration" -> "Maven Build" -> <LauncherName> and clicking on "Run".
-
-##### With Linux console
-To compile, package and install FAME-Core to you local Maven repository run
-
-1. `mvn validate`
-2. `mvn install`
-
-in that order.
-  
-#### Maven Dependency
-Use the following Maven dependency to refer to FAME-Core in your model project
+FAME-Core can be installed easily by using [Apache Maven](https://maven.apache.org/).
+In your Java project, just add the FAME-Core dependency to your `pom.xml`:
 
 ```
 <dependency>
-  <groupId>de.dlr.fame</groupId>
-  <artifactId>core</artifactId>
-  <version>1.4.0</version>
+    <groupId>de.dlr.gitlab.fame</groupId>
+    <artifactId>core</artifactId>
+    <version>1.4.2</version>
 </dependency>
 ```
+
+Please see [Maven-central](https://mvnrepository.com/artifact/de.dlr.gitlab.fame/core) for the latest version.
+Have a look at the [Getting Started](https://gitlab.com/fame-framework/wiki/-/wikis/GetStarted/Getting-started) section in the Wiki to understand how to set up a model using FAME-Core.  
 
 ## Available Support
 This is a purely scientific project, hence there will be no paid technical support.
 Limited support is available, e.g. to enhance FAME, fix bugs, etc. 
 To report bugs or pose enhancement requests, please file issues following the provided templates (see also [CONTRIBUTING.md](CONTRIBUTING.md))
-For substantial enhancements, we recommend that you contact us via [fame@dlr.de](mailto:fame@dlr.de) for working together on the code in common projects or towards common publications and thus further develop FAME.
+For substantial enhancements, contact us via [fame@dlr.de](mailto:fame@dlr.de) for working together on the code in joint projects or towards collaborative publications.
+
+## Citing FAME-Core
+If you use FAME-Core in your scientific work please cite:
+
+Christoph Schimeczek, Marc Deissenroth-Uhrig, Ulrich Frey, Benjamin Fuchs, A. Achraf El Ghazi, Manuel Wetzel & Kristina Nienhaus (2023).
+FAME-Core: An open Framework for distributed Agent-based Modelling of Energy systems.
+Journal of Open Source Software. [doi: 10.21105/joss.05087](https://doi.org/10.21105/joss.05087)
