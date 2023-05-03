@@ -1,8 +1,9 @@
-# [TBA - v1.5()](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5)
-## breaking changes
-## major changes
+# [Circinus - v1.4.3 (2023-05-03)](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4.3)
 ## minor changes
+* Updated FAME-Protobuf version to v1.2.1
+
 ## bug fixes
+* Removed (wrong) redundant dependency to protobuf-java-util
 
 # [Cigar - v1.4.2 (2022-12-02)](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.4.2)
 ## bug fixes
