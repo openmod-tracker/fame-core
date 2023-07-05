@@ -1,29 +1,30 @@
-# [TBA - v1.5](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5)
-## Added
-* Citation.cff
+# Changelog
 
-# [Circinus - v1.4.3 (2023-05-03)](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4.3)
-## minor changes
-* Updated FAME-Protobuf version to v1.2.1
+## [1.5](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5) - TBA
+### Changed
+- Changelog style adapted #99 (@dlr-cjs)
 
-## bug fixes
-* Removed (wrong) redundant dependency to protobuf-java-util
+### Added
+- Citation.cff #98 (@dlr-cjs)
 
-# [Cigar - v1.4.2 (2022-12-02)](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.4.2)
-## bug fixes
-* output of last tick is now written to file
-* removed log4j.properties from packaged files
+## [1.4.3](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4.3) - 2023-05-03
+### Changed
+- Updated FAME-Protobuf version to v1.2.1
 
-# [Cartwheel - v1.4 (2022-07-08)](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4)
-## breaking changes
-* Changed: Format of output files - now contains a file header and stores multiple protobuf messages
+### Fixed
+- Removed (wrong) redundant dependency to protobuf-java-util
 
-## major changes
-* Added: ComplexIndex mechanics to store more than one value per column for one agent and time step
+## [1.4.2](https://gitlab.com/fame-framework/fame-core/-/releases/v.1.4.2) - 2022-12-02
+### Fixed
+- Output of last tick is now written to file
+- Removed log4j.properties from packaged files
 
-## minor changes
-* performance improvements for systems with more than 1000 agents
+## [1.4](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4) - 2022-07-08
+### Changed
+- **Breaking:** Format of output files - now contains a file header and stores multiple protobuf messages
+- **Breaking:** Compatibility with FAME-Protobuf - minimum required version is 1.2
+- **Breaking:** Compatibility with FAME-Io - minimum required version is 1.6
+- Performance improvements for systems with more than 1000 agents
 
-## / Compatibility
-* FAME-protobuf: >= 1.2
-* FAME-Io >= 1.6
+### Added
+- ComplexIndex mechanics: Enables storing of more than one value per column for one agent and time step
