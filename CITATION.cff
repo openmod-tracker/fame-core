@@ -1,0 +1,62 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: >-
+  FAME-Core: An open Framework for distributed Agent-based
+  Modelling of Energy systems
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Christoph
+    family-names: Schimeczek
+    orcid: 'https://orcid.org/0000-0002-0791-9365'
+    affiliation: >-
+      German Aerospace Center (DLR), Institute of Networked
+      Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany
+  - given-names: Marc
+    family-names: Deissenroth-Uhrig
+    orcid: 'https://orcid.org/0000-0002-9103-418X'
+    affiliation: >-
+      School of Engineering, University of Applied Sciences
+      Saarbrücken, Goebenstr. 40, 66117 Saarbrücken, Germany
+  - given-names: Ulrich
+    family-names: Frey
+    orcid: 'https://orcid.org/0000-0002-9803-1336'
+    affiliation: >-
+      German Aerospace Center (DLR), Institute of Networked
+      Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany
+  - given-names: Benjamin
+    family-names: Fuchs
+    orcid: 'https://orcid.org/0000-0002-7820-851X'
+    affiliation: >-
+      German Aerospace Center (DLR), Institute of Networked
+      Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany
+  - given-names: A. Achraf
+    family-names: El Ghazi
+    affiliation: >-
+      German Aerospace Center (DLR), Institute of Networked
+      Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany
+    orcid: 'https://orcid.org/0000-0001-5064-9148'
+identifiers:
+  - type: doi
+    value: 10.21105/joss.05087
+    description: Initial Paper publication
+repository-code: 'https://gitlab.com/fame-framework/fame-core'
+repository-artifact: 'https://zenodo.org/record/7755760'
+abstract: >-
+  FAME is the open Framework for distributed Agent-based
+  Models of Energy systems.
+
+  Its purpose is to support the rapid development and fast
+  execution of complex agent-based energy system
+  simulations.
+keywords:
+  - Java
+  - agent-based
+  - energy-systems
+  - modelling framework
+  - parallelisation
+license: Apache-2.0

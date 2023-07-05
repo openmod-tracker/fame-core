@@ -1,3 +1,7 @@
+# [TBA - v1.5](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5)
+## Added
+* Citation.cff
+
 # [Circinus - v1.4.3 (2023-05-03)](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4.3)
 ## minor changes
 * Updated FAME-Protobuf version to v1.2.1
