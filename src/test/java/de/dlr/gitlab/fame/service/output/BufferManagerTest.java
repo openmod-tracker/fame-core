@@ -35,10 +35,10 @@ public class BufferManagerTest {
 		X, Y, Z
 	};
 
-	private ArrayList<Enum<?>> columnList = new ArrayList<>();
-	private ArrayList<Enum<?>> otherColumnList = new ArrayList<>();
-	private HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists;
-	private HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
+	private List<Enum<?>> columnList = new ArrayList<>();
+	private List<Enum<?>> otherColumnList = new ArrayList<>();
+	private HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists;
+	private HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
 
 	public class ActiveClassA extends Agent {
 		public ActiveClassA(DataProvider param) {

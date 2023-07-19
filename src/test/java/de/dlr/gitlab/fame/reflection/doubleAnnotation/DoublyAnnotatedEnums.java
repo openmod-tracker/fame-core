@@ -2,7 +2,7 @@ package de.dlr.gitlab.fame.reflection.doubleAnnotation;
 
 import de.dlr.gitlab.fame.reflection.Dummy;
 
-public class DummyClass {
+public class DoublyAnnotatedEnums {
 	@Dummy
 	public enum FirstEnum {
 		A, B, C

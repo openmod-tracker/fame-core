@@ -1,10 +1,11 @@
 # Changelog
 
-## [1.5](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5) - TBA
+## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - TBA
 ### Changed
 - Changelog style adapted #99 (@dlr-cjs)
 
 ### Added
+- AgentAbility interface - can be used to define common Products, Outputs and functions the across Agent hierarchy
 - Citation.cff #98 (@dlr-cjs)
 
 ## [1.4.3](https://gitlab.com/fame-framework/fame-core/-/releases/v1.4.3) - 2023-05-03
