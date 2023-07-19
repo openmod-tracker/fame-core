@@ -1,7 +1,7 @@
 package de.dlr.gitlab.fame.service;
 
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -45,9 +45,9 @@ public class OutputManager extends Service {
 		outputInterval = outputParameters.getInterval();
 
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages());
-		HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists = reflection
-				.findEnumHierarchyAnnotatedWithForSubtypes(Output.class, Agent.class);
-		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection
+		HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists = reflection
+				.findAnnotatedEnumsInHierarchyForChildrenOf(Output.class, Agent.class);
+		HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection
 				.findComplexIndexHierarchyForAgents();
 		bufferManager.setBufferParameters(outputParameters.getActiveClassNameList(), outputColumnLists, complexColumnLists);
 	}

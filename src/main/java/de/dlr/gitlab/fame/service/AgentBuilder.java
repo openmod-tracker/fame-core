@@ -47,7 +47,7 @@ public final class AgentBuilder {
 	/** Uses {@link Reflection} to map all detected {@link Agent}-types in the specified packages to their simple name */
 	private HashMap<String, Class<? extends Agent>> mapAgentTypesToNames(List<String> agentPackages) {
 		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackages);
-		return reflection.findAllChildsOfByName(Agent.class);
+		return reflection.mapChildrenToClassName(Agent.class);
 	}
 
 	/** Builds {@link Agent agents} of this MPI process based on given {@link AgentDao} and registers them at simulation

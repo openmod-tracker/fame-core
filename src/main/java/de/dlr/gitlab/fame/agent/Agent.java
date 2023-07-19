@@ -18,14 +18,13 @@ import de.dlr.gitlab.fame.service.LocalServices;
 import de.dlr.gitlab.fame.service.PostOffice;
 import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
-import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Abstract representation of an autonomous agent in the simulation
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
-public abstract class Agent {
+public abstract class Agent implements AgentAbility {
 	public static final String ERROR_UNHANDLED_MESSAGE = "Unhandled message from: ";
 	public static final String ERR_NO_ACTION = " has no action for reason ";
 	public static final String LOG_EXECUTION = " executes contract action at ";
@@ -55,9 +54,7 @@ public abstract class Agent {
 		outputBuffer = localServices.registerAgent(this);
 	}
 
-	/** Returns unique ID of this agent
-	 * 
-	 * @return Id unique in this simulation */
+	@Override
 	public long getId() {
 		return id;
 	}
@@ -70,20 +67,13 @@ public abstract class Agent {
 		messageManager.registerContract(contract);
 	}
 
-	/** Write a value to the agent's associated output file.<br>
-	 * Value will appear in the specified column and with the time stamp matching the simulation time when this method is called.
-	 * 
-	 * @param column an Enum denoting the column to associate the value with; Enum definition must be annotated with {@link Output}
-	 * @param value value to be written to file */
-	protected void store(Enum<?> column, double value) {
+	@Override
+	public void store(Enum<?> column, double value) {
 		outputBuffer.store(column, value);
 	}
 
-	/** Stores data of a complex column for later write out
-	 * 
-	 * @param complexField that contains the data to write - will be reset during this call - no extra call to clear() is required.
-	 * @param value to be stored in the given column as string */
-	protected void store(ComplexIndex<?> complexField, Object value) {
+	@Override
+	public void store(ComplexIndex<?> complexField, Object value) {
 		outputBuffer.store(complexField, value);
 	}
 
@@ -167,24 +157,13 @@ public abstract class Agent {
 		localServices.sendMessage(id, receiverId, portable, dataItems);
 	}
 
-	/** Fulfills the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
-	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
-	 * time} after the current time.
-	 * 
-	 * @param contract to be fulfilled
-	 * @param dataItems to be sent to the contracted receiver */
-	protected final void fulfilNext(Contract contract, DataItem... dataItems) {
+	@Override
+	public final void fulfilNext(Contract contract, DataItem... dataItems) {
 		fulfilNext(contract, null, dataItems);
 	}
 
-	/** Fulfills the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
-	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
-	 * time} after the current time.
-	 * 
-	 * @param contract to be fulfilled
-	 * @param portable a single complex {@link Portable} to be sent to the receiver
-	 * @param dataItems to be sent to the contracted receiver */
-	protected final void fulfilNext(Contract contract, Portable portable, DataItem... dataItems) {
+	@Override
+	public final void fulfilNext(Contract contract, Portable portable, DataItem... dataItems) {
 		DataItem[] extendedItems = new DataItem[dataItems.length + 1];
 		extendedItems[0] = contract.fulfilAfter(now());
 		System.arraycopy(dataItems, 0, extendedItems, 1, dataItems.length);
@@ -251,18 +230,13 @@ public abstract class Agent {
 		return WarmUpStatus.COMPLETED;
 	}
 
-	/** @return the {@link TimeStamp} of the current time as defined by the scheduler */
-	protected final TimeStamp now() {
+	@Override
+	public final TimeStamp now() {
 		return localServices.getCurrentTime();
 	}
 
-	/** Creates an ActionBuilder to define a new scheduled Action. A scheduled Action will call the specified method when the
-	 * defined {@link ActionBuilder#on(Enum) trigger} is met and provide all messages with the defined
-	 * {@link ActionBuilder#use(Enum...) product(s)}.
-	 * 
-	 * @param actionToExecute a function pointer defining which function to be executed when conditions are met
-	 * @return new ActionBuilder for the given method */
-	protected final ActionBuilder call(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
+	@Override
+	public final ActionBuilder call(BiConsumer<ArrayList<Message>, List<Contract>> actionToExecute) {
 		ActionBuilder builder = new ActionBuilder(actionToExecute);
 		localServices.registerActionBuilder(this, builder);
 		return builder;
@@ -273,14 +247,8 @@ public abstract class Agent {
 		builder.arm(contractManager, actionManager, messageManager);
 	}
 
-	/** Returns a new random number generator with a new seed. The seeds of the returned generator differ for each call of this
-	 * function. The seeds are generated based on the simulation seed specified in the config file and the agent's UUID. Thus, the
-	 * sequence of returned number generators is identical for every execution of the simulation with the same simulation seed -
-	 * regardless of the number of computational nodes that are used to run the simulation.
-	 * 
-	 * @return a {@link Random} seeded with an new value that is reproducible independent of the structure of employed computation
-	 *         nodes */
-	protected final Random getNextRandomNumberGenerator() {
+	@Override
+	public final Random getNextRandomNumberGenerator() {
 		return localServices.getNewRandomNumberGeneratorForAgent(id);
 	}
 }

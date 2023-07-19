@@ -18,8 +18,8 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 public class BufferManager {
 	static Logger logger = LoggerFactory.getLogger(BufferManager.class);
 	private List<String> activeClasses;
-	private HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists;
-	private HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
+	private HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists;
+	private HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
 	private ArrayList<OutputBuffer> activeBuffers = new ArrayList<>();
 	private HashMap<String, ArrayList<String>> classHeaders = new HashMap<>();
 	private ArrayList<String> newClassHeaders = new ArrayList<>();
@@ -34,8 +34,8 @@ public class BufferManager {
 	 * @param outputColumnLists map of agent classes to their respective output column {@link Enum}s
 	 * @param complexColumnLists map of agent class names to their complex output columns */
 	public void setBufferParameters(List<String> activeClasses,
-			HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> outputColumnLists,
-			HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> complexColumnLists) {
+			HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists,
+			HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists) {
 		this.activeClasses = activeClasses;
 		this.outputColumnLists = outputColumnLists;
 		this.complexColumnLists = complexColumnLists;
@@ -47,7 +47,7 @@ public class BufferManager {
 	 * @param agentId of the registering agent
 	 * @return an OutputBuffer which may be fed with data if the column enum is not null */
 	public OutputBuffer createBuffer(Class<?> classType, long agentId) {
-		ArrayList<Enum<?>> columnList = outputColumnLists.get(classType);
+		List<Enum<?>> columnList = outputColumnLists.get(classType);
 		String className = classType.getSimpleName();
 		if (columnList == null || columnList.isEmpty()) {
 			logger.warn("AgentType " + className + " misses entries for output columns.");
@@ -67,7 +67,7 @@ public class BufferManager {
 	}
 
 	/** saves output columns names for the specified class */
-	private void storeColumnNamesForClass(String className, ArrayList<Enum<?>> columnList) {
+	private void storeColumnNamesForClass(String className, List<Enum<?>> columnList) {
 		if (!classHeaders.containsKey(className)) {
 			newClassHeaders.add(className);
 			ArrayList<String> headers = new ArrayList<>();
@@ -110,7 +110,7 @@ public class BufferManager {
 		agentBuilder.setClassName(className);
 
 		ArrayList<String> columnNames = classHeaders.get(className);
-		ArrayList<ComplexIndex<? extends Enum<?>>> complexIndices = complexColumnLists.get(className);
+		List<ComplexIndex<? extends Enum<?>>> complexIndices = complexColumnLists.get(className);
 		for (int fieldId = 0; fieldId < columnNames.size(); fieldId++) {
 			fieldBuilder.clear();
 			String columName = columnNames.get(fieldId);

@@ -6,7 +6,7 @@ import de.dlr.gitlab.fame.reflection.Dummy;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.service.output.Output;
 
-public class Mother extends Agent {
+public class Mother extends Agent implements AbilityC, AbilityE {
 	public Mother(DataProvider dataProvider) {
 		super(dataProvider);
 	}

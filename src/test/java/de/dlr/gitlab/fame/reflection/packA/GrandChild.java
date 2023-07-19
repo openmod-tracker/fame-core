@@ -2,10 +2,11 @@ package de.dlr.gitlab.fame.reflection.packA;
 
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.reflection.Dummy;
+import de.dlr.gitlab.fame.reflection.doubleEnum.AbilityB;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.service.output.Output;
 
-public class GrandChild extends Child {
+public class GrandChild extends Child implements AbilityAPlus, AbilityB, AbilityD {
 	public GrandChild(DataProvider dataProvider) {
 		super(dataProvider);
 	}

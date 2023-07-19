@@ -25,8 +25,8 @@ public class Notary extends Service {
 	private static Logger logger = LoggerFactory.getLogger(Notary.class);
 	private final HashMap<Long, Class<?>> allAgentClasses = new HashMap<>();
 	private final ArrayList<Agent> localAgents = new ArrayList<>();
-	private final HashMap<Class<? extends Agent>, ArrayList<Enum<?>>> instantiableAgentProducts;
-	private final ArrayList<Class<?>> instantiableAgents;
+	private final HashMap<Class<? extends Agent>, List<Enum<?>>> instantiableAgentProducts;
+	private final ArrayList<Class<? extends Agent>> instantiableAgents;
 
 	/** Constructs a new {@link Notary}
 	 * 
@@ -36,8 +36,8 @@ public class Notary extends Service {
 	public Notary(MpiManager mpi, List<String> agentPackages, List<AgentDao> agentConfigs) {
 		super(mpi);
 		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackages);
-		this.instantiableAgents = reflection.findAllInstantiableChildClassesOf(Agent.class);
-		this.instantiableAgentProducts = reflection.findEnumHierarchyAnnotatedWithForSubtypes(Product.class, Agent.class);
+		this.instantiableAgents = reflection.findAllInstantiableChildrenOf(Agent.class);
+		this.instantiableAgentProducts = reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Product.class, Agent.class);
 		registerAllAgents(agentConfigs);
 	}
 
@@ -50,7 +50,7 @@ public class Notary extends Service {
 
 	/** Register a new {@link Agent} by Id and {@link Class#getSimpleName() SimpleName} of its class */
 	void storeAgentClassAndId(long agentId, String className) {
-		for (Class<?> agentClass : instantiableAgents) {
+		for (Class<? extends Agent> agentClass : instantiableAgents) {
 			if (agentClass.getSimpleName().equals(className)) {
 				allAgentClasses.put(agentId, agentClass);
 				return;

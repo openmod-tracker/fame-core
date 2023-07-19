@@ -3,20 +3,43 @@ package de.dlr.gitlab.fame.reflection;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import java.lang.annotation.Annotation;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
+import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.reflection.doubleAnnotation.DoublyAnnotatedEnums;
+import de.dlr.gitlab.fame.reflection.doubleEnum.AbilityB.AbilityBEnum;
+import de.dlr.gitlab.fame.reflection.doubleEnum.GrandSon;
+import de.dlr.gitlab.fame.reflection.doubleImplement.AbilityX.AbilityXEnum;
+import de.dlr.gitlab.fame.reflection.doubleImplement.OtherChild;
+import de.dlr.gitlab.fame.reflection.doubleImplement.OtherMother;
+import de.dlr.gitlab.fame.reflection.packA.AbilityA.AbilityAColumns;
+import de.dlr.gitlab.fame.reflection.packA.AbilityA.AbilityAEnum;
+import de.dlr.gitlab.fame.reflection.packA.AbilityAPlus.AbilityAPlusEnum;
+import de.dlr.gitlab.fame.reflection.packA.AbilityC;
+import de.dlr.gitlab.fame.reflection.packA.AbilityC.AbilityCEnum;
+import de.dlr.gitlab.fame.reflection.packA.AbilityD;
+import de.dlr.gitlab.fame.reflection.packA.AbilityD.AbilityDEnum;
+import de.dlr.gitlab.fame.reflection.packA.AbilityE.AbilityEEnum;
 import de.dlr.gitlab.fame.reflection.packA.Child;
 import de.dlr.gitlab.fame.reflection.packA.GrandChild;
+import de.dlr.gitlab.fame.reflection.packA.GrandChild.ChildColumns;
+import de.dlr.gitlab.fame.reflection.packA.GrandChild.ChildSubindex1;
 import de.dlr.gitlab.fame.reflection.packA.GrandChild.GrandChildEnum;
 import de.dlr.gitlab.fame.reflection.packA.GrandDaughter;
 import de.dlr.gitlab.fame.reflection.packA.Mother;
+import de.dlr.gitlab.fame.reflection.packA.Mother.MotherColumns;
 import de.dlr.gitlab.fame.reflection.packA.Mother.MotherEnum;
+import de.dlr.gitlab.fame.reflection.packA.NoAbility.NoAbilityEnum;
+import de.dlr.gitlab.fame.reflection.packA.NoChild;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 
@@ -32,126 +55,255 @@ public class ReflectionTest {
 	}
 
 	@Test
-	public void testConstructor() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		testReflectionCreated(packagesNames, ReflectionType.AGENT, 2); // +1 FAME standard AGENT package
-		testReflectionCreated(packagesNames, ReflectionType.COMMUNICATION, 2); // +1 FAME standard COMM package
-		testReflectionCreated(packagesNames, ReflectionType.PORTABLE, 1); // No FAME standard PORTABLE package
+	public void constructor_agentPackagesEmpty_works() {
+		createdReflectionHasGivenPackageCount(Collections.emptyList(), ReflectionType.AGENT, 0);
 	}
 
-	/** Creates Reflection with given packageNames of given Type and tests if length of Reflection#reflectionList matches given
-	 * expectedListLength */
-	private void testReflectionCreated(List<String> packagesNames, ReflectionType type, int expectedListLength) {
+	/** Creates Reflection of given Type with specified packageNames and tests if number of considered packages matches given valid
+	 * entries in given packagesNames list (also considering potential FAME default packages) */
+	private void createdReflectionHasGivenPackageCount(List<String> packagesNames, ReflectionType type,
+			int ownPackageCount) {
 		Reflection reflection = new Reflection(type, packagesNames);
-		ArrayList<?> reflectionList = (ArrayList<?>) AccessPrivates.getPrivateFieldOf("reflectionList", reflection);
-		assertEquals(expectedListLength, reflectionList.size()); // including FAME standard package
+		int defaultPackageCount = Reflection.getFamePackageNames(type) != null ? 1 : 0;
+		int expectedPackageCount = ownPackageCount + defaultPackageCount;
+		assertEquals(expectedPackageCount, reflection.getPackageCount());
 	}
 
 	@Test
-	public void testConstructorEmptyPackages() {
-		testReflectionCreated(packagesNames, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+	public void constructor_communicationPackagesEmpty_works() {
+		createdReflectionHasGivenPackageCount(Collections.emptyList(), ReflectionType.COMMUNICATION, 0);
 	}
 
 	@Test
-	public void testConstructorNoPackages() {
-		testReflectionCreated(null, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+	public void constructor_portablePackagesEmpty_works() {
+		createdReflectionHasGivenPackageCount(Collections.emptyList(), ReflectionType.PORTABLE, 0);
 	}
 
 	@Test
-	public void testConstructorNoPackageName() {
+	public void constructor_onePackage_addedToReflection() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		createdReflectionHasGivenPackageCount(packagesNames, ReflectionType.AGENT, 1);
+	}
+
+	@Test
+	public void constructor_twoPackages_addedToReflection() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleEnum");
+		createdReflectionHasGivenPackageCount(packagesNames, ReflectionType.COMMUNICATION, 2);
+	}
+
+	@Test
+	public void constructor_nullPackage_works() {
+		createdReflectionHasGivenPackageCount(null, ReflectionType.AGENT, 0);
+	}
+
+	@Test
+	public void constructor_nullStringInPackageNames_works() {
 		packagesNames.add(null);
-		testReflectionCreated(packagesNames, ReflectionType.AGENT, 1); // +1 FAME standard AGENT package
+		createdReflectionHasGivenPackageCount(packagesNames, ReflectionType.AGENT, 0);
 	}
 
 	@Test
-	public void testConstructorFailOnIllegalPackage() {
+	public void constructor_illegalPackageName_throws() {
 		packagesNames.add("IllegalPackageName");
 		assertThrowsFatalMessage(Reflection.ERR_ILLEGAL_PACKAGE, () -> new Reflection(ReflectionType.AGENT, packagesNames));
 	}
 
 	@Test
-	public void testFindAllChildsOfByName() {
+	public void mapChildrenToClassName_directChild_considered() {
+		assertEquals(Child.class, getChildrenOfMotherInPackAByName().get("Child"));
+	}
+
+	/** @return Children of {@link Mother} in package 'packA' mapped to their SimpleName */
+	private HashMap<String, Class<? extends Mother>> getChildrenOfMotherInPackAByName() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		HashMap<String, Class<? extends Mother>> childrenByName = reflection.findAllChildsOfByName(Mother.class);
-		assertTrue(childrenByName.containsKey("Child"));
-		Class<?> classOfChild = childrenByName.get("Child");
-		assertEquals(Child.class, classOfChild);
+		return reflection.mapChildrenToClassName(Mother.class);
 	}
 
 	@Test
-	public void testFindAllInstantiableChildClassesOf() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		ArrayList<Class<?>> classes = reflection.findAllInstantiableChildClassesOf(Mother.class);
-		assertTrue(classes.contains(GrandChild.class));
-		assertFalse(classes.contains(Child.class));
+	public void mapChildrenToClassName_grandChild_considered() {
+		assertEquals(GrandChild.class, getChildrenOfMotherInPackAByName().get("GrandChild"));
 	}
 
 	@Test
-	public void testMapAnnotatedEnumsToEnclosingClass() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		@SuppressWarnings("unchecked") HashMap<Class<?>, ArrayList<Enum<?>>> enumMap = (HashMap<Class<?>, ArrayList<Enum<?>>>) AccessPrivates
-				.callPrivateMethodOn("mapAnnotatedEnumsToEnclosingClass", reflection, Dummy.class);
-		assertTrue(enumMap.containsKey(Mother.class));
-		assertTrue(enumMap.containsKey(GrandChild.class));
-		ArrayList<Enum<?>> enums = enumMap.get(Mother.class);
-		for (Enum<?> e : MotherEnum.values()) {
-			assertTrue(enums.contains(e));
-		}
+	public void mapChildrenToClassName_childNotInPackage_ignored() {
+		assertNull(getChildrenOfMotherInPackAByName().get("GrandSon"));
 	}
 
 	@Test
-	public void mapAnnotatedEnumsToEnclosingClass_FailIfMultipleUsage() {
+	public void mapChildrenToClassName_noChild_ignored() {
+		assertNull(getChildrenOfMotherInPackAByName().get("NoChild"));
+	}
+
+	@Test
+	public void getSubTypesOf_directChild_considered() {
+		assertTrue(getChildrenOfMotherInPackA().contains(Child.class));
+	}
+
+	/** @return set of all children of class {@link Mother} in package 'packA' */
+	private Set<Class<? extends Mother>> getChildrenOfMotherInPackA() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		return reflection.getSubTypesOf(Mother.class);
+	}
+
+	@Test
+	public void getSubTypesOf_grandChild_considered() {
+		assertTrue(getChildrenOfMotherInPackA().contains(GrandChild.class));
+	}
+
+	@Test
+	public void getSubTypesOf_childNotInPackage_ignored() {
+		assertFalse(getChildrenOfMotherInPackA().contains(GrandSon.class));
+	}
+
+	@Test
+	public void getSubTypesOf_noChild_ignored() {
+		assertFalse(getChildrenOfMotherInPackA().contains(NoChild.class));
+	}
+
+	@Test
+	public void findAllInstantiableChildrenOf_abstractChild_ignored() {
+		assertFalse(getInstantiableChildsOfMotherInPackA().contains(Child.class));
+	}
+
+	/** @return list of all instantiable children of class {@link Mother} in package 'packA' */
+	private ArrayList<Class<? extends Mother>> getInstantiableChildsOfMotherInPackA() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		return reflection.findAllInstantiableChildrenOf(Mother.class);
+	}
+
+	@Test
+	public void findAllInstantiableChildrenOf_noChild_ignored() {
+		assertFalse(getInstantiableChildsOfMotherInPackA().contains(NoChild.class));
+	}
+
+	@Test
+	public void findAllInstantiableChildrenOf_instantiableChild_considered() {
+		assertTrue(getInstantiableChildsOfMotherInPackA().contains(GrandChild.class));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_annotatedParent_inherited() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, Child.class).contains(MotherEnum.MotherA));
+	}
+
+	/** @return list of all enums annotated with given annotation found for given childClass in package 'packA' of {@link Mother} */
+	private List<Enum<?>> getEnumsForChildOfMotherInPackA(Class<? extends Annotation> annotation,
+			Class<? extends Mother> childClass) {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		return reflection.findAnnotatedEnumsInHierarchyForChildrenOf(annotation, Mother.class).get(childClass);
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_otherParentAnnotation_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, Child.class).contains(MotherColumns.A));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_notAnnotatedParent_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, Child.class).contains(MotherColumns.A));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_notAnnotatedOwn_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(ChildSubindex1.U));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_otherOwnAnnotation_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(ChildColumns.X));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_annotatedOwn_considered() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(GrandChildEnum.GrandChildA));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_annotatedGrandParent_inherited() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(MotherEnum.MotherA));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_multipleAnnotationsOnSingleClass_throws() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleAnnotation");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		assertThrowsFatalMessage(Reflection.ERR_MULTI_USE,
-				() -> AccessPrivates.callPrivateMethodOn("mapAnnotatedEnumsToEnclosingClass", reflection, Dummy.class));
+				() -> reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Dummy.class, DoublyAnnotatedEnums.class));
 	}
 
 	@Test
-	public void findEnumHierarchyAnnotatedWithForSubtypes_MissingAnnotationInChildClass() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		HashMap<Class<? extends Mother>, ArrayList<Enum<?>>> result = reflection
-				.findEnumHierarchyAnnotatedWithForSubtypes(Dummy.class, Mother.class);
-		assertTrue(result.containsKey(GrandDaughter.class));
-		ArrayList<Enum<?>> enums = result.get(GrandDaughter.class);
-		assertTrue(enums.contains(MotherEnum.MotherA));
-		assertTrue(result.containsKey(GrandChild.class));
-		enums = result.get(GrandChild.class);
-		assertTrue(enums.contains(MotherEnum.MotherA));
-		assertTrue(enums.contains(GrandChildEnum.GrandChildA));
-	}
-
-	@Test
-	public void findEnumHierarchyAnnotatedWithForSubtypes_FailOnDoubleDeclaration() {
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_doubleEnumDeclaration_throws() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleEnum");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		assertThrowsFatalMessage(Reflection.ERR_DOUBLE_DECLARATION,
-				() -> reflection.findEnumHierarchyAnnotatedWithForSubtypes(Dummy.class, Mother.class));
+				() -> reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Dummy.class, Mother.class));
 	}
 
 	@Test
-	public void getEnclosingClass_FailIfNotInnerClass() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_annotationOnOtherThanEnum_throws() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.annotationNotEnum");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		assertThrowsFatalMessage(Reflection.ERR_NOT_ENUM,
-				() -> AccessPrivates.callPrivateMethodOn("getEnclosingClass", reflection, Mother.class, "ANNOTATION"));
+				() -> reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Dummy.class, Mother.class));
 	}
 
 	@Test
-	public void getEnclosingClass_FailIfNotEnum() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_ownPackageInterface_considered() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityAPlusEnum.AbilityAPlus1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_ownMultipleInterfaces_considered() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityDEnum.AbilityD1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_otherPackageInterface_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityBEnum.AbilityB1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_interfaceInheritance_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityAEnum.AbilityA1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_otherInterface_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandDaughter.class).contains(NoAbilityEnum.NoAbility));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_interfaceInheritedFromParent_considered() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityCEnum.AbilityC1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_multipleInterfacesInheritedFromParent_considered() {
+		assertTrue(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityEEnum.AbilityE1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_interfaceOtherAnnotation_ignored() {
+		assertFalse(getEnumsForChildOfMotherInPackA(Dummy.class, GrandChild.class).contains(AbilityAColumns.ColumnA1));
+	}
+
+	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_interfaceDoubleImplemented_consideredOnce() {
+		packagesNames.add("de.dlr.gitlab.fame.reflection.doubleImplement");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		assertThrowsFatalMessage(Reflection.ERR_NOT_ENUM, () -> AccessPrivates
-				.callPrivateMethodOn("getEnclosingClass", reflection, Mother.InnerClass.class, "ANNOTATION"));
+		List<Enum<?>> enums = reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Dummy.class, OtherMother.class)
+				.get(OtherChild.class);
+		assertTrue(enums.contains(AbilityXEnum.AbilityX1));
 	}
 
 	@Test
-	public void findComplexIndexHierarchyForAgents_failIfNotStatic() {
+	public void findComplexIndexHierarchyForAgents_indexNonStatic_throws() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.indexNonStatic");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		assertThrowsFatalMessage(Reflection.ERR_MODIFIERS_MISSING,
@@ -159,7 +311,7 @@ public class ReflectionTest {
 	}
 
 	@Test
-	public void findComplexIndexHierarchyForAgents_failIfNotFinal() {
+	public void findComplexIndexHierarchyForAgents_indexNonFinal_throws() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.indexNonFinal");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
 		assertThrowsFatalMessage(Reflection.ERR_MODIFIERS_MISSING,
@@ -167,40 +319,41 @@ public class ReflectionTest {
 	}
 
 	@Test
-	public void findComplexIndexHierarchyForAgents_AgentsHaveOwnIndex() {
+	public void findComplexIndexHierarchyForAgents_oneOwnIndex_considered() {
+		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(Mother.complexIndexMother));
+	}
+
+	/** @return list of all {@link ComplexIndex}es found on given class */
+	private List<ComplexIndex<? extends Enum<?>>> getComplexIndicesInPackAForAgent(Class<? extends Agent> clas) {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> results = reflection
-				.findComplexIndexHierarchyForAgents();
-
-		ArrayList<ComplexIndex<? extends Enum<?>>> motherResults = results.get(Mother.class.getSimpleName());
-		assertTrue(motherResults.contains(Mother.complexIndexMother));
-
-		ArrayList<ComplexIndex<? extends Enum<?>>> grandChildResults = results.get(GrandChild.class.getSimpleName());
-		assertTrue(grandChildResults.contains(GrandChild.complexIndexChild1));
-		assertTrue(grandChildResults.contains(GrandChild.complexIndexChild2));
+		return reflection.findComplexIndexHierarchyForAgents().get(clas.getSimpleName());
 	}
 
 	@Test
-	public void findComplexIndexHierarchyForAgents_AgentsHaveParentIndex() {
-		packagesNames.add("de.dlr.gitlab.fame.reflection.packA");
-		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
-		HashMap<String, ArrayList<ComplexIndex<? extends Enum<?>>>> results = reflection
-				.findComplexIndexHierarchyForAgents();
+	public void findComplexIndexHierarchyForAgents_multipleOwnIndexes_considered() {
+		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(GrandChild.complexIndexChild1));
+		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(GrandChild.complexIndexChild2));
+	}
 
-		ArrayList<ComplexIndex<? extends Enum<?>>> motherResults = results.get(Mother.class.getSimpleName());
-		assertEquals(1, motherResults.size());
-		
-		ArrayList<ComplexIndex<? extends Enum<?>>> childResults = results.get(Child.class.getSimpleName());
-		assertTrue(childResults.contains(Mother.complexIndexMother));
-		assertEquals(1, childResults.size());
-		
-		ArrayList<ComplexIndex<? extends Enum<?>>> grandChildResults = results.get(GrandChild.class.getSimpleName());
-		assertTrue(grandChildResults.contains(Mother.complexIndexMother));
-		assertEquals(3, grandChildResults.size());
-		
-		ArrayList<ComplexIndex<? extends Enum<?>>> grandDaughterResults = results.get(GrandDaughter.class.getSimpleName());
-		assertTrue(grandDaughterResults.contains(Mother.complexIndexMother));
-		assertEquals(1, grandDaughterResults.size());		
+	@Test
+	public void findComplexIndexHierarchyForAgents_parentIndex_inherited() {
+		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(Mother.complexIndexMother));
+	}
+	
+	@Test
+	public void findComplexIndexHierarchyForAgents_ownInterface_inherited() {
+		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(AbilityC.complexIndexAbilityC));
+	}
+	
+	@Test
+	public void findComplexIndexHierarchyForAgents_parentInterface_inherited() {
+		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(AbilityC.complexIndexAbilityC));
+	}
+	
+	@Test
+	public void findComplexIndexHierarchyForAgents_multipleInterfaces_considered() {
+		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(AbilityC.complexIndexAbilityC));
+		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(AbilityD.complexIndexAbilityD));
 	}
 }
