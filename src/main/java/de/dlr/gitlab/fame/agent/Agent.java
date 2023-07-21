@@ -55,25 +55,25 @@ public abstract class Agent implements AgentAbility {
 	}
 
 	@Override
-	public long getId() {
+	public final long getId() {
 		return id;
 	}
 
 	/** Add a {@link Contract} to this {@link Agent}'s list of Contracts
 	 * 
 	 * @param contract associated with this agent */
-	public void addContract(Contract contract) {
+	public final void addContract(Contract contract) {
 		contractManager.addContract(contract);
 		messageManager.registerContract(contract);
 	}
 
 	@Override
-	public void store(Enum<?> column, double value) {
+	public final void store(Enum<?> column, double value) {
 		outputBuffer.store(column, value);
 	}
 
 	@Override
-	public void store(ComplexIndex<?> complexField, Object value) {
+	public final void store(ComplexIndex<?> complexField, Object value) {
 		outputBuffer.store(complexField, value);
 	}
 
@@ -143,7 +143,7 @@ public abstract class Agent implements AgentAbility {
 	 * 
 	 * @param receiverId the targeted agent to receive this message
 	 * @param dataItems the contents of this message */
-	protected void sendMessageTo(long receiverId, DataItem... dataItems) {
+	protected final void sendMessageTo(long receiverId, DataItem... dataItems) {
 		localServices.sendMessage(id, receiverId, null, dataItems);
 	}
 
@@ -153,7 +153,7 @@ public abstract class Agent implements AgentAbility {
 	 * @param receiverId the targeted agent to receive this message
 	 * @param portable a single complex {@link Portable} content of this message
 	 * @param dataItems the contents of this message */
-	protected void sendMessageTo(long receiverId, Portable portable, DataItem... dataItems) {
+	protected final void sendMessageTo(long receiverId, Portable portable, DataItem... dataItems) {
 		localServices.sendMessage(id, receiverId, portable, dataItems);
 	}
 
@@ -170,8 +170,10 @@ public abstract class Agent implements AgentAbility {
 		sendMessageTo(contract.getReceiverId(), portable, extendedItems);
 	}
 
-	/** @return the {@link PostOffice} that handle's this agents messages */
-	public PostOffice getPostOffice() {
+	/** Internal FAME function - <b>do not call</b> in simulations!<br>
+	 * 
+	 * @return the {@link PostOffice} that handle's this agents messages */
+	public final PostOffice getPostOffice() {
 		return localServices.getPostOffice();
 	}
 

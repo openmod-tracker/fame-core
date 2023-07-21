@@ -4,24 +4,28 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.times;
 import org.junit.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeSpanTest {
 
 	@Test
-	public void testNegativeFail() {
+	public void constructor_negative_throws() {
 		assertThrowsMessage(IllegalArgumentException.class, TimeSpan.ERR_NOT_POSITIVE, () -> new TimeSpan(-1));
 	}
 
 	@Test
-	public void testZeroA() {
+	public void constructorA_zero_works() {
 		TimeSpan timeSpan = new TimeSpan(0);
 		assertEquals(0, timeSpan.getSteps());
 	}
 
 	@Test
-	public void testZeroB() {
+	public void constructorB_zero_works() {
 		TimeSpan timeSpan = new TimeSpan(0, Interval.SECONDS);
 		assertEquals(0, timeSpan.getSteps());
 	}
@@ -107,17 +111,26 @@ public class TimeSpanTest {
 		TimeSpan timeSpanB = new TimeSpan(99);
 		assertFalse(timeSpanA.equals(timeSpanB));
 	}
-	
+
 	@Test
 	public void testHashCode_Identical() {
 		TimeSpan timeSpan = new TimeSpan(54);
 		assertEquals(timeSpan.hashCode(), timeSpan.hashCode());
 	}
-	
+
 	@Test
 	public void testHashCode_Similar() {
 		TimeSpan timeSpanA = new TimeSpan(66);
 		TimeSpan timeSpanB = new TimeSpan(66);
 		assertEquals(timeSpanA.hashCode(), timeSpanB.hashCode());
+	}
+
+	@Test
+	public void toString_callsFormatter() {
+		TimeSpan timeSpan = new TimeSpan(0);
+		try (MockedStatic<Formatter> formatterMock = Mockito.mockStatic(Formatter.class)) {
+			timeSpan.toString();
+			formatterMock.verify(() -> Formatter.formatTimeSpan(anyLong()), times(1));
+		}
 	}
 }

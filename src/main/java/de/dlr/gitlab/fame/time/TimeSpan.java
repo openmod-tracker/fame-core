@@ -71,4 +71,12 @@ public class TimeSpan {
 	public int hashCode() {
 		return Objects.hash(steps);
 	}
+	
+	/** Returns String representation of TimeSpan, see {@link Formatter#formatTimeSpan(long)}
+	 * 
+	 * @return formatted String */
+	@Override
+	public String toString() {
+		return Formatter.formatTimeSpan(steps);
+	}
 }
