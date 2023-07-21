@@ -74,6 +74,24 @@ public class ParameterData {
 		}
 	}
 
+	/** Returns a new {@link ParameterData} linking to the subset of data available at the given path of the associated
+	 * {@link Tree}.<br>
+	 * Returns <code>null</code> if group at given path does not exist - use {@link #getGroup(String)} instead if the path must
+	 * exist.<br>
+	 * <b>Disallowed</b> for Groups that are lists - use {@link #getGroupList(String)} for those instead.
+	 * 
+	 * @param path of the group in the {@link Tree}
+	 * @return new {@link ParameterData} linking to the input data subset or <code>null</code> if given path is missing */
+	public ParameterData getOptionalGroup(String path) {
+		path = parentPath + path + ".";
+		ParameterData group = null;
+		if (hasElements(path)) {
+			ensureNotList(path);
+			group = new ParameterData(data, path);
+		}
+		return group;
+	}
+
 	/** Returns a new List of {@link ParameterData}. Each List entry refers to the n-th subset of data available at the given path
 	 * of the associated {@link Tree}.<br>
 	 * <b>Disallowed</b> for Groups that aren't lists - use {@link #getGroup(String)} for those instead.
