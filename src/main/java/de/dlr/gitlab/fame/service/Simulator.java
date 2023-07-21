@@ -111,10 +111,12 @@ public class Simulator {
 		outputManager.flushAndCloseAll(scheduler.getCurrentTime());
 
 		long stopTime = System.currentTimeMillis();
-		DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
-		Date date = new Date();
 		if (processIsRoot) {
-			System.out.println(dateFormat.format(date) + " :: Ran " + tick + " ticks in: " + (stopTime - startTime) + " ms");
+			long walltimeInMillis = stopTime - startTime;
+			DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
+			Date date = new Date();
+			System.out.println(
+					dateFormat.format(date) + ":: Simulation completed! Ran " + tick + " ticks in " + walltimeInMillis + " ms");
 		}
 	}
 

@@ -3,6 +3,7 @@
 ## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - TBA
 ### Changed
 - Changelog style adapted #99 (@dlr-cjs)
+- Console output at end of simulation #88 (@dlr-cjs)
 
 ### Added
 - AgentAbility interface - can be used to define common Products, Outputs and functions the across Agent hierarchy #98 (@dlr-cjs)
