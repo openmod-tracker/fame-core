@@ -125,12 +125,18 @@ public class Contract {
 	}
 
 	/** Returns a {@link ContractData} item that can be added to a {@link Message} to indicate that this {@link Contract} is to be
-	 * fulfilled; the TimeStamp of fulfillment is searched based on the given {@link TimeStamp}: the next greater time of contract
-	 * fulfillment is selected.
+	 * fulfilled; the TimeStamp of fulfilment is searched based on the given {@link TimeStamp}: the next greater time of contract
+	 * fulfilment is selected.
 	 * 
 	 * @param time used to search the next time of delivery after this TimeStamp
 	 * @return {@link ContractData} matching this {@link Contract} */
 	public ContractData fulfilAfter(TimeStamp time) {
 		return new ContractData(getContractId(), getNextTimeOfDeliveryAfter(time));
+	}
+
+	@Override
+	public String toString() {
+		return "Agent " + senderId + "-->" + receiverId + " <" + product + "> [steps " + firstDeliveryTime.getStep() + ":"
+				+ expirationTime.getStep() + " each " + deliveryInterval.getSteps() + "]";
 	}
 }

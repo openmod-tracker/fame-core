@@ -153,4 +153,10 @@ public class ContractTest {
 		assertEquals(contractId, result.contractId);
 		assertEquals(20L, result.deliveryTime.getStep());
 	}
+
+	@Test
+	public void toString_correctFormat() {
+		Contract contract = buildContract(0L, 14L, Products.ProductA.name(), 0L, 10L, 20L, 0, Products.ProductA);
+		assertEquals("Agent 0-->14 <ProductA> [steps 0:20 each 10]", contract.toString());
+	}
 }
