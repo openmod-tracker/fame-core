@@ -3,6 +3,7 @@ package de.dlr.gitlab.fame.agent.input;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import java.util.Arrays;
@@ -94,6 +95,37 @@ public class ParameterDataTest {
 		input.put("Outer.Group.A", null);
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroup("Outer.Group.A"));
+	}
+
+	@Test
+	public void getOptionalGroup_missing_returnsNull() {
+		assertNull(parameterData.getOptionalGroup("Missing.Group"));
+	}
+
+	@Test
+	public void getOptionalGroup_isNoGroup_returnsNull() {
+		input.put("Outer.Group.A", null);
+		assertNull(parameterData.getOptionalGroup("Outer.Group.A"));
+	}
+
+	@Test
+	public void getOptionalGroup_groupIsList_throws() {
+		input.put("Group.0.A", null);
+		assertThrowsFatalMessage(ParameterData.GROUP_IS_LIST, () -> parameterData.getOptionalGroup("Group"));
+	}
+
+	@Test
+	public void getOptionalGroup_Outer() throws MissingDataException {
+		input.put("Outer.Inner.Group.Item.A", null);
+		ParameterData result = parameterData.getOptionalGroup("Outer");
+		assertEquals("Outer.", result.parentPath);
+	}
+
+	@Test
+	public void getOptionalGroup_Inner() throws MissingDataException {
+		input.put("Outer.Inner.Group.Item.A", null);
+		ParameterData result = parameterData.getOptionalGroup("Outer.Inner.Group");
+		assertEquals("Outer.Inner.Group.", result.parentPath);
 	}
 
 	@Test

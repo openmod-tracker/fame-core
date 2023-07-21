@@ -7,6 +7,7 @@
 
 ### Added
 - AgentAbility interface - can be used to define common Products, Outputs and functions the across Agent hierarchy #98 (@dlr-cjs)
+- ParameterData: method "getOptionalGroup" returns null if group is missing instead of throwing an exception #84 (@dlr-cjs)
 - TimeSpan: Meaningful conversion to String #92 (@dlr-cjs)
 - Contract: Meaningful string representation #91 (@dlr-cjs)
 - Citation.cff #98 (@dlr-cjs)
