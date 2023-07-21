@@ -1,11 +1,11 @@
 package de.dlr.gitlab.fame.time;
 
-/** Formats TimeStamp to String representation corresponding to FAME's internal normed time intervals
+/** Formatter to convert time objects to String representation corresponding to FAME's internal normed time intervals
  *
  * @author Christoph Schimeczek */
 public class Formatter {
 	/** Encapsules result if integer division */
-	private class DivisionResult {
+	private static class DivisionResult {
 		public final long multiple;
 		public final long remainder;
 
@@ -25,9 +25,9 @@ public class Formatter {
 	 * <li>hh:mm:ss - time of day in hours:minutes:seconds</li>
 	 * </ul>
 	 * 
-	 * @param step step of a TimeStamp to create the String representation from
-	 * @return formatted String */
-	String format(long step) {
+	 * @param step of a TimeStamp to create the String representation from
+	 * @return formatted String representation of given TimeStamp */
+	static String formatTimeStamp(long step) {
 		StringBuilder builder = new StringBuilder();
 
 		DivisionResult yearDiv = division(step, Constants.STEPS_PER_YEAR);
@@ -51,7 +51,7 @@ public class Formatter {
 	 * deviates for negative dividends: the divisor is added until remainder gets positive
 	 * 
 	 * @return division result ensuring zero or positive remainder */
-	private DivisionResult division(long dividend, long divisor) {
+	private static DivisionResult division(long dividend, long divisor) {
 		long multiple;
 		long remainder;
 		if (dividend < 0) {
@@ -62,5 +62,40 @@ public class Formatter {
 			remainder = dividend % divisor;
 		}
 		return new DivisionResult(multiple, remainder);
+	}
+
+	/** Returns String representation of TimeSpan-steps using norm length for every day(24h) and year(8760h) */
+	static String formatTimeSpan(long steps) {
+		StringBuilder builder = new StringBuilder();
+
+		DivisionResult yearDiv = division(steps, Constants.STEPS_PER_YEAR);
+		appendIfPositiveMultiple(yearDiv, "a", builder);
+
+		DivisionResult dayDiv = division(yearDiv.remainder, Constants.STEPS_PER_DAY);
+		appendIfPositiveMultiple(dayDiv, "d", builder);
+
+		DivisionResult hourDiv = division(dayDiv.remainder, Constants.STEPS_PER_HOUR);
+		appendIfPositiveMultiple(hourDiv, "h", builder);
+
+		DivisionResult minuteDiv = division(hourDiv.remainder, Constants.STEPS_PER_MINUTE);
+		appendIfPositiveMultiple(minuteDiv, "min", builder);
+
+		DivisionResult secondDiv = division(minuteDiv.remainder, Constants.STEPS_PER_SECOND);
+		appendIfPositiveMultiple(secondDiv, "s", builder);
+
+		if (builder.length() == 0) {
+			builder.append("0s");
+		}
+		return builder.toString();
+	}
+
+	/** Appends " div.multiple unit" to given StringBuilder if div.multiple is positive */
+	private static void appendIfPositiveMultiple(DivisionResult div, String unit, StringBuilder builder) {
+		if (div.multiple > 0) {
+			if (builder.length() > 0) {
+				builder.append(" ");
+			}
+			builder.append(String.format("%d", div.multiple)).append(unit);
+		}
 	}
 }

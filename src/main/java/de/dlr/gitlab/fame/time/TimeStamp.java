@@ -15,7 +15,6 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
 	public static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
 	private static Logger logger = LoggerFactory.getLogger(TimeStamp.class);
-	private static final Formatter FORMATTER = new Formatter();
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
@@ -82,13 +81,12 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return Constants.DATE_TIME_FORMATTER.format(getRealTime());
 	}
 
-	/** Returns correct internal representation of TimeStamp in format YYYY-DDD(MM/WW)_hh:mm:ss, also see
-	 * {@link Formatter#format(long)}
+	/** Returns correct internal representation of TimeStamp, see {@link Formatter#formatTimeStamp(long)}
 	 * 
 	 * @return formatted String */
 	@Override
 	public String toString() {
-		return FORMATTER.format(getStep());
+		return Formatter.formatTimeStamp(getStep());
 	}
 
 	/** Returns new {@link TimeStamp} shifted towards the future by the given {@link TimeSpan}

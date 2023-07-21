@@ -4,7 +4,7 @@
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.5.0-alpha.3</version>
+  <version>1.5.0-alpha.4</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>

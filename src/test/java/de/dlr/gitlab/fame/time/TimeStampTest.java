@@ -4,14 +4,16 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMes
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.junit.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeStampTest {
@@ -301,12 +303,10 @@ public class TimeStampTest {
 	public void testToStringCallsFormatter() {
 		long step = 55;
 		TimeStamp timeStamp = new TimeStamp(step);
-		Formatter formatterMock = mock(Formatter.class);
-		AccessPrivates.setPrivateFinalField("FORMATTER", timeStamp, formatterMock);
-		timeStamp.toString();
-		verify(formatterMock, times(1)).format(step);
-		// fix static field to have normal formatter again!
-		AccessPrivates.setPrivateFinalField("FORMATTER", timeStamp, new Formatter());
+		try (MockedStatic<Formatter> formatterMock = Mockito.mockStatic(Formatter.class)) {
+			timeStamp.toString();
+			formatterMock.verify(() -> Formatter.formatTimeStamp(anyLong()), times(1));
+		}
 	}
 
 	@Test
@@ -314,7 +314,6 @@ public class TimeStampTest {
 		long step = 389748923745L;
 		TimeStamp timeStamp = new TimeStamp(step);
 		String result = timeStamp.toString();
-		Formatter formatter = new Formatter();
-		assertEquals(formatter.format(step), result);
+		assertEquals(Formatter.formatTimeStamp(step), result);
 	}
 }
