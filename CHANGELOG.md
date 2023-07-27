@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - TBA
+## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - 2023-07-27
 ### Changed
 - Changelog style adapted #99 (@dlr-cjs)
 - Console output at end of simulation #88 (@dlr-cjs)
