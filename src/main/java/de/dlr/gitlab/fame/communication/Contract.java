@@ -1,20 +1,15 @@
 package de.dlr.gitlab.fame.communication;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** An information delivery contract between two agents
  * 
  * @author Christoph Schimeczek */
 public class Contract {
-	static final String ERR_PRODUCT_NAME = "Product names do no match: ";
-	private static Logger logger = LoggerFactory.getLogger(Contract.class);
 	private final long contractId;
 	private final long senderId;
 	private final long receiverId;
@@ -25,22 +20,12 @@ public class Contract {
 
 	public Contract(ProtoContract protoType, long contractId, Enum<?> product) {
 		this.contractId = contractId;
-		this.senderId = protoType.getSenderId();
-		this.receiverId = protoType.getReceiverId();
 		this.product = product;
-		ensureEqualOrThrow(protoType.getProductName(), product.name());
-		this.firstDeliveryTime = new TimeStamp(protoType.getFirstDeliveryTime());
-		this.deliveryInterval = new TimeSpan(protoType.getDeliveryIntervalInSteps());
-		this.expirationTime = new TimeStamp(protoType.getExpirationTime());
-	}
-
-	/** Ensures that the given two {@link String}s are identical
-	 * 
-	 * @throws RuntimeException if the two strings are not identical */
-	private void ensureEqualOrThrow(String productName, String nameOfProduct) {
-		if (!productName.equals(nameOfProduct)) {
-			throw Logging.logFatalException(logger, ERR_PRODUCT_NAME + productName);
-		}
+		senderId = protoType.getSenderId();
+		receiverId = protoType.getReceiverId();
+		firstDeliveryTime = new TimeStamp(protoType.getFirstDeliveryTime());
+		deliveryInterval = new TimeSpan(protoType.getDeliveryIntervalInSteps());
+		expirationTime = new TimeStamp(protoType.getExpirationTime());
 	}
 
 	public long getContractId() {

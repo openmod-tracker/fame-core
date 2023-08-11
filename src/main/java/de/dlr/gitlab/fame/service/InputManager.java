@@ -24,7 +24,8 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class InputManager extends Service {
-	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries Index already used: ";
+	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries index already used: ";
+
 	static Logger logger = LoggerFactory.getLogger(InputManager.class);
 	private InputData inputData;
 
@@ -94,5 +95,10 @@ public class InputManager extends Service {
 		ArrayList<ProtoContract> prototypes = new ArrayList<>();
 		prototypes.addAll(inputData.getContractList());
 		return prototypes;
+	}
+
+	/** @return true if input data is set */
+	boolean inputIsSet() {
+		return inputData != null;
 	}
 }
