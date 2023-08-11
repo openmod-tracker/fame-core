@@ -19,8 +19,10 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * 
  * @author Christoph Schimeczek */
 public class Notary extends Service {
-	public static final String AGENT_NOT_FOUND = "Contracted Agent not configured - AgentID: ";
-	public static final String NO_PRODUCTS_FOUND = "Could not find any products for class: ";
+	static final String NO_AGENT_CLASS = "Could not find agent class of name: ";
+	static final String AGENT_NOT_FOUND = "Contracted Agent not configured - AgentID: ";
+	static final String NO_PRODUCTS_FOUND = "Could not find any products for class: ";
+	static final String UNKNOWN_PRODUCT = " is not a known @Product of ";
 
 	private static Logger logger = LoggerFactory.getLogger(Notary.class);
 	private final HashMap<Long, Class<?>> allAgentClasses = new HashMap<>();
@@ -56,7 +58,7 @@ public class Notary extends Service {
 				return;
 			}
 		}
-		throw Logging.logFatalException(logger, "Could not find agent class of name:" + className);
+		throw Logging.logFatalException(logger, NO_AGENT_CLASS + className);
 	}
 
 	/** Register a local {@link Agent} managed by this {@link Notary}
@@ -122,7 +124,7 @@ public class Notary extends Service {
 				return product;
 			}
 		}
-		throw Logging.logFatalException(logger, productName + " is not a known @Product of " + classOfSender.getSimpleName());
+		throw Logging.logFatalException(logger, productName + UNKNOWN_PRODUCT + classOfSender.getSimpleName());
 	}
 
 	/** @return a HashMap assigning all contracts to both their sender and receiver agent UUIDs */

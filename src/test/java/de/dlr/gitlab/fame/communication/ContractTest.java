@@ -3,12 +3,13 @@ package de.dlr.gitlab.fame.communication;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import java.util.Arrays;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
-import de.dlr.gitlab.fame.testUtils.ExceptionTesting;
-import de.dlr.gitlab.fame.testUtils.LogChecker;
+import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Test cases for class {@link Contract}
@@ -19,144 +20,188 @@ public class ContractTest {
 		NoProduct, ProductA
 	};
 
-	@Test
-	public void testEnsureEqualOrThrowEqual() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 0L, 0L, 0L, Products.NoProduct);
-		AccessPrivates.callPrivateMethodOn("ensureEqualOrThrow", contract, "X", "X");
-	}
+	private long defaultContractId = 65L;
 
-	public static Contract buildContract(long senderId, long receiverId, String productName, long firstDeliveryTime,
-			long deliveryInterval, long expirationTime, long contractId, Enum<?> product) {
-		ProtoContract prototype = getContractBuilder(senderId, receiverId, productName, firstDeliveryTime, deliveryInterval,
-				expirationTime).build();
-		return new Contract(prototype, contractId, product);
-	}
-
-	@Test
-	public void testEnsureEqualOrThrowDifferent() {
-		LogChecker logChecker = new LogChecker(Contract.class);
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 0L, 0L, 0L, Products.NoProduct);
-		ExceptionTesting.assertThrowsFatalMessage(Contract.ERR_PRODUCT_NAME,
-				() -> AccessPrivates.callPrivateMethodOn("ensureEqualOrThrow", contract, "Y", "X"));
-		logChecker.assertLogsContain(Contract.ERR_PRODUCT_NAME);
+	/** @return a mocked {@link ProtoContract} with the given parameters */
+	public static ProtoContract mockProto(long senderId, long receiverId, String productName, long firstTime, long steps,
+			long expiration, NestedField... fields) {
+		ProtoContract proto = mock(ProtoContract.class);
+		when(proto.getSenderId()).thenReturn(senderId);
+		when(proto.getReceiverId()).thenReturn(receiverId);
+		when(proto.getProductName()).thenReturn(productName);
+		when(proto.getFirstDeliveryTime()).thenReturn(firstTime);
+		when(proto.getDeliveryIntervalInSteps()).thenReturn(steps);
+		when(proto.getExpirationTime()).thenReturn(expiration);
+		when(proto.getFieldCount()).thenReturn(fields.length);
+		when(proto.getFieldList()).thenReturn(Arrays.asList(fields));
+		return proto;
 	}
 
 	@Test
-	public void testContractId() {
-		Contract contract = buildContract(55L, 0L, Products.NoProduct.name(), 0L, 0L, 0L, 77L, Products.NoProduct);
-		assertEquals(77L, contract.getContractId());
+	public void constructor_setsContractId() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 0);
+		Contract contract = new Contract(mock, 21L, Products.ProductA);
+		assertEquals(21L, contract.getContractId());
 	}
 
 	@Test
-	public void testSender() {
-		Contract contract = buildContract(55L, 0L, Products.NoProduct.name(), 0L, 0L, 0L, 0L, Products.NoProduct);
-		assertEquals(55L, contract.getSenderId());
-	}
-
-	/** @return a {@link ProtoContract.Builder Builder} for {@link ProtoContract}s, i.e. protobuf representation of
-	 *         {@link Contract} */
-	public static ProtoContract.Builder getContractBuilder(long senderId, long receiverId, String productName,
-			long firstDeliveryTime, long deliveryInterval, long expirationTime) {
-		return ProtoContract.newBuilder().setSenderId(senderId).setReceiverId(receiverId).setProductName(productName)
-				.setFirstDeliveryTime(firstDeliveryTime).setDeliveryIntervalInSteps(deliveryInterval)
-				.setExpirationTime(expirationTime);
-	}
-
-	@Test
-	public void testReceiver() {
-		Contract contract = buildContract(0L, 99L, Products.NoProduct.name(), 0L, 0L, 0L, 0L, Products.NoProduct);
-		assertEquals(99L, contract.getReceiverId());
-	}
-
-	@Test
-	public void testProduct() {
-		Contract contract = buildContract(0L, 0L, Products.ProductA.name(), 0L, 0L, 0L, 0L, Products.ProductA);
+	public void constructor_setsProduct() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 0);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
 		assertEquals(Products.ProductA, contract.getProduct());
 	}
 
 	@Test
-	public void testFirstDeliveryTime() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 77L, 0L, 0L, 0L, Products.NoProduct);
-		assertEquals(77L, contract.getFirstDeliveryTime().getStep());
+	public void constructor_setsSenderFromProto() {
+		ProtoContract mock = mockProto(14L, 1, Products.ProductA.name(), 0, 0, 0);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertEquals(14L, contract.getSenderId());
 	}
 
 	@Test
-	public void testDeliveryIntervalInSteps() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 10L, 0L, 0L, Products.NoProduct);
+	public void constructor_setsReceiverFromProto() {
+		ProtoContract mock = mockProto(0, 23L, Products.ProductA.name(), 0, 0, 0);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertEquals(23L, contract.getReceiverId());
+	}
+
+	@Test
+	public void constructor_setsFirstDeliveryTimeFromProto() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 99L, 0, 0);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertEquals(99L, contract.getFirstDeliveryTime().getStep());
+	}
+
+	@Test
+	public void constructor_setsDeliveryIntervalFromProto() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 10L, 0);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
 		assertEquals(10L, contract.getDeliveryInterval().getSteps());
 	}
 
 	@Test
-	public void testExpirationTime() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 0L, 22L, 0L, Products.NoProduct);
-		assertEquals(22L, contract.getExpirationTime().getStep());
+	public void constructor_setsExpirationTimeFromProto() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertEquals(100L, contract.getExpirationTime().getStep());
 	}
 
 	@Test
-	public void testGetNextTimeOfDeliveryAfterBeforeFirstDelivery() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 100L, 1000L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_beforeFirstDelivery_returnsFirstDelivery() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 1000L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(3L));
 		assertEquals(10L, nextDeliveryTime.getStep());
 	}
 
+	/** @return new Contract with {@link #defaultContractId} and parameters as specified */
+	private Contract buildContract(long senderId, long receiverId, Enum<?> product, long firstTime, long steps,
+			long expiration, NestedField... fields) {
+		ProtoContract mock = mockProto(senderId, receiverId, product.name(), firstTime, steps, expiration, fields);
+		return new Contract(mock, defaultContractId, product);
+	}
+
 	@Test
-	public void testGetNextTimeOfDeliveryAfterAtFirstDelivery() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 100L, 1000L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_atFirstDelivery_returnsNextDelivery() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 1000L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(10L));
 		assertEquals(110L, nextDeliveryTime.getStep());
 	}
 
 	@Test
-	public void testGetNextTimeOfDeliveryAfterBetweenDeliveries() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 100L, 1000L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_betweenDeliveries_returnsClosestNextDelivery() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 1000L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(50L));
 		assertEquals(110L, nextDeliveryTime.getStep());
 	}
 
 	@Test
-	public void testGetNextTimeOfDeliveryAfterBeyondExpiration() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 100L, 1000L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_nextIsBeyondExpiration_returnsEndOfTime() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 1000L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(950L));
 		assertEquals(TimeStamp.LATEST.getStep(), nextDeliveryTime.getStep());
 	}
 
 	@Test
-	public void testGetNextTimeOfDeliveryAfterOnExpiration() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 0L, 100L, 1000L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_nextIsOnExpiration_returnsExpirationTime() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 1010L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(950L));
-		assertEquals(1000L, nextDeliveryTime.getStep());
+		assertEquals(1010L, nextDeliveryTime.getStep());
 	}
 
 	@Test
-	public void testGetNextTimeOfDeliveryAfterOnFirstDeliveryAfterExpiration() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 100L, 100L, 0L, Products.NoProduct);
+	public void getNextTimeOfDeliveryAfter_onFirstDeliveryNextAfterExpiration_returnsEndofTime() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 100L, 100L);
 		TimeStamp nextDeliveryTime = contract.getNextTimeOfDeliveryAfter(new TimeStamp(10L));
 		assertEquals(TimeStamp.LATEST.getStep(), nextDeliveryTime.getStep());
 	}
 
 	@Test
-	public void testIsActiveAt() {
-		Contract contract = buildContract(0L, 0L, Products.NoProduct.name(), 10L, 1L, 1000L, 0L, Products.NoProduct);
+	public void isSender_matchesSenderId_returnTrue() {
+		Contract contract = buildContract(42L, 1L, Products.NoProduct, 10L, 100L, 100L);
+		assertTrue(contract.isSender(42L));
+	}
+
+	@Test
+	public void isSender_matchesSenderIdAndReceiver_returnTrue() {
+		Contract contract = buildContract(42L, 42L, Products.NoProduct, 10L, 100L, 100L);
+		assertTrue(contract.isSender(42L));
+	}
+
+	@Test
+	public void isSender_notMatchesSender_returnFalse() {
+		Contract contract = buildContract(42L, 0L, Products.NoProduct, 10L, 100L, 100L);
+		assertFalse(contract.isSender(0L));
+	}
+
+	@Test
+	public void isActiveAt_beforeFirstDelivery_returnFalse() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 1L, 1000L);
 		assertFalse(contract.isActiveAt(new TimeStamp(9L)));
+	}
+
+	@Test
+	public void isActiveAt_atFirstDelivery_returnTrue() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 1L, 1000L);
 		assertTrue(contract.isActiveAt(new TimeStamp(10L)));
-		assertTrue(contract.isActiveAt(new TimeStamp(11L)));
+	}
+
+	@Test
+	public void isActiveAt_beforeExpiration_returnTrue() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 1L, 1000L);
 		assertTrue(contract.isActiveAt(new TimeStamp(999L)));
+	}
+
+	@Test
+	public void isActiveAt_onExpiration_returnTrue() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 1L, 1000L);
 		assertTrue(contract.isActiveAt(new TimeStamp(1000L)));
+	}
+
+	@Test
+	public void isActiveAt_afterExpiration_returnFalse() {
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 10L, 1L, 1000L);
 		assertFalse(contract.isActiveAt(new TimeStamp(1001L)));
 	}
 
 	@Test
-	public void testFulfilAfter() {
-		long contractId = 99L;
-		Contract contract = buildContract(0L, 0L, Products.ProductA.name(), 0L, 10L, 20L, contractId, Products.ProductA);
-		ContractData result = contract.fulfilAfter(new TimeStamp(15L));
-		assertEquals(contractId, result.contractId);
-		assertEquals(20L, result.deliveryTime.getStep());
+	public void fulfilAfter_deliveryTime_MatchesNextDeliveryTime() {
+		TimeStamp now = new TimeStamp(15L);
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 0L, 10L, 20L);
+		ContractData result = contract.fulfilAfter(now);
+		assertEquals(contract.getNextTimeOfDeliveryAfter(now).getStep(), result.deliveryTime.getStep());
+	}
+
+	@Test
+	public void fulfilAfter_contractId_isOwnContractId() {
+		TimeStamp now = new TimeStamp(15L);
+		Contract contract = buildContract(0L, 0L, Products.NoProduct, 0L, 10L, 20L);
+		ContractData result = contract.fulfilAfter(now);
+		assertEquals(defaultContractId, result.contractId);
 	}
 
 	@Test
 	public void toString_correctFormat() {
-		Contract contract = buildContract(0L, 14L, Products.ProductA.name(), 0L, 10L, 20L, 0, Products.ProductA);
+		Contract contract = buildContract(0L, 14L, Products.ProductA, 0L, 10L, 20L);
 		assertEquals("Agent 0-->14 <ProductA> [steps 0:20 each 10]", contract.toString());
 	}
 }

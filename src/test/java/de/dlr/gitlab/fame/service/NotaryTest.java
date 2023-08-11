@@ -1,11 +1,10 @@
 package de.dlr.gitlab.fame.service;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,6 +19,7 @@ import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.ContractTest;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class NotaryTest {
@@ -35,38 +35,33 @@ public class NotaryTest {
 	@SuppressWarnings("unchecked")
 	@Before
 	public void setup() {
-		this.mockMpiManager = mock(MpiManager.class);
-		this.notary = new Notary(mockMpiManager, agentPackages, new ArrayList<AgentDao>());
-		this.spyOnAllAgentClasses = (HashMap<Long, Class<?>>) AccessPrivates.getPrivateFieldOf("allAgentClasses", notary);
+		mockMpiManager = mock(MpiManager.class);
+		notary = new Notary(mockMpiManager, agentPackages, new ArrayList<AgentDao>());
+		spyOnAllAgentClasses = (HashMap<Long, Class<?>>) AccessPrivates.getPrivateFieldOf("allAgentClasses", notary);
 	}
 
 	@Test
 	public void testReportAgentClass() {
 		long agentId = 27L;
 		notary.storeAgentClassAndId(agentId, "AgentDummy");
-		@SuppressWarnings("unchecked")
-		HashMap<Long, Class<?>> agentClasses = (HashMap<Long, Class<?>>) AccessPrivates.getPrivateFieldOf("allAgentClasses",
-			notary);
+		@SuppressWarnings("unchecked") HashMap<Long, Class<?>> agentClasses = (HashMap<Long, Class<?>>) AccessPrivates
+				.getPrivateFieldOf("allAgentClasses",
+						notary);
 		assertTrue(agentClasses.containsKey(agentId));
 		assertEquals(AgentDummy.class, agentClasses.get(agentId));
 	}
 
 	@Test
 	public void testReportAgentClassFail() {
-		try {
-			notary.storeAgentClassAndId(0L, "NoAgentClass");
-			fail("Exception exptected.");
-		} catch (RuntimeException e) {
-			assertEquals("Could not find agent class of name:NoAgentClass", e.getMessage());
-		}
+		assertThrowsFatalMessage(Notary.NO_AGENT_CLASS, () -> notary.storeAgentClassAndId(0L, "NoAgentClass"));
 	}
 
 	@Test
 	public void testRegisterAgent() {
 		Agent mockedAgent = mock(Agent.class);
 		notary.registerLocalAgent(mockedAgent);
-		@SuppressWarnings("unchecked")
-		ArrayList<Agent> agents = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("localAgents", notary);
+		@SuppressWarnings("unchecked") ArrayList<Agent> agents = (ArrayList<Agent>) AccessPrivates
+				.getPrivateFieldOf("localAgents", notary);
 		assertTrue(agents.contains(mockedAgent));
 	}
 
@@ -74,12 +69,8 @@ public class NotaryTest {
 	public void testGetEnumOfProductFailClass() {
 		HashMap<Class<?>, ArrayList<Enum<?>>> instantiableAgentProducts = new HashMap<>();
 		AccessPrivates.setPrivateField("instantiableAgentProducts", notary, instantiableAgentProducts);
-		try {
-			AccessPrivates.callPrivateMethodOn("getEnumOfProduct", notary, "noProduct", Agent.class);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(Notary.NO_PRODUCTS_FOUND + "Agent", e.getMessage());
-		}
+		assertThrowsFatalMessage(Notary.NO_PRODUCTS_FOUND,
+				() -> AccessPrivates.callPrivateMethodOn("getEnumOfProduct", notary, "noProduct", Agent.class));
 	}
 
 	@Test
@@ -87,12 +78,8 @@ public class NotaryTest {
 		HashMap<Class<?>, ArrayList<Enum<?>>> instantiableAgentProducts = new HashMap<>();
 		instantiableAgentProducts.put(Agent.class, new ArrayList<>());
 		AccessPrivates.setPrivateField("instantiableAgentProducts", notary, instantiableAgentProducts);
-		try {
-			AccessPrivates.callPrivateMethodOn("getEnumOfProduct", notary, "noProduct", Agent.class);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals("noProduct is not a known @Product of Agent", e.getMessage());
-		}
+		assertThrowsFatalMessage(Notary.UNKNOWN_PRODUCT,
+				() -> AccessPrivates.callPrivateMethodOn("getEnumOfProduct", notary, "noProduct", Agent.class));
 	}
 
 	@Test
@@ -104,7 +91,7 @@ public class NotaryTest {
 		instantiableAgentProducts.put(Agent.class, enums);
 		AccessPrivates.setPrivateField("instantiableAgentProducts", notary, instantiableAgentProducts);
 		Enum<?> product = (Enum<?>) AccessPrivates.callPrivateMethodOn("getEnumOfProduct", notary, "ProductA",
-			Agent.class);
+				Agent.class);
 		assertEquals(Products.ProductA, product);
 	}
 
@@ -112,7 +99,7 @@ public class NotaryTest {
 	public void testGetProductOfAgent() {
 		prepareReflectionResults();
 		Enum<?> product = (Enum<?>) AccessPrivates.callPrivateMethodOn("getProductOfAgent", notary, 0L,
-			"ProductA");
+				"ProductA");
 		assertEquals(Products.ProductA, product);
 	}
 
@@ -132,11 +119,10 @@ public class NotaryTest {
 	public void testBuildContractsFromProto() {
 		prepareReflectionResults();
 		List<ProtoContract> contractPrototypes = new ArrayList<>();
-		ProtoContract proto = ContractTest.getContractBuilder(0L, 0L, "ProductA", 0L, 1L, 0L).build();
+		ProtoContract proto = ContractTest.mockProto(0L, 0L, "ProductA", 0L, 1L, 0L);
 		contractPrototypes.add(proto);
-		@SuppressWarnings("unchecked")
-		ArrayList<Contract> contracts = (ArrayList<Contract>) AccessPrivates.callPrivateMethodOn("buildContractsFromProto",
-			notary, contractPrototypes);
+		@SuppressWarnings("unchecked") ArrayList<Contract> contracts = (ArrayList<Contract>) AccessPrivates
+				.callPrivateMethodOn("buildContractsFromProto", notary, contractPrototypes);
 		assertEquals(1, contracts.size());
 		Contract contract = contracts.get(0);
 		assertEquals(Products.ProductA, contract.getProduct());
@@ -145,17 +131,16 @@ public class NotaryTest {
 	@Test
 	public void testAssignContractsToAgentId() {
 		ArrayList<Contract> contracts = new ArrayList<>();
-		Contract contractA = ContractTest.buildContract(1L, 2L, "ProductA", 0L, 0L, 1L, 0L, Products.ProductA);
-		Contract contractB = ContractTest.buildContract(2L, 4L, "ProductB", 0L, 0L, 1L, 0L, Products.ProductB);
-		Contract contractC = ContractTest.buildContract(2L, 3L, "ProductC", 0L, 0L, 1L, 0L, Products.ProductC);
-		Contract contractD = ContractTest.buildContract(4L, 5L, "ProductD", 0L, 0L, 1L, 0L, Products.ProductD);
+		Contract contractA = mockContract(1L, 2L);
+		Contract contractB = mockContract(2L, 4L);
+		Contract contractC = mockContract(2L, 3L);
+		Contract contractD = mockContract(4L, 5L);
 		contracts.add(contractA);
 		contracts.add(contractB);
 		contracts.add(contractC);
 		contracts.add(contractD);
-		@SuppressWarnings("unchecked")
-		HashMap<Long, ArrayList<Contract>> contractMap = (HashMap<Long, ArrayList<Contract>>) AccessPrivates
-			.callPrivateMethodOn("assignContractsToAgentId", notary, contracts);
+		@SuppressWarnings("unchecked") HashMap<Long, ArrayList<Contract>> contractMap = (HashMap<Long, ArrayList<Contract>>) AccessPrivates
+				.callPrivateMethodOn("assignContractsToAgentId", notary, contracts);
 		assertTrue(contractMap.get(1L).contains(contractA));
 		assertTrue(contractMap.get(2L).contains(contractA));
 		assertTrue(contractMap.get(2L).contains(contractB));
@@ -164,6 +149,13 @@ public class NotaryTest {
 		assertTrue(contractMap.get(3L).contains(contractC));
 		assertTrue(contractMap.get(4L).contains(contractD));
 		assertTrue(contractMap.get(5L).contains(contractD));
+	}
+
+	private Contract mockContract(long senderId, long receiverId) {
+		Contract contract = mock(Contract.class);
+		when(contract.getSenderId()).thenReturn(senderId);
+		when(contract.getReceiverId()).thenReturn(receiverId);
+		return contract;
 	}
 
 	@Test
@@ -216,20 +208,16 @@ public class NotaryTest {
 	@Test
 	public void testEnsureAgentIdIsReportedFail() {
 		addAgentsOfClass(Agent.class, 0L);
-		try {
-			AccessPrivates.callPrivateMethodOn("ensureAgentIdIsReported", notary, 1L);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(Notary.AGENT_NOT_FOUND + "1", e.getMessage());
-		}
+		assertThrowsFatalMessage(Notary.AGENT_NOT_FOUND,
+				() -> AccessPrivates.callPrivateMethodOn("ensureAgentIdIsReported", notary, 1L));
 	}
 
 	@Test
 	public void testEnsureAllContractedAgentsExistAllAgentsOk() {
 		addAgentsOfClass(Agent.class, 0L, 1L, 2L);
 		ArrayList<ProtoContract> contractList = new ArrayList<>();
-		contractList.add(ContractTest.getContractBuilder(0L, 1L, "ProductA", 0L, 1L, 0L).build());
-		contractList.add(ContractTest.getContractBuilder(2L, 1L, "ProductA", 0L, 1L, 0L).build());
+		contractList.add(ContractTest.mockProto(0L, 1L, "ProductA", 0L, 1L, 0L));
+		contractList.add(ContractTest.mockProto(2L, 1L, "ProductA", 0L, 1L, 0L));
 		AccessPrivates.callPrivateMethodOn("ensureAllContractedAgentsExist", notary, contractList);
 	}
 
@@ -237,28 +225,20 @@ public class NotaryTest {
 	public void testEnsureAllContractedAgentsExistMissingSender() {
 		addAgentsOfClass(Agent.class, 0L, 1L, 2L);
 		ArrayList<ProtoContract> contractList = new ArrayList<>();
-		contractList.add(ContractTest.getContractBuilder(0L, 1L, "ProductA", 0L, 1L, 0L).build());
-		contractList.add(ContractTest.getContractBuilder(3L, 2L, "ProductA", 0L, 1L, 0L).build());
-		try {
-			AccessPrivates.callPrivateMethodOn("ensureAllContractedAgentsExist", notary, contractList);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(Notary.AGENT_NOT_FOUND + 3, e.getMessage());
-		}
+		contractList.add(ContractTest.mockProto(0L, 1L, "ProductA", 0L, 1L, 0L));
+		contractList.add(ContractTest.mockProto(3L, 2L, "ProductA", 0L, 1L, 0L));
+		assertThrowsFatalMessage(Notary.AGENT_NOT_FOUND,
+				() -> AccessPrivates.callPrivateMethodOn("ensureAllContractedAgentsExist", notary, contractList));
 	}
 
 	@Test
 	public void testEnsureAllContractedAgentsExistMissingReceiver() {
 		addAgentsOfClass(Agent.class, 0L, 1L, 2L);
 		ArrayList<ProtoContract> contractList = new ArrayList<>();
-		contractList.add(ContractTest.getContractBuilder(0L, 1L, "ProductA", 0L, 1L, 0L).build());
-		contractList.add(ContractTest.getContractBuilder(2L, 3L, "ProductA", 0L, 1L, 0L).build());
-		try {
-			AccessPrivates.callPrivateMethodOn("ensureAllContractedAgentsExist", notary, contractList);
-			fail("Exception expected.");
-		} catch (RuntimeException e) {
-			assertEquals(Notary.AGENT_NOT_FOUND + 3, e.getMessage());
-		}
+		contractList.add(ContractTest.mockProto(0L, 1L, "ProductA", 0L, 1L, 0L));
+		contractList.add(ContractTest.mockProto(2L, 3L, "ProductA", 0L, 1L, 0L));
+		assertThrowsFatalMessage(Notary.AGENT_NOT_FOUND,
+				() -> AccessPrivates.callPrivateMethodOn("ensureAllContractedAgentsExist", notary, contractList));
 	}
 
 	@Test
@@ -283,11 +263,11 @@ public class NotaryTest {
 
 		ArrayList<ProtoContract> initialContracts = new ArrayList<>();
 		initialContracts.add(ProtoContract.newBuilder().setSenderId(0L).setReceiverId(1L)
-			.setProductName(AgentDummy.MyProducts.ProdA.name())
-			.setFirstDeliveryTime(0L).setDeliveryIntervalInSteps(1L).build());
+				.setProductName(AgentDummy.MyProducts.ProdA.name())
+				.setFirstDeliveryTime(0L).setDeliveryIntervalInSteps(1L).build());
 		initialContracts.add(ProtoContract.newBuilder().setSenderId(3L).setReceiverId(0L)
-			.setProductName(AgentDummy.MyProducts.ProdA.name())
-			.setFirstDeliveryTime(0L).setDeliveryIntervalInSteps(1L).build());
+				.setProductName(AgentDummy.MyProducts.ProdA.name())
+				.setFirstDeliveryTime(0L).setDeliveryIntervalInSteps(1L).build());
 		notary.setInitialContracts(initialContracts);
 
 		verify(mockedAgent0, times(2)).addContract(any());

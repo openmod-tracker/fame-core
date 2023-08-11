@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.1](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.1)
+### Changes
+- Notary & InputManager: improved testing
+
 ## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - 2023-07-27
 ### Changed
 - Changelog style adapted #99 (@dlr-cjs)
