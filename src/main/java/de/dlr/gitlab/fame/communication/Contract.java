@@ -1,8 +1,13 @@
 package de.dlr.gitlab.fame.communication;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
+import de.dlr.gitlab.fame.protobuf.Field.NestedField;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
@@ -10,6 +15,10 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek */
 public class Contract {
+	static final String SERIES_NOT_ALLOWED = "TIME_SERIES not supported for Contract payload.";
+	static final String INCORRECT_PAYLOAD = "More than one data type on single field of Contract payload.";
+	public static final String ADDRESS_SEPARATOR = ".";
+
 	private final long contractId;
 	private final long senderId;
 	private final long receiverId;
@@ -17,6 +26,7 @@ public class Contract {
 	private final TimeStamp firstDeliveryTime;
 	private final TimeSpan deliveryInterval;
 	private final TimeStamp expirationTime;
+	private final Map<String, List<?>> data;
 
 	public Contract(ProtoContract protoType, long contractId, Enum<?> product) {
 		this.contractId = contractId;
@@ -26,6 +36,44 @@ public class Contract {
 		firstDeliveryTime = new TimeStamp(protoType.getFirstDeliveryTime());
 		deliveryInterval = new TimeSpan(protoType.getDeliveryIntervalInSteps());
 		expirationTime = new TimeStamp(protoType.getExpirationTime());
+		data = protoType.getFieldCount() == 0 ? Collections.emptyMap() : new HashMap<>();
+		extractFieldData("", protoType.getFieldList());
+	}
+
+	/** Adds (nested) information from list of NestedField to given dataContainer under the specified path */
+	private void extractFieldData(String path, List<NestedField> innerFields) {
+		for (NestedField field : innerFields) {
+			String elementPath = path + field.getFieldName();
+			if (field.getFieldCount() > 0) {
+				extractFieldData(elementPath + ADDRESS_SEPARATOR, field.getFieldList());
+			} else {
+				data.put(elementPath, getValueList(field));
+			}
+		}
+	}
+
+	/** @return list of similar primitives extracted from given field */
+	private List<?> getValueList(NestedField field) {
+		if (field.hasSeriesId()) {
+			throw new RuntimeException(SERIES_NOT_ALLOWED);
+		}
+		List<?> values = replaceFirstIfSecondIsNotEmpty(Collections.EMPTY_LIST, field.getIntValueList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getStringValueList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getDoubleValueList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getLongValueList());
+		return values;
+	}
+
+	/** @return Second list if it is not empty else first list
+	 * @throws RuntimeException if Second list is not empty but first list is also not empty */
+	private List<?> replaceFirstIfSecondIsNotEmpty(List<?> first, List<?> second) {
+		if (second != null && second.size() > 0) {
+			if (first.size() > 0) {
+				throw new RuntimeException(INCORRECT_PAYLOAD);
+			}
+			return second;
+		}
+		return first;
 	}
 
 	public long getContractId() {
@@ -117,6 +165,19 @@ public class Contract {
 	 * @return {@link ContractData} matching this {@link Contract} */
 	public ContractData fulfilAfter(TimeStamp time) {
 		return new ContractData(getContractId(), getNextTimeOfDeliveryAfter(time));
+	}
+
+	/** Return payload at specified path
+	 * 
+	 * @param path specifying the payload
+	 * @return any payload stored at the given Path or an empty list if path is missing or has no data */
+	public List<?> getPayload(String path) {
+		return data.getOrDefault(path, Collections.emptyList());
+	}
+
+	/** @return true if any additional payload is available for this {@link Contract} */
+	public boolean hasPayload() {
+		return !data.isEmpty();
 	}
 
 	@Override
