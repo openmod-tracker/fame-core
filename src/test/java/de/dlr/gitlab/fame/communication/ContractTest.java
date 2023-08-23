@@ -1,12 +1,15 @@
 package de.dlr.gitlab.fame.communication;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
+import java.util.Collections;
 import org.junit.Test;
+import com.google.protobuf.ProtocolStringList;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.protobuf.Field.NestedField;
@@ -84,6 +87,96 @@ public class ContractTest {
 		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L);
 		Contract contract = new Contract(mock, 0, Products.ProductA);
 		assertEquals(100L, contract.getExpirationTime().getStep());
+	}
+
+	@Test
+	public void constructor_noFields_noPayload() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertFalse(contract.hasPayload());
+	}
+
+	@Test
+	public void constructor_withField_setsPayload() {
+		NestedField mockField = mockField("A", Double.class);
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, mockField);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertTrue(contract.hasPayload());
+	}
+
+	/** @return mock of NestedField with the given name */
+	private NestedField mockField(String name, Class<?> valueType, NestedField... innerFields) {
+		NestedField field = mock(NestedField.class);
+		when(field.getFieldName()).thenReturn(name);
+		when(field.getFieldCount()).thenReturn(innerFields.length);
+		when(field.getFieldList()).thenReturn(Arrays.asList(innerFields));
+		if (innerFields.length == 0) {
+			if (valueType == Integer.class) {
+				when(field.getIntValueList()).thenReturn(Arrays.asList(1));
+			} else if (valueType == Double.class) {
+				when(field.getDoubleValueList()).thenReturn(Arrays.asList(2.0));
+			} else if (valueType == String.class) {
+				ProtocolStringList list = mock(ProtocolStringList.class);
+				when(list.get(0)).thenReturn("3");
+				when(list.size()).thenReturn(1);
+				when(field.getStringValueList()).thenReturn(list);
+			} else if (valueType == Long.class) {
+				when(field.getLongValueList()).thenReturn(Arrays.asList(4L));
+			} else {
+				throw new RuntimeException("Not allowed.");
+			}
+		}
+		return field;
+	}
+
+	@Test
+	public void constructor_setPlainFields() {
+		NestedField mockFieldA = mockField("A", Double.class);
+		NestedField mockFieldB = mockField("B", Double.class);
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, mockFieldA, mockFieldB);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertTrue(contract.getPayload("A") != null);
+		assertTrue(contract.getPayload("B") != null);
+	}
+
+	@Test
+	public void constructor_setNestedFields() {
+		NestedField mockFieldOuter = mockField("Outer", Object.class,
+				mockField("Inner", Object.class, mockField("A", Double.class)));
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, mockFieldOuter);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertTrue(contract.getPayload("Outer.Inner.A") != null);
+	}
+
+	@Test
+	public void constructor_payloadIsTimeSeries_throws() {
+		NestedField field = mock(NestedField.class);
+		when(field.getFieldName()).thenReturn("Irrelevant");
+		when(field.getFieldCount()).thenReturn(0);
+		when(field.getFieldList()).thenReturn(Collections.emptyList());
+		when(field.hasSeriesId()).thenReturn(true);
+		when(field.getSeriesId()).thenReturn(0);
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, field);
+		assertThrowsFatalMessage(Contract.SERIES_NOT_ALLOWED, () -> new Contract(mock, 99L, Products.NoProduct));
+	}
+
+	@Test
+	public void constructor_payloadFieldAmbiguous_throws() {
+		NestedField field = mock(NestedField.class);
+		when(field.getFieldName()).thenReturn("Irrelevant");
+		when(field.getFieldCount()).thenReturn(0);
+		when(field.getFieldList()).thenReturn(Collections.emptyList());
+		when(field.getIntValueList()).thenReturn(Arrays.asList(1));
+		when(field.getDoubleValueList()).thenReturn(Arrays.asList(2.0));
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, field);
+		assertThrowsFatalMessage(Contract.INCORRECT_PAYLOAD, () -> new Contract(mock, 99L, Products.NoProduct));
+	}
+
+	@Test
+	public void getPayload_noPayload_returnsEmptyList() {
+		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L);
+		Contract contract = new Contract(mock, 0, Products.ProductA);
+		assertTrue(contract.getPayload("MissingPath").isEmpty());
 	}
 
 	@Test
