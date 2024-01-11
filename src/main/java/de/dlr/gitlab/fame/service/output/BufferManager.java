@@ -16,7 +16,10 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
  * 
  * @author Christoph Schimeczek */
 public class BufferManager {
+	static final String INFO_MISSING_OUTPUTS = "No output columns for AgentType ";
+	static final String INFO_SUPPRESSED_OUTPUT = "Output suppressed by config for AngntType ";
 	static Logger logger = LoggerFactory.getLogger(BufferManager.class);
+
 	private List<String> activeClasses;
 	private HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists;
 	private HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists;
@@ -50,7 +53,7 @@ public class BufferManager {
 		List<Enum<?>> columnList = outputColumnLists.get(classType);
 		String className = classType.getSimpleName();
 		if (columnList == null || columnList.isEmpty()) {
-			logger.warn("AgentType " + className + " misses entries for output columns.");
+			logger.info(INFO_MISSING_OUTPUTS + className);
 			return null;
 		}
 
@@ -60,7 +63,7 @@ public class BufferManager {
 			newBuffer = new ActiveBuffer(className, agentId, columnList);
 			activeBuffers.add(newBuffer);
 		} else {
-			logger.info("Output for AgentType " + className + " suppressed by config.");
+			logger.info(INFO_SUPPRESSED_OUTPUT + className);
 			newBuffer = new IgnoreBuffer(className, agentId);
 		}
 		return newBuffer;
