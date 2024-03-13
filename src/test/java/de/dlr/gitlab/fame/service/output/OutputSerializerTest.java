@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
@@ -16,7 +17,6 @@ import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class OutputSerializerTest {
 	private FileWriter fileWriterMock;
@@ -28,11 +28,9 @@ public class OutputSerializerTest {
 	@Before
 	public void setUp() {
 		fileWriterMock = mock(FileWriter.class);
-		serializer = new OutputSerializer(fileWriterMock);
 		dataStorageBuilderMock = mock(DataStorage.Builder.class);
-		AccessPrivates.setPrivateFinalField("dataStorageBuilder", serializer, dataStorageBuilderMock);
-		outputBuilderMock = mock(Output.Builder.class);
-		AccessPrivates.setPrivateFinalField("outputBuilder", serializer, outputBuilderMock);
+		outputBuilderMock = mock(Output.Builder.class);		
+		serializer = new OutputSerializer(fileWriterMock, dataStorageBuilderMock, outputBuilderMock, new HashMap<>());
 		dataStorageMock = mock(DataStorage.class);
 		when(dataStorageBuilderMock.build()).thenReturn(dataStorageMock);
 	}
