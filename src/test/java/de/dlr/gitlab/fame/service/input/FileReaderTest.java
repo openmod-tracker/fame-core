@@ -31,12 +31,12 @@ public class FileReaderTest {
 
 	@Test
 	public void read_noFile_throws() {
-		assertThrowsFatalMessage(FileReader.INPUT_FILE_NOT_FOUND, () -> FileReader.read(illegalPath));
+		assertThrowsFatalMessage(FileReader.ERR_INPUT_FILE_NOT_FOUND, () -> FileReader.read(illegalPath));
 	}
 
 	@Test
 	public void read_fileCorrupt_throws() {
-		assertThrowsFatalMessage(FileReader.PARSER_ERROR, () -> FileReader.read(corruptFilePath));
+		assertThrowsFatalMessage(FileReader.ERR_PARSER_ERROR, () -> FileReader.read(corruptFilePath));
 	}
 
 	@Test
@@ -45,7 +45,7 @@ public class FileReaderTest {
 				(mock, context) -> {
 					when(mock.read(any(byte[].class))).thenThrow(new IOException());
 				})) {
-			assertThrowsFatalMessage(FileReader.READ_ERROR, () -> FileReader.read(inputFileHeaderPath));
+			assertThrowsFatalMessage(FileReader.ERR_READ_ERROR, () -> FileReader.read(inputFileHeaderPath));
 		}
 	}
 }
