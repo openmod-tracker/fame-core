@@ -22,7 +22,7 @@ public abstract class FileReader {
 	static final String ERR_INPUT_FILE_NOT_FOUND = "Could not find input file at: ";
 	static final String ERR_READ_ERROR = "Reading failed for file: ";
 	static final String ERR_PARSER_ERROR = "Could not parse content of input file: ";
-	static final String WARN_DEPRECATED = "This input file was created with an old version of FAME-Io. Consider upgrading.";
+	static final String WARN_DEPRECATED = "This input file was created with an old version of FAME-Io. Consider upgrading to `fameio>=2.0.0`.";
 
 	private static Logger logger = LoggerFactory.getLogger(InputManager.class);
 
