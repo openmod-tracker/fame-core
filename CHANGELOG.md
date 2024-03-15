@@ -1,12 +1,16 @@
 # Changelog
 
 ## [1.6.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
-### Changes
+### Changed
 - Notary & InputManager: improved testing
 - Changed the level for missing outputs to INFO #103 (@dlr-cjs, @dlr_elghazi)
 
 ### Added
 - Contract: may have a payload that is read from input and can be extracted by Contract owners #15 (@dlr-cjs)
+- InputManager: added support for reading files with header #106 (@dlr-cjs)
+
+### Fixed
+- OutputSerialiser: fixed broken tests #106 (@dlr-cjs)
 
 ## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - 2023-07-27
 ### Changed

@@ -22,6 +22,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import de.dlr.gitlab.fame.setup.Setup;
+import de.dlr.gitlab.fame.service.FileConstants;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class FileWriterTest {
@@ -68,7 +69,7 @@ public class FileWriterTest {
 
 		fileWriter = new FileWriter(mockSetup);
 		fileWriter.close();
-		int expected_length = FileWriter.FILE_HEADER.length() + FileWriter.FILE_HEADER_VERSION.length();
+		int expected_length = FileConstants.FILE_HEADER.length;
 		assertEquals(expected_length, Files.size(Paths.get(outFileName)));
 	}
 
@@ -130,10 +131,10 @@ public class FileWriterTest {
 		ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
 		verify(mockFos, times(1)).write(captor.capture());
 		byte[] result = captor.getValue();
-		String expected = FileWriter.FILE_HEADER + FileWriter.FILE_HEADER_VERSION;
+		String expected = FileConstants.FILE_HEADER_PREFIX + FileConstants.FILE_HEADER_VERSION;
 		assertEquals(expected, new String(result, StandardCharsets.UTF_8));
 	}
-	
+
 	@Test
 	public void FileWriter_ThrowsOnErrorWriteHeader() throws IOException {
 		doThrow(IOException.class).when(mockFos).write(any(byte[].class));

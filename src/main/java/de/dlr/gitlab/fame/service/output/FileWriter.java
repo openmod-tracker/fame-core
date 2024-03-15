@@ -4,11 +4,11 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.service.FileConstants;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Writes binary data to an output file
@@ -22,9 +22,6 @@ public final class FileWriter {
 	static final String ERR_MISSING_FILE_PREFIX = "Output file prefix is missing, empty or all whitespaces.";
 	static final String WARN_EMPTY_CONTENT = "Output FileWriter received no data to write - nothing written.";
 
-	static final String FILE_HEADER = "famecoreprotobufstreamfile";
-	static final String FILE_HEADER_VERSION = "v001";	
-	
 	private static final String OUT_FILE_ENDING = ".pb";
 	private static final String PATH_SEPARATOR = "/";
 	private static final String TIMESTAMP_SEPARATOR = ".";
@@ -47,7 +44,7 @@ public final class FileWriter {
 	FileWriter(FileOutputStream fileStream) {
 		this.fileStream = fileStream;
 		try {
-			fileStream.write((FILE_HEADER + FILE_HEADER_VERSION).getBytes(StandardCharsets.UTF_8));
+			fileStream.write(FileConstants.FILE_HEADER);
 		} catch (IOException e) {
 			throw new RuntimeException(ERR_WRITE_FAILED);
 		}
@@ -105,7 +102,7 @@ public final class FileWriter {
 
 	/** @return byte[] representation of given int in BigEndian */
 	private byte[] byteRepresentationOf(int number) {
-		ByteBuffer buffer = ByteBuffer.allocate(4);
+		ByteBuffer buffer = ByteBuffer.allocate(FileConstants.MESSAGE_LENGTH_BYTE_COUNT);
 		buffer.putInt(number);
 		return buffer.array();
 	}

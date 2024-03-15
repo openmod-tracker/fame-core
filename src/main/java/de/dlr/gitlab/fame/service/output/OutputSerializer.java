@@ -14,16 +14,30 @@ import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
  * 
  * @author Christoph Schimeczek */
 public class OutputSerializer {
-	private final HashMap<String, Boolean> headersWrittenForAgent = new HashMap<>();
-	private final DataStorage.Builder dataStorageBuilder = DataStorage.newBuilder();
-	private final Output.Builder outputBuilder = Output.newBuilder();
+	private final HashMap<String, Boolean> headersWrittenForAgent;
+	private final DataStorage.Builder dataStorageBuilder;
+	private final Output.Builder outputBuilder;
 	private final FileWriter fileWriter;
 
 	/** Constructs a {@link OutputSerializer} using given FileWriter to write to output files
 	 * 
 	 * @param fileWriter manages streaming data to output file */
 	public OutputSerializer(FileWriter fileWriter) {
+		this(fileWriter, DataStorage.newBuilder(), Output.newBuilder(), new HashMap<>());
+	}
+
+	/** Constructs a {@link OutputSerializer} with given dependencies
+	 * 
+	 * @param fileWriter manages streaming data to output file
+	 * @param dataStorageBuilder constructs DataStorage messages
+	 * @param outputBuilder creates Output messages
+	 * @param headersWrittenForAgent */
+	OutputSerializer(FileWriter fileWriter, DataStorage.Builder dataStorageBuilder, Output.Builder outputBuilder,
+			HashMap<String, Boolean> headersWrittenForAgent) {
 		this.fileWriter = fileWriter;
+		this.dataStorageBuilder = dataStorageBuilder;
+		this.outputBuilder = outputBuilder;
+		this.headersWrittenForAgent = headersWrittenForAgent;
 	}
 
 	/** Writes all output data from this Bundle to file

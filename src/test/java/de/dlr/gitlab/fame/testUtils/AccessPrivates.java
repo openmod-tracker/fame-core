@@ -4,7 +4,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 
 /**
  * Helpers to access private members of classes under test
@@ -228,24 +227,6 @@ public class AccessPrivates {
 			field.setAccessible(true);
 			field.set(target, value);
 		} catch (SecurityException | IllegalArgumentException | IllegalAccessException e) {
-			e.printStackTrace();
-			throw new RuntimeException("Could not set field " + fieldName + " on class " + target.getClass().getSimpleName());
-		}
-	}
-
-	/**
-	 * sets the given <b>private final field</b> by name on the specified target (or one of its super-classes) to the given value; this works both on
-	 * static and instance fields
-	 */
-	public static void setPrivateFinalField(String fieldName, Object target, Object value) {
-		Field field = getPrivateFieldOfClassOrSuperClass(fieldName, target.getClass());
-		try {
-			Field fieldModifiers = Field.class.getDeclaredField("modifiers");
-			fieldModifiers.setAccessible(true);
-			fieldModifiers.setInt(field, field.getModifiers() & ~Modifier.FINAL);
-			field.setAccessible(true);
-			field.set(target, value);
-		} catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException e) {
 			e.printStackTrace();
 			throw new RuntimeException("Could not set field " + fieldName + " on class " + target.getClass().getSimpleName());
 		}
