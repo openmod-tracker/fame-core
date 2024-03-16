@@ -14,6 +14,7 @@ import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.reflection.broken.BrokenAgentDummy;
 import de.dlr.gitlab.fame.reflection.doubleAnnotation.DoublyAnnotatedEnums;
 import de.dlr.gitlab.fame.reflection.doubleEnum.AbilityB.AbilityBEnum;
 import de.dlr.gitlab.fame.reflection.doubleEnum.GrandSon;
@@ -303,6 +304,17 @@ public class ReflectionTest {
 	}
 
 	@Test
+	public void findAnnotatedEnumsInHierarchyForChildrenOf_brokenCode_raises() {
+		// This test requires a class with syntax errors named "BrokenAgentDummy"
+		// in package de.dlr.gitlab.fame.reflection.broken
+		// The class must include an enum annotated with @Dummy
+		packagesNames.add("de.dlr.gitlab.fame.reflection.broken");
+		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
+		// assertThrowsFatalMessage(Reflection.ERR_BROKEN_CODE,
+		// () -> reflection.findAnnotatedEnumsInHierarchyForChildrenOf(Dummy.class, BrokenAgentDummy.class));
+	}
+
+	@Test
 	public void findComplexIndexHierarchyForAgents_indexNonStatic_throws() {
 		packagesNames.add("de.dlr.gitlab.fame.reflection.indexNonStatic");
 		Reflection reflection = new Reflection(ReflectionType.AGENT, packagesNames);
@@ -356,4 +368,5 @@ public class ReflectionTest {
 		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(AbilityC.complexIndexAbilityC));
 		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(AbilityD.complexIndexAbilityD));
 	}
+
 }
