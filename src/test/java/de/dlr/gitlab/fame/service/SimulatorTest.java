@@ -16,7 +16,9 @@ public class SimulatorTest {
 	public void getCompletionMessage_containsWalltimeFormattedEN() {
 		String message1 = Simulator.getCompletionMessage(55, 0);
 		String message2 = Simulator.getCompletionMessage(1200, 0);
+		String message3 = Simulator.getCompletionMessage(1231200, 0);
 		assert message1.contains("0.06 seconds");
 		assert message2.contains("1.20 seconds");
+		assert message3.contains("1,231.20 seconds");
 	}
 }
