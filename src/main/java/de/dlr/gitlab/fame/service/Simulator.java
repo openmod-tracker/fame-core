@@ -18,7 +18,7 @@ import de.dlr.gitlab.fame.logging.Logging;
  * @author Christoph Schimeczek */
 public class Simulator {
 	static final String COMPLETION_MESSAGE = "%s:: Simulation completed after executing %,d ticks in %.2f seconds.";
-	static final DateFormat DATE_FORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
+	static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = LoggerFactory.getLogger(Simulator.class);
