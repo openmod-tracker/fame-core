@@ -32,6 +32,7 @@ public class Reflection {
 	public static final String ERR_NOT_ENUM = ": is not an enum type, but was annotated with @";
 	public static final String ERR_DOUBLE_DECLARATION = " is already used for another enum in class hierarchy of: ";
 	public static final String ERR_MULTI_USE = ": annotation was used more than once in class: ";
+	public static final String ERR_BROKEN_CODE = " enum could not be read. Check for compilation errors in enclosing class: ";
 
 	public static final HashMap<ReflectionType, String> FAME_PACKAGES = new HashMap<>();
 	static {
@@ -190,8 +191,13 @@ public class Reflection {
 	/** @return list of all constants of the given enum type */
 	private ArrayList<Enum<?>> getEnumConstants(Class<? extends Enum<?>> enumType) {
 		ArrayList<Enum<?>> enumConstants = new ArrayList<>();
-		for (Object entry : enumType.getEnumConstants()) {
-			enumConstants.add((Enum<?>) entry);
+		Enum<?>[] enumEntries = enumType.getEnumConstants();
+		if (enumEntries == null) {
+			String message = enumType.getSimpleName() + ERR_BROKEN_CODE + enumType.getEnclosingClass().getCanonicalName();
+			throw Logging.logFatalException(logger, message);
+		}
+		for (Enum<?> entry : enumEntries) {
+			enumConstants.add(entry);
 		}
 		return enumConstants;
 	}

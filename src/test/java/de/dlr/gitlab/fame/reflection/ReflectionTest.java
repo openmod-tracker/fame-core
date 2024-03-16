@@ -340,17 +340,17 @@ public class ReflectionTest {
 	public void findComplexIndexHierarchyForAgents_parentIndex_inherited() {
 		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(Mother.complexIndexMother));
 	}
-	
+
 	@Test
 	public void findComplexIndexHierarchyForAgents_ownInterface_inherited() {
 		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(AbilityC.complexIndexAbilityC));
 	}
-	
+
 	@Test
 	public void findComplexIndexHierarchyForAgents_parentInterface_inherited() {
 		assertTrue(getComplexIndicesInPackAForAgent(GrandChild.class).contains(AbilityC.complexIndexAbilityC));
 	}
-	
+
 	@Test
 	public void findComplexIndexHierarchyForAgents_multipleInterfaces_considered() {
 		assertTrue(getComplexIndicesInPackAForAgent(Mother.class).contains(AbilityC.complexIndexAbilityC));
