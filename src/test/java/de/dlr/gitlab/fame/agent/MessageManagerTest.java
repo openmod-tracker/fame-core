@@ -14,9 +14,11 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import de.dlr.gitlab.fame.agent.MessageManager.MessageManagementException;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
+import de.dlr.gitlab.fame.testUtils.ExceptionTesting;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
@@ -147,7 +149,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void ActionOneInputDigestOneMessage() {
+	public void ActionOneInputDigestOneMessage() throws MessageManagementException {
 		connect(Products.A, Products.A);
 		register(99, Products.A);
 		handle(makeMessages(before, 99));
@@ -171,8 +173,9 @@ public class MessageManagerTest {
 		}
 	}
 
-	/** @return retrieve Messages for given trigger before or equals given TimeStamp and save them to {@link #retrievedMessages} */
-	private void retrieve(Products trigger, TimeStamp timeStamp) {
+	/** @return retrieve Messages for given trigger before or equals given TimeStamp and save them to {@link #retrievedMessages}
+	 * @throws MessageManagementException */
+	private void retrieve(Products trigger, TimeStamp timeStamp) throws MessageManagementException {
 		retrievedMessages = messageManager.getMessagesForTrigger(trigger, timeStamp);
 	}
 
@@ -189,7 +192,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void ActionOneInputDigestMultipleMessages() {
+	public void ActionOneInputDigestMultipleMessages() throws MessageManagementException {
 		connect(Products.A, Products.A);
 		register(99, Products.A);
 		handle(makeMessage(before, 99), makeMessage(now, 99), makeMessage(after, 99));
@@ -200,7 +203,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void rebindTrigger() {
+	public void rebindTrigger() throws MessageManagementException {
 		connect(Products.D, Products.D);
 		connect(Products.A, Products.A, Products.B);
 		connect(Products.A, Products.C);
@@ -217,7 +220,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void bindMultipleInputs() {
+	public void bindMultipleInputs() throws MessageManagementException {
 		connect(Products.A, Products.A, Products.B);
 		register(11, Products.A);
 		register(22, Products.B);
@@ -228,23 +231,22 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void getMessagesForTrigger_NoTrigger() {
+	public void getMessagesForTrigger_NoTrigger() throws MessageManagementException {
 		retrieve(Products.A, now);
 		assertTrue(retrievedMessages.isEmpty());
-		logChecker.assertLogsDoNotContain(MessageManager.NO_MESSAGES);
+		logChecker.assertLogsDoNotContain(MessageManager.ERR_NO_MESSAGES);
 	}
 
 	@Test
-	public void getMessagesForTrigger_NothingStored() {
+	public void getMessagesForTrigger_NothingStored() throws MessageManagementException {
 		connect(Products.A, Products.B);
 		register(22, Products.B);
-		retrieve(Products.A, now);
-		assertTrue(retrievedMessages.isEmpty());
-		logChecker.assertLogsContain(MessageManager.NO_MESSAGES);
+		ExceptionTesting.assertThrowsMessage(MessageManagementException.class, MessageManager.ERR_NO_MESSAGES,
+				() -> retrieve(Products.A, now));
 	}
 
 	@Test
-	public void bindMultipleContracts() {
+	public void bindMultipleContracts() throws MessageManagementException {
 		connect(Products.A, Products.A);
 		register(11, Products.A);
 		register(12, Products.A);
@@ -255,7 +257,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void bindInputToMultipleTriggers() {
+	public void bindInputToMultipleTriggers() throws MessageManagementException {
 		connect(Products.A, Products.B);
 		connect(Products.B, Products.B);
 		register(11, Products.A);
@@ -269,7 +271,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void rebindTriggerOnMultipleInputBinds() {
+	public void rebindTriggerOnMultipleInputBinds() throws MessageManagementException {
 		connect(Products.A, Products.B, Products.X);
 		connect(Products.B, Products.B);
 		connect(Products.A, Products.C, Products.Y);
