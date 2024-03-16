@@ -27,7 +27,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Marc Deissenroth */
 public abstract class Agent implements AgentAbility {
 	public static final String ERR_UNHANDLED_MESSAGE = "Unhandled message from: ";
-	public static final String ERR_MESSAGES_MISSING = ": Action is missing input messages for action: ";
+	public static final String ERR_MESSAGES_MISSING = " is missing input messages to execute action: ";
 	public static final String ERR_NO_ACTION = " has no action for reason ";
 	public static final String LOG_EXECUTION = " executes contract action at ";
 	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
@@ -98,16 +98,24 @@ public abstract class Agent implements AgentAbility {
 		if (action == null) {
 			throw new RuntimeException(this + ERR_NO_ACTION + reason);
 		}
+		ArrayList<Message> inputMessages = getMessagesForTrigger(reason, currentTime);
+		List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
+		if (logger.isDebugEnabled()) {
+			logger.debug(this + LOG_EXECUTION + currentTime);
+		}
+		action.accept(inputMessages, contractsToFulfil);
+	}
+
+	/** @return message list for given reason with times less than or equal to currentTime - empty if no messages are found */
+	private ArrayList<Message> getMessagesForTrigger(Enum<?> reason, TimeStamp currentTime) {
+		ArrayList<Message> inputMessages;
 		try {
-			ArrayList<Message> inputMessages = messageManager.getMessagesForTrigger(reason, currentTime);
-			List<Contract> contractsToFulfil = contractManager.getContractsForProduct(reason);
-			if (logger.isDebugEnabled()) {
-				logger.debug(this + LOG_EXECUTION + currentTime);
-			}
-			action.accept(inputMessages, contractsToFulfil);
+			inputMessages = messageManager.getMessagesForTrigger(reason, currentTime);
 		} catch (MessageManagementException e) {
 			logger.warn(this + ERR_MESSAGES_MISSING + reason);
+			inputMessages = new ArrayList<Message>();
 		}
+		return inputMessages;
 	}
 
 	/** Reports given list of planned actions to {@link Scheduler}; issues a warning if no actions reported */
