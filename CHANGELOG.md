@@ -2,8 +2,9 @@
 
 ## [1.6.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
 ### Changed
-- Notary & InputManager: improved testing
 - Changed the level for missing outputs to INFO #103 (@dlr-cjs, @dlr_elghazi)
+- Notary & InputManager: improved testing
+- New message on simulation completion #75 (dlr-cjs)
 
 ### Added
 - Contract: may have a payload that is read from input and can be extracted by Contract owners #15 (@dlr-cjs)

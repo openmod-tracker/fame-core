@@ -4,6 +4,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -16,6 +17,9 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class Simulator {
+	static final String COMPLETION_MESSAGE = "%s:: Simulation completed after executing %,d ticks in %.2f seconds.";
+	static final DateFormat DATE_FORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
+
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = LoggerFactory.getLogger(Simulator.class);
 	private final boolean processIsRoot;
@@ -113,10 +117,7 @@ public class Simulator {
 		long stopTime = System.currentTimeMillis();
 		if (processIsRoot) {
 			long walltimeInMillis = stopTime - startTime;
-			DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss");
-			Date date = new Date();
-			System.out.println(
-					dateFormat.format(date) + ":: Simulation completed! Ran " + tick + " ticks in " + walltimeInMillis + " ms");
+			System.out.println(getCompletionMessage(walltimeInMillis, tick));
 		}
 	}
 
@@ -124,5 +125,11 @@ public class Simulator {
 	private void proceedWithSchedule() {
 		scheduler.scheduleNext();
 		scheduler.sychronise();
+	}
+
+	/** returns compiled completion message */
+	static String getCompletionMessage(long walltimeInMillis, long ticks) {
+		String dateString = DATE_FORMAT.format(new Date());
+		return String.format(Locale.ENGLISH, COMPLETION_MESSAGE, dateString, ticks, walltimeInMillis / 1000.);
 	}
 }
