@@ -5,10 +5,12 @@
 - Changed the level for missing outputs to INFO #103 (@dlr-cjs, @dlr_elghazi)
 - Notary & InputManager: improved testing
 - New message on simulation completion #75 (dlr-cjs)
+- Updated FAME-Protobuf version to v1.4.0
 
 ### Added
 - Contract: may have a payload that is read from input and can be extracted by Contract owners #15 (@dlr-cjs)
 - InputManager: added support for reading files with header #106 (@dlr-cjs)
+- Add execution details to output #82 (@dlr-cjs)
 
 ### Fixed
 - OutputSerialiser: fixed broken tests #106 (@dlr-cjs)
