@@ -4,7 +4,7 @@
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.6.0</version>
+  <version>1.6.1</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -117,7 +117,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-gpg-plugin</artifactId>
-        <version>3.0.1</version>
+        <version>3.2.2</version>
         <executions>
           <execution>
             <id>sign-artifacts</id>
@@ -132,7 +132,7 @@
       <plugin>
         <groupId>org.sonatype.plugins</groupId>
         <artifactId>nexus-staging-maven-plugin</artifactId>
-        <version>1.6.8</version>
+        <version>1.6.13</version>
         <extensions>true</extensions>
         <configuration>
           <serverId>ossrh</serverId>
