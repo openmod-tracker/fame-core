@@ -1,11 +1,15 @@
 # Changelog
 
+## 1.6.1 - 2024-04-03
+### Fixed
+- Fix broken `nexus-staging-maven-plugin` #108 (@dlr-cjs)
+
 ## [1.6.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - 2024-04-03
 ### Changed
 - Changed the level for missing outputs to INFO #103 (@dlr-cjs, @dlr_elghazi)
-- Notary & InputManager: improved testing
-- New message on simulation completion #75 (dlr-cjs)
-- Improved warning if an action is missing input messages #90 (dlr-cjs)
+- Notary & InputManager: improved testing !82 (@dlr-cjs)
+- New message on simulation completion #75 (@dlr-cjs)
+- Improved warning if an action is missing input messages #90 (@dlr-cjs)
 
 ### Added
 - Contract: may have a payload that is read from input and can be extracted by Contract owners #15 (@dlr-cjs)
