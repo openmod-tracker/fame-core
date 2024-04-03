@@ -18,7 +18,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Ulrich Frey */
 public class MessageManager {
-	public static final String NO_MESSAGES = "No messages for action scheduled on product: ";
+	public static final String ERR_NO_MESSAGES = "No messages for action scheduled on product: ";
 	public static final String IGNORE_NO_FOLLOW_UP = "Message ignored - No action uses input product: ";
 	public static final String IGNORE_UNREGISTERED = "Message ignored - Contains reference to unregistered contract";
 	public static final String IGNORE_TRIGGER_DISABLED = "Message ignored - Trigger not contracted: ";
@@ -27,6 +27,18 @@ public class MessageManager {
 
 	private final long overflowThreshold;
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageManager.class);
+
+	/** An error occurred during message management */
+	static class MessageManagementException extends Exception {
+		private static final long serialVersionUID = 1L;
+
+		/** Builds a new {@link MessageManagementException}
+		 * 
+		 * @param message to be included in the description */
+		public MessageManagementException(String message) {
+			super(message);
+		}
+	}
 
 	/** ContractId -> ProductInContract */
 	private final HashMap<Long, Enum<?>> productByContractId = new HashMap<>();
@@ -43,12 +55,13 @@ public class MessageManager {
 	public MessageManager(long messageOverflowThreshold) {
 		this.overflowThreshold = messageOverflowThreshold;
 	}
-	
+
 	/** Returns a List of {@link Message}s that are connected to the given trigger and have a delivery {@link TimeStamp} less than
 	 * or equal to the given current time.
 	 * 
-	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime */
-	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) {
+	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime
+	 * @throws MessageManagementException if no message valid before the currentTime arrived for the given trigger */
+	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) throws MessageManagementException {
 		ArrayList<Message> messagesToReturn = new ArrayList<>();
 		if (requiresInput(trigger)) {
 			extractMessagesOfProductBeforeCurrentTime(trigger, currentTime, messagesToReturn);
@@ -63,27 +76,37 @@ public class MessageManager {
 	}
 
 	/** Retrieves all Messages for the given Product received for delivery times before given current time and moves them from
-	 * {@link #messagesWithProduct} to the given target List */
-	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target) {
+	 * {@link #messagesWithProduct} to the given target List
+	 * 
+	 * @throws MessageManagementException if no messages can be found for the given trigger and time */
+	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target)
+			throws MessageManagementException {
 		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
-		if (messagesForProduct == null || messagesForProduct.isEmpty()) {
-			LOGGER.warn(NO_MESSAGES + trigger);
-		} else {
-			extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
+		int messageCount = 0;
+		if (messagesForProduct != null && !messagesForProduct.isEmpty()) {
+			messageCount = extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
+		}
+		if (messageCount == 0) {
+			throw new MessageManagementException(ERR_NO_MESSAGES + trigger);
 		}
 	}
 
-	/** Extracts Messages from given storedMessages for delivery times before given current time and moves them to target List */
-	private void extractMessagesBeforeCurrentTime(List<Message> storedMessages, TimeStamp now, List<Message> target) {
+	/** Extracts Messages from given storedMessages for delivery times before given current time and moves them to target List
+	 * 
+	 * @return number of transferred messages */
+	private int extractMessagesBeforeCurrentTime(List<Message> storedMessages, TimeStamp now, List<Message> target) {
 		ListIterator<Message> iterator = storedMessages.listIterator();
+		int transferredMessageCount = 0;
 		while (iterator.hasNext()) {
 			Message message = iterator.next();
 			TimeStamp deliveryTime = message.getDataItemOfType(ContractData.class).getDeliveryTime();
 			if (deliveryTime.isLessEqualTo(now)) {
 				target.add(message);
 				iterator.remove();
+				transferredMessageCount++;
 			}
 		}
+		return transferredMessageCount;
 	}
 
 	/** Prepares this MessageManager to store arriving {@link Message}s for the given {@link Contract} */
@@ -188,7 +211,7 @@ public class MessageManager {
 		}
 		return triggersForInput.get(inputProduct);
 	}
-	
+
 	long getOverflowThreshold() {
 		return overflowThreshold;
 	}

@@ -10,9 +10,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.function.BiConsumer;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
+import de.dlr.gitlab.fame.agent.MessageManager.MessageManagementException;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.Contract;
@@ -46,6 +48,10 @@ public class AgentTest {
 	private LocalServices mockLocalServices;
 	private long id = 12L;
 	private LogChecker logChecker = new LogChecker(Agent.class);
+
+	private enum Reasons {
+		A, B, C
+	};
 
 	@Before
 	public void setup() {
@@ -158,5 +164,19 @@ public class AgentTest {
 		logChecker.assertLogsDoNotContain(Agent.INFO_NO_FOLLOW_UP);
 		verify(mockLocalServices, times(1)).addActionAt(agent, mockActionA);
 		verify(mockLocalServices, times(1)).addActionAt(agent, mockActionB);
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
+	public void executeActions_missingMessages_logsWarning() throws MessageManagementException {
+		TimeStamp time = new TimeStamp(666);
+		when(mockLocalServices.getCurrentTime()).thenReturn(time);
+		mockContractManagerReturn();
+		ArrayList<Enum<?>> reasons = new ArrayList<>();
+		reasons.add(Reasons.A);
+		when(mockActionManager.getActionFor(Reasons.A)).thenReturn(mock(BiConsumer.class));
+		when(mockMessageManager.getMessagesForTrigger(Reasons.A, time)).thenThrow(MessageManagementException.class);
+		agent.executeActions(reasons);
+		logChecker.assertLogsContain(Agent.ERR_MESSAGES_MISSING);
 	}
 }
