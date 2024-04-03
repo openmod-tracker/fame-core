@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.6.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
+## [1.6.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - 2024-04-03
 ### Changed
 - Changed the level for missing outputs to INFO #103 (@dlr-cjs, @dlr_elghazi)
 - Notary & InputManager: improved testing
