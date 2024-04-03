@@ -12,6 +12,7 @@
 - InputManager: added support for reading files with header #106 (@dlr-cjs)
 
 ### Fixed
+- Fixed missing error report on crash due to missing Agent in classpath #77 (@dlr-cjs)
 - OutputSerialiser: fixed broken tests #106 (@dlr-cjs)
 
 ## [1.5.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.5.0) - 2023-07-27
