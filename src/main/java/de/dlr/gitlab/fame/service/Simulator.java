@@ -1,24 +1,24 @@
 package de.dlr.gitlab.fame.service;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.mpi.MpiFacade;
-import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.logging.Logging;
+import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
+import de.dlr.gitlab.fame.setup.Setup;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
  * 
  * @author Christoph Schimeczek */
 public class Simulator {
 	static final String COMPLETION_MESSAGE = "%s:: Simulation completed after executing %,d ticks in %,.2f seconds.";
-	static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	static final String DATE_FORMAT_STRING = "yyyy-MM-dd HH:mm:ss";
 
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = LoggerFactory.getLogger(Simulator.class);
@@ -32,14 +32,12 @@ public class Simulator {
 	 * @param mpi MpiManager to coordinate inter-process communication
 	 * @param inputFileName path to simulation input data file
 	 * @param setupFileName path to FAME setup file */
-	public Simulator(MpiFacade mpi, String inputFileName, String setupFileName) {
-		MpiManager mpiManager = new MpiManager(mpi);
+	public Simulator(MpiManager mpiManager, String inputFileName, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
 
 		outputManager = new OutputManager(mpiManager);
 		scheduler = new Scheduler(mpiManager);
 
-		Setup setup = loadAndDistributeSetup(mpiManager, setupFileName);
 		InputManager inputManager = new InputManager(mpiManager);
 		inputManager.read(inputFileName);
 		inputManager.distribute();
@@ -47,7 +45,9 @@ public class Simulator {
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		outputManager.setOutputParameters(inputManager.getOutputParameters(), setup, inputFileName);
+		OutputParam outputParam = inputManager.getOutputParameters();
+		outputManager.setOutputParameters(outputParam, setup, inputFileName);
+		outputManager.logEnvironmentData();
 		scheduler.initialise(inputManager.getConfig());
 
 		long randomSeed = inputManager.getConfig().getRandomSeed();
@@ -64,16 +64,6 @@ public class Simulator {
 		localServices.armActions();
 
 		notary.setInitialContracts(inputManager.getContractPrototypes());
-	}
-
-	/** Loads simulation Setup from file and distributes it among all nodes;
-	 * 
-	 * @return {@link Setup} loaded from file */
-	static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
-		SetupManager setupManager = new SetupManager(mpi);
-		setupManager.rootLoadSetup(setupFileName);
-		setupManager.distributeSetup();
-		return setupManager.getSetup();
 	}
 
 	/** executes initial steps of agents, until all agents report "ready to run" */
@@ -112,13 +102,15 @@ public class Simulator {
 			outputManager.tickBuffersAndWriteOutData(tick, scheduler.getCurrentTime());
 			proceedWithSchedule();
 		}
-		outputManager.flushAndCloseAll(scheduler.getCurrentTime());
+		outputManager.flushAll(scheduler.getCurrentTime());
 
 		long stopTime = System.currentTimeMillis();
+		long walltimeInMillis = stopTime - startTime;
 		if (processIsRoot) {
-			long walltimeInMillis = stopTime - startTime;
 			System.out.println(getCompletionMessage(walltimeInMillis, tick));
 		}
+		outputManager.logRuntimeData(formatDate(walltimeInMillis), walltimeInMillis, tick);
+		outputManager.close();
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
@@ -129,7 +121,14 @@ public class Simulator {
 
 	/** returns compiled completion message */
 	static String getCompletionMessage(long walltimeInMillis, long ticks) {
-		String dateString = DATE_FORMAT.format(new Date());
+		SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_STRING);
+		String dateString = dateFormat.format(new Date());
 		return String.format(Locale.ENGLISH, COMPLETION_MESSAGE, dateString, ticks, walltimeInMillis / 1000.);
+	}
+
+	static String formatDate(long timeInMillies) {
+		SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_STRING);
+		dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+		return "UTC " + dateFormat.format(new Date(timeInMillies));
 	}
 }

@@ -5,6 +5,10 @@ import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Configuration;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Simulation;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
@@ -80,15 +84,12 @@ public class OutputManager extends Service {
 		return mpi.aggregateMessagesAt(bundle, centralOutputProcess, Tag.OUTPUT);
 	}
 
-	/** Flushes all data to the output file and then closes the file output
+	/** Flushes all buffered data to the output file
 	 * 
 	 * @param timeStamp time of the last tick */
-	public void flushAndCloseAll(TimeStamp timeStamp) {
+	public void flushAll(TimeStamp timeStamp) {
 		bufferManager.finishTick(timeStamp.getStep());
 		writeAllBufferDataToFile();
-		if (outputSerializer != null) {
-			outputSerializer.close();
-		}
 	}
 
 	/** registers given agent and returns dedicated output buffer.
@@ -97,5 +98,37 @@ public class OutputManager extends Service {
 	 * @return created buffer for that agent */
 	public OutputBuffer registerAgent(Agent agent) {
 		return bufferManager.createBuffer(agent.getClass(), agent.getId());
+	}
+
+	/** Writes MPI configuration and version strings to output file */
+	void logEnvironmentData() {
+		if (mpi.isRank(centralOutputProcess)) {
+			Versions versionData = new RuntimeProperties().getVersions();
+			Configuration mpiConfig = Configuration.newBuilder()
+					.setCoreCount(mpi.getProcessCount())
+					.setOutputProcess(centralOutputProcess)
+					.setOutputInterval(outputInterval)
+					.build();
+			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersions(versionData).build();
+			outputSerializer.writeExecutionData(data);
+		}
+	}
+
+	void logRuntimeData(String startDate, long walltimeInMillis, long ticks) {
+		if (mpi.isRank(centralOutputProcess)) {
+			Simulation.Builder simulationStats = Simulation.newBuilder()
+					.setStart(startDate)
+					.setDurationInMS(walltimeInMillis)
+					.setTicks(ticks);
+			ExecutionData data = ExecutionData.newBuilder().setSimulation(simulationStats).build();
+			outputSerializer.writeExecutionData(data);
+		}
+	}
+
+	/** Closes the open file handlers - no more writing can be done afterwards */
+	void close() {
+		if (outputSerializer != null) {
+			outputSerializer.close();
+		}
 	}
 }

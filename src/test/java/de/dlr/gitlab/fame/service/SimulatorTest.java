@@ -21,4 +21,10 @@ public class SimulatorTest {
 		assert message2.contains("1.20 seconds");
 		assert message3.contains("1,231.20 seconds");
 	}
+
+	@Test
+	public void formatDate() {
+		String result = Simulator.formatDate(0);
+		assert result.equals("UTC 1970-01-01 00:00:00");
+	}
 }

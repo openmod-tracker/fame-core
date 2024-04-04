@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.setup;
 
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
+import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
@@ -40,10 +41,23 @@ public class FameRunner implements Runnable {
 		MpiFacade mpi = MpiInstantiator.getMpi(mode);
 		mpi.initialise(mpiArgs);
 
-		Simulator simulator = new Simulator(mpi, pathToInputFile, pathToSetup);
+		MpiManager mpiManager = new MpiManager(mpi);
+		Setup setup = loadAndDistributeSetup(mpiManager, pathToSetup);
+		
+		Simulator simulator = new Simulator(mpiManager, pathToInputFile, setup);
 		simulator.warmUp();
 		simulator.run();
 
 		mpi.finalize();
+	}
+	
+	/** Loads simulation Setup from file and distributes it among all nodes;
+	 * 
+	 * @return {@link Setup} loaded from file */
+	public static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
+		SetupManager setupManager = new SetupManager(mpi);
+		setupManager.rootLoadSetup(setupFileName);
+		setupManager.distributeSetup();
+		return setupManager.getSetup();
 	}
 }
