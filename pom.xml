@@ -4,7 +4,7 @@
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.6.2</version>
+  <version>1.7.0-alpha1</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -212,7 +212,7 @@
     <dependency>
       <groupId>de.dlr.gitlab.fame</groupId>
       <artifactId>protobuf</artifactId>
-      <version>1.2.1</version>
+      <version>1.4.0</version>
     </dependency>
 
     <dependency>

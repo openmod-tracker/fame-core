@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
+### Changed
+- Updated FAME-Protobuf version to v1.4.0
+
+### Added
+- Add execution details to output #82 (@dlr-cjs)
+
 ## 1.6.2 - 2024-04-04
 ### Fixed
 - Fix wrong version hint in README.md !92 (@dlr-cjs)
