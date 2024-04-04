@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 - 2024-04-04
+### Fixed
+- Fix wrong version hint in README.md !92 (@dlr-cjs)
+
 ## 1.6.1 - 2024-04-03
 ### Fixed
 - Fix broken `nexus-staging-maven-plugin` #108 (@dlr-cjs)

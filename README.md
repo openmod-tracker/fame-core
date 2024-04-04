@@ -38,7 +38,7 @@ In your Java project, just add the FAME-Core dependency to your `pom.xml`:
 <dependency>
     <groupId>de.dlr.gitlab.fame</groupId>
     <artifactId>core</artifactId>
-    <version>1.5.0</version>
+    <version>1.6.0</version>
 </dependency>
 ```
 
