@@ -8,6 +8,10 @@
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
 
+## 1.6.3 - 2024-04-05
+### Fixed
+- Fix coverage pipeline #111 (@dlr-cjs)
+
 ## 1.6.2 - 2024-04-04
 ### Fixed
 - Fix wrong version hint in README.md !92 (@dlr-cjs)
