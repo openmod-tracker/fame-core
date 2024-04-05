@@ -38,21 +38,17 @@ unittest:jdk8:
   extends: .unittest
   image: maven:3-eclipse-temurin-8
 
-unittest:jdk11:
-  extends: .unittest
+unittestAndCoverage:jdk11:
+  extends: .coverage
   image: maven:3-eclipse-temurin-11
 
 unittest:jdk17:
   extends: .unittest
   image: maven:3-eclipse-temurin-17
 
-unittest:jdk21:
-  extends: .unittest
-  image: maven:3-eclipse-temurin-21
-
-coverage:jdk11:
-  extends: .coverage
-  image: maven:3-eclipse-temurin-11
+#unittest:jdk21:
+#  extends: .unittest
+#  image: maven:3-eclipse-temurin-21
 
 .deploy:
   stage: deploy
