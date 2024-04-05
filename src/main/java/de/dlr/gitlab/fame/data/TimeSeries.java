@@ -14,6 +14,10 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek */
 public class TimeSeries {
+	static final String WARN_EXTRAPOLATING_LOWER = ": TimeSeries extrapolated before first element. Requested time: ";
+	static final String WARN_EXTRAPOLATING_HIGHER = ": TimeSeries extrapolated after last element. Requested time: ";
+	static final String ERR_DUPLICATION = "Duplicate time steps found in series ";
+
 	static Logger logger = LoggerFactory.getLogger(TimeSeries.class);
 	private final ArrayList<DataEntry> data = new ArrayList<>();
 	private final String name;
@@ -37,10 +41,7 @@ public class TimeSeries {
 		}
 	}
 
-	/** Ensures no duplicate items for same timeStep exist;
-	 * <p>
-	 * Assumes that {@link DataEntry}s are sorted by timeStep
-	 * </p>
+	/** Ensures no duplicate items for same timeStep exist; assumes that {@link DataEntry}s are sorted by timeStep
 	 * 
 	 * @throws RuntimeException in case duplicate entries are found */
 	private void checkNoDuplicates() {
@@ -48,7 +49,7 @@ public class TimeSeries {
 			long timeStep = data.get(i).timeStep;
 			long previousTimeStep = data.get(i - 1).timeStep;
 			if (timeStep == previousTimeStep) {
-				throw Logging.logFatalException(logger, "Duplicate time steps found in series " + name);
+				throw Logging.logFatalException(logger, ERR_DUPLICATION + name);
 			}
 		}
 	}
@@ -58,11 +59,11 @@ public class TimeSeries {
 		return "Series(" + id + ": " + name + ")";
 	}
 
-	/** Returns value for the specified timeStamp;
-	 * <p>
-	 * If no value is stored for the specified time the value of the next earlier time is returned.
-	 * <p>
-	 * If no element exists for the next earlier time, the value of the first element is returned.
+	/** Returns value for the specified timeStamp:
+	 * <ul>
+	 * <li>If no value is stored for the specified time the value of the next earlier time is returned.</li>
+	 * <li>If no element exists for the next earlier time, the value of the first element is returned.</li>
+	 * </ul>
 	 * 
 	 * @param timeStamp the time for which to return a value
 	 * @return Value for specified time, next lower time or lowest time element stored */
@@ -76,18 +77,23 @@ public class TimeSeries {
 		return data.get(arrayIndex).value;
 	}
 
-	/** Returns the index of a {@link DataEntry} at the specified time.
-	 * <p>
-	 * If no DataItem with the specified time exists, the index of the next earlier time will be returned.
-	 * <p>
-	 * If the specified time is earlier as the earliest DataItem the index of the earliest DataItem is returned.
-	 * <p>
-	 * If the specified time is later as the latest DataItem the index of the latest DataItem is returned.
+	/** Returns the index of a {@link DataEntry} for the specified (next-lower) time:
+	 * <ul>
+	 * <li>If no DataItem with the specified time exists, the index of the next earlier time will be returned.</li>
+	 * <li>If the specified time is earlier as the earliest DataItem the index of the earliest DataItem is returned.</li>
+	 * <li>If the specified time is later as the latest DataItem the index of the latest DataItem is returned.</li>
+	 * </ul>
 	 *
+	 * @param timeStep to search for
 	 * @return index */
-	private int getArrayIndexLowerEqual(long timeIndex) {
-		int searchResult = Collections.binarySearch(data, new DataEntry(timeIndex, 0L));
+	private int getArrayIndexLowerEqual(long timeStep) {
+		int searchResult = Collections.binarySearch(data, new DataEntry(timeStep, 0L));
 		if (searchResult < 0) {
+			if (searchResult == -1) {
+				logger.warn(name + WARN_EXTRAPOLATING_LOWER + new TimeStamp(timeStep));
+			} else if (searchResult == -(data.size() + 1)) {
+				logger.warn(name + WARN_EXTRAPOLATING_HIGHER + new TimeStamp(timeStep));
+			}
 			int lowerElementIndex = -(searchResult + 2);
 			return lowerElementIndex >= 0 ? lowerElementIndex : 0;
 		} else {
