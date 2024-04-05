@@ -5,6 +5,7 @@
 - Updated FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
 
 ### Added
+- Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
 
 ## 1.6.2 - 2024-04-04
