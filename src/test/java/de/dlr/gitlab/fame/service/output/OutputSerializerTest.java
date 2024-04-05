@@ -12,7 +12,6 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
@@ -30,7 +29,7 @@ public class OutputSerializerTest {
 	public void setUp() {
 		fileWriterMock = mock(FileWriter.class);
 		dataStorageBuilderMock = mock(DataStorage.Builder.class);
-		outputBuilderMock = mock(Output.Builder.class);		
+		outputBuilderMock = mock(Output.Builder.class);
 		serializer = new OutputSerializer(fileWriterMock, dataStorageBuilderMock, outputBuilderMock, new HashMap<>());
 		dataStorageMock = mock(DataStorage.class);
 		when(dataStorageBuilderMock.build()).thenReturn(dataStorageMock);
@@ -43,14 +42,14 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteInput() throws IOException {
-		InputData mockInput = mock(InputData.class);
-		serializer.writeInput(mockInput);
-		verify(dataStorageBuilderMock).setInput(mockInput);
-		verify(dataStorageBuilderMock).build();
-		verify(fileWriterMock).write(any());
+	public void writeInputData_forwardsBytesToFileWriter() throws IOException {
+		DataStorage mockInput = mock(DataStorage.class);
+		byte[] byteArray = new byte[] {0,1,2}; 
+		when(mockInput.toByteArray()).thenReturn(byteArray);
+		serializer.writeInputData(mockInput);
+		verify(fileWriterMock).write(byteArray);
 	}
-	
+
 	@Test
 	public void writeExecutionData() throws IOException {
 		ExecutionData mockExecutionData = mock(ExecutionData.class);

@@ -19,9 +19,27 @@ public class Setup {
 	private String outputPath = Constants.DEFAULT_OUTPUT_PATH;
 	private String outputFilePrefix = Constants.DEFAULT_FILE_PREFIX;
 	private boolean outputFileTimeStamp = Constants.DEFAULT_FILE_TIMESTAMP;
+	private int outputInterval = Constants.DEFAULT_OUTPUT_INTERVAL;
+	private List<String> outputActiveClassNames = Constants.DEFAULT_ACTIVE_CLASSES;
 	private List<String> agentPackages;
 	private List<String> messagePackages;
 	private List<String> portablePackages;
+
+	public int getOutputInterval() {
+		return outputInterval;
+	}
+
+	public void setOutputInterval(int outputInterval) {
+		this.outputInterval = outputInterval;
+	}
+
+	public List<String> getOutputActiveClassNames() {
+		return outputActiveClassNames;
+	}
+
+	public void setOutputActiveClassNames(List<String> activeClassNames) {
+		this.outputActiveClassNames = activeClassNames;
+	}
 
 	public String getOutputPath() {
 		return outputPath;

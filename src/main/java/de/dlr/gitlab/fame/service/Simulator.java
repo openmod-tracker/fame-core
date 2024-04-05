@@ -10,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.service.output.FileWriter;
+import de.dlr.gitlab.fame.service.output.OutputSerializer;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
@@ -34,13 +36,15 @@ public class Simulator {
 	public Simulator(MpiManager mpiManager, InputManager inputManager, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
 
-		outputManager = new OutputManager(mpiManager);
+		OutputSerializer outputSerialiser = processIsRoot ? new OutputSerializer(new FileWriter(setup)) : null;
+		outputManager = new OutputManager(mpiManager, outputSerialiser);
 		scheduler = new Scheduler(mpiManager);
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		outputManager.setOutputParameters(inputManager, setup);
+		outputManager.setOutputParameters(setup);
+		outputManager.writeInputData(inputManager.getInputDataStorage());
 		outputManager.logEnvironmentData();
 		scheduler.initialise(inputManager.getConfig());
 
