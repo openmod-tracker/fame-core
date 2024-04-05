@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
@@ -88,13 +87,11 @@ public class OutputSerializer {
 		fileWriter.close();
 	}
 
-	/** Stores content of given InputData to the output file
+	/** Stores content of given DataStorage to the output file
 	 * 
-	 * @param inputData to be written to the output file */
-	public void writeInput(InputData inputData) {
-		dataStorageBuilder.clear();
-		dataStorageBuilder.setInput(inputData);
-		buildAndWriteDataStorage();
+	 * @param inputDataStorage to be written to the output file */
+	public void writeInputData(DataStorage inputDataStorage) {
+		fileWriter.write(inputDataStorage.toByteArray());
 	}
 
 	/** Stores content of given ExecutionData to the output file

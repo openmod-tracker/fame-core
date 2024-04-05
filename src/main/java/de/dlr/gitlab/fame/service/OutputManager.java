@@ -3,6 +3,7 @@ package de.dlr.gitlab.fame.service;
 import java.util.HashMap;
 import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
@@ -12,7 +13,6 @@ import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
-import de.dlr.gitlab.fame.service.input.FileReader;
 import de.dlr.gitlab.fame.service.output.ActiveBuffer;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
@@ -29,7 +29,6 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * 
  * @author Christoph Schimeczek */
 public class OutputManager extends Service {
-	private int centralOutputProcess;
 	private OutputSerializer outputSerializer;
 	private BufferManager bufferManager = new BufferManager();
 	private int outputInterval = 0;
@@ -40,11 +39,11 @@ public class OutputManager extends Service {
 	}
 
 	/** Set relevant output parameters */
-	void setOutputParameters(OutputParam outputParameters, Setup setup, String inputFileName) {
-		centralOutputProcess = outputParameters.getProcess();
-		if (mpi.isRank(centralOutputProcess)) {
+	void setOutputParameters(InputManager inputManager, Setup setup) {
+		OutputParam outputParameters = inputManager.getOutputParameters();
+		if (mpi.isRoot()) {
 			outputSerializer = new OutputSerializer(new FileWriter(setup));
-			outputSerializer.writeInput(FileReader.read(inputFileName));
+			outputSerializer.writeInputData(inputManager.getInputDataStorage());
 		}
 		outputInterval = outputParameters.getInterval();
 
@@ -72,7 +71,7 @@ public class OutputManager extends Service {
 	/** gather output from all processes and write to file at central process */
 	private void writeAllBufferDataToFile() {
 		Bundle bundledOutputData = gatherOutputDataAtOutputProcess();
-		if (mpi.isRank(centralOutputProcess)) {
+		if (mpi.isRoot()) {
 			outputSerializer.writeBundledOutput(bundledOutputData);
 		}
 	}
@@ -81,7 +80,7 @@ public class OutputManager extends Service {
 	private Bundle gatherOutputDataAtOutputProcess() {
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		Bundle bundle = createBundleForOutput(outputBuilder);
-		return mpi.aggregateMessagesAt(bundle, centralOutputProcess, Tag.OUTPUT);
+		return mpi.aggregateMessagesAt(bundle, Constants.ROOT, Tag.OUTPUT);
 	}
 
 	/** Flushes all buffered data to the output file
@@ -102,11 +101,11 @@ public class OutputManager extends Service {
 
 	/** Writes MPI configuration and version strings to output file */
 	void logEnvironmentData() {
-		if (mpi.isRank(centralOutputProcess)) {
+		if (mpi.isRoot()) {
 			Versions versionData = new RuntimeProperties().getVersions();
 			Configuration mpiConfig = Configuration.newBuilder()
 					.setCoreCount(mpi.getProcessCount())
-					.setOutputProcess(centralOutputProcess)
+					.setOutputProcess(Constants.ROOT)
 					.setOutputInterval(outputInterval)
 					.build();
 			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersions(versionData).build();
@@ -115,7 +114,7 @@ public class OutputManager extends Service {
 	}
 
 	void logRuntimeData(String startDate, long walltimeInMillis, long ticks) {
-		if (mpi.isRank(centralOutputProcess)) {
+		if (mpi.isRoot()) {
 			Simulation.Builder simulationStats = Simulation.newBuilder()
 					.setStart(startDate)
 					.setDurationInMS(walltimeInMillis)

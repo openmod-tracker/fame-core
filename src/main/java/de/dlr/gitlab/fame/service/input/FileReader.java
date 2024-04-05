@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import com.google.common.io.Files;
 import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.logging.Logging;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.FileConstants;
 import de.dlr.gitlab.fame.service.InputManager;
@@ -29,8 +28,8 @@ public abstract class FileReader {
 	/** Reads the predefined protobuf file and returns contained input data
 	 * 
 	 * @param inputFileName path to input file
-	 * @return InputData read from file */
-	public static InputData read(String inputFileName) {
+	 * @return first DataStorage read from file */
+	public static DataStorage read(String inputFileName) {
 		File inputFile = new File(inputFileName);
 		try {
 			byte[] inputAsBytes = readFirstDataStorageInFile(inputFile);
@@ -91,9 +90,8 @@ public abstract class FileReader {
 		return message;
 	}
 
-	/** @return {@link InputData} of given binary representation of {DataStorage} */
-	private static InputData parseByteInput(byte[] inputAsBytes) throws InvalidProtocolBufferException {
-		DataStorage dataStorage = DataStorage.parseFrom(inputAsBytes);
-		return dataStorage.getInput();
+	/** @return {@link DataStorage} of its given binary representation */
+	private static DataStorage parseByteInput(byte[] inputAsBytes) throws InvalidProtocolBufferException {
+		return DataStorage.parseFrom(inputAsBytes);
 	}
 }

@@ -1,9 +1,10 @@
 package de.dlr.gitlab.fame.setup;
 
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
+import de.dlr.gitlab.fame.service.InputManager;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
@@ -43,21 +44,31 @@ public class FameRunner implements Runnable {
 
 		MpiManager mpiManager = new MpiManager(mpi);
 		Setup setup = loadAndDistributeSetup(mpiManager, pathToSetup);
-		
-		Simulator simulator = new Simulator(mpiManager, pathToInputFile, setup);
+		InputManager inputManager = loadAndDistributeInputData(mpiManager, pathToInputFile);
+
+		Simulator simulator = new Simulator(mpiManager, inputManager, setup);
 		simulator.warmUp();
 		simulator.run();
 
 		mpi.finalize();
 	}
-	
+
 	/** Loads simulation Setup from file and distributes it among all nodes;
 	 * 
+	 * @param mpi {@link MpiManager} to organise data exchange between nodes
+	 * @param pathToSetup file to be read
 	 * @return {@link Setup} loaded from file */
-	public static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
+	public static Setup loadAndDistributeSetup(MpiManager mpi, String pathToSetup) {
 		SetupManager setupManager = new SetupManager(mpi);
-		setupManager.rootLoadSetup(setupFileName);
+		setupManager.rootLoadSetup(pathToSetup);
 		setupManager.distributeSetup();
 		return setupManager.getSetup();
+	}
+
+	public static InputManager loadAndDistributeInputData(MpiManager mpi, String pathToInputFile) {
+		InputManager inputManager = new InputManager(mpi);
+		inputManager.read(pathToInputFile);
+		inputManager.distribute();
+		return inputManager;
 	}
 }
