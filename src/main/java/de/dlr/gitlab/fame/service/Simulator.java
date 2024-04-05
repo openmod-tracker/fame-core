@@ -29,9 +29,9 @@ public class Simulator {
 
 	/** Sets up a simulation
 	 * 
-	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param mpiManager MpiManager to coordinate inter-process communication
 	 * @param inputFileName path to simulation input data file
-	 * @param setupFileName path to FAME setup file */
+	 * @param setup configuration options for the simulation */
 	public Simulator(MpiManager mpiManager, String inputFileName, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
 
