@@ -53,7 +53,7 @@ public class FameRunner implements Runnable {
 		mpi.finalize();
 	}
 
-	/** Loads simulation Setup from file and distributes it among all nodes;
+	/** Loads simulation Setup from file and distributes it among all nodes
 	 * 
 	 * @param mpi {@link MpiManager} to organise data exchange between nodes
 	 * @param pathToSetup file to be read
@@ -65,6 +65,11 @@ public class FameRunner implements Runnable {
 		return setupManager.getSetup();
 	}
 
+	/** Create InputManager that loads input data from file and distributes them among other nodes' InputManagers
+	 * 
+	 * @param mpi {@link MpiManager} to organise data exchange between nodes
+	 * @param pathToInputFile file to be read
+	 * @return {@link InputManager} created and loaded with input data */
 	public static InputManager loadAndDistributeInputData(MpiManager mpi, String pathToInputFile) {
 		InputManager inputManager = new InputManager(mpi);
 		inputManager.read(pathToInputFile);

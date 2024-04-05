@@ -75,7 +75,7 @@ public class InputManagerTest {
 		readMockedInput();
 		List<TimeSeriesDao> seriesList = Arrays.asList(mockSeries(15, "A"), mockSeries(15, "B"));
 		when(mockedInputData.getTimeSeriesList()).thenReturn(seriesList);
-		assertThrowsFatalMessage(InputManager.TIME_SERIES_INDEX_COLLISION, () -> inputManager.getTimeSeries());
+		assertThrowsFatalMessage(InputManager.ERR_TIME_SERIES_INDEX_COLLISION, () -> inputManager.getTimeSeries());
 	}
 
 	/** @return a mocked TimeSeriesDao with given name and id and empty RowList */

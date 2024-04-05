@@ -25,7 +25,8 @@ import de.dlr.gitlab.fame.service.input.FileReader;
  * 
  * @author Christoph Schimeczek */
 public class InputManager extends Service {
-	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries index already used: ";
+	static final String ERR_TIME_SERIES_INDEX_COLLISION = "TimeSeries index already used: ";
+	static final String ERR_NOT_ROOT = "Full DataStorage is only available on root process.";
 
 	static Logger logger = LoggerFactory.getLogger(InputManager.class);
 	private DataStorage allData;
@@ -81,7 +82,7 @@ public class InputManager extends Service {
 			TimeSeries timeSeries = new TimeSeries(series);
 			Integer id = series.getSeriesId();
 			if (timeSeriesMap.containsKey(id)) {
-				throw Logging.logFatalException(logger, TIME_SERIES_INDEX_COLLISION + id);
+				throw Logging.logFatalException(logger, ERR_TIME_SERIES_INDEX_COLLISION + id);
 			}
 			timeSeriesMap.put(id, timeSeries);
 		}
@@ -108,9 +109,13 @@ public class InputManager extends Service {
 	boolean inputIsSet() {
 		return inputData != null;
 	}
-	
-	/** @return first DataStorage read from input file */
+
+	/** @return first DataStorage read from input file - only available on root node
+	 * @throws RuntimeException if process is not root */
 	DataStorage getInputDataStorage() {
+		if (!mpi.isRoot()) {
+			throw Logging.logFatalException(logger, ERR_NOT_ROOT);
+		}
 		return allData;
 	}
 }
