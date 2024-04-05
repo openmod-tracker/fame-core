@@ -17,34 +17,52 @@ cache:
   paths:
     - .m2/repository
 
-.test:
-  stage: test
-  only:
-    - merge_requests
+stages:
+  - test
+  - deploy
 
 .unittest:
-  extends: .test
+  stage: test
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS verify'
+
+.coverage:
+  extends: .unittest
+  after_script:
     - "cat target/site/jacoco/index.html | grep -o 'Total[^%]*%' | grep -o '[0-9.,]* of [0-9.,]*' | sed 's/[,.]//g' | sed 's/ of / /g' | awk '{printf \"COVERAGE::%.2f\\n\", ((1.0 - ($1 / $2)) *100)}'"
   coverage: '/COVERAGE::\d+\.\d+/'
 
 # Execute unit tests with JDK8
 unittest:jdk8:
   extends: .unittest
-  image: maven:3.3.9-jdk-8
+  image: maven:3-eclipse-temurin-8
+
+unittestAndCoverage:jdk11:
+  extends: .coverage
+  image: maven:3-eclipse-temurin-11
+
+unittest:jdk17:
+  extends: .unittest
+  image: maven:3-eclipse-temurin-17
+
+#unittest:jdk21:
+#  extends: .unittest
+#  image: maven:3-eclipse-temurin-21
+
+.deploy:
+  stage: deploy
+  image: maven:3-eclipse-temurin-11
+  only:
+    - main
 
 javadoc:
-  stage: deploy
-  image: maven:3.3.9-jdk-8
+  extends: .deploy
   script:
     - 'mvn javadoc:javadoc'
   artifacts:
     paths:
       - target/site/apidocs
-  only:
-    - main
 
 pages:
   stage: .post
