@@ -2,7 +2,7 @@
 
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
 ### Changed
-- Updated FAME-Protobuf version to v1.4.0
+- Updated FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
 
 ### Added
 - Add execution details to output #82 (@dlr-cjs)
