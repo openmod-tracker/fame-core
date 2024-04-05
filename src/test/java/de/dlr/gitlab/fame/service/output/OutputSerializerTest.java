@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
@@ -46,6 +47,15 @@ public class OutputSerializerTest {
 		InputData mockInput = mock(InputData.class);
 		serializer.writeInput(mockInput);
 		verify(dataStorageBuilderMock).setInput(mockInput);
+		verify(dataStorageBuilderMock).build();
+		verify(fileWriterMock).write(any());
+	}
+	
+	@Test
+	public void writeExecutionData() throws IOException {
+		ExecutionData mockExecutionData = mock(ExecutionData.class);
+		serializer.writeExecutionData(mockExecutionData);
+		verify(dataStorageBuilderMock).setExecution(mockExecutionData);
 		verify(dataStorageBuilderMock).build();
 		verify(fileWriterMock).write(any());
 	}

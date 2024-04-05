@@ -15,6 +15,7 @@ import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
+import de.dlr.gitlab.fame.setup.FameRunner;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
@@ -33,7 +34,8 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = Simulator.loadAndDistributeSetup(mpiManager, SETUP_FILE_NAME);
+		Setup setup = FameRunner.loadAndDistributeSetup(mpiManager, SETUP_FILE_NAME);
+		
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);
 		input.distribute();

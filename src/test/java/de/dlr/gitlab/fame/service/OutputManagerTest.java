@@ -14,6 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Services;
 import de.dlr.gitlab.fame.service.output.BufferManager;
@@ -119,30 +120,69 @@ public class OutputManagerTest {
 	}
 
 	@Test
-	public void flushAndCloseAll_writesToFile() {
+	public void flushAll_writesToFile() {
 		outputManager = new OutputManager(mockMpi);
 		when(mockMpi.isRank(anyInt())).thenReturn(false);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
-		outputManager.flushAndCloseAll(new TimeStamp(5L));
+		outputManager.flushAll(new TimeStamp(5L));
 		verify(mockMpi, times(1)).aggregateMessagesAt(any(), eq(rank), eq(Tag.OUTPUT));
 	}
 
 	@Test
-	public void flushAndCloseAll_flushesBuffers() {
+	public void flushAll_flushesBuffers() {
 		when(mockMpi.isRank(anyInt())).thenReturn(false);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		when(bufferManager.flushAllBuffersToOutputBuilder()).thenReturn(Services.Output.newBuilder());
-		outputManager.flushAndCloseAll(new TimeStamp(5L));
+		outputManager.flushAll(new TimeStamp(5L));
 		verify(bufferManager, times(1)).finishTick(5L);
 	}
 
 	@Test
-	public void flushAndCloseAll_CloseFile() {
+	public void close_closesFile() {
+		outputManager = new OutputManager(mockMpi);
+		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
+		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
+		outputManager.close();
+		verify(mockSerialiser, times(1)).close();
+	}
+	
+	@Test
+	public void logEnvironmentData_isOutputProcess_write() {
 		outputManager = new OutputManager(mockMpi);
 		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
 		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
 		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
-		outputManager.flushAndCloseAll(new TimeStamp(5L));
-		verify(mockSerialiser, times(1)).close();
+		outputManager.logEnvironmentData();
+		verify(mockSerialiser, times(1)).writeExecutionData(any(ExecutionData.class));
+	}
+	
+	@Test
+	public void logEnvironmentData_notOutputProcess_noWrite() {
+		when(mockMpi.isRank(anyInt())).thenReturn(false);
+		outputManager = new OutputManager(mockMpi);
+		outputManager.setOutputParameters(outputParameters, setup, INPUT_FILE_DUMMY);
+		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
+		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
+		outputManager.logEnvironmentData();
+		verify(mockSerialiser, times(0)).writeExecutionData(any());		
+	}
+	
+	@Test
+	public void logRuntimeData_isOutputProcess_write() {
+		outputManager = new OutputManager(mockMpi);
+		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
+		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
+		outputManager.logRuntimeData("MyDate", 1, 2);
+		verify(mockSerialiser, times(1)).writeExecutionData(any(ExecutionData.class));
+	}
+	
+	@Test
+	public void logRuntimeData_notOutputProcess_noWrite() {
+		when(mockMpi.isRank(anyInt())).thenReturn(false);
+		outputManager = new OutputManager(mockMpi);
+		OutputSerializer mockSerialiser = mock(OutputSerializer.class);
+		AccessPrivates.setPrivateField("outputSerializer", outputManager, mockSerialiser);
+		outputManager.logRuntimeData("MyDate", 1, 2);
+		verify(mockSerialiser, times(0)).writeExecutionData(any());
 	}
 }

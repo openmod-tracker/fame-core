@@ -1,4 +1,4 @@
-package de.dlr.gitlab.fame.service;
+package de.dlr.gitlab.fame.setup;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
-import de.dlr.gitlab.fame.setup.Setup;
+import de.dlr.gitlab.fame.service.Service;
 
 /** Manages cross-process distribution of the simulation's {@link Setup}
  * 

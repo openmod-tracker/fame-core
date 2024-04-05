@@ -4,7 +4,7 @@
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.6.2</version>
+  <version>1.7.0-alpha1</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -70,9 +70,17 @@
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <fame.protobuf.version>1.4.0</fame.protobuf.version>
   </properties>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources-filtered</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
+	
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -212,7 +220,7 @@
     <dependency>
       <groupId>de.dlr.gitlab.fame</groupId>
       <artifactId>protobuf</artifactId>
-      <version>1.2.1</version>
+      <version>${fame.protobuf.version}</version>
     </dependency>
 
     <dependency>
