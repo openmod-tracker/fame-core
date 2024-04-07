@@ -22,7 +22,7 @@ public class MpiMock {
 		when(mockedMpiManager.getRank()).thenReturn(0);
 		when(mockedMpiManager.broadcast(any(Bundle.class), anyInt())).thenAnswer(AdditionalAnswers.returnsArgAt(0));
 		when(mockedMpiManager.aggregateAll(any(Bundle.class), any(Tag.class))).thenAnswer(AdditionalAnswers.returnsArgAt(0));		
-		when(mockedMpiManager.aggregateMessagesAt(any(Bundle.class), anyInt(), any(Tag.class))).thenAnswer(AdditionalAnswers.returnsArgAt(0)); 
+		when(mockedMpiManager.aggregateAt(any(Bundle.class), anyInt(), any(Tag.class))).thenAnswer(AdditionalAnswers.returnsArgAt(0)); 
 		when(mockedMpiManager.individualAllToAll(any(), any(Tag.class))).thenAnswer(
 			new Answer() {
 				public Object answer(InvocationOnMock invocation) {

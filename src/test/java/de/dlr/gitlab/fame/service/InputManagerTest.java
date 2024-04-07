@@ -34,6 +34,7 @@ public class InputManagerTest {
 	@Before
 	public void setup() {
 		mockMpiManager = MpiMock.newMockMpi();
+		when(mockMpiManager.isInputOutputProcess()).thenReturn(true);
 		inputManager = new InputManager(mockMpiManager);
 		mockedInputData = mock(InputData.class);
 		mockedDataStorage = mock(DataStorage.class);
@@ -56,7 +57,7 @@ public class InputManagerTest {
 
 	@Test
 	public void read_isNotRoot_inputNotSet() {
-		when(mockMpiManager.isRoot()).thenReturn(false);
+		when(mockMpiManager.isInputOutputProcess()).thenReturn(false);
 		readMockedInput();
 		assertFalse(inputManager.inputIsSet());
 	}

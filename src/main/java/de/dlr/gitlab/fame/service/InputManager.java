@@ -42,7 +42,7 @@ public class InputManager extends Service {
 	 * 
 	 * @param inputFileName path of the File to be read */
 	public void read(String inputFileName) {
-		if (mpi.isRoot()) {
+		if (mpi.isInputOutputProcess()) {
 			allData = FileReader.read(inputFileName);
 			inputData = allData.getInput();
 		}
@@ -51,10 +51,10 @@ public class InputManager extends Service {
 	/** Distributes previous read {@link InputData} from root to all other processes */
 	public void distribute() {
 		Bundle bundle = null;
-		if (mpi.isRoot()) {
+		if (mpi.isInputOutputProcess()) {
 			bundle = createBundleForInput(inputData);
 		}
-		bundle = mpi.broadcast(bundle, Constants.ROOT);
+		bundle = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS);
 		inputData = bundle.getMessage(0).getInput();
 	}
 

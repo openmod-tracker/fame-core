@@ -41,6 +41,8 @@ public class OutputManagerTest {
 	@Before
 	public void setup() {
 		mpi = MpiMock.newMockMpi();
+		when(mpi.isInputOutputProcess()).thenReturn(true);
+
 		bufferManager = mock(BufferManager.class);
 		outputSerializer = mock(OutputSerializer.class);
 		outputManager = new OutputManager(mpi, bufferManager, outputSerializer);
@@ -86,6 +88,7 @@ public class OutputManagerTest {
 	private void initPassiveOutputManager() {
 		outputManager = new OutputManager(mpi, bufferManager, null);
 		outputManager.setOutputParameters(setup);
+		when(mpi.isInputOutputProcess()).thenReturn(false);
 	}
 
 	@Test
@@ -98,7 +101,7 @@ public class OutputManagerTest {
 	public void tickBuffersAndWriteOutData_lastTickInInterval_aggregatesAtRoot() {
 		when(bufferManager.flushAllBuffersToOutputBuilder()).thenReturn(Output.newBuilder());
 		outputManager.tickBuffersAndWriteOutData(outputInterval, dummyTime);
-		verify(mpi, times(1)).aggregateMessagesAt(any(), eq(Constants.ROOT), eq(Tag.OUTPUT));
+		verify(mpi, times(1)).aggregateAt(any(), eq(Constants.ROOT), eq(Tag.OUTPUT));
 	}
 
 	@Test
@@ -127,7 +130,7 @@ public class OutputManagerTest {
 	public void flushAll_aggregatesAtRoot() {
 		when(bufferManager.flushAllBuffersToOutputBuilder()).thenReturn(Output.newBuilder());
 		outputManager.flushAll(dummyTime);
-		verify(mpi, times(1)).aggregateMessagesAt(any(), eq(Constants.ROOT), eq(Tag.OUTPUT));
+		verify(mpi, times(1)).aggregateAt(any(), eq(Constants.ROOT), eq(Tag.OUTPUT));
 	}
 
 	@Test

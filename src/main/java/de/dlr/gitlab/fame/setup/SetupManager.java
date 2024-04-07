@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
@@ -38,7 +39,7 @@ public class SetupManager extends Service {
 	 * 
 	 * @param setupFileName path to setup file */
 	public void rootLoadSetup(String setupFileName) {
-		if (mpi.isRoot()) {
+		if (mpi.isInputOutputProcess()) {
 			setup = loadSetup(setupFileName);
 		}
 	}
@@ -58,12 +59,12 @@ public class SetupManager extends Service {
 	}
 
 	public void distributeSetup() {
-		if (mpi.isRoot()) {
+		if (mpi.isInputOutputProcess()) {
 			setup.ensurePackageListsAreConsistent();
 			Bundle bundle = createSetupBundle();
-			mpi.broadcast(bundle, de.dlr.gitlab.fame.mpi.Constants.ROOT);
+			mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS);
 		} else {
-			Bundle bundle = mpi.broadcast(null, de.dlr.gitlab.fame.mpi.Constants.ROOT);
+			Bundle bundle = mpi.broadcast(null, Constants.INPUT_OUTPUT_PROCESS);
 			this.setup = setupFromProto(bundle.getMessage(0).getSetup());
 		}
 		SetupManager.MessagePackageNames = setup.getMessagePackages();

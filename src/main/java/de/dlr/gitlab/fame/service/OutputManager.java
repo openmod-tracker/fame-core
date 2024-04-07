@@ -76,18 +76,13 @@ public class OutputManager extends Service {
 	 * @param inputDataStorage DataStorage to be written
 	 * @throws RuntimeException if given inputDataStorage is null */
 	void writeInputData(DataStorage inputDataStorage) {
-		if (canWriteToFile()) {
+		if (mpi.isInputOutputProcess()) {
 			if (inputDataStorage != null) {
 				outputSerializer.writeInputData(inputDataStorage);
 			} else {
 				Logging.logAndThrowFatal(logger, ERR_NO_DATA_TO_WRITE);
 			}
 		}
-	}
-
-	/** @return true if an {@link #outputSerializer} is available */
-	private boolean canWriteToFile() {
-		return outputSerializer != null;
 	}
 
 	/** tick {@link ActiveBuffer} indices and gather and write data to output files if buffers are full */
@@ -106,7 +101,7 @@ public class OutputManager extends Service {
 	/** gather output from all processes and write to file at central process */
 	private void writeAllBufferDataToFile() {
 		Bundle bundledOutputData = gatherOutputDataAtOutputProcess();
-		if (canWriteToFile()) {
+		if (mpi.isInputOutputProcess()) {
 			outputSerializer.writeBundledOutput(bundledOutputData);
 		}
 	}
@@ -115,7 +110,7 @@ public class OutputManager extends Service {
 	private Bundle gatherOutputDataAtOutputProcess() {
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		Bundle bundle = createBundleForOutput(outputBuilder);
-		return mpi.aggregateMessagesAt(bundle, OUTPUT_PROCESS, Tag.OUTPUT);
+		return mpi.aggregateAt(bundle, OUTPUT_PROCESS, Tag.OUTPUT);
 	}
 
 	/** Flushes all buffered data to the output file
@@ -136,7 +131,7 @@ public class OutputManager extends Service {
 
 	/** Writes MPI configuration and version strings to output file */
 	void logEnvironmentData() {
-		if (canWriteToFile()) {
+		if (mpi.isInputOutputProcess()) {
 			Versions versionData = new RuntimeProperties().getVersions();
 			Configuration mpiConfig = Configuration.newBuilder()
 					.setCoreCount(mpi.getProcessCount())
@@ -154,7 +149,7 @@ public class OutputManager extends Service {
 	 * @param walltimeInMillis number of milliseconds the simulation ran
 	 * @param ticks number of ticks executed in the simulation */
 	void logRuntimeData(String startDateTime, long walltimeInMillis, long ticks) {
-		if (canWriteToFile()) {
+		if (mpi.isInputOutputProcess()) {
 			Simulation.Builder simulationStats = Simulation.newBuilder()
 					.setStart(startDateTime)
 					.setDurationInMS(walltimeInMillis)
@@ -166,7 +161,7 @@ public class OutputManager extends Service {
 
 	/** Closes the open file handlers - no more writing can be done afterwards */
 	void close() {
-		if (canWriteToFile()) {
+		if (mpi.isInputOutputProcess()) {
 			outputSerializer.close();
 		}
 	}

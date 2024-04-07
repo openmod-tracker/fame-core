@@ -2,9 +2,9 @@
 
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - TBA
 ### Changed
-- Output-process is now fixed to the root node #109 (@dlr-cjs)
+- Tie root node to all input and output processes #109 (@dlr-cjs)
 - Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
-- Updated FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
+- Update FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
 
 ### Added
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)

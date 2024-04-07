@@ -36,7 +36,8 @@ public class Simulator {
 	public Simulator(MpiManager mpiManager, InputManager inputManager, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
 
-		OutputSerializer outputSerialiser = processIsRoot ? new OutputSerializer(new FileWriter(setup)) : null;
+		boolean isOutputProcess = mpiManager.isInputOutputProcess();
+		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
 		outputManager = new OutputManager(mpiManager, outputSerialiser);
 		scheduler = new Scheduler(mpiManager);
 
