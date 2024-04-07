@@ -66,7 +66,7 @@ public class BufferManager {
 			storeColumnNamesForClass(className, columnList);
 			if (complexOutputDisabled) {
 				newBuffer = new SimpleColumnBuffer(className, agentId, columnList);
-			} else {			
+			} else {
 				newBuffer = new AllColumnBuffer(className, agentId, columnList);
 			}
 			activeBuffers.add(newBuffer);
