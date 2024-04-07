@@ -33,7 +33,6 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 public class OutputManager extends Service {
 	static final String ERR_NO_DATA_TO_WRITE = "InputDataStorage is null - make sure to assign an OutputSerialiser to root node.";
 	static Logger logger = LoggerFactory.getLogger(OutputManager.class);
-	private static final int OUTPUT_PROCESS = Constants.ROOT;
 
 	private final BufferManager bufferManager;
 	private final OutputSerializer outputSerializer;
@@ -110,7 +109,7 @@ public class OutputManager extends Service {
 	private Bundle gatherOutputDataAtOutputProcess() {
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		Bundle bundle = createBundleForOutput(outputBuilder);
-		return mpi.aggregateAt(bundle, OUTPUT_PROCESS, Tag.OUTPUT);
+		return mpi.aggregateAt(bundle, Constants.INPUT_OUTPUT_PROCESS, Tag.OUTPUT);
 	}
 
 	/** Flushes all buffered data to the output file
@@ -135,7 +134,7 @@ public class OutputManager extends Service {
 			Versions versionData = new RuntimeProperties().getVersions();
 			Configuration mpiConfig = Configuration.newBuilder()
 					.setCoreCount(mpi.getProcessCount())
-					.setOutputProcess(OUTPUT_PROCESS)
+					.setOutputProcess(Constants.INPUT_OUTPUT_PROCESS)
 					.setOutputInterval(outputInterval)
 					.build();
 			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersions(versionData).build();
