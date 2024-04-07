@@ -12,6 +12,7 @@ import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin;
 import de.dlr.gitlab.fame.communication.message.ChannelAdmin.Topic;
 import de.dlr.gitlab.fame.communication.message.Message;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
@@ -24,7 +25,7 @@ public class ChannelTest {
 	private static final int TICK_COUNT = 10;
 	public static final int AGENT_COUNT = 7;
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
-	private static MpiManager mpiManager; 
+	private static MpiManager mpiManager;
 	private static ArrayList<ArrayList<Long>> globalAddressBook = new ArrayList<>();
 	private static ArrayList<Agent> localAgents = new ArrayList<>();
 
@@ -34,7 +35,9 @@ public class ChannelTest {
 		ChannelTest.mpiManager = new MpiManager(mpi);
 		Setup mockSetup = mock(Setup.class);
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider);
+		
+		CommTracking commTracking = mock(CommTracking.class);
+		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider, commTracking);
 		createLocalAgentsAndSynchronise(postOffice);
 		openAllChannels();
 		

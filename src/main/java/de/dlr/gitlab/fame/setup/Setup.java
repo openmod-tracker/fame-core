@@ -24,6 +24,7 @@ public class Setup {
 	private List<String> agentPackages;
 	private List<String> messagePackages;
 	private List<String> portablePackages;
+	private boolean performanceTrackingCommunication = Constants.DEFAULT_TRACK_COMMUNICATION;
 
 	public int getOutputInterval() {
 		return outputInterval;
@@ -105,5 +106,13 @@ public class Setup {
 		if (portablePackages == null) {
 			portablePackages = new ArrayList<String>();
 		}
+	}
+
+	public boolean getPerformanceTrackingCommunication() {
+		return performanceTrackingCommunication;
+	}
+
+	public void setPerformanceTrackingCommunication(boolean performanceTrackingCommunication) {
+		this.performanceTrackingCommunication = performanceTrackingCommunication;
 	}
 }

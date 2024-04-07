@@ -6,10 +6,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
@@ -27,7 +28,8 @@ public class MessageTransfer {
 		MessageTransfer.mpiManager = new MpiManager(mpi);
 		Setup mockSetup = mock(Setup.class);
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider);
+		CommTracking commTracking = mock(CommTracking.class);
+		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider, commTracking);
 
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
 			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());
@@ -58,8 +60,7 @@ public class MessageTransfer {
 	}
 
 	private static void assertAddressBooksAreSychnronized(PostOffice postOffice) {
-		@SuppressWarnings("unchecked")
-		HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
 				.getPrivateFieldOf("processIdByAgent", postOffice);
 		for (int processId = 0; processId < mpiManager.getProcessCount(); processId++) {
 			for (Long agentId : globalAddressBook.get(processId)) {

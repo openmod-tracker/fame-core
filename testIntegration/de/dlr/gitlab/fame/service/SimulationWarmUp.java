@@ -1,13 +1,15 @@
 package de.dlr.gitlab.fame.service;
 
+import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.WarmUpAgent;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.setup.Setup;
@@ -16,24 +18,25 @@ import de.dlr.gitlab.fame.setup.Setup;
 public class SimulationWarmUp {
 	private static final int MAX_WARM_UP_TICKS = 100;
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
-	
+
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
 
 		Setup setup = new Setup();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(new HashMap<Integer, TimeSeries>());
-		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
+		CommTracking commTracking = mock(CommTracking.class);
+		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
 
 		Scheduler scheduler = new Scheduler(mpiManager);
 		SimulationParam config = SimulationParam.newBuilder().setStartTime(0L).setStopTime(0L).setRandomSeed(0L).build();
 		scheduler.initialise(config);
 		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
-		
+
 		ArrayList<WarmUpAgent> localAgents = new ArrayList<>();
 		for (int i = 0; i < mpiManager.getRank(); i++) {
 			AgentDao dao = AgentDao.newBuilder().setId(uuidManager.generateNext()).setClassName("WarmUpAgent").build();
-			WarmUpAgent agent = new WarmUpAgent(dao, mpiManager.getRank() + i); 
+			WarmUpAgent agent = new WarmUpAgent(dao, mpiManager.getRank() + i);
 			localAgents.add(agent);
 			scheduler.registerAgent(agent);
 		}

@@ -8,6 +8,9 @@ import java.util.TimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.stats.FullTracking;
+import de.dlr.gitlab.fame.communication.stats.NoTracking;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.service.output.FileWriter;
@@ -42,7 +45,8 @@ public class Simulator {
 		scheduler = new Scheduler(mpiManager);
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
-		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
+		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
+		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
 
 		outputManager.setOutputParameters(setup);
 		outputManager.writeInputData(inputManager.getInputDataStorage());
