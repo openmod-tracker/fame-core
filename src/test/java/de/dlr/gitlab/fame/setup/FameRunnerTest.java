@@ -14,7 +14,7 @@ public class FameRunnerTest {
 		SetupManager setupManager = mock(SetupManager.class);
 		String path = "SomePath";
 		FameRunner.loadAndDistributeSetup(setupManager, path);
-		verify(setupManager, times(1)).rootLoadSetup(path);
+		verify(setupManager, times(1)).loadSetup(path);
 	}
 
 	@Test

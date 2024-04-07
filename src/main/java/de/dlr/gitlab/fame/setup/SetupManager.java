@@ -22,33 +22,42 @@ import de.dlr.gitlab.fame.service.Service;
  * 
  * @author Christoph Schimeczek */
 public class SetupManager extends Service {
-	public static final String ERROR_DEFAULT_SETUP = "No fameSetup.yaml found - proceeding with default.";
+	public static final String ERROR_DEFAULT_SETUP = "No FAME setup.yaml found - proceeding with default values.";
 
-	private Setup setup;
 	private static List<String> MessagePackageNames = new ArrayList<String>();
 	private static Logger logger = LoggerFactory.getLogger(SetupManager.class);
+	private Setup setup;
+	private final Yaml yaml;
+
+	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} and YAML loader
+	 * 
+	 * @param mpi {@link MpiManager} coordinating data exchange with other processes
+	 * @param yaml {@link Yaml} instance that can read FAME's setup.yaml files */
+	SetupManager(MpiManager mpi, Yaml yaml) {
+		super(mpi);
+		this.yaml = mpi.isInputOutputProcess() ? yaml : null;
+	}
 
 	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes
 	 * 
-	 * @param mpi */
+	 * @param mpi {@link MpiManager} coordinating data exchange with other processes */
 	public SetupManager(MpiManager mpi) {
-		super(mpi);
+		this(mpi, new Yaml(new Constructor(Setup.class)));
 	}
 
 	/** Root process loads setup file and saves content to {@link #setup} member
 	 * 
 	 * @param setupFileName path to setup file */
-	public void rootLoadSetup(String setupFileName) {
+	public void loadSetup(String setupFileName) {
 		if (mpi.isInputOutputProcess()) {
-			setup = loadSetup(setupFileName);
+			setup = loadSetupYaml(setupFileName);
 		}
 	}
 
 	/** Loads {@link #FAME_SETUP_YAML} from file system; if specified file is not found, a default setup is created
 	 * 
 	 * @return {@link Setup} */
-	private Setup loadSetup(String setupFileName) {
-		Yaml yaml = new Yaml(new Constructor(Setup.class));
+	private Setup loadSetupYaml(String setupFileName) {
 		try {
 			InputStream input = new FileInputStream(new File(setupFileName));
 			return yaml.loadAs(input, Setup.class);
@@ -92,6 +101,11 @@ public class SetupManager extends Service {
 		setup.setAgentPackages(protobuf.getAgentPackageNamesList());
 		setup.setMessagePackages(protobuf.getMessagePackageNamesList());
 		setup.setPortablePackages(protobuf.getPortablePackageNamesList());
+		return setup;
+	}
+
+	/** @return current Setup */
+	Setup getSetup() {
 		return setup;
 	}
 

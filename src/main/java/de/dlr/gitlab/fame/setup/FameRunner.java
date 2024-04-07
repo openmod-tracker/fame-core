@@ -59,7 +59,7 @@ public class FameRunner implements Runnable {
 	 * @param pathToSetup file to be read
 	 * @return {@link Setup} loaded from file */
 	public static Setup loadAndDistributeSetup(SetupManager setupManager, String pathToSetup) {
-		setupManager.rootLoadSetup(pathToSetup);
+		setupManager.loadSetup(pathToSetup);
 		return setupManager.distributeSetup();
 	}
 
