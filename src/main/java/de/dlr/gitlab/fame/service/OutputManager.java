@@ -2,7 +2,10 @@ package de.dlr.gitlab.fame.service;
 
 import java.util.HashMap;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -29,6 +32,7 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * @author Christoph Schimeczek */
 public class OutputManager extends Service {
 	static final String ERR_NO_DATA_TO_WRITE = "InputDataStorage is null - make sure to assign an OutputSerialiser to root node.";
+	static Logger logger = LoggerFactory.getLogger(OutputManager.class);
 
 	private final BufferManager bufferManager;
 	private final OutputSerializer outputSerializer;
@@ -48,21 +52,21 @@ public class OutputManager extends Service {
 		this(mpi, new BufferManager(), outputSerializer);
 	}
 
-	/** @returns output interval */
-	int getOutputInterval() {
-		return outputInterval;
-	}
-
 	/** Set relevant output parameters */
 	void setOutputParameters(Setup setup) {
 		outputInterval = setup.getOutputInterval();
-		
+
 		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages());
 		HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists = reflection
 				.findAnnotatedEnumsInHierarchyForChildrenOf(Output.class, Agent.class);
 		HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection
 				.findComplexIndexHierarchyForAgents();
 		bufferManager.setBufferParameters(setup.getOutputActiveClassNames(), outputColumnLists, complexColumnLists);
+	}
+
+	/** @returns output interval */
+	int getOutputInterval() {
+		return outputInterval;
 	}
 
 	/** Writes given DataStorage to the output file
@@ -74,7 +78,7 @@ public class OutputManager extends Service {
 			if (inputDataStorage != null) {
 				outputSerializer.writeInputData(inputDataStorage);
 			} else {
-
+				Logging.logAndThrowFatal(logger, ERR_NO_DATA_TO_WRITE);
 			}
 		}
 	}
@@ -142,10 +146,15 @@ public class OutputManager extends Service {
 		}
 	}
 
-	void logRuntimeData(String startDate, long walltimeInMillis, long ticks) {
+	/** Write given simulation runtime data to the output file
+	 * 
+	 * @param startDateTime formatted date-time string telling when the simulation began
+	 * @param walltimeInMillis number of milliseconds the simulation ran
+	 * @param ticks number of ticks executed in the simulation */
+	void logRuntimeData(String startDateTime, long walltimeInMillis, long ticks) {
 		if (canWriteToFile()) {
 			Simulation.Builder simulationStats = Simulation.newBuilder()
-					.setStart(startDate)
+					.setStart(startDateTime)
 					.setDurationInMS(walltimeInMillis)
 					.setTicks(ticks);
 			ExecutionData data = ExecutionData.newBuilder().setSimulation(simulationStats).build();
