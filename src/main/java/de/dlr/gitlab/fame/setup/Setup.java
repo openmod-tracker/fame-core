@@ -19,6 +19,7 @@ public class Setup {
 	private String outputPath = Constants.DEFAULT_OUTPUT_PATH;
 	private String outputFilePrefix = Constants.DEFAULT_FILE_PREFIX;
 	private boolean outputFileTimeStamp = Constants.DEFAULT_FILE_TIMESTAMP;
+	private boolean outputComplexDisabled = Constants.DEFAULT_COMPLEX_OUTPUTS_DISABLED;
 	private int outputInterval = Constants.DEFAULT_OUTPUT_INTERVAL;
 	private List<String> outputActiveClassNames = Constants.DEFAULT_ACTIVE_CLASSES;
 	private List<String> agentPackages;
@@ -105,5 +106,13 @@ public class Setup {
 		if (portablePackages == null) {
 			portablePackages = new ArrayList<String>();
 		}
+	}
+
+	public boolean getOutputComplexDisabled() {
+		return outputComplexDisabled;
+	}
+
+	public void setOutputComplexDisabled(boolean outputComplexDisabled) {
+		this.outputComplexDisabled = outputComplexDisabled;
 	}
 }

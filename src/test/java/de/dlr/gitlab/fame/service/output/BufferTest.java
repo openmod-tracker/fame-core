@@ -27,29 +27,29 @@ public class BufferTest {
 
 	@Test
 	public void constructor_savesClassname() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName1", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName1", myId, Arrays.asList(Columns.values()));
 		assertEquals("ClassName1", buffer.getClassName());
 	}
 
 	@Test
 	public void constructor_savesId() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName2", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName2", myId, Arrays.asList(Columns.values()));
 		assertEquals(myId, buffer.getAgentId());
 	}
 
 	@Test
 	public void constructor_withNullColumnList() {
-		new ActiveBuffer("ClassName3", myId, null);
+		new AllColumnBuffer("ClassName3", myId, null);
 	}
 
 	@Test
 	public void constructor_withEmptyColumnList() {
-		new ActiveBuffer("ClassName4", myId, new ArrayList<Enum<?>>());
+		new AllColumnBuffer("ClassName4", myId, new ArrayList<Enum<?>>());
 	}
 
 	@Test
 	public void getSeries_returnsEmptySeriesOnDefault() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName5", myId, new ArrayList<Enum<?>>());
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName5", myId, new ArrayList<Enum<?>>());
 		Series series = buffer.getSeries();
 		assertValidSeries(series, "ClassName5");
 		assertTrue(series.getLineCount() == 0);
@@ -64,7 +64,7 @@ public class BufferTest {
 
 	@Test
 	public void tick_getSeries_returnsEmptySeries() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName6", myId, new ArrayList<Enum<?>>());
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName6", myId, new ArrayList<Enum<?>>());
 		buffer.tick(5L);
 		Series series = buffer.getSeries();
 		assertValidSeries(series, "ClassName6");
@@ -73,37 +73,37 @@ public class BufferTest {
 
 	@Test
 	public void store_FailsIfNoTypeRegistered() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName7", myId, new ArrayList<Enum<?>>());
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(Columns.ONE, 99.));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName7", myId, new ArrayList<Enum<?>>());
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(Columns.ONE, 99.));
 	}
 
 	@Test
 	public void store_FailsIfUnknownType() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName8", myId, Arrays.asList(Columns.values()));
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(ColumnsX.UNKNOWN, 99.));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName8", myId, Arrays.asList(Columns.values()));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(ColumnsX.UNKNOWN, 99.));
 	}
 
 	@Test
 	public void store_FailsIfDoubleWriteOnSameColumn() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName88", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName88", myId, Arrays.asList(Columns.values()));
 		buffer.store(Columns.ONE, 99.);
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_OVERWRITE_COLUMN, () -> buffer.store(Columns.ONE, 99.));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_OVERWRITE_COLUMN, () -> buffer.store(Columns.ONE, 99.));
 	}
 
 	@Test
 	public void store_FailsIfMixedWriteOnSameColumn() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName201", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName201", myId, Arrays.asList(Columns.values()));
 		ComplexIndex<?> complexIndex = mock(ComplexIndex.class);
 		when(complexIndex.getFieldName()).thenReturn(Columns.ONE.name());
 		when(complexIndex.getKeyValues()).thenReturn(new String[] {"A", "B"});
 
 		buffer.store(complexIndex, 99.);
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_MIXED_COLUMN, () -> buffer.store(Columns.ONE, 88));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_MIXED_COLUMN, () -> buffer.store(Columns.ONE, 88));
 	}
 
 	@Test
 	public void store_tick_store_WorksOnSameColumn() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName77", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName77", myId, Arrays.asList(Columns.values()));
 		buffer.store(Columns.ONE, 99.);
 		buffer.tick(55L);
 		buffer.store(Columns.ONE, 100.);
@@ -119,7 +119,7 @@ public class BufferTest {
 
 	@Test
 	public void store_tick_getSeries_returnsSeriesWithLineAndColumn() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName9", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName9", myId, Arrays.asList(Columns.values()));
 		buffer.store(Columns.ONE, 99.);
 		buffer.tick(5L);
 		Series series = buffer.getSeries();
@@ -132,33 +132,33 @@ public class BufferTest {
 
 	@Test
 	public void constructor_secondInstanceUsesStaticData() {
-		ActiveBuffer bufferA = new ActiveBuffer("ClassName100", myId, Arrays.asList(Columns.values()));
-		ActiveBuffer bufferB = new ActiveBuffer("ClassName100", 6767L, null);
+		AllColumnBuffer bufferA = new AllColumnBuffer("ClassName100", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer bufferB = new AllColumnBuffer("ClassName100", 6767L, null);
 		bufferA.store(Columns.ONE, 99.);
 		bufferB.store(Columns.ONE, 99.);
 	}
 
 	@Test
 	public void store_ComplexFailsIfNoTypeRegistered() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName200", myId, new ArrayList<Enum<?>>());
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName200", myId, new ArrayList<Enum<?>>());
 		ComplexIndex<?> complexIndex = mock(ComplexIndex.class);
 		when(complexIndex.getFieldName()).thenReturn("NotAColumn");
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(complexIndex, 99.));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(complexIndex, 99.));
 	}
 
 	@Test
 	public void store_ComplexFailsAfterSimpleOnSameColumn() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName201", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName201", myId, Arrays.asList(Columns.values()));
 		ComplexIndex<?> complexIndex = mock(ComplexIndex.class);
 		when(complexIndex.getFieldName()).thenReturn(Columns.ONE.name());
 
 		buffer.store(Columns.ONE, 88);
-		ExceptionTesting.assertThrowsFatalMessage(ActiveBuffer.EX_MIXED_COLUMN, () -> buffer.store(complexIndex, 99.));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_MIXED_COLUMN, () -> buffer.store(complexIndex, 99.));
 	}
 
 	@Test
 	public void store_ComplexWorksAfterSimpleOnDifferentColumns() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName202", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName202", myId, Arrays.asList(Columns.values()));
 		ComplexIndex<?> complexIndex = mock(ComplexIndex.class);
 		when(complexIndex.getFieldName()).thenReturn(Columns.TWO.name());
 		when(complexIndex.getKeyValues()).thenReturn(new String[] {"A", "B"});
@@ -169,7 +169,7 @@ public class BufferTest {
 
 	@Test
 	public void store_tick_getSeries_ComplexIndex() {
-		ActiveBuffer buffer = new ActiveBuffer("ClassName203", myId, Arrays.asList(Columns.values()));
+		AllColumnBuffer buffer = new AllColumnBuffer("ClassName203", myId, Arrays.asList(Columns.values()));
 		ComplexIndex<?> complexIndex = mock(ComplexIndex.class);
 		when(complexIndex.getFieldName()).thenReturn(Columns.TWO.name());
 		when(complexIndex.getKeyValues()).thenReturn(new String[] {"valueA1", "valueB1"},
