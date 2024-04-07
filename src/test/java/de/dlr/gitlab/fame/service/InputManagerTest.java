@@ -21,19 +21,23 @@ import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.input.FileReader;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
 
 public class InputManagerTest {
 	private InputManager inputManager;
 	private MpiManager mockMpiManager;
+	private DataStorage mockedDataStorage;
 	private InputData mockedInputData;
 
 	@Before
-	public void beforeEachTest() {
+	public void setup() {
 		mockMpiManager = MpiMock.newMockMpi();
 		inputManager = new InputManager(mockMpiManager);
 		mockedInputData = mock(InputData.class);
+		mockedDataStorage = mock(DataStorage.class);
+		when(mockedDataStorage.getInput()).thenReturn(mockedInputData);
 	}
 
 	@Test
@@ -42,11 +46,11 @@ public class InputManagerTest {
 		assertTrue(inputManager.inputIsSet());
 	}
 
-	/** calls {@link InputManager#read(String)} and sets {@link #mockedInputData} to {@link #mockedInputData} */
+	/** calls {@link InputManager#read(String)} and thus mocks the return from file reader */
 	private void readMockedInput() {
 		try (MockedStatic<FileReader> reader = mockStatic(FileReader.class)) {
-			reader.when(() -> FileReader.read(any(String.class))).thenReturn(mockedInputData);
-			inputManager.read("AnyString");
+			reader.when(() -> FileReader.read(any(String.class))).thenReturn(mockedDataStorage);
+			inputManager.read("DummyFileName");
 		}
 	}
 
@@ -96,4 +100,5 @@ public class InputManagerTest {
 		assertTrue(tsMap.containsKey(15));
 		assertTrue(tsMap.containsKey(16));
 	}
+
 }

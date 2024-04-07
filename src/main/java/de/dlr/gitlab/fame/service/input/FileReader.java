@@ -12,7 +12,6 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.FileConstants;
-import de.dlr.gitlab.fame.service.InputManager;
 
 /** Reads given input file
  *
@@ -23,7 +22,7 @@ public abstract class FileReader {
 	static final String ERR_PARSER_ERROR = "Could not parse content of input file: ";
 	static final String WARN_DEPRECATED = "This input file was created with an old version of FAME-Io. Consider upgrading to `fameio>=2.0.0`.";
 
-	private static Logger logger = LoggerFactory.getLogger(InputManager.class);
+	private static Logger logger = LoggerFactory.getLogger(FileReader.class);
 
 	/** Reads the predefined protobuf file and returns contained input data
 	 * 
