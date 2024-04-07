@@ -1,6 +1,5 @@
 package de.dlr.gitlab.fame.service;
 
-import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -69,11 +68,6 @@ public class OutputManagerTest {
 		DataStorage dataStorage = mock(DataStorage.class);
 		outputManager.writeInputData(dataStorage);
 		verify(outputSerializer, times(1)).writeInputData(dataStorage);
-	}
-
-	@Test
-	public void writeInputData_missingData_throws() {
-		assertThrowsFatalMessage(OutputManager.ERR_NO_DATA_TO_WRITE, () -> outputManager.writeInputData(null));
 	}
 
 	@Test

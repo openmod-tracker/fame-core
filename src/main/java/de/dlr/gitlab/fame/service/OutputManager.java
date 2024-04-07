@@ -5,7 +5,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -31,7 +30,6 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * 
  * @author Christoph Schimeczek */
 public class OutputManager extends Service {
-	static final String ERR_NO_DATA_TO_WRITE = "InputDataStorage is null - make sure to assign an OutputSerialiser to root node.";
 	static Logger logger = LoggerFactory.getLogger(OutputManager.class);
 
 	private final BufferManager bufferManager;
@@ -76,11 +74,7 @@ public class OutputManager extends Service {
 	 * @throws RuntimeException if given inputDataStorage is null */
 	void writeInputData(DataStorage inputDataStorage) {
 		if (mpi.isInputOutputProcess()) {
-			if (inputDataStorage != null) {
-				outputSerializer.writeInputData(inputDataStorage);
-			} else {
-				Logging.logAndThrowFatal(logger, ERR_NO_DATA_TO_WRITE);
-			}
+			outputSerializer.writeInputData(inputDataStorage);
 		}
 	}
 
