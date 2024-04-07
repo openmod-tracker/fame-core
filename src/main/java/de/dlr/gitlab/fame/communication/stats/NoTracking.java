@@ -9,4 +9,7 @@ public class NoTracking implements CommTracking {
 	@Override
 	public void assessMessage(ProtoMessage message) {}
 
+	@Override
+	public void printStats() {}
+
 }

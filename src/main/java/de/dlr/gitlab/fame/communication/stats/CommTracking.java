@@ -11,4 +11,7 @@ public interface CommTracking {
 	 * 
 	 * @param message to be assessed */
 	public void assessMessage(ProtoMessage message);
+
+	/** Print measures statistics to console */
+	public void printStats();
 }

@@ -201,4 +201,9 @@ public class PostOffice extends Service {
 		ProtoMessage protobufRepresentation = message.createProtobufRepresentation();
 		messageHeap.add(protobufRepresentation);
 	}
+
+	/** call final actions before ending the simulations */
+	public void finalise() {
+		commTracking.printStats();
+	}
 }
