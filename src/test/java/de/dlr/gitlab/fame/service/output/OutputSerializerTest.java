@@ -36,7 +36,7 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testClose() throws IOException {
+	public void close_closesFilewriter() throws IOException {
 		serializer.close();
 		verify(fileWriterMock, times(1)).close();
 	}
@@ -44,14 +44,14 @@ public class OutputSerializerTest {
 	@Test
 	public void writeInputData_forwardsBytesToFileWriter() throws IOException {
 		DataStorage mockInput = mock(DataStorage.class);
-		byte[] byteArray = new byte[] {0,1,2}; 
+		byte[] byteArray = new byte[] {0, 1, 2};
 		when(mockInput.toByteArray()).thenReturn(byteArray);
 		serializer.writeInputData(mockInput);
 		verify(fileWriterMock).write(byteArray);
 	}
 
 	@Test
-	public void writeExecutionData() throws IOException {
+	public void writeExecutionData_forwardsCreatedBundleToFileWriter() throws IOException {
 		ExecutionData mockExecutionData = mock(ExecutionData.class);
 		serializer.writeExecutionData(mockExecutionData);
 		verify(dataStorageBuilderMock).setExecution(mockExecutionData);
@@ -60,11 +60,11 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputNoDataNoCrash() {
+	public void writeBundledOutput_noData_noCrash() {
 		serializer.writeBundledOutput(createBundleMock());
 	}
 
-	/** @eturn mocked Bundle for the given output messages */
+	/** @return mocked Bundle for the given output messages */
 	private Bundle createBundleMock(Output... outputs) {
 		Bundle bundleMock = mock(Bundle.class);
 		ArrayList<MpiMessage> messages = new ArrayList<>();
@@ -78,7 +78,7 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputAddNewAgentTypeOnceOnly() {
+	public void writeBundledOutput_newAgentType_addedOnceOnly() {
 		Output outputMock = mock(Output.class);
 		AgentType agentTypeMock = createAgentMock("MyClassName");
 		when(outputMock.getAgentTypeList()).thenReturn(Arrays.asList(agentTypeMock, agentTypeMock, agentTypeMock));
@@ -94,7 +94,7 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputAddMultipleAgents() {
+	public void writeBundledOutput_multipleAgentTypes_allAgentHeadersWritten() {
 		AgentType agentTypeMock1 = createAgentMock("MyClassName1");
 		AgentType agentTypeMock2 = createAgentMock("MyClassName2");
 		AgentType agentTypeMock3 = createAgentMock("MyClassName3");
