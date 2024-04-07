@@ -58,7 +58,7 @@ public class SetupManager extends Service {
 		}
 	}
 
-	public void distributeSetup() {
+	public Setup distributeSetup() {
 		if (mpi.isInputOutputProcess()) {
 			setup.ensurePackageListsAreConsistent();
 			Bundle bundle = createSetupBundle();
@@ -68,6 +68,7 @@ public class SetupManager extends Service {
 			this.setup = setupFromProto(bundle.getMessage(0).getSetup());
 		}
 		SetupManager.MessagePackageNames = setup.getMessagePackages();
+		return setup;
 	}
 
 	/** Transforms local {@link #setup} into a {@link Bundle} */
@@ -91,10 +92,6 @@ public class SetupManager extends Service {
 		setup.setAgentPackages(protobuf.getAgentPackageNamesList());
 		setup.setMessagePackages(protobuf.getMessagePackageNamesList());
 		setup.setPortablePackages(protobuf.getPortablePackageNamesList());
-		return setup;
-	}
-
-	public Setup getSetup() {
 		return setup;
 	}
 
