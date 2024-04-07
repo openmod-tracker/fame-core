@@ -1,12 +1,16 @@
 # Changelog
 
-## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.6.0) - TBA
+## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - TBA
 ### Changed
-- Updated FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
+- Tie root node to all input and output processes #109 (@dlr-cjs)
+- Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
+- Update FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
 
 ### Added
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
+- Define set of classes with active output in fameSetup.yaml #109 (@dlr-cjs)
+- Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
 
 ## 1.6.3 - 2024-04-05
 ### Fixed

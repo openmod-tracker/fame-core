@@ -1,6 +1,8 @@
 outputPath: "./result/"
 outputFilePrefix: "FameCore"
 outputFileTimeStamp: False
+outputInterval: 100
+outputActiveClassNames: []
 
 agentPackages:
    - "myAgents"

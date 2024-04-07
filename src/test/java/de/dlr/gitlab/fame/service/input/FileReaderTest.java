@@ -9,7 +9,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 
 public class FileReaderTest {
 	public final String inputFileNoHeaderPath = "./src/test/resources/inputData/InputDataNoHeader.bin";
@@ -19,13 +19,13 @@ public class FileReaderTest {
 
 	@Test
 	public void read_fileWithoutHeaders_returnsInput() {
-		InputData data = FileReader.read(inputFileNoHeaderPath);
+		DataStorage data = FileReader.read(inputFileNoHeaderPath);
 		assertNotNull(data);
 	}
 
 	@Test
 	public void read_fileWithHeaders_returnsInput() {
-		InputData data = FileReader.read(inputFileHeaderPath);
+		DataStorage data = FileReader.read(inputFileHeaderPath);
 		assertNotNull(data);
 	}
 

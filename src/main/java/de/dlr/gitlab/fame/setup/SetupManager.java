@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
@@ -21,33 +22,42 @@ import de.dlr.gitlab.fame.service.Service;
  * 
  * @author Christoph Schimeczek */
 public class SetupManager extends Service {
-	public static final String ERROR_DEFAULT_SETUP = "No fameSetup.yaml found - proceeding with default.";
+	public static final String ERROR_DEFAULT_SETUP = "No FAME setup.yaml found - proceeding with default values.";
 
-	private Setup setup;
 	private static List<String> MessagePackageNames = new ArrayList<String>();
 	private static Logger logger = LoggerFactory.getLogger(SetupManager.class);
+	private Setup setup;
+	private final Yaml yaml;
+
+	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} and YAML loader
+	 * 
+	 * @param mpi {@link MpiManager} coordinating data exchange with other processes
+	 * @param yaml {@link Yaml} instance that can read FAME's setup.yaml files */
+	SetupManager(MpiManager mpi, Yaml yaml) {
+		super(mpi);
+		this.yaml = mpi.isInputOutputProcess() ? yaml : null;
+	}
 
 	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes
 	 * 
-	 * @param mpi */
-	SetupManager(MpiManager mpi) {
-		super(mpi);
+	 * @param mpi {@link MpiManager} coordinating data exchange with other processes */
+	public SetupManager(MpiManager mpi) {
+		this(mpi, new Yaml(new Constructor(Setup.class)));
 	}
 
 	/** Root process loads setup file and saves content to {@link #setup} member
 	 * 
 	 * @param setupFileName path to setup file */
-	public void rootLoadSetup(String setupFileName) {
-		if (mpi.isRoot()) {
-			setup = loadSetup(setupFileName);
+	public void loadSetup(String setupFileName) {
+		if (mpi.isInputOutputProcess()) {
+			setup = loadSetupYaml(setupFileName);
 		}
 	}
 
 	/** Loads {@link #FAME_SETUP_YAML} from file system; if specified file is not found, a default setup is created
 	 * 
 	 * @return {@link Setup} */
-	private Setup loadSetup(String setupFileName) {
-		Yaml yaml = new Yaml(new Constructor(Setup.class));
+	private Setup loadSetupYaml(String setupFileName) {
 		try {
 			InputStream input = new FileInputStream(new File(setupFileName));
 			return yaml.loadAs(input, Setup.class);
@@ -57,16 +67,17 @@ public class SetupManager extends Service {
 		}
 	}
 
-	public void distributeSetup() {
-		if (mpi.isRoot()) {
+	public Setup distributeSetup() {
+		if (mpi.isInputOutputProcess()) {
 			setup.ensurePackageListsAreConsistent();
 			Bundle bundle = createSetupBundle();
-			mpi.broadcast(bundle, de.dlr.gitlab.fame.mpi.Constants.ROOT);
+			mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS);
 		} else {
-			Bundle bundle = mpi.broadcast(null, de.dlr.gitlab.fame.mpi.Constants.ROOT);
+			Bundle bundle = mpi.broadcast(null, Constants.INPUT_OUTPUT_PROCESS);
 			this.setup = setupFromProto(bundle.getMessage(0).getSetup());
 		}
 		SetupManager.MessagePackageNames = setup.getMessagePackages();
+		return setup;
 	}
 
 	/** Transforms local {@link #setup} into a {@link Bundle} */
@@ -93,7 +104,8 @@ public class SetupManager extends Service {
 		return setup;
 	}
 
-	public Setup getSetup() {
+	/** @return current Setup */
+	Setup getSetup() {
 		return setup;
 	}
 

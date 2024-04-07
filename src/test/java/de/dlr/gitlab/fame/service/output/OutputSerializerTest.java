@@ -12,7 +12,6 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
@@ -30,29 +29,29 @@ public class OutputSerializerTest {
 	public void setUp() {
 		fileWriterMock = mock(FileWriter.class);
 		dataStorageBuilderMock = mock(DataStorage.Builder.class);
-		outputBuilderMock = mock(Output.Builder.class);		
+		outputBuilderMock = mock(Output.Builder.class);
 		serializer = new OutputSerializer(fileWriterMock, dataStorageBuilderMock, outputBuilderMock, new HashMap<>());
 		dataStorageMock = mock(DataStorage.class);
 		when(dataStorageBuilderMock.build()).thenReturn(dataStorageMock);
 	}
 
 	@Test
-	public void testClose() throws IOException {
+	public void close_closesFilewriter() throws IOException {
 		serializer.close();
 		verify(fileWriterMock, times(1)).close();
 	}
 
 	@Test
-	public void testWriteInput() throws IOException {
-		InputData mockInput = mock(InputData.class);
-		serializer.writeInput(mockInput);
-		verify(dataStorageBuilderMock).setInput(mockInput);
-		verify(dataStorageBuilderMock).build();
-		verify(fileWriterMock).write(any());
+	public void writeInputData_forwardsBytesToFileWriter() throws IOException {
+		DataStorage mockInput = mock(DataStorage.class);
+		byte[] byteArray = new byte[] {0, 1, 2};
+		when(mockInput.toByteArray()).thenReturn(byteArray);
+		serializer.writeInputData(mockInput);
+		verify(fileWriterMock).write(byteArray);
 	}
-	
+
 	@Test
-	public void writeExecutionData() throws IOException {
+	public void writeExecutionData_forwardsCreatedBundleToFileWriter() throws IOException {
 		ExecutionData mockExecutionData = mock(ExecutionData.class);
 		serializer.writeExecutionData(mockExecutionData);
 		verify(dataStorageBuilderMock).setExecution(mockExecutionData);
@@ -61,11 +60,11 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputNoDataNoCrash() {
+	public void writeBundledOutput_noData_noCrash() {
 		serializer.writeBundledOutput(createBundleMock());
 	}
 
-	/** @eturn mocked Bundle for the given output messages */
+	/** @return mocked Bundle for the given output messages */
 	private Bundle createBundleMock(Output... outputs) {
 		Bundle bundleMock = mock(Bundle.class);
 		ArrayList<MpiMessage> messages = new ArrayList<>();
@@ -79,7 +78,7 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputAddNewAgentTypeOnceOnly() {
+	public void writeBundledOutput_newAgentType_addedOnceOnly() {
 		Output outputMock = mock(Output.class);
 		AgentType agentTypeMock = createAgentMock("MyClassName");
 		when(outputMock.getAgentTypeList()).thenReturn(Arrays.asList(agentTypeMock, agentTypeMock, agentTypeMock));
@@ -95,7 +94,7 @@ public class OutputSerializerTest {
 	}
 
 	@Test
-	public void testWriteBundledOutputAddMultipleAgents() {
+	public void writeBundledOutput_multipleAgentTypes_allAgentHeadersWritten() {
 		AgentType agentTypeMock1 = createAgentMock("MyClassName1");
 		AgentType agentTypeMock2 = createAgentMock("MyClassName2");
 		AgentType agentTypeMock3 = createAgentMock("MyClassName3");

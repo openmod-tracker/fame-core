@@ -1,9 +1,10 @@
 package de.dlr.gitlab.fame.setup;
 
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
+import de.dlr.gitlab.fame.service.InputManager;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
@@ -30,9 +31,9 @@ public class FameRunner implements Runnable {
 
 	/** execute FAME
 	 * 
-	 * @param args arguments for MPI and named options */
-	public static void main(String[] args) {
-		int exitCode = new CommandLine(new FameRunner()).execute(args);
+	 * @param arguments for MPI and named options */
+	public static void main(String[] arguments) {
+		int exitCode = new CommandLine(new FameRunner()).execute(arguments);
 		System.exit(exitCode);
 	}
 
@@ -42,22 +43,34 @@ public class FameRunner implements Runnable {
 		mpi.initialise(mpiArgs);
 
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = loadAndDistributeSetup(mpiManager, pathToSetup);
-		
-		Simulator simulator = new Simulator(mpiManager, pathToInputFile, setup);
+		Setup setup = loadAndDistributeSetup(new SetupManager(mpiManager), pathToSetup);
+		InputManager inputManager = loadAndDistributeInputData(new InputManager(mpiManager), pathToInputFile);
+
+		Simulator simulator = new Simulator(mpiManager, inputManager, setup);
 		simulator.warmUp();
 		simulator.run();
 
 		mpi.finalize();
 	}
-	
-	/** Loads simulation Setup from file and distributes it among all nodes;
+
+	/** Use given setup manager to load simulation setup from file and distribute it among all nodes
 	 * 
+	 * @param setupManager {@link SetupManager} to load and distribute simulation setup
+	 * @param pathToSetup file to be read
 	 * @return {@link Setup} loaded from file */
-	public static Setup loadAndDistributeSetup(MpiManager mpi, String setupFileName) {
-		SetupManager setupManager = new SetupManager(mpi);
-		setupManager.rootLoadSetup(setupFileName);
-		setupManager.distributeSetup();
-		return setupManager.getSetup();
+	public static Setup loadAndDistributeSetup(SetupManager setupManager, String pathToSetup) {
+		setupManager.loadSetup(pathToSetup);
+		return setupManager.distributeSetup();
+	}
+
+	/** Use given input manager to load input data from file and distribute them among all nodes
+	 * 
+	 * @param inputManager {@link InputManager} to load and distribute the data
+	 * @param pathToInputFile file to be read
+	 * @return {@link InputManager} created and loaded with input data */
+	public static InputManager loadAndDistributeInputData(InputManager inputManager, String pathToInputFile) {
+		inputManager.read(pathToInputFile);
+		inputManager.distribute();
+		return inputManager;
 	}
 }

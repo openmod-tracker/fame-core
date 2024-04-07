@@ -10,7 +10,8 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
+import de.dlr.gitlab.fame.service.output.FileWriter;
+import de.dlr.gitlab.fame.service.output.OutputSerializer;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
@@ -30,23 +31,21 @@ public class Simulator {
 	/** Sets up a simulation
 	 * 
 	 * @param mpiManager MpiManager to coordinate inter-process communication
-	 * @param inputFileName path to simulation input data file
+	 * @param inputManager with all required input data
 	 * @param setup configuration options for the simulation */
-	public Simulator(MpiManager mpiManager, String inputFileName, Setup setup) {
+	public Simulator(MpiManager mpiManager, InputManager inputManager, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
 
-		outputManager = new OutputManager(mpiManager);
+		boolean isOutputProcess = mpiManager.isInputOutputProcess();
+		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
+		outputManager = new OutputManager(mpiManager, outputSerialiser);
 		scheduler = new Scheduler(mpiManager);
-
-		InputManager inputManager = new InputManager(mpiManager);
-		inputManager.read(inputFileName);
-		inputManager.distribute();
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		OutputParam outputParam = inputManager.getOutputParameters();
-		outputManager.setOutputParameters(outputParam, setup, inputFileName);
+		outputManager.setOutputParameters(setup);
+		outputManager.writeInputData(inputManager.getInputDataStorage());
 		outputManager.logEnvironmentData();
 		scheduler.initialise(inputManager.getConfig());
 

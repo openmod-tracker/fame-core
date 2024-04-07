@@ -162,13 +162,13 @@ public class SchedulerTest {
 	public void testReportNextScheduledTimeToRoot() {
 		long nextTimeStep = 5L;
 		TimeStamp nextTimeStamp = new TimeStamp(nextTimeStep);
-		when(mockedMpi.aggregateMessagesAt(any(Bundle.class), eq(Constants.ROOT), eq(Tag.SCHEDULE)))
+		when(mockedMpi.aggregateAt(any(Bundle.class), eq(Constants.ROOT), eq(Tag.SCHEDULE)))
 				.then(returnsFirstArg());
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("reportNextScheduledTimeToRoot", scheduler,
 				nextTimeStamp);
 		long transmittedTimeStep = outputBundle.getMessage(0).getScheduledTime().getTimeStep();
 		assertEquals(nextTimeStep, transmittedTimeStep);
-		verify(mockedMpi).aggregateMessagesAt(outputBundle, Constants.ROOT, Tag.SCHEDULE);
+		verify(mockedMpi).aggregateAt(outputBundle, Constants.ROOT, Tag.SCHEDULE);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -271,7 +271,7 @@ public class SchedulerTest {
 		AccessPrivates.setPrivateField("agentsForWarmUp", scheduler, agents);
 		agents.add(mock(Agent.class));
 		when(mockedMpi.isRoot()).thenReturn(true);
-		when(mockedMpi.aggregateMessagesAt(any(), eq(Constants.ROOT), eq(Tag.WARM_UP))).then(returnsFirstArg());
+		when(mockedMpi.aggregateAt(any(), eq(Constants.ROOT), eq(Tag.WARM_UP))).then(returnsFirstArg());
 		when(mockedMpi.broadcast(any(), eq(Constants.ROOT))).then(returnsFirstArg());
 
 		scheduler.sychroniseWarmUp();
@@ -284,7 +284,7 @@ public class SchedulerTest {
 		ArrayList<Agent> agents = new ArrayList<>();
 		AccessPrivates.setPrivateField("agentsForWarmUp", scheduler, agents);
 		when(mockedMpi.isRoot()).thenReturn(false);
-		when(mockedMpi.aggregateMessagesAt(any(), eq(Constants.ROOT), eq(Tag.WARM_UP))).then(returnsFirstArg());
+		when(mockedMpi.aggregateAt(any(), eq(Constants.ROOT), eq(Tag.WARM_UP))).then(returnsFirstArg());
 		when(mockedMpi.broadcast(any(), eq(Constants.ROOT))).then(returnsFirstArg());
 
 		scheduler.sychroniseWarmUp();

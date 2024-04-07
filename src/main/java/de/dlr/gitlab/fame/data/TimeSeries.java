@@ -22,6 +22,7 @@ public class TimeSeries {
 	private final ArrayList<DataEntry> data = new ArrayList<>();
 	private final String name;
 	private final int id;
+	private final int extrapolation_index_high;
 
 	/** Construct a {@link TimeSeries} from its protobuf {@link TimeSeriesDao representation}
 	 * 
@@ -32,6 +33,7 @@ public class TimeSeries {
 		addRowData(rawData.getRowList());
 		Collections.sort(data);
 		checkNoDuplicates();
+		extrapolation_index_high = -(data.size() + 1);
 	}
 
 	/** Adds data entries from given List of {@link Row}s to {@link #data} */
@@ -91,7 +93,7 @@ public class TimeSeries {
 		if (searchResult < 0) {
 			if (searchResult == -1) {
 				logger.warn(name + WARN_EXTRAPOLATING_LOWER + new TimeStamp(timeStep));
-			} else if (searchResult == -(data.size() + 1)) {
+			} else if (searchResult == extrapolation_index_high) {
 				logger.warn(name + WARN_EXTRAPOLATING_HIGHER + new TimeStamp(timeStep));
 			}
 			int lowerElementIndex = -(searchResult + 2);

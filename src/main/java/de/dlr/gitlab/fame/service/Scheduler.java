@@ -122,7 +122,7 @@ public class Scheduler extends Service {
 	private Bundle reportNextScheduledTimeToRoot(TimeStamp nextScheduledTime) {
 		Builder scheduledTimeBuilder = ScheduledTime.newBuilder().setTimeStep(nextScheduledTime.getStep());
 		Bundle bundle = super.createBundleForScheduledTime(scheduledTimeBuilder);
-		return mpi.aggregateMessagesAt(bundle, Constants.ROOT, Tag.SCHEDULE);
+		return mpi.aggregateAt(bundle, Constants.ROOT, Tag.SCHEDULE);
 	}
 
 	/** Root defines next TimeStamp to be addressed by schedulers
@@ -194,7 +194,7 @@ public class Scheduler extends Service {
 	public void sychroniseWarmUp() {
 		WarmUpMessage.Builder warmUpBuilder = WarmUpMessage.newBuilder().setNeeded(agentsForWarmUp.size() > 0);
 		Bundle bundle = super.createBundleForWarmUpMessage(warmUpBuilder);
-		bundle = mpi.aggregateMessagesAt(bundle, Constants.ROOT, Tag.WARM_UP);
+		bundle = mpi.aggregateAt(bundle, Constants.ROOT, Tag.WARM_UP);
 		if (mpi.isRoot()) {
 			bundle = anyProcessNeedsWarmUp(bundle);
 		}
