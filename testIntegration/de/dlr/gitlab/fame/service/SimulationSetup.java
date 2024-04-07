@@ -17,11 +17,10 @@ import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.setup.FameRunner;
 import de.dlr.gitlab.fame.setup.Setup;
+import de.dlr.gitlab.fame.setup.SetupManager;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
-/**
- * Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder
- */
+/** Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder */
 public class SimulationSetup {
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
 	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
@@ -34,25 +33,28 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = FameRunner.loadAndDistributeSetup(mpiManager, SETUP_FILE_NAME);
-		
+		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME);
+
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);
 		input.distribute();
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
-		
+
 		ArrayList<String> agentPackages = new ArrayList<>();
 		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());
-		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider, rngProvider);
-		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(), localServices);
+		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
+				rngProvider);
+		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(),
+				localServices);
 
 		assertCorrectConfig(input.getConfig());
 		assertCorrectOutputParameters(input.getOutputParameters());
 
 		agentBuilder.createAgentsFromConfig(input.getAgentConfigs());
-		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents", postOffice);
+		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
+				postOffice);
 		assertCorrectLocalAgents(localAgents);
 
 		// Assert Correct Contracts!

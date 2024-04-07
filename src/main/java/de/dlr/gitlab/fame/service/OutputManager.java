@@ -33,6 +33,7 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 public class OutputManager extends Service {
 	static final String ERR_NO_DATA_TO_WRITE = "InputDataStorage is null - make sure to assign an OutputSerialiser to root node.";
 	static Logger logger = LoggerFactory.getLogger(OutputManager.class);
+	private static final int OUTPUT_PROCESS = Constants.ROOT;
 
 	private final BufferManager bufferManager;
 	private final OutputSerializer outputSerializer;
@@ -47,7 +48,8 @@ public class OutputManager extends Service {
 	/** Constructs an {@link OutputManager} that uses the specified {@link MpiManager} and {@link OutputSerializer}
 	 * 
 	 * @param mpi {@link MpiManager} to organise data exchange between nodes
-	 * @param outputSerializer to write out data to file - if null, no output is written on this process */
+	 * @param outputSerializer to write out data to file - if null, no output is written on this process<br>
+	 *          Make sure to assign an OutputSerialiser to - and only to - the <b>root</b> process */
 	OutputManager(MpiManager mpi, OutputSerializer outputSerializer) {
 		this(mpi, new BufferManager(), outputSerializer);
 	}
@@ -113,7 +115,7 @@ public class OutputManager extends Service {
 	private Bundle gatherOutputDataAtOutputProcess() {
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		Bundle bundle = createBundleForOutput(outputBuilder);
-		return mpi.aggregateMessagesAt(bundle, Constants.ROOT, Tag.OUTPUT);
+		return mpi.aggregateMessagesAt(bundle, OUTPUT_PROCESS, Tag.OUTPUT);
 	}
 
 	/** Flushes all buffered data to the output file
@@ -138,7 +140,7 @@ public class OutputManager extends Service {
 			Versions versionData = new RuntimeProperties().getVersions();
 			Configuration mpiConfig = Configuration.newBuilder()
 					.setCoreCount(mpi.getProcessCount())
-					.setOutputProcess(Constants.ROOT)
+					.setOutputProcess(OUTPUT_PROCESS)
 					.setOutputInterval(outputInterval)
 					.build();
 			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersions(versionData).build();

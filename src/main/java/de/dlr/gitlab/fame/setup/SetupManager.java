@@ -30,7 +30,7 @@ public class SetupManager extends Service {
 	/** Creates a new {@link SetupManager} using the specified {@link MpiManager} to communicate with other processes
 	 * 
 	 * @param mpi */
-	SetupManager(MpiManager mpi) {
+	public SetupManager(MpiManager mpi) {
 		super(mpi);
 	}
 
