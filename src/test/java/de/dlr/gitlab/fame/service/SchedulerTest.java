@@ -23,13 +23,13 @@ import de.dlr.gitlab.fame.agent.PlannedAction;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 import de.dlr.gitlab.fame.service.scheduling.Schedule;
 import de.dlr.gitlab.fame.service.scheduling.ScheduleTest.Reasons;
+import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -39,38 +39,42 @@ public class SchedulerTest {
 	private Schedule mockSchedule;
 	private MpiManager mockedMpi;
 	private LogChecker logChecker = new LogChecker(Scheduler.class);
+	private HashMap<Long, Integer> scheduledActionsByAgentId;
+	private RuntimeTracking runtimeTracking;
 
 	@Before
-	public void beforeEachTest() {
+	public void setUp() {
 		mockedMpi = mock(MpiManager.class);
-		scheduler = new Scheduler(mockedMpi);
-		SimulationParam config = SimulationParam.newBuilder().setStartTime(0L).setStopTime(10L).setRandomSeed(0).build();
-		scheduler.initialise(config);
+		runtimeTracking = mock(RuntimeTracking.class);
 		mockSchedule = mock(Schedule.class);
-		AccessPrivates.setPrivateField("schedule", scheduler, mockSchedule);
+		scheduledActionsByAgentId = new HashMap<>();
+		scheduler = new Scheduler(mockedMpi, scheduledActionsByAgentId, runtimeTracking, mockSchedule);
 		logChecker.clear();
 	}
 
 	@Test
-	public void testRegisterAgent() {
+	public void registerAgent_agentAddedToWarmUpList() {
 		Agent mockAgent = mock(Agent.class);
 		scheduler.registerAgent(mockAgent);
-		@SuppressWarnings("unchecked")
-		ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("agentsForWarmUp",
-				scheduler);
-		assertEquals(1, agentsForWarmUp.size());
-		assertTrue(agentsForWarmUp.contains(mockAgent));
+		assert scheduler.getRemainingAgentsForWarmUp().contains(mockAgent);
 	}
 
 	@Test
-	public void testAddActionAt() {
+	public void addActionAt_registeredToSchedule() {
 		Agent agent = new AgentMockUp(0);
 		scheduler.addActionAt(agent, mockAction(55, Reasons.Reason1));
 		verify(mockSchedule, times(1)).addSingleActionAt(eq(agent), any(TimeStamp.class), eq(Reasons.Reason1));
-		int numberOfScheduledActions = (int) AccessPrivates.callPrivateMethodOn("getNumOfScheduledActions", scheduler, 0L);
-		assertEquals(1, numberOfScheduledActions);
 	}
 
+	@Test
+	public void addActionAt_increasesNumberOfActions() {
+		long agentId = 0L;
+		Agent agent = new AgentMockUp(agentId);
+		scheduler.addActionAt(agent, mockAction(55, Reasons.Reason1));
+		assertEquals(1, (int) scheduledActionsByAgentId.get(agentId));
+	}
+
+	/** @return a mock {@link PlannedAction} with given time and reason */
 	private PlannedAction mockAction(long time, Enum<?> reason) {
 		PlannedAction mockAction = mock(PlannedAction.class);
 		doReturn(reason).when(mockAction).getSchedulingReason();
@@ -79,19 +83,25 @@ public class SchedulerTest {
 	}
 
 	@Test
-	public void testHasTasksRemaining() {
+	public void hasTasksRemaining_redirectsToSchedule() {
 		scheduler.hasTasksRemaining();
 		verify(mockSchedule).hasTasksRemaining();
 	}
 
 	@Test
-	public void testGetCurrentTime() {
+	public void getCurrentTime_redirectsToSchedule() {
 		scheduler.getCurrentTime();
 		verify(mockSchedule).getCurrentTime();
 	}
 
 	@Test
-	public void testGetNextTimeStep() {
+	public void getStats_redirectsToStats() {
+		scheduler.getStats();
+		verify(runtimeTracking).getStatsJson();
+	}
+
+	@Test
+	public void getNextTimeStep_askSchedule() {
 		TimeStamp nextStamp = new TimeStamp(3L);
 		doReturn(nextStamp).when(mockSchedule).getNextTimeInSchedule();
 		TimeStamp returnedStamp = scheduler.getNextTimeStep();
@@ -208,9 +218,9 @@ public class SchedulerTest {
 		Agent mockAgent = mock(Agent.class);
 		when(mockAgent.executeWarmUp(any(TimeStamp.class))).thenReturn(WarmUpStatus.INCOMPLETE);
 
-		@SuppressWarnings("unchecked")
-		ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("agentsForWarmUp",
-				scheduler);
+		@SuppressWarnings("unchecked") ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates
+				.getPrivateFieldOf("agentsForWarmUp",
+						scheduler);
 		agentsForWarmUp.add(mockAgent);
 		scheduler.executeWarmUp();
 		verify(mockAgent, times(1)).executeWarmUp(any());
@@ -221,9 +231,9 @@ public class SchedulerTest {
 	public void testExecuteWarmUpCompleted() {
 		Agent mockAgent = mock(Agent.class);
 		when(mockAgent.executeWarmUp(any(TimeStamp.class))).thenReturn(WarmUpStatus.COMPLETED);
-		@SuppressWarnings("unchecked")
-		ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates.getPrivateFieldOf("agentsForWarmUp",
-				scheduler);
+		@SuppressWarnings("unchecked") ArrayList<Agent> agentsForWarmUp = (ArrayList<Agent>) AccessPrivates
+				.getPrivateFieldOf("agentsForWarmUp",
+						scheduler);
 		agentsForWarmUp.add(mockAgent);
 		when(mockSchedule.getInitialTime()).thenReturn(new TimeStamp(45));
 		scheduler.executeWarmUp();
