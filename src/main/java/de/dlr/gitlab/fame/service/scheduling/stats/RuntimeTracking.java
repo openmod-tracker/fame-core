@@ -10,9 +10,7 @@ public interface RuntimeTracking {
 	 * @param agentId id of agent who will now undertake actions */
 	public void startActionsForAgent(long agentId);
 
-	/** End logging of action duration for the specified agent
-	 * 
-	 * @param agentId id of agent who has ended actions */
+	/** End logging of action duration for the specified agent */
 	public void endCurrentActions();
 
 	/** End scheduling during a tick */
