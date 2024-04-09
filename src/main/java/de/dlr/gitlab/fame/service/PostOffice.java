@@ -204,6 +204,6 @@ public class PostOffice extends Service {
 
 	/** call final actions before ending the simulations */
 	public void finalise() {
-		commTracking.printStats();
+		commTracking.printStatsJson();
 	}
 }

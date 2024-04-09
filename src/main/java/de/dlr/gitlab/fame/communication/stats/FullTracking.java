@@ -28,25 +28,30 @@ public class FullTracking implements CommTracking {
 	}
 
 	@Override
-	public void printStats() {
-		System.out.println("Message Counts::");
+	public void printStatsJson() {
+		StringBuilder builder = new StringBuilder().append("{\"MessageCountFromTo\":{");
 		for (Long senderId : messageCounts.keySet()) {
 			HashMap<Long, Long> receiverInteractions = messageCounts.get(senderId);
-			StringBuilder builder = new StringBuilder().append(String.format("%10s->", senderId));
+			builder.append("\"").append(senderId).append("\":{");
 			for (Entry<Long, Long> entry : receiverInteractions.entrySet()) {
-				builder.append(String.format("%10s: %10s;", entry.getKey(), entry.getValue()));
+				builder.append("\"").append(entry.getKey()).append("\":").append(entry.getValue()).append(",");
 			}
-			System.out.println(builder.toString());
+			builder.deleteCharAt(builder.length() - 1).append("},");
 		}
+		builder.deleteCharAt(builder.length() - 1).append("},");
 
-		System.out.println("TransferredData MiB");
+		builder.append("\"TransferredDataFromToInMiB\":{");
 		for (Long senderId : transferredBytes.keySet()) {
 			HashMap<Long, Long> bytesToReceiver = transferredBytes.get(senderId);
-			StringBuilder builder = new StringBuilder().append(String.format("%10s->", senderId));
+			builder.append("\"").append(senderId).append("\":{");
 			for (Entry<Long, Long> entry : bytesToReceiver.entrySet()) {
-				builder.append(String.format(Locale.UK, "%10s: %8.1f;", entry.getKey(), entry.getValue() / 1E6d));
+				double amountInMiB = entry.getValue() / 1E6d;
+				builder.append("\"").append(entry.getKey()).append("\":").append(String.format(Locale.US, "%.2f", amountInMiB))
+						.append(",");
 			}
-			System.out.println(builder.toString());
+			builder.deleteCharAt(builder.length() - 1).append("},");
 		}
+		builder.deleteCharAt(builder.length() - 1).append("}}");
+		System.out.println(builder.toString());
 	}
 }
