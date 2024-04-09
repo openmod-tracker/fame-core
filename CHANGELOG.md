@@ -14,7 +14,6 @@
 - Add option in setup to enable communication tracking #105 (dlr-cjs)
 - Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
 
-
 ## 1.6.3 - 2024-04-05
 ### Fixed
 - Fix coverage pipeline #111 (@dlr-cjs)

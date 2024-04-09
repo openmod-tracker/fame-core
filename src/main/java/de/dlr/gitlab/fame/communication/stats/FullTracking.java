@@ -12,6 +12,9 @@ public class FullTracking implements CommTracking {
 	private final HashMap<Long, HashMap<Long, Long>> messageCounts = new HashMap<>();
 	private final HashMap<Long, HashMap<Long, Long>> transferredBytes = new HashMap<>();
 
+	static final String KEY_COUNT = "\"MessageCountFromTo\"";
+	static final String KEY_SIZE = "\"TransferredDataFromToInB\"";
+
 	@Override
 	public void assessMessage(ProtoMessage message) {
 		long senderId = message.getSenderId();
@@ -28,8 +31,16 @@ public class FullTracking implements CommTracking {
 	}
 
 	@Override
-	public void printStatsJson() {
-		StringBuilder builder = new StringBuilder().append("{\"MessageCountFromTo\":{");
+	public String getStatsJson() {
+		StringBuilder builder = new StringBuilder().append("{");
+		appendMessageCountJson(builder).append(",");
+		appendMessageSizeJson(builder).append("}");
+		return builder.toString();
+	}
+
+	/** @return given builder with appended entry for message count statistics */
+	private StringBuilder appendMessageCountJson(StringBuilder builder) {
+		builder.append(KEY_COUNT + ":{");
 		for (Long senderId : messageCounts.keySet()) {
 			HashMap<Long, Long> receiverInteractions = messageCounts.get(senderId);
 			builder.append("\"").append(senderId).append("\":{");
@@ -38,20 +49,26 @@ public class FullTracking implements CommTracking {
 			}
 			builder.deleteCharAt(builder.length() - 1).append("},");
 		}
-		builder.deleteCharAt(builder.length() - 1).append("},");
+		if (messageCounts.size() > 0) {
+			builder.deleteCharAt(builder.length() - 1);
+		}
+		return builder.append("}");
+	}
 
-		builder.append("\"TransferredDataFromToInMiB\":{");
+	/** @return given builder with appended entry for cumulated data exchange statistics */
+	private StringBuilder appendMessageSizeJson(StringBuilder builder) {
+		builder.append(KEY_SIZE + ":{");
 		for (Long senderId : transferredBytes.keySet()) {
 			HashMap<Long, Long> bytesToReceiver = transferredBytes.get(senderId);
 			builder.append("\"").append(senderId).append("\":{");
 			for (Entry<Long, Long> entry : bytesToReceiver.entrySet()) {
-				double amountInMiB = entry.getValue() / 1E6d;
-				builder.append("\"").append(entry.getKey()).append("\":").append(String.format(Locale.US, "%.2f", amountInMiB))
-						.append(",");
+				builder.append("\"").append(entry.getKey()).append("\":").append(entry.getValue()).append(",");
 			}
 			builder.deleteCharAt(builder.length() - 1).append("},");
 		}
-		builder.deleteCharAt(builder.length() - 1).append("}}");
-		System.out.println(builder.toString());
+		if (messageCounts.size() > 0) {
+			builder.deleteCharAt(builder.length() - 1);
+		}
+		return builder.append("}");
 	}
 }

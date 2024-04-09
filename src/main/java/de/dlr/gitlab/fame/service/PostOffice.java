@@ -202,8 +202,8 @@ public class PostOffice extends Service {
 		messageHeap.add(protobufRepresentation);
 	}
 
-	/** call final actions before ending the simulations */
-	public void finalise() {
-		commTracking.printStatsJson();
+	/** @return communication statistics */
+	public String getStats() {
+		return commTracking.getStatsJson();
 	}
 }

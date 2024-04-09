@@ -10,6 +10,8 @@ public class NoTracking implements CommTracking {
 	public void assessMessage(ProtoMessage message) {}
 
 	@Override
-	public void printStatsJson() {}
+	public String getStatsJson() {
+		return "";
+	}
 
 }

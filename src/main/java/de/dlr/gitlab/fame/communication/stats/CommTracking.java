@@ -12,6 +12,6 @@ public interface CommTracking {
 	 * @param message to be assessed */
 	public void assessMessage(ProtoMessage message);
 
-	/** Print measures statistics to console in JSON format */
-	public void printStatsJson();
+	/** @return measures statistics in JSON format */
+	public String getStatsJson();
 }

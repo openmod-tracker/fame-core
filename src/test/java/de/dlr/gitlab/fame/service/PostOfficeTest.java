@@ -310,4 +310,12 @@ public class PostOfficeTest {
 		}
 		return bundleBuilder.build();
 	}
+	
+	@Test
+	public void finalise_returnsCommStats() {
+		String expectedString = "abc";
+		when(commTracking.getStatsJson()).thenReturn(expectedString);
+		String result = postOffice.getStats();
+		assert result == expectedString;
+	}
 }

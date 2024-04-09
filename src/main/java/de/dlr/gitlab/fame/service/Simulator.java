@@ -114,7 +114,7 @@ public class Simulator {
 		}
 		outputManager.logRuntimeData(formatDate(walltimeInMillis), walltimeInMillis, tick);
 		outputManager.close();
-		postOffice.finalise();
+		System.out.println(postOffice.getStats());
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
