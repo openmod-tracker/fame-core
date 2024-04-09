@@ -1,7 +1,6 @@
 package de.dlr.gitlab.fame.communication.stats;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map.Entry;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 

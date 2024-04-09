@@ -109,18 +109,26 @@ public class Simulator {
 
 		long stopTime = System.currentTimeMillis();
 		long walltimeInMillis = stopTime - startTime;
-		if (processIsRoot) {
-			System.out.println(getCompletionMessage(walltimeInMillis, tick));
-		}
 		outputManager.logRuntimeData(formatDate(walltimeInMillis), walltimeInMillis, tick);
 		outputManager.close();
-		System.out.println(postOffice.getStats());
+		if (processIsRoot) {
+			printFinalMessages(walltimeInMillis, tick);
+		}
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
 	private void proceedWithSchedule() {
 		scheduler.scheduleNext();
 		scheduler.sychronise();
+	}
+
+	/** Prints final messages on simulation completion and stats to console */
+	private void printFinalMessages(long walltimeInMillis, long ticks) {
+		System.out.println(getCompletionMessage(walltimeInMillis, ticks));
+		String postOfficeStats = postOffice.getStats();
+		if (postOfficeStats != null && !postOfficeStats.isEmpty()) {
+			System.out.println(postOffice.getStats());
+		}
 	}
 
 	/** returns compiled completion message */
