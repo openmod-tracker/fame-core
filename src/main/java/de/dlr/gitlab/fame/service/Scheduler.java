@@ -11,7 +11,6 @@ import de.dlr.gitlab.fame.agent.PlannedAction;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
@@ -19,6 +18,7 @@ import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime.Builder;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 import de.dlr.gitlab.fame.service.scheduling.Schedule;
 import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
+import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Manages the activation of all {@link Agent Agents} on its process, the synchronisation with of all agents across the
@@ -31,19 +31,35 @@ public class Scheduler extends Service {
 	public static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
 
 	private static final Logger logger = LoggerFactory.getLogger(Scheduler.class);
-	private Schedule schedule;
-	private HashMap<Long, Integer> scheduledActionsByAgentId = new HashMap<Long, Integer>();
-	private ArrayList<Agent> agentsForWarmUp = new ArrayList<>();
+
+	private final Schedule schedule;
+	private final HashMap<Long, Integer> scheduledActionsByAgentId;
+	private final ArrayList<Agent> agentsForWarmUp = new ArrayList<>();
+	private final RuntimeTracking runtimeTracking;
+
 	private boolean needsFurtherWarmUp = true;
 
-	/** Constructs a {@link Scheduler} using the specified {@link MpiManager} */
-	Scheduler(MpiManager mpi) {
+	/** Constructs a {@link Scheduler}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param runtimeTracking to track performance of agent actions
+	 * @param schedule to hold all local Agent actions
+	 * @param scheduledActionsByAgentId to hold number of actions currently to be scheduled per agent */
+	Scheduler(MpiManager mpi, HashMap<Long, Integer> scheduledActionsByAgentId, RuntimeTracking runtimeTracking,
+			Schedule schedule) {
 		super(mpi);
+		this.scheduledActionsByAgentId = scheduledActionsByAgentId;
+		this.runtimeTracking = runtimeTracking;
+		this.schedule = schedule;
 	}
 
-	/** Set first and last simulation step */
-	void initialise(SimulationParam config) {
-		schedule = new Schedule(config.getStartTime(), config.getStopTime());
+	/** Constructs a {@link Scheduler}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param runtimeTracking to track performance of agent actions
+	 * @param schedule to hold all local Agent actions */
+	Scheduler(MpiManager mpi, RuntimeTracking runtimeTracking, Schedule schedule) {
+		this(mpi, new HashMap<>(), runtimeTracking, schedule);
 	}
 
 	/** register an {@link Agent} at this {@link Scheduler} */
@@ -62,13 +78,7 @@ public class Scheduler extends Service {
 
 	/** Increase action counter of the specified {@link Agent} by ID */
 	private void addActionToRegister(long agentId) {
-		int newScheduledActionCount = getNumOfScheduledActions(agentId) + 1;
-		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
-	}
-
-	/** @return number of pending actions for specified {@link Agent} by ID */
-	private int getNumOfScheduledActions(long agentId) {
-		return scheduledActionsByAgentId.getOrDefault(agentId, 0);
+		scheduledActionsByAgentId.compute(agentId, (__, v) -> (v == null) ? 1 : v + 1);
 	}
 
 	/** Called by {@link Simulator}; steps to next higher entry in {@link #schedule}, updates {@link #currentTime}, performs all
@@ -77,9 +87,12 @@ public class Scheduler extends Service {
 		ScheduleSlot scheduleSlot = schedule.getNextScheduledEntry();
 		for (Agent agent : scheduleSlot.getScheduleAgents()) {
 			removeActionFromRegister(agent.getId()); // has to be removed before agent may ask for remaining action count
+			runtimeTracking.startActionsForAgent(agent.getId());
 			agent.executeActions(scheduleSlot.getReasons(agent));
+			runtimeTracking.endCurrentActions();
 			checkHasActionsRemaining(agent);
 		}
+		runtimeTracking.endTick();
 	}
 
 	/** logs error if Agent runs out of actions */
@@ -87,6 +100,11 @@ public class Scheduler extends Service {
 		if (getNumOfScheduledActions(agent.getId()) <= 0) {
 			logger.error(agent + ERR_NO_MORE_ACTIONS);
 		}
+	}
+
+	/** @return number of pending actions for specified {@link Agent} by ID */
+	private int getNumOfScheduledActions(long agentId) {
+		return scheduledActionsByAgentId.getOrDefault(agentId, 0);
 	}
 
 	/** Returns the {@link TimeStamp} of the next timeStep - call this only after synchronisation of all {@link Scheduler
@@ -219,5 +237,10 @@ public class Scheduler extends Service {
 	 * @return the set of local {@link Agent agents} that haven't yet completed their warm-up phase */
 	public ArrayList<Agent> getRemainingAgentsForWarmUp() {
 		return agentsForWarmUp;
+	}
+
+	/** @return runtime statistics */
+	public String getStats() {
+		return runtimeTracking.getStatsJson();
 	}
 }
