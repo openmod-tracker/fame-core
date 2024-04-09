@@ -1,7 +1,11 @@
 package de.dlr.gitlab.fame.service.scheduling.stats;
 
 import java.util.HashMap;
+import java.util.function.Supplier;
 
+/** Tracks duration of actions for each agent and tick-wise overlap with each other agent
+ * 
+ * @author Christoph Schimeczek */
 public class FullRuntimeTracking implements RuntimeTracking {
 	static final String KEY = "\"ActionOverlapInNs\"";
 
@@ -10,16 +14,29 @@ public class FullRuntimeTracking implements RuntimeTracking {
 
 	private HashMap<Long, Long> durationTotalInTickPerAgent = new HashMap<>();
 	private HashMap<Long, HashMap<Long, Long>> durationOverlapBetweenAgents = new HashMap<>();
+	private Supplier<Long> timer;
+
+	/** Create a new {@link FullRuntimeTracking} tool using the specified timer function for duration tracking
+	 * 
+	 * @param timerFunction used to track duration of agent actions */
+	FullRuntimeTracking(Supplier<Long> timerFunction) {
+		this.timer = timerFunction;
+	}
+
+	/** Create a new {@link FullRuntimeTracking} tool using {@link System#nanoTime()} for duration tracking */
+	public FullRuntimeTracking() {
+		this(System::nanoTime);
+	}
 
 	@Override
 	public void startActionsForAgent(long agentId) {
 		actingAgent = agentId;
-		actionStartTime = System.nanoTime();
+		actionStartTime = timer.get();
 	}
 
 	@Override
 	public void endCurrentActions() {
-		long actionDuration = System.nanoTime() - actionStartTime;
+		long actionDuration = timer.get() - actionStartTime;
 		durationTotalInTickPerAgent.compute(actingAgent, (__, v) -> (v == null) ? actionDuration : v + actionDuration);
 	}
 
