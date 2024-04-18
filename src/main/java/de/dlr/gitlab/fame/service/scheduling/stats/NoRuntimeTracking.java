@@ -18,5 +18,4 @@ public class NoRuntimeTracking implements RuntimeTracking {
 	public String getStatsJson() {
 		return "";
 	}
-
 }

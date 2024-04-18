@@ -168,6 +168,11 @@
             </goals>
           </execution>
         </executions>
+        <configuration>
+		  <excludes>
+		    <exclude>de/dlr/gitlab/fame/service/scheduling/stats/NoRuntimeTracking.class</exclude>
+		  </excludes>
+		</configuration>
       </plugin>
     </plugins>
   </build>
