@@ -7,10 +7,14 @@ import java.util.function.Supplier;
  * 
  * @author Christoph Schimeczek */
 public class FullRuntimeTracking implements RuntimeTracking {
+	static final String ERR_NOT_ENDED = "RuntimeTracking: Action started before ending a previus one.";
+	static final String ERR_NOT_STARTED = "RuntimeTracking: Action ended before starting one earlier.";
+	
 	static final String KEY = "\"ActionOverlapInNs\"";
-
+	static final long UNSET_ID = Long.MIN_VALUE;
+	
 	private long actionStartTime;
-	private long actingAgent;
+	private long actingAgent = UNSET_ID;
 
 	private HashMap<Long, Long> durationTotalInTickPerAgent = new HashMap<>();
 	private HashMap<Long, HashMap<Long, Long>> durationOverlapBetweenAgents = new HashMap<>();
@@ -30,6 +34,9 @@ public class FullRuntimeTracking implements RuntimeTracking {
 
 	@Override
 	public void startActionsForAgent(long agentId) {
+		if (actingAgent != UNSET_ID) {
+			throw new RuntimeException(ERR_NOT_ENDED);
+		}
 		actingAgent = agentId;
 		actionStartTime = timer.get();
 	}
@@ -37,7 +44,11 @@ public class FullRuntimeTracking implements RuntimeTracking {
 	@Override
 	public void endCurrentActions() {
 		long actionDuration = timer.get() - actionStartTime;
+		if (actingAgent == UNSET_ID) {
+			throw new RuntimeException(ERR_NOT_STARTED);
+		}
 		durationTotalInTickPerAgent.compute(actingAgent, (__, v) -> (v == null) ? actionDuration : v + actionDuration);
+		actingAgent = UNSET_ID;
 	}
 
 	@Override

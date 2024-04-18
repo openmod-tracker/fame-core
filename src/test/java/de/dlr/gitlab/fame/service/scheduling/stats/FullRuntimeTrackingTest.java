@@ -1,5 +1,6 @@
 package de.dlr.gitlab.fame.service.scheduling.stats;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -17,6 +18,19 @@ public class FullRuntimeTrackingTest {
 	/** mocks calls to a time: returns values increased by one per each call */
 	private long mockTimer() {
 		return callCounter++;
+	}
+
+	@Test
+	public void startActionsforAgent_startedTwice_raises() {
+		runtimeTracking.startActionsForAgent(0L);
+		assertThrowsFatalMessage(FullRuntimeTracking.ERR_NOT_ENDED, () -> runtimeTracking.startActionsForAgent(0L));
+	}
+
+	@Test
+	public void endCurrentActions_endedTwice_raises() {
+		runtimeTracking.startActionsForAgent(0L);
+		runtimeTracking.endCurrentActions();
+		assertThrowsFatalMessage(FullRuntimeTracking.ERR_NOT_STARTED, () -> runtimeTracking.endCurrentActions());
 	}
 
 	@Test
