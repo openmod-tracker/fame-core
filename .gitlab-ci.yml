@@ -19,10 +19,10 @@ cache:
 
 stages:
   - test
+  - compatibility
   - deploy
 
 .unittest:
-  stage: test
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS verify'
@@ -33,21 +33,26 @@ stages:
     - "cat target/site/jacoco/index.html | grep -o 'Total[^%]*%' | grep -o '[0-9.,]* of [0-9.,]*' | sed 's/[,.]//g' | sed 's/ of / /g' | awk '{printf \"COVERAGE::%.2f\\n\", ((1.0 - ($1 / $2)) *100)}'"
   coverage: '/COVERAGE::\d+\.\d+/'
 
-# Execute unit tests with JDK8
-unittest:jdk8:
-  extends: .unittest
-  image: maven:3-eclipse-temurin-8
 
 unittestAndCoverage:jdk11:
   extends: .coverage
+  stage: test
   image: maven:3-eclipse-temurin-11
 
-unittest:jdk17:
+.compatibility:
   extends: .unittest
+  stage: compatibility
+
+compatibility:jdk8:
+  extends: .compatibility
+  image: maven:3-eclipse-temurin-8
+
+compatibility:jdk17:
+  extends: .compatibility
   image: maven:3-eclipse-temurin-17
 
-#unittest:jdk21:
-#  extends: .unittest
+#compatibility:jdk21:
+#  extends: .compatibility
 #  image: maven:3-eclipse-temurin-21
 
 .deploy:
