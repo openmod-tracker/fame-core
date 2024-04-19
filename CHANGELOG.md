@@ -11,12 +11,9 @@
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
 - Define set of classes with active output in fameSetup.yaml #109 (@dlr-cjs)
-<<<<<<< Upstream, based on origin/dev
 - Add tracking of action runtimes and tick coincidence for agents #104 (@dlr-cjs)
 - Add option in setup to enable runtime tracking #104 (dlr-cjs)
-=======
 - Add option to disable all complex outputs #83 (dlr-cjs)
->>>>>>> 1db7248 Implement new Buffer to hold only simple column data
 - Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
 
 ## 1.6.3 - 2024-04-05

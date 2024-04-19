@@ -5,7 +5,6 @@ outputInterval: 100
 outputActiveClassNames: []
 outputComplexDisabled: False
 
-
 performanceTrackingRuntimes: False
 
 agentPackages:
