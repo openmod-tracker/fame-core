@@ -171,6 +171,8 @@
         <configuration>
 		  <excludes>
 		    <exclude>de/dlr/gitlab/fame/service/scheduling/stats/NoRuntimeTracking.class</exclude>
+		    <exclude>de/dlr/gitlab/fame/setup/Setup.class</exclude>
+		    <exclude>de/dlr/gitlab/fame/setup/Constants.class</exclude>
 		  </excludes>
 		</configuration>
       </plugin>
