@@ -40,7 +40,7 @@ public final class GroupBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Adds the given element under the given name to this group - can be used to insert another parameter tree
+	/** Adds copy of the given element under the given name to this group - can be used to insert another parameter tree
 	 * 
 	 * @param name the new name attached to the given element
 	 * @param element (root) element from another parameter tree
@@ -48,15 +48,16 @@ public final class GroupBuilder extends ElementBuilder {
 	public GroupBuilder addAs(String name, TreeElement element) {
 		ensureNotNullOrEmpty(name);
 		ensureUnique(name);
-		element.setName(name);
-		innerElementsOrBuilders.add(element);
+		TreeElement elementCopy = element.deepCopy();
+		elementCopy.setName(name);
+		innerElementsOrBuilders.add(elementCopy);
 		return this;
 	}
 
 	/** @throws RuntimeException if given name is already used for an element in this group */
 	private void ensureUnique(String name) {
 		for (ElementOrBuilder elementOrBuilder : innerElementsOrBuilders) {
-			if (elementOrBuilder.getName().equals(name)) {
+			if (name.equals(elementOrBuilder.getName())) {
 				throw new RuntimeException(NAME_NOT_UNIQUE + name);
 			}
 		}
