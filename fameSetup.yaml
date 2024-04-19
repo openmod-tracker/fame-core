@@ -4,6 +4,9 @@ outputFileTimeStamp: False
 outputInterval: 100
 outputActiveClassNames: []
 
+
+performanceTrackingRuntimes: False
+
 agentPackages:
    - "myAgents"
 
