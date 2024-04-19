@@ -21,9 +21,9 @@ import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
 import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/** Manages the activation of all {@link Agent Agents} on its process, the synchronisation with of all agents across the
- * simulation. Keeps track of count of scheduled actions per agent and ensures agents don't "drop out of simulation" by
- * accidentally not having scheduled actions.
+/** Manages the activation of all {@link Agent Agents} on its process and the synchronisation of all agents across the
+ * simulation. Keeps track of count of scheduled actions per agent and warns if agents "drop out of simulation" by
+ * not having actions scheduled.
  * 
  * @author Christoph Schimeczek, Benjamin Fuchs */
 public class Scheduler extends Service {
