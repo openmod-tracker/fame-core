@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,6 +29,7 @@ import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 import de.dlr.gitlab.fame.service.scheduling.Schedule;
+import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
 import de.dlr.gitlab.fame.service.scheduling.ScheduleTest.Reasons;
 import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
@@ -41,12 +43,16 @@ public class SchedulerTest {
 	private LogChecker logChecker = new LogChecker(Scheduler.class);
 	private HashMap<Long, Integer> scheduledActionsByAgentId;
 	private RuntimeTracking runtimeTracking;
+	private ScheduleSlot mockSlot;
 
 	@Before
 	public void setUp() {
 		mockedMpi = mock(MpiManager.class);
 		runtimeTracking = mock(RuntimeTracking.class);
+		mockSlot = mock(ScheduleSlot.class);
 		mockSchedule = mock(Schedule.class);
+		when(mockSchedule.getNextScheduledEntry()).thenReturn(mockSlot);
+
 		scheduledActionsByAgentId = new HashMap<>();
 		scheduler = new Scheduler(mockedMpi, scheduledActionsByAgentId, runtimeTracking, mockSchedule);
 		logChecker.clear();
@@ -66,20 +72,21 @@ public class SchedulerTest {
 		verify(mockSchedule, times(1)).addSingleActionAt(eq(agent), any(TimeStamp.class), eq(Reasons.Reason1));
 	}
 
-	@Test
-	public void addActionAt_increasesNumberOfActions() {
-		long agentId = 0L;
-		Agent agent = new AgentMockUp(agentId);
-		scheduler.addActionAt(agent, mockAction(55, Reasons.Reason1));
-		assertEquals(1, (int) scheduledActionsByAgentId.get(agentId));
-	}
-
 	/** @return a mock {@link PlannedAction} with given time and reason */
 	private PlannedAction mockAction(long time, Enum<?> reason) {
 		PlannedAction mockAction = mock(PlannedAction.class);
 		doReturn(reason).when(mockAction).getSchedulingReason();
 		when(mockAction.getTimeStamp()).thenReturn(new TimeStamp(time));
 		return mockAction;
+	}
+
+	@Test
+	public void addActionAt_increasesNumberOfActions() {
+		long agentId = 0L;
+		Agent agent = new AgentMockUp(agentId);
+		scheduler.addActionAt(agent, mockAction(55, Reasons.Reason1));
+		scheduler.addActionAt(agent, mockAction(55, Reasons.Reason2));
+		assertEquals(2, (int) scheduledActionsByAgentId.get(agentId));
 	}
 
 	@Test
@@ -107,6 +114,85 @@ public class SchedulerTest {
 		TimeStamp returnedStamp = scheduler.getNextTimeStep();
 		verify(mockSchedule).getNextTimeInSchedule();
 		assertEquals(0, nextStamp.compareTo(returnedStamp));
+	}
+
+	@Test
+	public void scheduleNext_endsTick() {
+		when(mockSlot.getScheduleAgents()).thenReturn(new HashSet<>());
+		scheduler.scheduleNext();
+		verify(runtimeTracking, times(1)).endTick();
+	}
+
+	@Test
+	public void scheduleNext_reducesActionCount() {
+		long agentId = 0L;
+		scheduledActionsByAgentId.put(agentId, 1);
+
+		HashSet<Agent> set = new HashSet<>();
+		set.add(new AgentMockUp(agentId));
+		when(mockSlot.getScheduleAgents()).thenReturn(set);
+
+		scheduler.scheduleNext();
+		assert scheduledActionsByAgentId.get(agentId) == 0;
+	}
+
+	@Test
+	public void scheduleNext_noRemainingActions_logsError() {
+		long agentId = 0L;
+		scheduledActionsByAgentId.put(agentId, 1);
+
+		HashSet<Agent> set = new HashSet<>();
+		set.add(new AgentMockUp(agentId));
+		when(mockSlot.getScheduleAgents()).thenReturn(set);
+
+		scheduler.scheduleNext();
+		assert scheduledActionsByAgentId.get(agentId) == 0;
+		logChecker.assertLogsContain(Scheduler.ERR_NO_MORE_ACTIONS);
+	}
+
+	@Test
+	public void scheduleNext_remainingActions_noErrorlogged() {
+		long agentId = 0L;
+		scheduledActionsByAgentId.put(agentId, 2);
+
+		HashSet<Agent> set = new HashSet<>();
+		set.add(new AgentMockUp(agentId));
+		when(mockSlot.getScheduleAgents()).thenReturn(set);
+
+		scheduler.scheduleNext();
+		assert scheduledActionsByAgentId.get(agentId) == 1;
+		logChecker.assertLogsDoNotContain(Scheduler.ERR_NO_MORE_ACTIONS);
+	}
+
+	@Test
+	public void scheduleNext_negativeActions_logsError() {
+		long agentId = 0L;
+		scheduledActionsByAgentId.put(agentId, 0);
+
+		HashSet<Agent> set = new HashSet<>();
+		set.add(new AgentMockUp(agentId));
+		when(mockSlot.getScheduleAgents()).thenReturn(set);
+
+		scheduler.scheduleNext();
+		assert scheduledActionsByAgentId.get(agentId) == 0;
+
+		logChecker.assertLogsContain(Scheduler.ERR_ACTION_COUNT_NEGATIVE);
+	}
+
+	@Test
+	public void scheduleNext_startsAndEndsActionTracking() {
+		scheduledActionsByAgentId.put(1L, 1);
+		scheduledActionsByAgentId.put(2L, 1);
+
+		HashSet<Agent> set = new HashSet<>();
+		set.add(new AgentMockUp(1L));
+		set.add(new AgentMockUp(2L));
+		when(mockSlot.getScheduleAgents()).thenReturn(set);
+
+		scheduler.scheduleNext();
+		verify(runtimeTracking, times(1)).startActionsForAgent(1L);
+		verify(runtimeTracking, times(1)).startActionsForAgent(2L);
+		verify(runtimeTracking, times(2)).endCurrentActions();
 	}
 
 	@Test
@@ -181,36 +267,9 @@ public class SchedulerTest {
 		verify(mockedMpi).aggregateAt(outputBundle, Constants.ROOT, Tag.SCHEDULE);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
-	public void testRemoveActionFromRegister() {
-		long agentId = 1233L;
-		int startCount = 10;
-		HashMap<Long, Integer> scheduledActionCount = (HashMap<Long, Integer>) AccessPrivates
-				.getPrivateFieldOf("scheduledActionsByAgentId", scheduler);
-		scheduledActionCount.put(agentId, startCount);
-
-		AccessPrivates.callPrivateMethodOn("removeActionFromRegister", scheduler, agentId);
-		assertEquals(startCount - 1, (int) scheduledActionCount.get(agentId));
-	}
-
-	@SuppressWarnings("unchecked")
-	@Test
-	public void testRemoveActionFromRegisterFailAssertion() {
-		long agentId = 1;
-		int startCount = 0;
-		HashMap<Long, Integer> scheduledActionCount = (HashMap<Long, Integer>) AccessPrivates
-				.getPrivateFieldOf("scheduledActionsByAgentId", scheduler);
-		scheduledActionCount.put(agentId, startCount);
-		AccessPrivates.callPrivateMethodOn("removeActionFromRegister", scheduler, agentId);
-		logChecker.assertLogsContain(Scheduler.ERR_ACTION_COUNT_NEGATIVE);
-	}
-
-	@Test
-	public void testNeedsFurtherWarmUp() {
+	public void needsFurtherWarmUp_defaultIsTrue() {
 		assertTrue(scheduler.needsFurtherWarmUp());
-		AccessPrivates.setPrivateField("needsFurtherWarmUp", scheduler, false);
-		assertFalse(scheduler.needsFurtherWarmUp());
 	}
 
 	@Test

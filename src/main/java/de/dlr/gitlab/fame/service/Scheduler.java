@@ -21,9 +21,9 @@ import de.dlr.gitlab.fame.service.scheduling.ScheduleSlot;
 import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/** Manages the activation of all {@link Agent Agents} on its process and the synchronisation of all agents across the
- * simulation. Keeps track of count of scheduled actions per agent and warns if agents "drop out of simulation" by
- * not having actions scheduled.
+/** Manages the activation of all {@link Agent Agents} on its process and the synchronisation of all agents across the simulation.
+ * Keeps track of count of scheduled actions per agent and warns if agents "drop out of simulation" by not having actions
+ * scheduled.
  * 
  * @author Christoph Schimeczek, Benjamin Fuchs */
 public class Scheduler extends Service {
@@ -43,6 +43,15 @@ public class Scheduler extends Service {
 	 * 
 	 * @param mpi MpiManager to coordinate inter-process communication
 	 * @param runtimeTracking to track performance of agent actions
+	 * @param schedule to hold all local Agent actions */
+	Scheduler(MpiManager mpi, RuntimeTracking runtimeTracking, Schedule schedule) {
+		this(mpi, new HashMap<>(), runtimeTracking, schedule);
+	}
+
+	/** Constructs a {@link Scheduler}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param runtimeTracking to track performance of agent actions
 	 * @param schedule to hold all local Agent actions
 	 * @param scheduledActionsByAgentId to hold number of actions currently to be scheduled per agent */
 	Scheduler(MpiManager mpi, HashMap<Long, Integer> scheduledActionsByAgentId, RuntimeTracking runtimeTracking,
@@ -51,15 +60,6 @@ public class Scheduler extends Service {
 		this.scheduledActionsByAgentId = scheduledActionsByAgentId;
 		this.runtimeTracking = runtimeTracking;
 		this.schedule = schedule;
-	}
-
-	/** Constructs a {@link Scheduler}
-	 * 
-	 * @param mpi MpiManager to coordinate inter-process communication
-	 * @param runtimeTracking to track performance of agent actions
-	 * @param schedule to hold all local Agent actions */
-	Scheduler(MpiManager mpi, RuntimeTracking runtimeTracking, Schedule schedule) {
-		this(mpi, new HashMap<>(), runtimeTracking, schedule);
 	}
 
 	/** register an {@link Agent} at this {@link Scheduler} */
@@ -71,7 +71,7 @@ public class Scheduler extends Service {
 	 * 
 	 * @param agent that schedules the given Action
 	 * @param action to be scheduled */
-	public void addActionAt(Agent agent, PlannedAction action) {
+	void addActionAt(Agent agent, PlannedAction action) {
 		schedule.addSingleActionAt(agent, action.getTimeStamp(), action.getSchedulingReason());
 		addActionToRegister(agent.getId());
 	}
@@ -81,18 +81,33 @@ public class Scheduler extends Service {
 		scheduledActionsByAgentId.compute(agentId, (__, v) -> (v == null) ? 1 : v + 1);
 	}
 
-	/** Called by {@link Simulator}; steps to next higher entry in {@link #schedule}, updates {@link #currentTime}, performs all
-	 * actions scheduled for currentTime, removes entry from {@link #schedule} */
+	/** Steps to next entry in {@link #schedule}, updates {@link #currentTime}, performs all actions scheduled for currentTime,
+	 * removes entry from {@link #schedule} */
 	void scheduleNext() {
 		ScheduleSlot scheduleSlot = schedule.getNextScheduledEntry();
 		for (Agent agent : scheduleSlot.getScheduleAgents()) {
-			removeActionFromRegister(agent.getId()); // has to be removed before agent may ask for remaining action count
+			removeActionFromRegister(agent.getId());
 			runtimeTracking.startActionsForAgent(agent.getId());
 			agent.executeActions(scheduleSlot.getReasons(agent));
 			runtimeTracking.endCurrentActions();
 			checkHasActionsRemaining(agent);
 		}
 		runtimeTracking.endTick();
+	}
+
+	/** Decrease action counter of the specified {@link Agent} by ID */
+	private void removeActionFromRegister(long agentId) {
+		int newScheduledActionCount = getNumOfScheduledActions(agentId) - 1;
+		if (newScheduledActionCount < 0) {
+			logger.error(ERR_ACTION_COUNT_NEGATIVE + agentId);
+			newScheduledActionCount = 0;
+		}
+		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
+	}
+
+	/** @return number of pending actions for specified {@link Agent} by ID */
+	private int getNumOfScheduledActions(long agentId) {
+		return scheduledActionsByAgentId.getOrDefault(agentId, 0);
 	}
 
 	/** logs error if Agent runs out of actions */
@@ -102,26 +117,12 @@ public class Scheduler extends Service {
 		}
 	}
 
-	/** @return number of pending actions for specified {@link Agent} by ID */
-	private int getNumOfScheduledActions(long agentId) {
-		return scheduledActionsByAgentId.getOrDefault(agentId, 0);
-	}
-
 	/** Returns the {@link TimeStamp} of the next timeStep - call this only after synchronisation of all {@link Scheduler
 	 * schedulers}
 	 * 
 	 * @return {@link TimeStamp} of the next timeStep */
 	TimeStamp getNextTimeStep() {
 		return schedule.getNextTimeInSchedule();
-	}
-
-	/** Decrease action counter of the specified {@link Agent} by ID */
-	private void removeActionFromRegister(long agentId) {
-		int newScheduledActionCount = getNumOfScheduledActions(agentId) - 1;
-		if (newScheduledActionCount < 0) {
-			logger.error(ERR_ACTION_COUNT_NEGATIVE + agentId);
-		}
-		scheduledActionsByAgentId.put(agentId, newScheduledActionCount);
 	}
 
 	/** Called by {@link Simulator}; synchronise with {@link Scheduler schedulers} from other processes, updates next higher entry
