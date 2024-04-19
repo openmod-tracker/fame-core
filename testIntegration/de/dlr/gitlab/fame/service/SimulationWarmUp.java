@@ -5,11 +5,12 @@ import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.WarmUpAgent;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
+import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.service.scheduling.Schedule;
+import de.dlr.gitlab.fame.service.scheduling.stats.NoRuntimeTracking;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Tests warm-up of simulation: MPI, Scheduler */
@@ -25,9 +26,7 @@ public class SimulationWarmUp {
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(new HashMap<Integer, TimeSeries>());
 		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
 
-		Scheduler scheduler = new Scheduler(mpiManager);
-		SimulationParam config = SimulationParam.newBuilder().setStartTime(0L).setStopTime(0L).setRandomSeed(0L).build();
-		scheduler.initialise(config);
+		Scheduler scheduler = new Scheduler(mpiManager, new NoRuntimeTracking(), new Schedule(0L, 0L));
 		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
 		
 		ArrayList<WarmUpAgent> localAgents = new ArrayList<>();

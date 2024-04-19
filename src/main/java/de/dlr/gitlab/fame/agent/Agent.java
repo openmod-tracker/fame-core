@@ -80,10 +80,10 @@ public abstract class Agent implements AgentAbility {
 	}
 
 	/** Internal FAME function - <b>do not call</b> in simulations!<br>
-	 * Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp}.
+	 * Trigger an action of this agent at a given {@link TimeStamp}.
 	 * 
-	 * @param reasons list of reasons for why this Agent is being scheduled */
-	public final void executeActions(ArrayList<Enum<?>> reasons) {
+	 * @param reasons for why this Agent is being scheduled */
+	public final void executeActions(List<Enum<?>> reasons) {
 		TimeStamp currentTime = localServices.getCurrentTime();
 		for (Enum<?> reason : reasons) {
 			executeAction(reason, currentTime);
