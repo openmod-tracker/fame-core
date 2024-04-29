@@ -16,6 +16,9 @@
 - Add option to disable all complex outputs #83 (dlr-cjs)
 - Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
 
+### Fixed
+- Allow re-usage of same parameter group multiple times #73 (@dlr-cjs)
+
 ## 1.6.3 - 2024-04-05
 ### Fixed
 - Fix coverage pipeline #111 (@dlr-cjs)
