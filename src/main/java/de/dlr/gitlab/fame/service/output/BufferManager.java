@@ -12,7 +12,7 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 
-/** Manages all local output {@link ActiveBuffer}s and their storage operations
+/** Manages all local output {@link AllColumnBuffer}s and their storage operations
  * 
  * @author Christoph Schimeczek */
 public class BufferManager {
@@ -29,19 +29,23 @@ public class BufferManager {
 	private AgentType.Builder agentBuilder = AgentType.newBuilder();
 	private AgentType.Field.Builder fieldBuilder = Field.newBuilder();
 	private Builder outputBuilder = Output.newBuilder();
+	private boolean complexOutputDisabled;
 
 	/** Set parameters for output buffer
 	 * 
 	 * @param activeClasses List of Strings with class names whose output will be written to file<br>
-	 *          if <code>null</code>, <b>all</b> available {@link ActiveBuffer}s will write to disc
+	 *          if <code>null</code>, <b>all</b> available {@link AllColumnBuffer}s will write to disc
 	 * @param outputColumnLists map of agent classes to their respective output column {@link Enum}s
-	 * @param complexColumnLists map of agent class names to their complex output columns */
+	 * @param complexColumnLists map of agent class names to their complex output columns
+	 * @param complexOutputDisabled */
 	public void setBufferParameters(List<String> activeClasses,
 			HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists,
-			HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists) {
+			HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists,
+			boolean complexOutputDisabled) {
 		this.activeClasses = activeClasses;
 		this.outputColumnLists = outputColumnLists;
 		this.complexColumnLists = complexColumnLists;
+		this.complexOutputDisabled = complexOutputDisabled;
 	}
 
 	/** Register a class instance via class name, agentId and column enum
@@ -60,7 +64,11 @@ public class BufferManager {
 		OutputBuffer newBuffer;
 		if (isActive(className)) {
 			storeColumnNamesForClass(className, columnList);
-			newBuffer = new ActiveBuffer(className, agentId, columnList);
+			if (complexOutputDisabled) {
+				newBuffer = new SimpleColumnBuffer(className, agentId, columnList);
+			} else {
+				newBuffer = new AllColumnBuffer(className, agentId, columnList);
+			}
 			activeBuffers.add(newBuffer);
 		} else {
 			logger.info(INFO_SUPPRESSED_OUTPUT + className);

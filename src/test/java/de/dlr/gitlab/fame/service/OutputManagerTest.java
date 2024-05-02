@@ -49,13 +49,14 @@ public class OutputManagerTest {
 		setup = mock(Setup.class);
 		when(setup.getOutputInterval()).thenReturn(outputInterval);
 		when(setup.getOutputActiveClassNames()).thenReturn(new ArrayList<>());
+		when(setup.getOutputComplexDisabled()).thenReturn(false);
 
 		outputManager.setOutputParameters(setup);
 	}
 
 	@Test
 	public void setOutputParameters_bufferManagerInitialised() {
-		verify(bufferManager).setBufferParameters(any(), any(), any());
+		verify(bufferManager).setBufferParameters(any(), any(), any(), eq(false));
 	}
 
 	@Test

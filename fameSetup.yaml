@@ -3,7 +3,7 @@ outputFilePrefix: "FameCore"
 outputFileTimeStamp: False
 outputInterval: 100
 outputActiveClassNames: []
-
+outputComplexDisabled: False
 
 performanceTrackingRuntimes: False
 

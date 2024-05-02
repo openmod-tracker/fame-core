@@ -14,11 +14,11 @@ import picocli.CommandLine.Parameters;
  * 
  * @author Christoph Schimeczek */
 public class FameRunner implements Runnable {
-	@Parameters(paramLabel = "MpiArgs",
-			description = "3 positional arguments to specify when PARALLEL mode is used (<myrank> <conf_file> <device_name>)") String[] mpiArgs;
-
 	@Option(names = {"-h", "--help"}, usageHelp = true,
 			description = "show a help message") private boolean helpRequested = false;
+
+	@Parameters(paramLabel = "MpiArgs",
+			description = "3 positional arguments to specify when PARALLEL mode is used (<myrank> <conf_file> <device_name>)") String[] mpiArgs;
 
 	@Option(names = {"-m", "--mode"},
 			description = "select execution mode: [SINGLE_CORE(default), PARALLEL]") private MpiMode mode = MpiMode.SINGLE_CORE;
