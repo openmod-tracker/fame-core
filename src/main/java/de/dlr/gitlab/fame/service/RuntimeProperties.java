@@ -23,8 +23,8 @@ public class RuntimeProperties {
 	RuntimeProperties(Properties properties) {
 		this.properties = properties;
 		try {
-			properties.load(this.getClass().getClassLoader().getResourceAsStream("fame.properties"));
-		} catch (IOException e) {
+			properties.load(getClass().getClassLoader().getResourceAsStream("fame.properties"));
+		} catch (IOException | NullPointerException e) {
 			logger.error(ERR_NOT_FOUND);
 		}
 		for (String name : System.getProperties().stringPropertyNames()) {
