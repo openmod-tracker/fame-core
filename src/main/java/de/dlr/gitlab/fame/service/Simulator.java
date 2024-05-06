@@ -52,7 +52,7 @@ public class Simulator {
 		RuntimeTracking runtimeTracking = hasRuntimeTracking ? new FullRuntimeTracking() : new NoRuntimeTracking();
 		SimulationParam config = inputManager.getConfig();
 		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
-		
+
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
@@ -122,7 +122,6 @@ public class Simulator {
 		if (processIsRoot) {
 			printFinalMessages(walltimeInMillis, tick);
 		}
-		System.out.println(scheduler.getStats());
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
@@ -131,12 +130,16 @@ public class Simulator {
 		scheduler.sychronise();
 	}
 
-	/** Prints final messages on simulation completion and stats to console */
+	/** Prints final messages on simulation completion and simulation statistics to console */
 	private void printFinalMessages(long walltimeInMillis, long ticks) {
 		System.out.println(getCompletionMessage(walltimeInMillis, ticks));
 		String postOfficeStats = postOffice.getStats();
 		if (postOfficeStats != null && !postOfficeStats.isEmpty()) {
-			System.out.println(postOffice.getStats());
+			System.out.println(postOfficeStats);
+		}
+		String schedulerStats = scheduler.getStats();
+		if (schedulerStats != null && !schedulerStats.isEmpty()) {
+			System.out.println(schedulerStats);
 		}
 	}
 
