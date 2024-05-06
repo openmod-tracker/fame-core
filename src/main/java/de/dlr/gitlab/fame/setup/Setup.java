@@ -19,12 +19,14 @@ public class Setup {
 	private String outputPath = Constants.DEFAULT_OUTPUT_PATH;
 	private String outputFilePrefix = Constants.DEFAULT_FILE_PREFIX;
 	private boolean outputFileTimeStamp = Constants.DEFAULT_FILE_TIMESTAMP;
+	private boolean outputComplexDisabled = Constants.DEFAULT_COMPLEX_OUTPUTS_DISABLED;
 	private int outputInterval = Constants.DEFAULT_OUTPUT_INTERVAL;
 	private List<String> outputActiveClassNames = Constants.DEFAULT_ACTIVE_CLASSES;
 	private List<String> agentPackages;
 	private List<String> messagePackages;
 	private List<String> portablePackages;
 	private boolean performanceTrackingCommunication = Constants.DEFAULT_TRACK_COMMUNICATION;
+	private boolean performanceTrackingRuntimes = Constants.DEFAULT_TRACK_RUNTIMES;
 
 	public int getOutputInterval() {
 		return outputInterval;
@@ -114,5 +116,21 @@ public class Setup {
 
 	public void setPerformanceTrackingCommunication(boolean performanceTrackingCommunication) {
 		this.performanceTrackingCommunication = performanceTrackingCommunication;
+	}
+
+	public boolean getPerformanceTrackingRuntimes() {
+		return performanceTrackingRuntimes;
+	}
+
+	public void setPerformanceTrackingRuntimes(boolean performanceTrackingRuntimes) {
+		this.performanceTrackingRuntimes = performanceTrackingRuntimes;
+	}
+
+	public boolean getOutputComplexDisabled() {
+		return outputComplexDisabled;
+	}
+
+	public void setOutputComplexDisabled(boolean outputComplexDisabled) {
+		this.outputComplexDisabled = outputComplexDisabled;
 	}
 }

@@ -7,10 +7,10 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column.Map;
 
-/** A data output buffer of a single agent that buffers data for later storage to disc
+/** A data output buffer of a single agent that buffers all data for simple and complex columns
  * 
  * @author Christoph Schimeczek, A. Achraf El Ghazi */
-public final class ActiveBuffer extends OutputBuffer {
+public class AllColumnBuffer extends OutputBuffer {
 	static final String EX_OVERWRITE_COLUMN = " tried to overwrite stored column: ";
 	static final String EX_MIXED_COLUMN = " tried to mix simple and complex output in column: ";
 	static final String EX_UNKNOWN_COLUMN = " is not a known column of agent: ";
@@ -22,12 +22,12 @@ public final class ActiveBuffer extends OutputBuffer {
 	private final Column.Builder[] columnBuilders;
 	private final Map.Builder mapBuilder = Map.newBuilder();
 
-	/** Constructs a {@link ActiveBuffer}
+	/** Constructs a {@link AllColumnBuffer}
 	 * 
 	 * @param className of the associated agent
 	 * @param agentId of the associated agent
 	 * @param columnList all possible output column {@link Enum}s of the associated agent */
-	public ActiveBuffer(String className, long agentId, List<Enum<?>> columnList) {
+	public AllColumnBuffer(String className, long agentId, List<Enum<?>> columnList) {
 		super(className, agentId);
 		columnNames = getOrCreateClassSpecificMap(className);
 		updateColumnNamesIfRequired(columnList);

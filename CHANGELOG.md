@@ -5,6 +5,7 @@
 - Tie root node to all input and output processes #109 (@dlr-cjs)
 - Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
 - Update FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
+- Update CI to run fewer pipelines when tests fail #113 (dlr-cjs)
 
 ### Added
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
@@ -12,7 +13,13 @@
 - Define set of classes with active output in fameSetup.yaml #109 (@dlr-cjs)
 - Add tracking of communication amount between agents #105 (dlr-cjs)
 - Add option in setup to enable communication tracking #105 (dlr-cjs)
+- Add tracking of action runtimes and tick coincidence for agents #104 (@dlr-cjs)
+- Add option in setup to enable runtime tracking #104 (dlr-cjs)
+- Add option to disable all complex outputs #83 (dlr-cjs)
 - Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
+
+### Fixed
+- Allow re-usage of same parameter group multiple times #73 (@dlr-cjs)
 
 ## 1.6.3 - 2024-04-05
 ### Fixed

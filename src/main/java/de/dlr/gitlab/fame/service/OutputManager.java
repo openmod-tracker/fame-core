@@ -15,7 +15,7 @@ import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
-import de.dlr.gitlab.fame.service.output.ActiveBuffer;
+import de.dlr.gitlab.fame.service.output.AllColumnBuffer;
 import de.dlr.gitlab.fame.service.output.BufferManager;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
 import de.dlr.gitlab.fame.service.output.Output;
@@ -60,7 +60,8 @@ public class OutputManager extends Service {
 				.findAnnotatedEnumsInHierarchyForChildrenOf(Output.class, Agent.class);
 		HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection
 				.findComplexIndexHierarchyForAgents();
-		bufferManager.setBufferParameters(setup.getOutputActiveClassNames(), outputColumnLists, complexColumnLists);
+		bufferManager.setBufferParameters(setup.getOutputActiveClassNames(), outputColumnLists, complexColumnLists,
+				setup.getOutputComplexDisabled());
 	}
 
 	/** @returns output interval */
@@ -78,7 +79,7 @@ public class OutputManager extends Service {
 		}
 	}
 
-	/** tick {@link ActiveBuffer} indices and gather and write data to output files if buffers are full */
+	/** tick {@link AllColumnBuffer} indices and gather and write data to output files if buffers are full */
 	void tickBuffersAndWriteOutData(long tick, TimeStamp timeStamp) {
 		bufferManager.finishTick(timeStamp.getStep());
 		if (isLastTickInInverval(tick)) {

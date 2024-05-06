@@ -13,8 +13,13 @@ import de.dlr.gitlab.fame.communication.stats.FullTracking;
 import de.dlr.gitlab.fame.communication.stats.NoTracking;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.service.output.FileWriter;
 import de.dlr.gitlab.fame.service.output.OutputSerializer;
+import de.dlr.gitlab.fame.service.scheduling.Schedule;
+import de.dlr.gitlab.fame.service.scheduling.stats.FullRuntimeTracking;
+import de.dlr.gitlab.fame.service.scheduling.stats.NoRuntimeTracking;
+import de.dlr.gitlab.fame.service.scheduling.stats.RuntimeTracking;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Runs the simulation ticks and coordinates all {@link Service Services}
@@ -42,8 +47,12 @@ public class Simulator {
 		boolean isOutputProcess = mpiManager.isInputOutputProcess();
 		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
 		outputManager = new OutputManager(mpiManager, outputSerialiser);
-		scheduler = new Scheduler(mpiManager);
 
+		boolean hasRuntimeTracking = setup.getPerformanceTrackingRuntimes();
+		RuntimeTracking runtimeTracking = hasRuntimeTracking ? new FullRuntimeTracking() : new NoRuntimeTracking();
+		SimulationParam config = inputManager.getConfig();
+		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
+		
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
 		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
@@ -51,7 +60,6 @@ public class Simulator {
 		outputManager.setOutputParameters(setup);
 		outputManager.writeInputData(inputManager.getInputDataStorage());
 		outputManager.logEnvironmentData();
-		scheduler.initialise(inputManager.getConfig());
 
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
@@ -114,6 +122,7 @@ public class Simulator {
 		if (processIsRoot) {
 			printFinalMessages(walltimeInMillis, tick);
 		}
+		System.out.println(scheduler.getStats());
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
