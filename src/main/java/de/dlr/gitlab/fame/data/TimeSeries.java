@@ -17,7 +17,10 @@ public class TimeSeries {
 	static final String WARN_EXTRAPOLATING_LOWER = ": TimeSeries extrapolated before first element. Requested time: ";
 	static final String WARN_EXTRAPOLATING_HIGHER = ": TimeSeries extrapolated after last element. Requested time: ";
 	static final String ERR_DUPLICATION = "Duplicate time steps found in series ";
+	static final String ERR_TOO_MANY_EXTRAPOLATIONS = "Many extrapolations detected. Please check your timeseries and/or update FAME-Io to at least v2.1";
+	static final int MAX_WARNING_COUNT = 1000;
 
+	private static int warningCount = 0;
 	static Logger logger = LoggerFactory.getLogger(TimeSeries.class);
 	private final ArrayList<DataEntry> data = new ArrayList<>();
 	private final String name;
@@ -92,14 +95,26 @@ public class TimeSeries {
 		int searchResult = Collections.binarySearch(data, new DataEntry(timeStep, 0L));
 		if (searchResult < 0) {
 			if (searchResult == -1) {
-				logger.warn(name + WARN_EXTRAPOLATING_LOWER + new TimeStamp(timeStep));
+				log_extrapolation(true, timeStep);
 			} else if (searchResult == extrapolation_index_high) {
-				logger.warn(name + WARN_EXTRAPOLATING_HIGHER + new TimeStamp(timeStep));
+				log_extrapolation(false, timeStep);
 			}
 			int lowerElementIndex = -(searchResult + 2);
 			return lowerElementIndex >= 0 ? lowerElementIndex : 0;
 		} else {
 			return searchResult;
+		}
+	}
+
+	/** logs a warning about extrapolation, if total number of warnings is not yet exceeded on this node */
+	private void log_extrapolation(boolean lower, long timeStep) {
+		if (warningCount < MAX_WARNING_COUNT) {
+			String message = lower ? WARN_EXTRAPOLATING_LOWER : WARN_EXTRAPOLATING_HIGHER;
+			logger.warn(name + message + new TimeStamp(timeStep));
+			warningCount++;
+		} else if (warningCount == MAX_WARNING_COUNT) {
+			logger.error(ERR_TOO_MANY_EXTRAPOLATIONS);
+			warningCount++;
 		}
 	}
 
@@ -174,5 +189,10 @@ public class TimeSeries {
 	/** @return unique Id of this {@link TimeSeries} as specified in the input file */
 	public int getId() {
 		return id;
+	}
+
+	/** Reset the warning count for extrapolations to 0 - use for testing purposes only */
+	static void resetExtrapolationWarningCount() {
+		warningCount = 0;
 	}
 }

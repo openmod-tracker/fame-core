@@ -28,6 +28,7 @@ public class TimeSeriesTest {
 		builder.setSeriesId(seriesId);
 		builder.setSeriesName(seriesName);
 		timeSeries = new TimeSeries(builder.build());
+		TimeSeries.resetExtrapolationWarningCount();
 	}
 
 	@Test
@@ -131,5 +132,27 @@ public class TimeSeriesTest {
 	@Test
 	public void getId_returnsId() {
 		assertEquals(seriesId, timeSeries.getId());
+	}
+
+	@Test
+	public void getValueX_extrapolationAfterMaximumCount_notLogged() {
+		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
+			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+		}
+		logChecker.clear();
+		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+	}
+
+	@Test
+	public void getValueX_extrapolationAtMaximumCount_logsError() {
+		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
+			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+		}
+		logChecker.clear();
+		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		logChecker.assertLogsContain(TimeSeries.ERR_TOO_MANY_EXTRAPOLATIONS);
 	}
 }
