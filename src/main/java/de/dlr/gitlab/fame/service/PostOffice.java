@@ -39,7 +39,12 @@ public class PostOffice extends Service {
 	private final MessageBuilder messageBuilder;
 	private final CommTracking commTracking;
 
-	/** Construct a {@link PostOffice} that uses the specified {@link MpiManager} */
+	/** Construct a {@link PostOffice}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param setup information about packages and paths
+	 * @param timeSeriesProvider provides timeseries available on this process
+	 * @param commTracking gathers statistics of inter-agent communication */
 	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider, CommTracking commTracking) {
 		super(mpi);
 		messageBuilder = new MessageBuilder(setup, timeSeriesProvider);
