@@ -106,7 +106,8 @@ public class TimeSeries {
 		}
 	}
 
-	/** logs a warning about extrapolation, if total number of warnings is not yet exceeded on this node */
+	/** logs a warning or an error about extrapolation: If total number of warnings is not yet exceeded on this node a warning is
+	 * issues. If these total count of warnings is exceeded, an error is thrown once */
 	private void log_extrapolation(boolean lower, long timeStep) {
 		if (warningCount < MAX_WARNING_COUNT) {
 			String message = lower ? WARN_EXTRAPOLATING_LOWER : WARN_EXTRAPOLATING_HIGHER;
