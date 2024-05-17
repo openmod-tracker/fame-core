@@ -2,6 +2,7 @@ package de.dlr.gitlab.fame.service.scheduling.stats;
 
 import java.util.HashMap;
 import java.util.function.Supplier;
+import de.dlr.gitlab.fame.util.AgentInteractionStatistic;
 
 /** Tracks duration of actions for each agent and tick-wise overlap with each other agent
  * 
@@ -9,27 +10,29 @@ import java.util.function.Supplier;
 public class FullRuntimeTracking implements RuntimeTracking {
 	static final String ERR_NOT_ENDED = "RuntimeTracking: Action started before ending a previus one.";
 	static final String ERR_NOT_STARTED = "RuntimeTracking: Action ended before starting one earlier.";
-	
-	static final String KEY = "\"ActionOverlapInNs\"";
+
+	static final String KEY = "ActionOverlapInNs";
 	static final long UNSET_ID = Long.MIN_VALUE;
-	
+
 	private long actionStartTime;
 	private long actingAgent = UNSET_ID;
 
 	private HashMap<Long, Long> durationTotalInTickPerAgent = new HashMap<>();
-	private HashMap<Long, HashMap<Long, Long>> durationOverlapBetweenAgents = new HashMap<>();
+	private final AgentInteractionStatistic durationOverlapBetweenAgents;
+
 	private Supplier<Long> timer;
 
 	/** Create a new {@link FullRuntimeTracking} tool using the specified timer function for duration tracking
 	 * 
 	 * @param timerFunction used to track duration of agent actions */
-	FullRuntimeTracking(Supplier<Long> timerFunction) {
+	FullRuntimeTracking(Supplier<Long> timerFunction, AgentInteractionStatistic durationOverlapBetweenAgents) {
 		this.timer = timerFunction;
+		this.durationOverlapBetweenAgents = durationOverlapBetweenAgents;
 	}
 
 	/** Create a new {@link FullRuntimeTracking} tool using {@link System#nanoTime()} for duration tracking */
 	public FullRuntimeTracking() {
-		this(System::nanoTime);
+		this(System::nanoTime, new AgentInteractionStatistic(KEY));
 	}
 
 	@Override
@@ -56,9 +59,7 @@ public class FullRuntimeTracking implements RuntimeTracking {
 		for (Long agentA : durationTotalInTickPerAgent.keySet()) {
 			for (Long agentB : durationTotalInTickPerAgent.keySet()) {
 				long overlap = Math.min(durationTotalInTickPerAgent.get(agentA), durationTotalInTickPerAgent.get(agentB));
-				durationOverlapBetweenAgents.putIfAbsent(agentA, new HashMap<>());
-				HashMap<Long, Long> overlapsWithOthers = durationOverlapBetweenAgents.get(agentA);
-				overlapsWithOthers.compute(agentB, (__, v) -> (v == null) ? overlap : v + overlap);
+				durationOverlapBetweenAgents.recordInteraction(agentA, agentB, overlap);
 			}
 		}
 		durationTotalInTickPerAgent.clear();
@@ -66,6 +67,6 @@ public class FullRuntimeTracking implements RuntimeTracking {
 
 	@Override
 	public String getStatsJson() {
-		return "{" + KEY + ":" + durationOverlapBetweenAgents.toString().replace("=", ":") + "}";
+		return "{" + durationOverlapBetweenAgents.getJSON() + "}";
 	}
 }

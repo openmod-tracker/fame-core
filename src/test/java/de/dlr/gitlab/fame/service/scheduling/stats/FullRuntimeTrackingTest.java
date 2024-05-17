@@ -1,17 +1,23 @@
 package de.dlr.gitlab.fame.service.scheduling.stats;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.junit.Before;
 import org.junit.Test;
+import de.dlr.gitlab.fame.util.AgentInteractionStatistic;
 
 public class FullRuntimeTrackingTest {
-
 	private RuntimeTracking runtimeTracking;
+	private AgentInteractionStatistic mockStatistic;
 	private long callCounter;
 
 	@Before
 	public void setUp() {
-		runtimeTracking = new FullRuntimeTracking(this::mockTimer);
+		mockStatistic = mock(AgentInteractionStatistic.class);
+		runtimeTracking = new FullRuntimeTracking(this::mockTimer, mockStatistic);
 		callCounter = 0L;
 	}
 
@@ -34,12 +40,20 @@ public class FullRuntimeTrackingTest {
 	}
 
 	@Test
+	public void getStatsJson_builtFromStatistic() {
+		String statisticsContent = "MyStats";
+		when(mockStatistic.getJSON()).thenReturn(statisticsContent);
+		String expected = String.format("{%s}", statisticsContent);
+		String result = runtimeTracking.getStatsJson();
+		assert result.equals(expected);
+	}
+	
+	@Test
 	public void oneAgent_oneCall_logged() {
 		runtimeTracking.startActionsForAgent(0L);
 		runtimeTracking.endCurrentActions();
 		runtimeTracking.endTick();
-		String result = runtimeTracking.getStatsJson();
-		assert result.contains(FullRuntimeTracking.KEY + ":{0:{0:1}}");
+		verify(mockStatistic, times(1)).recordInteraction(0, 0, 1);
 	}
 
 	@Test
@@ -49,8 +63,7 @@ public class FullRuntimeTrackingTest {
 		runtimeTracking.startActionsForAgent(0L);
 		runtimeTracking.endCurrentActions();
 		runtimeTracking.endTick();
-		String result = runtimeTracking.getStatsJson();
-		assert result.contains(FullRuntimeTracking.KEY + ":{0:{0:2}}");
+		verify(mockStatistic, times(1)).recordInteraction(0, 0, 2);
 	}
 
 	@Test
@@ -60,8 +73,10 @@ public class FullRuntimeTrackingTest {
 		runtimeTracking.startActionsForAgent(1L);
 		runtimeTracking.endCurrentActions();
 		runtimeTracking.endTick();
-		String result = runtimeTracking.getStatsJson();
-		assert result.contains(FullRuntimeTracking.KEY + ":{0:{0:1, 1:1}, 1:{0:1, 1:1}}");
+		verify(mockStatistic, times(1)).recordInteraction(0, 0, 1);
+		verify(mockStatistic, times(1)).recordInteraction(0, 1, 1);
+		verify(mockStatistic, times(1)).recordInteraction(1, 0, 1);
+		verify(mockStatistic, times(1)).recordInteraction(1, 1, 1);
 	}
 
 	@Test
@@ -72,8 +87,8 @@ public class FullRuntimeTrackingTest {
 		runtimeTracking.startActionsForAgent(1L);
 		runtimeTracking.endCurrentActions();
 		runtimeTracking.endTick();
-		String result = runtimeTracking.getStatsJson();
-		assert result.contains(FullRuntimeTracking.KEY + ":{0:{0:1}, 1:{1:1}}");
+		verify(mockStatistic, times(1)).recordInteraction(0, 0, 1);
+		verify(mockStatistic, times(1)).recordInteraction(1, 1, 1);
 	}
 
 	@Test
@@ -88,7 +103,9 @@ public class FullRuntimeTrackingTest {
 		runtimeTracking.startActionsForAgent(1L);
 		runtimeTracking.endCurrentActions();
 		runtimeTracking.endTick();
-		String result = runtimeTracking.getStatsJson();
-		assert result.contains(FullRuntimeTracking.KEY + ":{0:{0:2, 1:2}, 1:{0:2, 1:2}}");
+		verify(mockStatistic, times(2)).recordInteraction(0, 0, 1);
+		verify(mockStatistic, times(2)).recordInteraction(0, 1, 1);
+		verify(mockStatistic, times(2)).recordInteraction(1, 0, 1);
+		verify(mockStatistic, times(2)).recordInteraction(1, 1, 1);
 	}
 }
