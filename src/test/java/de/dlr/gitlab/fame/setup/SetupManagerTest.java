@@ -12,7 +12,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.yaml.snakeyaml.Yaml;
@@ -106,5 +108,33 @@ public class SetupManagerTest {
 		when(notEmptyList.isEmpty()).thenReturn(false);
 		when(packages.getAgentList()).thenReturn(notEmptyList);
 		assertThrowsFatalMessage(SetupManager.ERR_DOUBLE_DEFINITION, () -> setupManager.updatePackageNames(packages));
+	}
+
+	@Test
+	public void updatePackageNames_agentPackagesOnly_updateSetup() {
+		setupManager.loadSetup(EMPTY_SETUP_PATH);
+		List<String> emptyList = new ArrayList<String>();
+		when(setup.getAgentPackages()).thenReturn(emptyList);
+		when(setup.getMessagePackages()).thenReturn(emptyList);
+		when(setup.getPortablePackages()).thenReturn(emptyList);
+		ProtocolStringList agentList = mockNonEmptyProtoList();
+		ProtocolStringList messageList = mockNonEmptyProtoList();
+		ProtocolStringList portableList = mockNonEmptyProtoList();
+		when(packages.getAgentList()).thenReturn(agentList);
+		when(packages.getDataItemList()).thenReturn(messageList);
+		when(packages.getPortableList()).thenReturn(portableList);
+		
+		setupManager.updatePackageNames(packages);
+		
+		verify(setup, times(1)).setAgentPackages(agentList);
+		verify(setup, times(1)).setMessagePackages(messageList);
+		verify(setup, times(1)).setPortablePackages(portableList);
+	}
+
+	/** mocks a non-empty {@link ProtocolStringList} */
+	private ProtocolStringList mockNonEmptyProtoList() {
+		ProtocolStringList list = mock(ProtocolStringList.class);
+		when(list.isEmpty()).thenReturn(false);
+		return list;
 	}
 }

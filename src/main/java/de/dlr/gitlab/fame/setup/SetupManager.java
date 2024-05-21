@@ -82,7 +82,7 @@ public class SetupManager extends Service {
 	public void updatePackageNames(JavaPackages packages) {
 		boolean hasPackagesinSetup = false;
 		if (!setup.getAgentPackages().isEmpty() || !setup.getMessagePackages().isEmpty()
-				|| setup.getPortablePackages().isEmpty()) {
+				|| !setup.getPortablePackages().isEmpty()) {
 			logger.warn(WARN_DEPRECATED_PACKAGES);
 			hasPackagesinSetup = true;
 		}
