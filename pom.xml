@@ -4,7 +4,7 @@
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.7.0-alpha8</version>
+  <version>1.7.0-alpha9</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -73,12 +73,86 @@
     <fame.protobuf.version>1.4.0</fame.protobuf.version>
   </properties>
 
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <version>3.12.0</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>1.7.36</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.reflections</groupId>
+      <artifactId>reflections</artifactId>
+      <version>0.9.12</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+      <version>1.29</version>
+    </dependency>
+
+    <dependency>
+      <groupId>info.picocli</groupId>
+      <artifactId>picocli</artifactId>
+      <version>4.6.1</version>
+    </dependency>
+
+    <dependency>
+      <groupId>de.dlr.gitlab.fame</groupId>
+      <artifactId>protobuf</artifactId>
+      <version>${fame.protobuf.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>de.dlr.gitlab.fame</groupId>
+      <artifactId>mpi-api</artifactId>
+      <version>1.0.1</version>
+    </dependency>
+
+    <dependency>
+      <groupId>de.dlr.gitlab.fame</groupId>
+      <artifactId>mpi-singlecore-impl</artifactId>
+      <version>1.0.1</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-inline</artifactId>
+      <version>3.12.4</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>io.github.hakky54</groupId>
+      <artifactId>logcaptor</artifactId>
+      <version>2.6.1</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
   <build>
     <resources>
       <resource>
         <directory>src/main/resources-filtered</directory>
         <filtering>true</filtering>
       </resource>
+      <resource>
+        <directory>target/generated-resources</directory>
+	  </resource>
     </resources>
 	
     <plugins>
@@ -176,79 +250,30 @@
 		  </excludes>
 		</configuration>
       </plugin>
+      
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>license-maven-plugin</artifactId>
+        <version>2.4.0</version>
+        <executions>
+          <execution>
+            <id>download-licenses</id>
+            <goals>
+              <goal>download-licenses</goal>
+            </goals>
+            <configuration>
+              <excludedScopes>test</excludedScopes>
+              <licensesOutputDirectory>${project.build.directory}/generated-resources/licenses</licensesOutputDirectory>
+              <licensesOutputFile>${project.build.directory}/generated-resources/licenses.xml</licensesOutputFile>
+              <cleanLicensesOutputDirectory>true</cleanLicensesOutputDirectory>
+              <includeTransitiveDependencies>true</includeTransitiveDependencies>
+            </configuration>
+            <phase>generate-resources</phase>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
-
-  <dependencies>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-lang3</artifactId>
-      <version>3.12.0</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-api</artifactId>
-      <version>1.7.36</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-inline</artifactId>
-      <version>3.12.4</version>
-      <scope>test</scope>
-    </dependency>
-
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>4.13.2</version>
-      <scope>test</scope>
-    </dependency>
-
-    <dependency>
-      <groupId>org.reflections</groupId>
-      <artifactId>reflections</artifactId>
-      <version>0.9.12</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.yaml</groupId>
-      <artifactId>snakeyaml</artifactId>
-      <version>1.29</version>
-    </dependency>
-
-    <dependency>
-      <groupId>info.picocli</groupId>
-      <artifactId>picocli</artifactId>
-      <version>4.6.1</version>
-    </dependency>
-
-    <dependency>
-      <groupId>de.dlr.gitlab.fame</groupId>
-      <artifactId>protobuf</artifactId>
-      <version>${fame.protobuf.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>de.dlr.gitlab.fame</groupId>
-      <artifactId>mpi-api</artifactId>
-      <version>1.0.1</version>
-    </dependency>
-
-    <dependency>
-      <groupId>de.dlr.gitlab.fame</groupId>
-      <artifactId>mpi-singlecore-impl</artifactId>
-      <version>1.0.1</version>
-    </dependency>
-
-    <dependency>
-      <groupId>io.github.hakky54</groupId>
-      <artifactId>logcaptor</artifactId>
-      <version>2.6.1</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
 
   <profiles>
     <profile>

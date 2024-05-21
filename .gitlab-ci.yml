@@ -18,9 +18,21 @@ cache:
     - .m2/repository
 
 stages:
+  - lint
   - test
   - compatibility
   - deploy
+
+# Include reuse-test to check if all files comply with the reuse software requirements: https://reuse.software/dev/
+reuse:
+  stage: lint
+  image:
+    name: fsfe/reuse:latest
+    entrypoint: [""]
+  cache: [] # do not use cached files here, as those will be assessed by the reuse linter
+  before_script: [] # do not load default environment
+  script:
+    - reuse lint
 
 .unittest:
   script:

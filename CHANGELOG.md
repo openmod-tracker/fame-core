@@ -7,6 +7,7 @@
 - Update FAME-Protobuf version to v1.4.0 #82 (@dlr-cjs)
 - Update CI to run fewer pipelines when tests fail #113 (dlr-cjs)
 
+
 ### Added
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
@@ -17,6 +18,7 @@
 - Add option in setup to enable runtime tracking #104 (dlr-cjs)
 - Add option to disable all complex outputs #83 (dlr-cjs)
 - Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
+- REUSE compatibility of repository #110 (@dlr-cjs)
 
 ### Fixed
 - Allow re-usage of same parameter group multiple times #73 (@dlr-cjs)
