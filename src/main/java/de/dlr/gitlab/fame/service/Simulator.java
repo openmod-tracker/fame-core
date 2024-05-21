@@ -29,10 +29,13 @@ import de.dlr.gitlab.fame.setup.Setup;
  * 
  * @author Christoph Schimeczek */
 public class Simulator {
+	private static final int MAX_WARM_UP_TICKS = 100;
+
+	static final String ERR_WARM_UP_MISSING = "Warm-up not completed for ";
+	static final String ERR_WARM_UP_INCOMPLETE = "Simulation warm-up not completed after step " + MAX_WARM_UP_TICKS;
 	static final String COMPLETION_MESSAGE = "%s:: Simulation completed after executing %,d ticks in %,.2f seconds.";
 	static final String DATE_FORMAT_STRING = "yyyy-MM-dd HH:mm:ss";
 
-	private static final int MAX_WARM_UP_TICKS = 100;
 	private static final Logger logger = LoggerFactory.getLogger(Simulator.class);
 	private final boolean processIsRoot;
 	private final OutputManager outputManager;
@@ -82,24 +85,29 @@ public class Simulator {
 
 	/** executes initial steps of agents, until all agents report "ready to run" */
 	public void warmUp() {
+		postOffice.synchroniseAddressBookUpdates();
+		scheduler.initialiseSchedules();
+
 		int warmUpTick = 0;
+		int numberOfAgentsWithWarmUp = 0;
 		while (scheduler.needsFurtherWarmUp()) {
-			postOffice.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
-			scheduler.executeWarmUp();
+			numberOfAgentsWithWarmUp = scheduler.executeWarmUp();
 			scheduler.sychroniseWarmUp();
 
 			warmUpTick++;
 			if (warmUpTick > MAX_WARM_UP_TICKS) {
 				for (Agent agent : scheduler.getRemainingAgentsForWarmUp()) {
-					logger.error(Logging.LOGGER_FATAL, "Warm-up not completed for " + agent);
+					logger.error(Logging.LOGGER_FATAL, ERR_WARM_UP_MISSING + agent);
 				}
-				throw new RuntimeException("Simulation warm-up not completed after " + MAX_WARM_UP_TICKS + " steps.");
+				throw new RuntimeException(ERR_WARM_UP_INCOMPLETE);
 			}
 		}
 		scheduler.sychronise();
 		if (processIsRoot) {
-			System.out.println("Warm-up completed after " + warmUpTick + " ticks.");
+			if (warmUpTick > 1 || numberOfAgentsWithWarmUp > 0) {
+				System.out.println("Warm-up completed after " + warmUpTick + " ticks.");
+			}
 		}
 	}
 

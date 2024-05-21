@@ -201,15 +201,30 @@ public class Scheduler extends Service {
 		return needsFurtherWarmUp;
 	}
 
-	/** Executes warm-up for all local agents, if necessary */
-	public void executeWarmUp() {
+	/** Initialises schedules of all initially registered agents */
+	public void initialiseSchedules() {
 		TimeStamp initialTime = schedule.getInitialTime();
+		for (Agent agent : agentsForWarmUp) {
+			agent.initialiseActions(initialTime);
+		}
+	}
+
+	/** Executes warm-up for all local agents, if necessary
+	 * 
+	 * @return number of Agents that actually performed a warm-up in this warm-up tick */
+	public int executeWarmUp() {
+		TimeStamp initialTime = schedule.getInitialTime();
+		int numberOfActualWarmUps = 0;
 		for (int agentIndex = (agentsForWarmUp.size() - 1); agentIndex >= 0; agentIndex--) {
 			WarmUpStatus warmUpStatus = agentsForWarmUp.get(agentIndex).executeWarmUp(initialTime);
-			if (warmUpStatus == WarmUpStatus.COMPLETED) {
+			if (warmUpStatus == WarmUpStatus.COMPLETED || warmUpStatus == WarmUpStatus.UNNECESSARY) {
 				agentsForWarmUp.remove(agentIndex);
 			}
+			if (warmUpStatus == WarmUpStatus.COMPLETED) {
+				numberOfActualWarmUps++;
+			}
 		}
+		return numberOfActualWarmUps;
 	}
 
 	/** Synchronises need for warm-up among all processes */

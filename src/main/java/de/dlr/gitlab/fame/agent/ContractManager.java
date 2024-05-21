@@ -13,10 +13,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.Product;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.service.Scheduler;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Handles all {@link Contract}s of an {@link Agent}, associated {@link Product}s and scheduling times
  * 
@@ -27,7 +27,6 @@ public class ContractManager {
 	private static Logger logger = LoggerFactory.getLogger(Contract.class);
 
 	private final long ownAgentId;
-	private boolean contractsInitialised = false;
 	private final ArrayList<Contract> contracts = new ArrayList<>();
 	private final ProductTimes productTimes = new ProductTimes();
 	/** Product -> ListOfContractsWithThatProduct */
@@ -139,26 +138,22 @@ public class ContractManager {
 	}
 
 	/** Prepares {@link PlannedAction}s for all {@link Contract}s with {@link #consider(Enum) considered} {@link Product}s; also
-	 * saves the scheduled Products and Times internally for later matching; once this method has been called, further calls of this
-	 * function have no effect and return an empty List
+	 * saves the scheduled Products and Times internally for later matching
 	 * 
 	 * @param currentTime of the simulation
 	 * @return on first call: List of PlannedActions to be sent to {@link Scheduler}; on additional calls: an empty list */
 	public ArrayList<PlannedAction> scheduleDeliveriesBeginningAt(TimeStamp currentTime) {
 		ArrayList<PlannedAction> plannedActions = new ArrayList<>();
-		if (!contractsInitialised) {
-			for (Entry<Enum<?>, ArrayList<Contract>> entry : productContracts.entrySet()) {
-				Contract contract = entry.getValue().get(0);
-				Enum<?> product = entry.getKey();
-				if (productsForSchedule.contains(product)) {
-					PlannedAction plannedAction = buildActionAfter(contract, currentTime);
-					plannedActions.add(plannedAction);
-					productTimes.linkProductToTime(plannedAction.getTimeStamp(), product);
-				} else {
-					logger.debug(NO_ACTION_DEFINED + product + " of agent " + ownAgentId);
-				}
+		for (Entry<Enum<?>, ArrayList<Contract>> entry : productContracts.entrySet()) {
+			Contract contract = entry.getValue().get(0);
+			Enum<?> product = entry.getKey();
+			if (productsForSchedule.contains(product)) {
+				PlannedAction plannedAction = buildActionAfter(contract, currentTime);
+				plannedActions.add(plannedAction);
+				productTimes.linkProductToTime(plannedAction.getTimeStamp(), product);
+			} else {
+				logger.debug(NO_ACTION_DEFINED + product + " of agent " + ownAgentId);
 			}
-			contractsInitialised = true;
 		}
 		return plannedActions;
 	}
