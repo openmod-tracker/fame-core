@@ -37,7 +37,7 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME);
+		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME, null);
 
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);

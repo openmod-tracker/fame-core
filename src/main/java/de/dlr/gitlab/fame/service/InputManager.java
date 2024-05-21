@@ -20,6 +20,7 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.input.FileReader;
@@ -115,5 +116,12 @@ public class InputManager extends Service {
 	/** @return first DataStorage read from input file - only available on root node, return null on other nodes */
 	DataStorage getInputDataStorage() {
 		return allData;
+	}
+
+	/** Returns Java package names for model classes containing Agents, DataItems, and Portables
+	 * 
+	 * @return wrapper of Java package names, or null if no model specifications are given */
+	public JavaPackages getPackageNames() {
+		return allData.hasModel() ? allData.getModel().getPackages() : null;
 	}
 }

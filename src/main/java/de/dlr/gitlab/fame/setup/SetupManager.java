@@ -15,8 +15,10 @@ import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
+import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.service.Service;
@@ -25,7 +27,11 @@ import de.dlr.gitlab.fame.service.Service;
  * 
  * @author Christoph Schimeczek */
 public class SetupManager extends Service {
-	public static final String ERROR_DEFAULT_SETUP = "No FAME setup.yaml found - proceeding with default values.";
+	static final String ERR_DEFAULT_SETUP = "No FAME setup.yaml found - proceeding with default values.";
+	static final String ERR_DOUBLE_DEFINITION = "Package names must not be defined in model schema AND setup.yaml. Please remove latter one.";
+	static final String WARN_DEPRECATED_PACKAGES = "Package name definition in setup.yaml is deprecated. Support will be removed in later versions of FAME-Core.";
+	static final String WARN_FAMEIO_OLD = "The input file has no package definitions. Consider updating FAME-Io.";
+	static final String WARN_INPUT_PACKAGES_EMPTY = "Package definitions in input file are empty. Consider moving package definitions to model schema.";
 
 	private static List<String> MessagePackageNames = new ArrayList<String>();
 	private static Logger logger = LoggerFactory.getLogger(SetupManager.class);
@@ -65,9 +71,35 @@ public class SetupManager extends Service {
 			InputStream input = new FileInputStream(new File(setupFileName));
 			return yaml.loadAs(input, Setup.class);
 		} catch (FileNotFoundException e) {
-			logger.error(ERROR_DEFAULT_SETUP);
+			logger.error(ERR_DEFAULT_SETUP);
 			return new Setup();
 		}
+	}
+
+	/** Replaces package lists with given values - throws an error if any package list was also defined in setup
+	 * 
+	 * @param packages lists package names from input, can be null or empty */
+	public void updatePackageNames(JavaPackages packages) {
+		boolean hasPackagesinSetup = false;
+		if (!setup.getAgentPackages().isEmpty() || !setup.getMessagePackages().isEmpty()
+				|| !setup.getPortablePackages().isEmpty()) {
+			logger.warn(WARN_DEPRECATED_PACKAGES);
+			hasPackagesinSetup = true;
+		}
+		if (packages == null) {
+			logger.warn(WARN_FAMEIO_OLD);
+			return;
+		}
+		if (packages.getAgentList().isEmpty() && packages.getDataItemList().isEmpty()) {
+			logger.warn(WARN_INPUT_PACKAGES_EMPTY);
+			return;
+		}
+		if (hasPackagesinSetup) {
+			throw Logging.logFatalException(logger, ERR_DOUBLE_DEFINITION);
+		}
+		setup.setAgentPackages(packages.getAgentList());
+		setup.setMessagePackages(packages.getDataItemList());
+		setup.setPortablePackages(packages.getPortableList());
 	}
 
 	public Setup distributeSetup() {

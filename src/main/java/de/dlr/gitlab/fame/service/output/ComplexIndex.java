@@ -9,9 +9,8 @@ import java.util.Arrays;
  * 
  * @author A. Achraf El Ghazi, Christoph Schimeczek */
 public final class ComplexIndex<T extends Enum<T>> {
-	public static final String ERROR_WRONG_ENUM = " was not defined during the original field initialisation with class ";
-	public static final String ERROR_MISSING_KEY = "Required key for complex column was not set: ";
-	public static final String ERR_NO_OUTPUT = "Column used to declare a ComplexIndex was not an Enum declared with @Output: ";
+	static final String ERROR_MISSING_KEY = "Required key for complex column was not set: ";
+	static final String ERR_NO_OUTPUT = "Column used to declare a ComplexIndex was not an Enum declared with @Output: ";
 
 	private final Enum<?> field;
 	private final Class<T> keyClass;

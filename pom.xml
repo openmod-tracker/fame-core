@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 
   <groupId>de.dlr.gitlab.fame</groupId>
   <artifactId>core</artifactId>
-  <version>1.7.0-alpha9</version>
+  <version>1.7.0-alpha10</version>
 
   <name>FAME-Core</name>
   <description>An open framework for distributed agent-based modeling of energy systems</description>
@@ -73,7 +73,7 @@ SPDX-License-Identifier: Apache-2.0 -->
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <fame.protobuf.version>1.4.0</fame.protobuf.version>
+    <fame.protobuf.version>1.5.0</fame.protobuf.version>
   </properties>
 
   <dependencies>
