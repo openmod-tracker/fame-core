@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,6 +19,7 @@ import org.mockito.stubbing.Answer;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -39,6 +42,7 @@ public class PostOfficeTest {
 	private MpiManager mockMpi;
 	private Setup mockSetup;
 	private TimeSeriesProvider mockSeriesProvider;
+	private CommTracking commTracking;
 
 	public class DummyAgent extends Agent {
 		public DummyAgent(AgentDao dao) {
@@ -52,7 +56,8 @@ public class PostOfficeTest {
 		mockSetup = mock(Setup.class);
 		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer"));
 		mockSeriesProvider = mock(TimeSeriesProvider.class);
-		postOffice = new PostOffice(mockMpi, mockSetup, mockSeriesProvider);
+		commTracking = mock(CommTracking.class);
+		postOffice = new PostOffice(mockMpi, mockSetup, mockSeriesProvider, commTracking);
 	}
 
 	private void mockMpi() {
@@ -243,19 +248,36 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
+	public void distributeLocalMessages_handsMessageToTracking() {
+		DummyAgent dummyAgent = new DummyAgent(AgentDao.newBuilder().setClassName("Dummy").setId(99L).build());
+		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
+				postOffice);
+		localAgents.put(11L, dummyAgent);
+		localAgents.put(33L, dummyAgent);
+
+		Bundle messageBundle = Bundle.newBuilder().addMessage(
+				MpiMessage.newBuilder().setMessage(
+						ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(11L)))
+				.build();
+		AccessPrivates.callPrivateMethodOn("distributeLocalMessages", postOffice, messageBundle);
+		verify(commTracking, times(1)).assessMessage(any());
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
 	public void synchroniseAddressBooks() {
-		registerAgents(11L, 33L);	
+		registerAgents(11L, 33L);
 		Bundle otherProcessAddressBundle = buildAddressBookBundle(1, 22L);
 		HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
 				.getPrivateFieldOf("processIdByAgent", postOffice);
 		processIdByAgent.put(99L, MY_RANK);
-		
+
 		when(mockMpi.aggregateAll(any(), eq(Tag.ADDRESSES))).thenAnswer(new Answer<Bundle>() {
-			 @Override
-		    public Bundle answer(InvocationOnMock invocation) throws Throwable {
-				 Object[] functionArgs = invocation.getArguments();
-				 return joinBundles((Bundle) functionArgs[0], otherProcessAddressBundle);
-			 }
+			@Override
+			public Bundle answer(InvocationOnMock invocation) throws Throwable {
+				Object[] functionArgs = invocation.getArguments();
+				return joinBundles((Bundle) functionArgs[0], otherProcessAddressBundle);
+			}
 		});
 
 		postOffice.synchroniseAddressBookUpdates();
@@ -276,7 +298,7 @@ public class PostOfficeTest {
 		}
 		return bundleBuilder.addMessage(messageBuilder.setAddressBook(addressBuilder)).build();
 	}
-	
+
 	/** Joins any amount of Bundles to a single bundle
 	 * 
 	 * @param bundles to join
@@ -287,5 +309,13 @@ public class PostOfficeTest {
 			bundleBuilder.addAllMessage(bundle.getMessageList());
 		}
 		return bundleBuilder.build();
+	}
+	
+	@Test
+	public void finalise_returnsCommStats() {
+		String expectedString = "abc";
+		when(commTracking.getStatsJson()).thenReturn(expectedString);
+		String result = postOffice.getStats();
+		assert result == expectedString;
 	}
 }

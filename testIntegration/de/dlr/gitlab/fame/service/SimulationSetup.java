@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map.Entry;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.SpecialAgent;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.data.DataEntry;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
@@ -40,7 +41,8 @@ public class SimulationSetup {
 		input.distribute();
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
-		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
+		CommTracking commTracking = mock(CommTracking.class);
+		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
 
 		ArrayList<String> agentPackages = new ArrayList<>();
 		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());

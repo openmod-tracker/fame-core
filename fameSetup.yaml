@@ -6,6 +6,7 @@ outputActiveClassNames: []
 outputComplexDisabled: False
 
 performanceTrackingRuntimes: False
+performanceTrackingCommunication: False
 
 agentPackages:
    - "myAgents"

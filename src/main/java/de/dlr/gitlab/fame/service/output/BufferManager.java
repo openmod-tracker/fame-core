@@ -128,7 +128,7 @@ public class BufferManager {
 			fieldBuilder.setFieldId(fieldId).setFieldName(columName);
 			if (complexIndices != null) {
 				for (ComplexIndex<? extends Enum<?>> index : complexIndices) {
-					if (columName == index.getFieldName()) {
+					if (columName.equals(index.getFieldName())) {
 						for (Enum<?> keyLabel : index.getKeyLabels()) {
 							fieldBuilder.addIndexName(keyLabel.name());
 						}

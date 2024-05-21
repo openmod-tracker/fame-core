@@ -28,6 +28,7 @@ public class TimeSeriesTest {
 		builder.setSeriesId(seriesId);
 		builder.setSeriesName(seriesName);
 		timeSeries = new TimeSeries(builder.build());
+		TimeSeries.resetExtrapolationWarningCount();
 	}
 
 	@Test
@@ -120,16 +121,40 @@ public class TimeSeriesTest {
 	public void getValueHigherEqual_beforeFirst_returnsFirst() {
 		assertEquals(-20.0, timeSeries.getValueHigherEqual(new TimeStamp(-15L)), 1E-12);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
 	public void getValueHigherEqual_afterLast_returnsLast() {
 		assertEquals(30.0, timeSeries.getValueHigherEqual(new TimeStamp(15L)), 1E-12);
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
 	public void getId_returnsId() {
 		assertEquals(seriesId, timeSeries.getId());
+	}
+
+	@Test
+	public void getValueX_extrapolationAfterMaximumCount_notLogged() {
+		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
+			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+		}
+		logChecker.clear();
+		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+	}
+
+	@Test
+	public void getValueX_extrapolationAtMaximumCount_logsError() {
+		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
+			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
+		}
+		logChecker.clear();
+		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		logChecker.assertLogsContain(TimeSeries.ERR_TOO_MANY_EXTRAPOLATIONS);
 	}
 }

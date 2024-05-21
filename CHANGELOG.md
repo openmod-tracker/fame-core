@@ -11,6 +11,8 @@
 - Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
 - Add execution details to output #82 (@dlr-cjs)
 - Define set of classes with active output in fameSetup.yaml #109 (@dlr-cjs)
+- Add tracking of communication amount between agents #105 (dlr-cjs)
+- Add option in setup to enable communication tracking #105 (dlr-cjs)
 - Add tracking of action runtimes and tick coincidence for agents #104 (@dlr-cjs)
 - Add option in setup to enable runtime tracking #104 (dlr-cjs)
 - Add option to disable all complex outputs #83 (dlr-cjs)

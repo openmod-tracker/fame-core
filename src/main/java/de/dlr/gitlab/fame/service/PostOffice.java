@@ -8,6 +8,7 @@ import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -36,13 +37,20 @@ public class PostOffice extends Service {
 	private final ArrayList<Builder> postBoxesBuilders = new ArrayList<>();
 	private final ArrayList<Bundle> postBoxes;
 	private final MessageBuilder messageBuilder;
+	private final CommTracking commTracking;
 
-	/** Construct a {@link PostOffice} that uses the specified {@link MpiManager} */
-	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider) {
+	/** Construct a {@link PostOffice}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param setup information about packages and paths
+	 * @param timeSeriesProvider provides timeseries available on this process
+	 * @param commTracking gathers statistics of inter-agent communication */
+	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider, CommTracking commTracking) {
 		super(mpi);
 		messageBuilder = new MessageBuilder(setup, timeSeriesProvider);
 		prepareProcessSpecificPostBoxBuilders();
 		postBoxes = new ArrayList<>(mpi.getProcessCount());
+		this.commTracking = commTracking;
 	}
 
 	/** Creates a new {@link Builder Bundle_builder} for each active process, including own process */
@@ -55,14 +63,26 @@ public class PostOffice extends Service {
 	/** called by {@link Simulator}; delivers messages to their respective target {@link Agent Agents} thereby synchronises across
 	 * all processes */
 	void deliverMessages() {
+		Bundle myMessageBundle = exchangeMessagesWithOtherProcesses();
+		distributeLocalMessages(myMessageBundle);
+	}
+
+	/** Exchanges messages with other processes
+	 * 
+	 * @return messages for local distribution from all processes */
+	private Bundle exchangeMessagesWithOtherProcesses() {
 		clearPostBoxesBuilders();
 		sortMessagesByPostOffice();
 		messageHeap.clear();
 		buildPostBoxes();
+		return mpi.individualAllToAll(postBoxes, Tag.POST);
+	}
 
-		Bundle myMessageBundle = mpi.individualAllToAll(postBoxes, Tag.POST);
+	/** Distribute given messages among local agents */
+	private void distributeLocalMessages(Bundle myMessageBundle) {
 		for (MpiMessage mpiMessage : myMessageBundle.getMessageList()) {
 			ProtoMessage message = mpiMessage.getMessage();
+			commTracking.assessMessage(message);
 			long receiverId = message.getReceiverId();
 			Agent receiver = localAgents.get(receiverId);
 			Message agentMessage = new Message(message);
@@ -105,7 +125,7 @@ public class PostOffice extends Service {
 		localAgents.put(agentId, agent);
 		addAgentStatusChange(agentId, AGENT_STATUS_CHANGE.REGISTER);
 	}
-	
+
 	/** adds given status change for the given agentID */
 	private void addAgentStatusChange(long agentId, AGENT_STATUS_CHANGE statusChange) {
 		agentUpdates.putIfAbsent(statusChange, new ArrayList<>());
@@ -143,7 +163,7 @@ public class PostOffice extends Service {
 
 	/** @return ArrayList with IDs of local agents scheduled with given status change */
 	List<Long> getAgentsWithStatusChange(AGENT_STATUS_CHANGE update) {
-		return agentUpdates.getOrDefault(update, Collections.<Long>emptyList());		
+		return agentUpdates.getOrDefault(update, Collections.<Long>emptyList());
 	}
 
 	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes
@@ -185,5 +205,10 @@ public class PostOffice extends Service {
 	private void post(Message message) {
 		ProtoMessage protobufRepresentation = message.createProtobufRepresentation();
 		messageHeap.add(protobufRepresentation);
+	}
+
+	/** @return communication statistics */
+	public String getStats() {
+		return commTracking.getStatsJson();
 	}
 }

@@ -8,6 +8,9 @@ import java.util.TimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.stats.FullTracking;
+import de.dlr.gitlab.fame.communication.stats.NoTracking;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
@@ -49,9 +52,10 @@ public class Simulator {
 		RuntimeTracking runtimeTracking = hasRuntimeTracking ? new FullRuntimeTracking() : new NoRuntimeTracking();
 		SimulationParam config = inputManager.getConfig();
 		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
-		
+
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
-		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider);
+		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
+		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
 
 		outputManager.setOutputParameters(setup);
 		outputManager.writeInputData(inputManager.getInputDataStorage());
@@ -113,19 +117,30 @@ public class Simulator {
 
 		long stopTime = System.currentTimeMillis();
 		long walltimeInMillis = stopTime - startTime;
-		if (processIsRoot) {
-			System.out.println(getCompletionMessage(walltimeInMillis, tick));
-		}
 		outputManager.logRuntimeData(formatDate(walltimeInMillis), walltimeInMillis, tick);
 		outputManager.close();
-		
-		System.out.println(scheduler.getStats());
+		if (processIsRoot) {
+			printFinalMessages(walltimeInMillis, tick);
+		}
 	}
 
 	/** schedules next actions & synchronises schedulers, so that each scheduler knows the time of the next simulation step. */
 	private void proceedWithSchedule() {
 		scheduler.scheduleNext();
 		scheduler.sychronise();
+	}
+
+	/** Prints final messages on simulation completion and simulation statistics to console */
+	private void printFinalMessages(long walltimeInMillis, long ticks) {
+		System.out.println(getCompletionMessage(walltimeInMillis, ticks));
+		String postOfficeStats = postOffice.getStats();
+		if (postOfficeStats != null && !postOfficeStats.isEmpty()) {
+			System.out.println(postOfficeStats);
+		}
+		String schedulerStats = scheduler.getStats();
+		if (schedulerStats != null && !schedulerStats.isEmpty()) {
+			System.out.println(schedulerStats);
+		}
 	}
 
 	/** returns compiled completion message */

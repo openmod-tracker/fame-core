@@ -21,12 +21,20 @@ public class RuntimePropertiesTest {
 	}
 
 	@Test
-	public void constructor_notFound_logsError() throws IOException {
+	public void constructor_error_logsError() throws IOException {
 		Properties mockProperties = mock(Properties.class);
 		doThrow(new IOException()).when(mockProperties).load(any(InputStream.class));
 		new RuntimeProperties(mockProperties);
 		logChecker.assertLogsContain(RuntimeProperties.ERR_NOT_FOUND);
 	}
+	
+	@Test
+	public void constructor_notFound_logsError() throws IOException {
+		Properties mockProperties = mock(Properties.class);
+		doThrow(new NullPointerException()).when(mockProperties).load(any(InputStream.class));
+		new RuntimeProperties(mockProperties);
+		logChecker.assertLogsContain(RuntimeProperties.ERR_NOT_FOUND);
+	}	
 
 	@Test
 	public void constructor_setsOneProperties() {
