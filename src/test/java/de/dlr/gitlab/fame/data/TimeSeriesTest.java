@@ -121,11 +121,13 @@ public class TimeSeriesTest {
 	public void getValueHigherEqual_beforeFirst_returnsFirst() {
 		assertEquals(-20.0, timeSeries.getValueHigherEqual(new TimeStamp(-15L)), 1E-12);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
 	public void getValueHigherEqual_afterLast_returnsLast() {
 		assertEquals(30.0, timeSeries.getValueHigherEqual(new TimeStamp(15L)), 1E-12);
+		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
