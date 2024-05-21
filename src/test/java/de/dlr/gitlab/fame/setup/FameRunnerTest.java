@@ -16,7 +16,7 @@ public class FameRunnerTest {
 	public void loadAndDistributeSetup_forwardsGivenPath() {
 		SetupManager setupManager = mock(SetupManager.class);
 		String path = "SomePath";
-		FameRunner.loadAndDistributeSetup(setupManager, path);
+		FameRunner.loadAndDistributeSetup(setupManager, path, null);
 		verify(setupManager, times(1)).loadSetup(path);
 	}
 
@@ -25,7 +25,7 @@ public class FameRunnerTest {
 		SetupManager setupManager = mock(SetupManager.class);
 		Setup setup = mock(Setup.class);
 		when(setupManager.distributeSetup()).thenReturn(setup);
-		Setup result = FameRunner.loadAndDistributeSetup(setupManager, "");
+		Setup result = FameRunner.loadAndDistributeSetup(setupManager, "", null);
 		assert setup == result;
 	}
 
