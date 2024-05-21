@@ -29,15 +29,19 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public abstract class Agent implements AgentAbility {
-	public static final String ERR_UNHANDLED_MESSAGE = "Unhandled message from: ";
-	public static final String ERR_MESSAGES_MISSING = " is missing input messages to execute action: ";
-	public static final String ERR_NO_ACTION = " has no action for reason ";
-	public static final String LOG_EXECUTION = " executes contract action at ";
-	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
+	static final String ERR_UNHANDLED_MESSAGE = "Unhandled message from: ";
+	static final String ERR_MESSAGES_MISSING = " is missing input messages to execute action: ";
+	static final String ERR_NO_ACTION = " has no action for reason ";
+	static final String LOG_EXECUTION = " executes contract action at ";
+	static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
 	private static final long MESSAGE_OVERFLOW_THRESHOLD = (long) 1E5;
 
+	/** Tells upon the Agent's status during warm-up */
 	public enum WarmUpStatus {
-		INCOMPLETE, COMPLETED
+		/** Warm-up not yet completed */
+		INCOMPLETE,
+		/** No more warm-up iterations required */
+		COMPLETED
 	};
 
 	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
@@ -46,6 +50,7 @@ public abstract class Agent implements AgentAbility {
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
 	private final MessageManager messageManager = new MessageManager(MESSAGE_OVERFLOW_THRESHOLD);
+	/** Manages all of the Agent's contracts */
 	protected final ContractManager contractManager;
 	private OutputBuffer outputBuffer;
 

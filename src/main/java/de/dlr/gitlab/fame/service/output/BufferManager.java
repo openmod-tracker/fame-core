@@ -40,7 +40,7 @@ public class BufferManager {
 	 *          if <code>null</code>, <b>all</b> available {@link AllColumnBuffer}s will write to disc
 	 * @param outputColumnLists map of agent classes to their respective output column {@link Enum}s
 	 * @param complexColumnLists map of agent class names to their complex output columns
-	 * @param complexOutputDisabled */
+	 * @param complexOutputDisabled if true, complex output is not buffered but ignored */
 	public void setBufferParameters(List<String> activeClasses,
 			HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists,
 			HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists,

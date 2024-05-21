@@ -78,9 +78,7 @@ public class SetupManager extends Service {
 
 	/** Replaces package lists with given values - throws an error if any package list was also defined in setup
 	 * 
-	 * @param agents list of package names containing Agents
-	 * @param dataItems list of package names containing DataItems
-	 * @param portables list of package names containing Portables */
+	 * @param packages lists package names from input, can be null or empty */
 	public void updatePackageNames(JavaPackages packages) {
 		boolean hasPackagesinSetup = false;
 		if (!setup.getAgentPackages().isEmpty() || !setup.getMessagePackages().isEmpty()
