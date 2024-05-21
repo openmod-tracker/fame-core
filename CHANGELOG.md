@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+
+SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - TBA
