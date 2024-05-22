@@ -12,9 +12,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek */
 public class ProductTimes {
-	static final String ERROR_NULL_PRODUCT = "ProductTimes cannot store a NULL Product.";
-	static final String ERROR_NULL_TIME = "ProductTimes cannot assign to a NULL TimeStamp.";
-	
+	static final String ERR_NULL_PRODUCT = "ProductTimes cannot store a NULL Product.";
+	static final String ERR_NULL_TIME = "ProductTimes cannot assign to a NULL TimeStamp.";
+
 	private final HashMap<TimeStamp, ArrayList<Enum<?>>> productTimes = new HashMap<>();
 
 	/** Extracts all Products for the given time; calling this function again with same time will result in an empty list
@@ -26,14 +26,19 @@ public class ProductTimes {
 		return products != null ? products : new ArrayList<>(0);
 	}
 
-	/** Link the given Product with the given time
+	/** Links the given Product with the given time
 	 * 
 	 * @param timeStamp to be associated with the product
 	 * @param product to be associated with the time - must not be null */
 	void linkProductToTime(TimeStamp timeStamp, Enum<?> product) {
-		Validate.notNull(product, ERROR_NULL_PRODUCT);
-		Validate.notNull(timeStamp, ERROR_NULL_TIME);
+		Validate.notNull(product, ERR_NULL_PRODUCT);
+		Validate.notNull(timeStamp, ERR_NULL_TIME);
 		productTimes.putIfAbsent(timeStamp, new ArrayList<Enum<?>>());
 		productTimes.get(timeStamp).add(product);
+	}
+
+	/** Returns true if no Products have yet been assigned an execution time */
+	boolean isEmpty() {
+		return productTimes.isEmpty();
 	}
 }

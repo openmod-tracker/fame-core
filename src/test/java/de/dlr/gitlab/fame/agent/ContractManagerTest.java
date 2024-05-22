@@ -21,6 +21,7 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.testUtils.ExceptionTesting;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
@@ -76,7 +77,7 @@ public class ContractManagerTest {
 			contractManager.addContract(contractTwo);
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
-			assertEquals(ContractManager.CONTRACTS_OUT_OF_SYNC, e.getMessage());
+			assertEquals(ContractManager.ERR_CONTRACTS_OUT_OF_SYNC, e.getMessage());
 		}
 	}
 
@@ -89,7 +90,7 @@ public class ContractManagerTest {
 			contractManager.addContract(contractTwo);
 			fail("Exception expected.");
 		} catch (RuntimeException e) {
-			assertEquals(ContractManager.CONTRACTS_OUT_OF_SYNC, e.getMessage());
+			assertEquals(ContractManager.ERR_CONTRACTS_OUT_OF_SYNC, e.getMessage());
 		}
 	}
 
@@ -198,7 +199,7 @@ public class ContractManagerTest {
 	}
 
 	@Test
-	public void testScheduleDeliveriesBeginningAt() {
+	public void scheduleDeliveriesBeginningAt() {
 		contractManager.addContract(buildContract(agentId, 1L, 99L, Dummy.Two, 0L, 5L));
 		contractManager.consider(Dummy.Two);
 		ArrayList<PlannedAction> result = contractManager.scheduleDeliveriesBeginningAt(new TimeStamp(0L));
@@ -209,14 +210,12 @@ public class ContractManagerTest {
 	}
 
 	@Test
-	public void testScheduleDeliveriesBeginningAtMultipleCall() {
-		Contract mockContract = mock(Contract.class);
-		doReturn(Dummy.One).when(mockContract).getProduct();
-		contractManager.addContract(mockContract);
-		contractManager.consider(Dummy.One);
-		AccessPrivates.setPrivateField("contractsInitialised", contractManager, true);
-		ArrayList<PlannedAction> result = contractManager.scheduleDeliveriesBeginningAt(new TimeStamp(0L));
-		assertEquals(0, result.size());
+	public void scheduleDeliveriesBeginningAt_multipleCall_fail() {
+		contractManager.addContract(buildContract(agentId, 1L, 99L, Dummy.Two, 0L, 5L));
+		contractManager.consider(Dummy.Two);
+		contractManager.scheduleDeliveriesBeginningAt(new TimeStamp(0L));
+		ExceptionTesting.assertThrowsFatalMessage(ContractManager.ERR_MULTIPLE_INITIALISATION,
+				() -> contractManager.scheduleDeliveriesBeginningAt(new TimeStamp(0L)));
 	}
 
 	@Test

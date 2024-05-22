@@ -32,7 +32,6 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
-import de.dlr.gitlab.fame.service.PostOffice.AGENT_STATUS_CHANGE;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
@@ -70,7 +69,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testSendMessageWithDataItem() {
+	public void sendMessageWithDataItem() {
 		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
 				.getPrivateFieldOf("messageHeap",
 						postOffice);
@@ -83,7 +82,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testSendMessageWithPortable() {
+	public void sendMessageWithPortable() {
 		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
 				.getPrivateFieldOf("messageHeap",
 						postOffice);
@@ -97,7 +96,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testClearPostBoxesBuilders() {
+	public void clearPostBoxesBuilders() {
 		@SuppressWarnings("unchecked") ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates
 				.getPrivateFieldOf("postBoxesBuilders",
 						postOffice);
@@ -110,7 +109,7 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testSortMessagesByPostOffice() {
+	public void sortMessagesByPostOffice() {
 		ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates.getPrivateFieldOf("messageHeap",
 				postOffice);
 		ProtoMessage.Builder builder = ProtoMessage.newBuilder();
@@ -133,7 +132,7 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testBuildPostBoxes() {
+	public void buildPostBoxes() {
 		ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates.getPrivateFieldOf("postBoxesBuilders",
 				postOffice);
 		ArrayList<Bundle> postBoxes = (ArrayList<Bundle>) AccessPrivates.getPrivateFieldOf("postBoxes", postOffice);
@@ -151,12 +150,12 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void isLocalAgent_FalseOnEmptyList() {
+	public void isLocalAgent_noneRegistered_returnsFalse() {
 		assertFalse(postOffice.isLocalAgent(5L));
 	}
 
 	@Test
-	public void isLocalAgent_FalseOnMissingList() {
+	public void isLocalAgent_agentMissing_returnsFalse() {
 		registerAgents(11L);
 		assertFalse(postOffice.isLocalAgent(5L));
 	}
@@ -171,38 +170,9 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void isLocalAgent_TrueWhenRegistered() {
+	public void isLocalAgent_agentRegistered_returnsTrue() {
 		registerAgents(1L, 5L, 11L);
 		assertTrue(postOffice.isLocalAgent(5L));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnEmptyList() {
-		assertFalse(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.REGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnMissingAgent() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(2L, AGENT_STATUS_CHANGE.REGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnNullSTATUS() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(1L, null));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnOtherSTATUS() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.UNREGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_TrueOnIdAndStatusMatch() {
-		registerAgents(1L);
-		assertTrue(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.REGISTER));
 	}
 
 	@Test

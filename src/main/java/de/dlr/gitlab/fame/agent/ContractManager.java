@@ -22,8 +22,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class ContractManager {
-	public static final String CONTRACTS_OUT_OF_SYNC = "The delivery intervals for these contracts and products do not match!";
-	public static final String NO_ACTION_DEFINED = "No Action has been defined for product: ";
+	static final String ERR_CONTRACTS_OUT_OF_SYNC = "The delivery intervals for these contracts and products do not match!";
+	static final String NO_ACTION_DEFINED = "No Action has been defined for product: ";
+	static final String ERR_MULTIPLE_INITIALISATION = "DeliverySchedule cannot be initialised more than once!";
 	private static Logger logger = LoggerFactory.getLogger(Contract.class);
 
 	private final long ownAgentId;
@@ -74,7 +75,7 @@ public class ContractManager {
 		TimeSpan intervalA = contractA.getDeliveryInterval();
 		TimeSpan intervalB = contractB.getDeliveryInterval();
 		if (intervalB.getSteps() != intervalA.getSteps()) {
-			throw Logging.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
+			throw Logging.logFatalException(logger, ERR_CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 
@@ -88,7 +89,7 @@ public class ContractManager {
 		long deltaSteps = firstDeliveryTimeB.getStep() - firstDeliveryTimeA.getStep();
 		TimeSpan deliveryInterval = contractB.getDeliveryInterval();
 		if (deltaSteps % deliveryInterval.getSteps() != 0) {
-			throw Logging.logFatalException(logger, CONTRACTS_OUT_OF_SYNC);
+			throw Logging.logFatalException(logger, ERR_CONTRACTS_OUT_OF_SYNC);
 		}
 	}
 
@@ -141,8 +142,12 @@ public class ContractManager {
 	 * saves the scheduled Products and Times internally for later matching
 	 * 
 	 * @param currentTime of the simulation
-	 * @return on first call: List of PlannedActions to be sent to {@link Scheduler}; on additional calls: an empty list */
+	 * @return on first call: List of PlannedActions to be sent to {@link Scheduler}; on additional calls: an empty list
+	 * @throws RuntimeException if called more than once */
 	public ArrayList<PlannedAction> scheduleDeliveriesBeginningAt(TimeStamp currentTime) {
+		if (!productTimes.isEmpty()) {
+			throw Logging.logFatalException(logger, ERR_MULTIPLE_INITIALISATION);
+		}
 		ArrayList<PlannedAction> plannedActions = new ArrayList<>();
 		for (Entry<Enum<?>, ArrayList<Contract>> entry : productContracts.entrySet()) {
 			Contract contract = entry.getValue().get(0);
