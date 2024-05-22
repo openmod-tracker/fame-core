@@ -41,7 +41,9 @@ public abstract class Agent implements AgentAbility {
 		/** Warm-up not yet completed */
 		INCOMPLETE,
 		/** No more warm-up iterations required */
-		COMPLETED
+		COMPLETED,
+		/** No warm-up required at all */
+		UNNECESSARY,
 	};
 
 	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
@@ -229,6 +231,15 @@ public abstract class Agent implements AgentAbility {
 		return "Agent(" + getClass().getSimpleName() + ", " + id + ")";
 	}
 
+	/** Initialises the {@link Agent}'s action schedule. <br>
+	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
+	 * 
+	 * @param initialTime first time step to be considered by the simulation */
+	public final void initialiseActions(TimeStamp initialTime) {
+		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
+		transmitPlannedActionsToScheduler(initialTime, nextActions);
+	}
+
 	/** Executes warm-up functionalities at the beginning of the simulation.<br>
 	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * In order to create agent-specific warm-up behaviour override function {@link #warmUp(TimeStamp)}.
@@ -237,21 +248,19 @@ public abstract class Agent implements AgentAbility {
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed<br>
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required */
 	public final WarmUpStatus executeWarmUp(TimeStamp initialTime) {
-		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
 		WarmUpStatus needsFurtherWarmUp = warmUp(initialTime);
-		transmitPlannedActionsToScheduler(initialTime, nextActions);
 		return needsFurtherWarmUp;
 	}
 
-	/** <b>Override</b> this method to define agent-specific warm-up. <br>
-	 * Executes warm-up functionalities at the beginning of the simulation.
+	/** <b>Override</b> this method to define agent-specific warm-up functionality at the beginning of the simulation. <br>
+	 * It is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * 
 	 * @param initialTime first time step to be considered by the simulation
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed, this method is not called again;<br>
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required, this method is called again after exchanging
 	 *         messages with all other {@link Agent}s */
 	protected WarmUpStatus warmUp(TimeStamp initialTime) {
-		return WarmUpStatus.COMPLETED;
+		return WarmUpStatus.UNNECESSARY;
 	}
 
 	@Override

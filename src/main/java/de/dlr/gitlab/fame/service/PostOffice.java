@@ -4,7 +4,6 @@
 package de.dlr.gitlab.fame.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -26,16 +25,12 @@ import de.dlr.gitlab.fame.setup.Setup;
  * 
  * @author Christoph Schimeczek */
 public class PostOffice extends Service {
-	enum AGENT_STATUS_CHANGE {
-		REGISTER, UNREGISTER
-	};
-
 	/** stores processID for every {@link Agent} in simulation */
 	private final HashMap<Long, Integer> processIdByAgent = new HashMap<>();
 	/** unsorted list of all messages from local agents to be dispatched this tick */
 	private final ArrayList<ProtoMessage> messageHeap = new ArrayList<>();
 	private final HashMap<Long, Agent> localAgents = new HashMap<>();
-	private final HashMap<AGENT_STATUS_CHANGE, List<Long>> agentUpdates = new HashMap<>();
+	private final List<Long> registeredAgents = new ArrayList<>();
 	/** stores messages bundled by processID, ready to be built into a {@link Bundle} */
 	private final ArrayList<Builder> postBoxesBuilders = new ArrayList<>();
 	private final ArrayList<Bundle> postBoxes;
@@ -126,13 +121,7 @@ public class PostOffice extends Service {
 	void registerAgent(Agent agent) {
 		Long agentId = agent.getId();
 		localAgents.put(agentId, agent);
-		addAgentStatusChange(agentId, AGENT_STATUS_CHANGE.REGISTER);
-	}
-
-	/** adds given status change for the given agentID */
-	private void addAgentStatusChange(long agentId, AGENT_STATUS_CHANGE statusChange) {
-		agentUpdates.putIfAbsent(statusChange, new ArrayList<>());
-		agentUpdates.get(statusChange).add(agentId);
+		registeredAgents.add(agentId);
 	}
 
 	/** Return true if given agent ID is registered as a local agent
@@ -143,30 +132,14 @@ public class PostOffice extends Service {
 		return localAgents.containsKey(agentId);
 	}
 
-	/** Return true if given agent ID is scheduled for the given status change
-	 * 
-	 * @param agentId the agent to check for the expected status change
-	 * @param update the expected status change
-	 * @return true if the given agent is scheduled for the given status change */
-	boolean agentHasStatusChange(long agentId, AGENT_STATUS_CHANGE update) {
-		List<Long> agentsWithGivenUpdate = agentUpdates.get(update);
-		return agentsWithGivenUpdate != null && agentsWithGivenUpdate.contains(agentId);
-	}
-
 	/** synchronises updates for address books from all processes */
 	void synchroniseAddressBookUpdates() {
-		List<Long> myAgentUpdates = getAgentsWithStatusChange(AGENT_STATUS_CHANGE.REGISTER);
 		AddressBook.Builder addressBookBuilder = AddressBook.newBuilder().setProcessId(mpi.getRank())
-				.addAllAgentId(myAgentUpdates);
+				.addAllAgentId(registeredAgents);
 		Bundle bundle = createBundleForAddressBook(addressBookBuilder);
 		bundle = mpi.aggregateAll(bundle, Tag.ADDRESSES);
 		updateAddressBook(bundle);
-		agentUpdates.clear();
-	}
-
-	/** @return ArrayList with IDs of local agents scheduled with given status change */
-	List<Long> getAgentsWithStatusChange(AGENT_STATUS_CHANGE update) {
-		return agentUpdates.getOrDefault(update, Collections.<Long>emptyList());
+		registeredAgents.clear();
 	}
 
 	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes

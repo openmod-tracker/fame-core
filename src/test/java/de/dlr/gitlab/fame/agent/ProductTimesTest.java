@@ -4,6 +4,7 @@
 package de.dlr.gitlab.fame.agent;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import org.junit.Before;
@@ -65,15 +66,26 @@ public class ProductTimesTest {
 
 	@Test
 	public void linkProductToTime_FailOnNullProduct() {
-		ExceptionTesting.assertThrowsFatalMessage(ProductTimes.ERROR_NULL_PRODUCT, () ->  {
-			productTimes.linkProductToTime(times[0], null);	
+		ExceptionTesting.assertThrowsFatalMessage(ProductTimes.ERR_NULL_PRODUCT, () -> {
+			productTimes.linkProductToTime(times[0], null);
 		});
 	}
 
 	@Test
 	public void linkProductToTime_FailOnNullTime() {
-		ExceptionTesting.assertThrowsFatalMessage(ProductTimes.ERROR_NULL_TIME, () ->  {
-			productTimes.linkProductToTime(null, MyProducts.A);	
+		ExceptionTesting.assertThrowsFatalMessage(ProductTimes.ERR_NULL_TIME, () -> {
+			productTimes.linkProductToTime(null, MyProducts.A);
 		});
+	}
+
+	@Test
+	public void isEmpty_empty_returnsTrue() {
+		assertTrue(productTimes.isEmpty());
+	}
+
+	@Test
+	public void isEmpty_notEmpty_returnsFalse() {
+		productTimes.linkProductToTime(times[0], MyProducts.A);
+		assertFalse(productTimes.isEmpty());
 	}
 }
