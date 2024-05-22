@@ -98,13 +98,6 @@ public class ParameterBuilderTest {
 	}
 
 	@Test
-	public void optional() {
-		verify(builder.build()).setOptional(false);
-		assertEquals(builder, builder.optional());
-		verify(builder.build()).setOptional(true);
-	}
-
-	@Test
 	public void def() {
 		assertEquals(builder, builder.fill("Some value"));
 		verify(builder.build()).setDefaultValue("Some value");

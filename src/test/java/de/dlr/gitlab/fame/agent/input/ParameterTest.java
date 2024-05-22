@@ -38,14 +38,6 @@ public class ParameterTest {
 	}
 
 	@Test
-	public void isPropagatedMandatory() {
-		parameter.setOptional(true);
-		assertFalse(parameter.isPropagatedMandatory());
-		parameter.setOptional(false);
-		assertTrue(parameter.isPropagatedMandatory());
-	}
-
-	@Test
 	public void deepCopy_ReturnsOtherObject() {
 		Parameter copy = parameter.deepCopy();
 		assertNotEquals(parameter, copy);
@@ -60,7 +52,6 @@ public class ParameterTest {
 		parameter.setIsList(true);
 		parameter.setName("MyName");
 		parameter.setParent(mock(TreeElement.class));
-		parameter.setOptional(true);
 
 		Parameter copy = parameter.deepCopy();
 		assertEquals(Type.ENUM, copy.getDataType());
@@ -70,7 +61,6 @@ public class ParameterTest {
 		assertTrue(copy.isList());
 		assertEquals("MyName", copy.getName());
 		assertNull(copy.getParent());
-		assertTrue(copy.isOptional());
 	}
 
 	@Test

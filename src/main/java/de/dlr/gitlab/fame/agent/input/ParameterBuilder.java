@@ -14,7 +14,6 @@ public final class ParameterBuilder extends ElementBuilder {
 	static final String DATA_TYPE_NEEDED = "DataType must be defined but was null.";
 	static final String LIST_DISALLOWED = "List not supported for Type: ";
 
-	private boolean isOptional = false;
 	private String defaultValue;
 	private String comment;
 	private Type dataType;
@@ -44,15 +43,6 @@ public final class ParameterBuilder extends ElementBuilder {
 		} else {
 			super.setList();
 		}
-		return this;
-	}
-
-	/** Sets this Parameter to be optional. If so it needs not to be specified during configuration.<br>
-	 * If this Parameter shall be mandatory, simply do not call this method.
-	 * 
-	 * @return the ParameterBuilder of which this method was call from */
-	public ParameterBuilder optional() {
-		isOptional = true;
 		return this;
 	}
 
@@ -93,7 +83,6 @@ public final class ParameterBuilder extends ElementBuilder {
 	protected Parameter build() {
 		Parameter parameter = new Parameter();
 		super.setAttributes(parameter);
-		parameter.setOptional(isOptional);
 		parameter.setDefaultValue(defaultValue);
 		parameter.setComment(comment);
 		parameter.setDataType(dataType);

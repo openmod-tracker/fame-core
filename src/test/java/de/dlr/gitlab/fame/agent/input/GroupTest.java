@@ -6,7 +6,6 @@ package de.dlr.gitlab.fame.agent.input;
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -35,44 +34,11 @@ public class GroupTest {
 		elementCopies = new ArrayList<>();
 	}
 
-	@Test
-	public void isPropagatedMandatory_NoInnerElements() {
-		assertFalse(group.isPropagatedMandatory());
-	}
-
-	@Test
-	public void isPropagatedMandatory_OneMandatory() {
-		addInnerElements(mockElement(true));
-		assertTrue(group.isPropagatedMandatory());
-	}
-
 	/** Adds given inner elements to {@link #group} */
 	private void addInnerElements(TreeElement... elementsToAdd) {
 		for (TreeElement element : elementsToAdd) {
 			innerElements.add(element);
 		}
-	}
-
-	/** Creates a new {@link TreeElement} with given mandatoriness - also registers a potential copy in {@link #elementCopies} */
-	private TreeElement mockElement(boolean mandatory) {
-		TreeElement element = mock(TreeElement.class);
-		when(element.isPropagatedMandatory()).thenReturn(mandatory);
-		TreeElement copy = mock(TreeElement.class);
-		when(element.deepCopy()).thenReturn(copy);
-		elementCopies.add(copy);
-		return element;
-	}
-
-	@Test
-	public void isPropagatedMandatory_OneOptional() {
-		addInnerElements(mockElement(false));
-		assertFalse(group.isPropagatedMandatory());
-	}
-
-	@Test
-	public void isPropagatedMandatory_Mixed() {
-		addInnerElements(mockElement(false), mockElement(true), mockElement(false));
-		assertTrue(group.isPropagatedMandatory());
 	}
 
 	@Test
@@ -83,7 +49,7 @@ public class GroupTest {
 
 	@Test
 	public void deepCopy() {
-		addInnerElements(mockElement(false), mockElement(false), mockElement(false));
+		addInnerElements(mockElement(true), mockElement(true), mockElement(true));
 		setGroupAttributes("MyName", true, group);
 		Group copy = group.deepCopy();
 
@@ -94,6 +60,16 @@ public class GroupTest {
 		verify(elementCopies.get(0), times(1)).setParent(copy);
 		verify(elementCopies.get(1), times(1)).setParent(copy);
 		verify(elementCopies.get(2), times(1)).setParent(copy);
+	}
+
+	/** Creates a new {@link TreeElement} with given mandatoriness - also registers a potential copy in {@link #elementCopies} */
+	private TreeElement mockElement(boolean optional) {
+		TreeElement element = mock(TreeElement.class);
+		when(element.isOptional()).thenReturn(optional);
+		TreeElement copy = mock(TreeElement.class);
+		when(element.deepCopy()).thenReturn(copy);
+		elementCopies.add(copy);
+		return element;
 	}
 
 	/** sets {@link Group} Attributes */

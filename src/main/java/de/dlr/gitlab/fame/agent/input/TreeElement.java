@@ -14,6 +14,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 	private TreeElement parent;
 	private String name;
 	private boolean isList;
+	private boolean isOptional;
 
 	/** @return {@link #deepCopy()} of this TreeElement */
 	@Override
@@ -30,6 +31,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 	protected final void setAttributes(TreeElement copy) {
 		copy.setName(name);
 		copy.setIsList(isList);
+		copy.setIsOptional(isOptional);
 	}
 
 	/** @return parent element if any - or null if element {@link #isRoot()} */
@@ -62,6 +64,15 @@ public abstract class TreeElement extends ElementOrBuilder {
 		this.isList = isList;
 	}
 
+	/** @return true if this element can be omitted */
+	final boolean isOptional() {
+		return isOptional;
+	}
+
+	final void setIsOptional(boolean isOptional) {
+		this.isOptional = isOptional;
+	}
+
 	/** @return root element of the parameter tree this element is part of */
 	final TreeElement getRoot() {
 		return isRoot() ? this : parent.getRoot();
@@ -85,7 +96,4 @@ public abstract class TreeElement extends ElementOrBuilder {
 
 	/** @return List of inner elements - or an empty List if no inner elements are present */
 	abstract List<TreeElement> getInnerElements();
-
-	/** @return true if the Element or any of its inner Parameters is mandatory */
-	abstract boolean isPropagatedMandatory();
 }

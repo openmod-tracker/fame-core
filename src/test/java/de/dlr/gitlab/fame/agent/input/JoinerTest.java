@@ -124,7 +124,7 @@ public class JoinerTest {
 		doReturn(value).when(dataProviderMock).getValue(eq(param), any(NestedField.class));
 		when(param.getAddress()).thenReturn(address);
 		when(param.getInnerElements()).thenReturn(Collections.emptyList());
-		when(param.isPropagatedMandatory()).thenReturn(mandatory);
+		when(param.isOptional()).thenReturn(!mandatory);
 		when(param.isList()).thenReturn(false);
 		when(param.getName()).thenReturn(getNameFromAddress(address));
 		return param;
@@ -176,7 +176,7 @@ public class JoinerTest {
 	private Group mockGroup(String name, boolean mandatory, boolean isList, TreeElement... elementsToAdd) {
 		Group group = mock(Group.class);
 		when(group.getName()).thenReturn(name);
-		when(group.isPropagatedMandatory()).thenReturn(mandatory);
+		when(group.isOptional()).thenReturn(!mandatory);
 		when(group.isList()).thenReturn(isList);
 		ArrayList<TreeElement> innerElements = new ArrayList<>();
 		for (TreeElement element : elementsToAdd) {

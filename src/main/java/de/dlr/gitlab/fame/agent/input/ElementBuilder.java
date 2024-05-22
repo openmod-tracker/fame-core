@@ -14,6 +14,7 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 
 	protected String name;
 	private boolean isList = false;
+	private boolean isOptional = false;
 
 	@Override
 	protected TreeElement get() {
@@ -32,6 +33,16 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	/** sets {@link #isList} to true */
 	protected void setList() {
 		isList = true;
+	}
+
+	/** Sets this Element to be optional. If so it can be omitted during configuration.<br>
+	 * If this Element shall be mandatory, simply do not call this method.<br>
+	 * Note, if a Group is made optional, this states that all its elements can be omitted.
+	 * 
+	 * @return the ElementBuilder of which this method was call from */
+	public ElementBuilder optional() {
+		isOptional = true;
+		return this;
 	}
 
 	/** Sets {@link #name} to give value if not null or empty
@@ -66,5 +77,6 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	protected void setAttributes(TreeElement element) {
 		element.setName(name);
 		element.setIsList(isList);
+		element.setIsOptional(isOptional);
 	}
 }
