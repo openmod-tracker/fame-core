@@ -56,45 +56,45 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getAvailableParameters_Empty() {
+	public void getAvailableParameters_empty_returnsEmptySet() {
 		assertTrue(parameterData.getAvailableParameters().isEmpty());
 	}
 
 	@Test
-	public void getAvailableParameters_NotEmpty() {
+	public void getAvailableParameters_notEmpty_returnsElements() {
 		String address = "An.Address";
 		input.put(address, null);
 		assertTrue(parameterData.getAvailableParameters().contains(address));
 	}
 
 	@Test
-	public void getGroup_FailMissing() {
+	public void getGroup_missing_throws() {
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroup("Missing.Group"));
 	}
 
 	@Test
-	public void getGroup_FailList() {
+	public void getGroup_isList_throws() {
 		input.put("Group.0.A", null);
 		assertThrowsFatalMessage(ParameterData.GROUP_IS_LIST, () -> parameterData.getGroup("Group"));
 	}
 
 	@Test
-	public void getGroup_Outer() throws MissingDataException {
+	public void getGroup_outerElement_returnsOuterElement() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getGroup("Outer");
 		assertEquals("Outer.", result.parentPath);
 	}
 
 	@Test
-	public void getGroup_Inner() throws MissingDataException {
+	public void getGroup_innerElement_returnsInnerElement() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getGroup("Outer.Inner.Group");
 		assertEquals("Outer.Inner.Group.", result.parentPath);
 	}
 
 	@Test
-	public void getGroup_FailIsNoGroup() {
+	public void getGroup_innerGroupMissing_throws() {
 		input.put("Outer.Group.A", null);
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroup("Outer.Group.A"));
@@ -106,9 +106,9 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getOptionalGroup_isNoGroup_returnsNull() {
+	public void getOptionalGroup_isParameter_throws() {
 		input.put("Outer.Group.A", null);
-		assertNull(parameterData.getOptionalGroup("Outer.Group.A"));
+		assertThrowsFatalMessage(ParameterData.NOT_A_GROUP, () -> parameterData.getOptionalGroup("Outer.Group.A"));
 	}
 
 	@Test
@@ -118,33 +118,33 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getOptionalGroup_Outer() throws MissingDataException {
+	public void getOptionalGroup_outerElement_returnsOuterElement() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getOptionalGroup("Outer");
 		assertEquals("Outer.", result.parentPath);
 	}
 
 	@Test
-	public void getOptionalGroup_Inner() throws MissingDataException {
+	public void getOptionalGroup_innerElement_returnsInnerElement() throws MissingDataException {
 		input.put("Outer.Inner.Group.Item.A", null);
 		ParameterData result = parameterData.getOptionalGroup("Outer.Inner.Group");
 		assertEquals("Outer.Inner.Group.", result.parentPath);
 	}
 
 	@Test
-	public void getGroupList_FailMissing() {
+	public void getGroupList_missing_throws() {
 		assertThrowsMessage(MissingDataException.class, ParameterData.GROUP_MISSING,
 				() -> parameterData.getGroupList("Missing.Group"));
 	}
 
 	@Test
-	public void getGroupList_FailNoList() {
+	public void getGroupList_notList_throws() {
 		input.put("Outer.Inner.Group.Item.A", null);
 		assertThrowsFatalMessage(ParameterData.GROUP_NOT_LIST, () -> parameterData.getGroupList("Outer"));
 	}
 
 	@Test
-	public void getGroupList_Outer() throws MissingDataException {
+	public void getGroupList_outerElements_returnsOuterElementList() throws MissingDataException {
 		input.put("Outer.0.Item.A", 1);
 		input.put("Outer.1.Item.A", 2);
 		input.put("Outer.2.Item.A", 3);
@@ -156,7 +156,7 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getGroupList_Inner() throws MissingDataException {
+	public void getGroupList_innerElements_returnsInnerElementList() throws MissingDataException {
 		input.put("Outer.Inner.0.Group.Item.A", 1);
 		input.put("Outer.Inner.1.Group.Item.A", 2);
 		List<ParameterData> result = parameterData.getGroupList("Outer.Inner");
@@ -165,6 +165,40 @@ public class ParameterDataTest {
 		assertEquals("Outer.Inner.1.", result.get(1).parentPath);
 	}
 
+	@Test
+	public void getOptionalGroupList_missing_returnsEmptyList() {
+		List<ParameterData> result = parameterData.getOptionalGroupList("Missing.Group");
+		assertTrue(result.isEmpty());
+	}
+
+	@Test
+	public void getOptionalGroupList_notList_throws() {
+		input.put("Outer.Inner.Group.Item.A", null);
+		assertThrowsFatalMessage(ParameterData.GROUP_NOT_LIST, () -> parameterData.getOptionalGroupList("Outer"));
+	}
+
+	@Test
+	public void getOptionalGroupList_outerElements_returnsOuterElementList() {
+		input.put("Outer.0.Item.A", 1);
+		input.put("Outer.1.Item.A", 2);
+		input.put("Outer.2.Item.A", 3);
+		List<ParameterData> result = parameterData.getOptionalGroupList("Outer");
+		assertEquals(3, result.size());
+		assertEquals("Outer.0.", result.get(0).parentPath);
+		assertEquals("Outer.1.", result.get(1).parentPath);
+		assertEquals("Outer.2.", result.get(2).parentPath);
+	}
+
+	@Test
+	public void getOptionalGroupList_innerElements_returnsInnerElementList() {
+		input.put("Outer.Inner.0.Group.Item.A", 1);
+		input.put("Outer.Inner.1.Group.Item.A", 2);
+		List<ParameterData> result = parameterData.getOptionalGroupList("Outer.Inner");
+		assertEquals(2, result.size());
+		assertEquals("Outer.Inner.0.", result.get(0).parentPath);
+		assertEquals("Outer.Inner.1.", result.get(1).parentPath);		
+	}
+	
 	@Test
 	public void get_AnyFailMissing() {
 		String invalidPath = "Any.Path";
