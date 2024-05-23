@@ -268,13 +268,13 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getString_WrongClass() {
+	public void getString_wrongClass_throws() {
 		input.put("Group.A", integer);
 		assertThrowsFatalMessage(ParameterData.WRONG_TYPE, () -> parameterData.getString("Group.A"));
 	}
 
 	@Test
-	public void getOrDefault_ReturnsDefault() {
+	public void getOrDefault_valueMissing_returnsDefault() {
 		assertReturnsDefaultOnMissing(timeSeries, parameterData::getTimeSeriesOrDefault);
 		assertReturnsDefaultOnMissing(dble, parameterData::getDoubleOrDefault);
 		assertReturnsDefaultOnMissing(string, parameterData::getStringOrDefault);
@@ -295,7 +295,7 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getOrDefault_ReturnsValue() {
+	public void getOrDefault_valuePresent_returnsValue() {
 		assertReturnsValueIfPresent(timeSeries, parameterData::getTimeSeriesOrDefault);
 		assertReturnsValueIfPresent(dble, parameterData::getDoubleOrDefault);
 		assertReturnsValueIfPresent(string, parameterData::getStringOrDefault);
@@ -323,7 +323,7 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getListOrDefault_ReturnsDefault() {
+	public void getListOrDefault_valuesMissing_returnsDefault() {
 		assertListReturnsValue(Arrays.asList(1.0, 2.0, 3.0), Double.class, parameterData::getListOrDefault);
 		assertListReturnsValue(Arrays.asList(1, 2, 3), Integer.class, parameterData::getListOrDefault);
 		assertListReturnsValue(Arrays.asList(Dummy.A, Dummy.B), Dummy.class, parameterData::getListOrDefault);
@@ -339,7 +339,7 @@ public class ParameterDataTest {
 	}
 
 	@Test
-	public void getListOrDefault_ReturnsList() {
+	public void getListOrDefault_valuesPresent_returnsList() {
 		assertListReturnsDefault(Arrays.asList(1.0, 2.0, 3.0), Double.class, parameterData::getListOrDefault);
 		assertListReturnsDefault(Arrays.asList(1, 2, 3), Integer.class, parameterData::getListOrDefault);
 		assertListReturnsDefault(Arrays.asList(Dummy.A, Dummy.B), Dummy.class, parameterData::getListOrDefault);
