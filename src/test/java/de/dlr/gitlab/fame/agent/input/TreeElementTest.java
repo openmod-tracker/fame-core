@@ -1,5 +1,6 @@
 package de.dlr.gitlab.fame.agent.input;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import java.util.List;
@@ -7,11 +8,14 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class TreeElementTest {
-	private class MyElement extends TreeElement {
+	private static class MyElement extends TreeElement {
+		public int deepCopied = 0;
+		public static final TreeElement deepCopy = new MyElement();
 
 		@Override
 		TreeElement deepCopy() {
-			return null;
+			deepCopied++;
+			return deepCopy;
 		}
 
 		@Override
@@ -139,7 +143,7 @@ public class TreeElementTest {
 		element.setName(name);
 		assert name.equals(element.getAddress());
 	}
-	
+
 	@Test
 	public void getAddress_manyAncestors_returnsElementAddressIgnoringRootName() {
 		buildAncestorsFor(element, "root", "A", "B", "C");
@@ -148,5 +152,13 @@ public class TreeElementTest {
 		String sep = TreeElement.ADDRESS_SEPARATOR;
 		String expected = "A" + sep + "B" + sep + "C" + sep + name;
 		assert expected.equals(element.getAddress());
+	}
+
+	@Test
+	public void get_returnsDeepCopied() {
+		MyElement myElement = (MyElement) this.element;
+		MyElement result = (MyElement) myElement.get();
+		assertEquals(1, myElement.deepCopied);
+		assertEquals(MyElement.deepCopy, result);
 	}
 }
