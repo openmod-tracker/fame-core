@@ -73,7 +73,7 @@ public abstract class TreeElement extends ElementOrBuilder {
 		this.isOptional = isOptional;
 	}
 
-	/** @return root element of the parameter tree this element is part of */
+	/** @return root element of the parameter tree this element is part of; returns itself if it is the root element */
 	final TreeElement getRoot() {
 		return isRoot() ? this : parent.getRoot();
 	}
@@ -83,7 +83,8 @@ public abstract class TreeElement extends ElementOrBuilder {
 		return parent == null;
 	}
 
-	/** @return address of this element, with all names of parent elements prepended and separated by "." */
+	/** @return address of this element, with all names of parent elements prepended and separated by "."; root elements return an
+	 *         empty String */
 	final String getAddress() {
 		if (isRoot()) {
 			return "";
