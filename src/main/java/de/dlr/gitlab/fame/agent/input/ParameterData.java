@@ -49,7 +49,7 @@ public class ParameterData {
 	 * {@link Tree}.<br>
 	 * <b>Disallowed</b> for Groups that are lists - use {@link #getGroupList(String)} for those instead.
 	 * 
-	 * @param groupPath of the group in the {@link Tree}
+	 * @param path of the group in the {@link Tree}
 	 * @return new {@link ParameterData} linking to the input data subset
 	 * @throws MissingDataException if no element address could be found to start with the given path */
 	public ParameterData getGroup(String path) throws MissingDataException {
