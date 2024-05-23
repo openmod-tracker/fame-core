@@ -34,11 +34,22 @@ public class GroupTest {
 		elementCopies = new ArrayList<>();
 	}
 
-	/** Adds given inner elements to {@link #group} */
-	private void addInnerElements(TreeElement... elementsToAdd) {
-		for (TreeElement element : elementsToAdd) {
-			innerElements.add(element);
-		}
+	@Test
+	public void setInnerElements_getInnerElements_returnsAddedElements() {
+		group = new Group();
+		innerElements = new ArrayList<>();
+		TreeElement elementA = mockElement();
+		TreeElement elementB = mockElement();
+		TreeElement elementC = mockElement();
+		innerElements.add(elementA);
+		innerElements.add(elementB);
+		innerElements.add(elementC);
+		group.setInnerElements(innerElements);
+		List<TreeElement> result = group.getInnerElements();
+		assertTrue(result.contains(elementA));
+		assertTrue(result.contains(elementB));
+		assertTrue(result.contains(elementC));
+		assertEquals(3, result.size());
 	}
 
 	@Test
@@ -49,8 +60,8 @@ public class GroupTest {
 
 	@Test
 	public void deepCopy() {
-		addInnerElements(mockElement(true), mockElement(true), mockElement(true));
-		setGroupAttributes("MyName", true, group);
+		addInnerElements(mockElement(), mockElement(), mockElement());
+		setGroupAttributes("MyName", true, true, group);
 		Group copy = group.deepCopy();
 
 		assertEquals("MyName", copy.getName());
@@ -62,10 +73,16 @@ public class GroupTest {
 		verify(elementCopies.get(2), times(1)).setParent(copy);
 	}
 
-	/** Creates a new {@link TreeElement} with given mandatoriness - also registers a potential copy in {@link #elementCopies} */
-	private TreeElement mockElement(boolean optional) {
+	/** Adds given inner elements to {@link #group} */
+	private void addInnerElements(TreeElement... elementsToAdd) {
+		for (TreeElement element : elementsToAdd) {
+			innerElements.add(element);
+		}
+	}
+
+	/** Creates a new {@link TreeElement} - also registers a potential copy in {@link #elementCopies} */
+	private TreeElement mockElement() {
 		TreeElement element = mock(TreeElement.class);
-		when(element.isOptional()).thenReturn(optional);
 		TreeElement copy = mock(TreeElement.class);
 		when(element.deepCopy()).thenReturn(copy);
 		elementCopies.add(copy);
@@ -73,14 +90,10 @@ public class GroupTest {
 	}
 
 	/** sets {@link Group} Attributes */
-	private void setGroupAttributes(String name, boolean isList, Group parent) {
+	private void setGroupAttributes(String name, boolean isList, boolean isOptional, Group parent) {
 		group.setName(name);
 		group.setIsList(isList);
+		group.setIsOptional(isOptional);
 		group.setParent(parent);
-	}
-
-	@Test
-	public void get_ReturnsOtherElement() {
-		assertNotEquals(group, group.get());
 	}
 }
