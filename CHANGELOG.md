@@ -3,11 +3,19 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - TBA
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
+
+### Changed
+- **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
+
+### Added
+- Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
+
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - TBA
 ### Changed
 - Tie root node to all input and output processes #109 (@dlr-cjs)
 - Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
-- Input: Groups and GroupLists can now be made optional regardless of their inner elements #60 (@dlr-cjs)
 - Update FAME-Protobuf version to v1.5.0 #37 (@dlr-cjs)
 - Update CI to run fewer pipelines when tests fail #113 (@dlr-cjs)
 

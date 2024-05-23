@@ -1,0 +1,16 @@
+<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+
+SPDX-License-Identifier: Apache-2.0 -->
+# Upgrading
+
+## [2.0.0]
+This version drops JDK8 support.
+If you have a higher JDK already installed, no steps are required.
+Check your JDK version with `java --version` (or `java -version` on some systems). 
+If your Java version is below 11, please download and install a recent JDK from e.g. [here](https://adoptium.net/).
+
+This version makes @Input Groups optionality explicit.
+Thus, if a Group is optional is no longer derived from its inner elements.
+Instead, if a group can be omitted as a whole, add `.optional()` to the group builder.
+Since some groups in your code were possibly considered optional before, since all their inner elements were optional, your existing code might break and might require manual adjustment to explicitly state optional groups.
+You can now also use the new method `ParameterData.GetOptionalGroupList` to safely access optional group lists without the need of catching exceptions.
