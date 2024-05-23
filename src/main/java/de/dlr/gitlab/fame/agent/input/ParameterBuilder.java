@@ -19,31 +19,20 @@ public final class ParameterBuilder extends ElementBuilder {
 	private Type dataType;
 	private Enum<?>[] valueList;
 
-	@Override
-	protected ParameterBuilder setName(String name) {
-		super.setName(name);
-		return this;
-	}
-
 	ParameterBuilder setType(Type dataType) {
 		Util.ensureNotNull(dataType, DATA_TYPE_NEEDED);
 		this.dataType = dataType;
 		return this;
 	}
 
-	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br>
-	 * {@link Type#TIMESERIES} does not support this feature.<br>
-	 * If only one value shall be assigned - simply do not call this method.
+	/** {@inheritDoc}
 	 * 
-	 * @return the ParameterBuilder of which this method was call from */
+	 * @throws RuntimeException for {@link #dataType} timeseries */
 	@Override
-	public ParameterBuilder list() {
+	protected void checkListAbility() {
 		if (dataType == Type.TIMESERIES) {
 			throw new RuntimeException(LIST_DISALLOWED + dataType);
-		} else {
-			super.setList();
 		}
-		return this;
 	}
 
 	/** Sets this Parameter to fill in a default value for configuration in e.g. FAME-Io.<br>
@@ -91,5 +80,15 @@ public final class ParameterBuilder extends ElementBuilder {
 		}
 		parameter.setAllowedValues(valueList);
 		return parameter;
+	}
+
+	@Override
+	public ParameterBuilder list() {
+		return (ParameterBuilder) super.list();
+	}
+
+	@Override
+	public ParameterBuilder optional() {
+		return (ParameterBuilder) super.optional();
 	}
 }

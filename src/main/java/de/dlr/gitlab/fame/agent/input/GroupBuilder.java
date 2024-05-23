@@ -12,24 +12,7 @@ import java.util.List;
 public final class GroupBuilder extends ElementBuilder {
 	static final String NAME_NOT_UNIQUE = "Name was already used within this group: ";
 
-	private List<ElementOrBuilder> innerElementsOrBuilders = new ArrayList<>();
-
-	@Override
-	protected GroupBuilder setName(String name) {
-		super.setName(name);
-		return this;
-	}
-
-	/** Sets this Group to be treated as List: i.e. all inner elements can be repeated in a list format.<br>
-	 * If inner items shall be unique - simply do not call this method.<br>
-	 * Note that the Tree group annotated with {@link Input} cannot be a list itself.
-	 * 
-	 * @return the GroupBuilder of which this method was call from */
-	@Override
-	public GroupBuilder list() {
-		super.setList();
-		return this;
-	}
+	private final List<ElementOrBuilder> innerElementsOrBuilders = new ArrayList<>();
 
 	/** Adds the given Element(s) or their respective Builders to be inner elements of this group
 	 * 
@@ -92,5 +75,15 @@ public final class GroupBuilder extends ElementBuilder {
 		Tree tree = new Tree();
 		fillGroup(tree);
 		return tree;
+	}
+
+	@Override
+	public GroupBuilder list() {
+		return (GroupBuilder) super.list();
+	}
+
+	@Override
+	public GroupBuilder optional() {
+		return (GroupBuilder) super.optional();
 	}
 }

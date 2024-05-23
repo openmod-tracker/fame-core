@@ -4,6 +4,7 @@
 package de.dlr.gitlab.fame.agent.input;
 
 import javax.lang.model.SourceVersion;
+import de.dlr.gitlab.fame.agent.input.Make.Type;
 
 /** Builds a {@link TreeElement}
  *
@@ -24,25 +25,9 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	/** @return {@link TreeElement} built from this builder */
 	protected abstract TreeElement build();
 
+	/** @return name of the element to build */
 	String getName() {
 		return name;
-	}
-
-	public abstract ElementBuilder list();
-
-	/** sets {@link #isList} to true */
-	protected void setList() {
-		isList = true;
-	}
-
-	/** Sets this Element to be optional. If so it can be omitted during configuration.<br>
-	 * If this Element shall be mandatory, simply do not call this method.<br>
-	 * Note, if a Group is made optional, this states that all its elements can be omitted.
-	 * 
-	 * @return the ElementBuilder of which this method was call from */
-	public ElementBuilder optional() {
-		isOptional = true;
-		return this;
 	}
 
 	/** Sets {@link #name} to give value if not null or empty
@@ -53,6 +38,39 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 		ensureNotNullOrEmpty(name);
 		ensureIsValidIdentifier(name);
 		this.name = name;
+		return this;
+	}
+
+	/** Sets this Element to be treated as List
+	 * <p>
+	 * If applied to a <b>Group</b>: all inner elements can be repeated in a list format. Do not call this method if inner items
+	 * shall be unique. Note that the root group annotated with {@link Input} cannot be a list itself.
+	 * </p>
+	 * <p>
+	 * If applied to a <b>Parameter</b>: sets this Parameter to be treated as List: Multiple values of same {@link Type} can be
+	 * assigned. {@link Type#TIMESERIES} does not support this feature. Do not call this method if only one value shall be assigned
+	 * to this parameter.
+	 * </p>
+	 * 
+	 * @return ElementBuilder of which this method was call from **/
+	public ElementBuilder list() {
+		checkListAbility();
+		isList = true;
+		return this;
+	}
+
+	/** Checks if this type of ElementBuilder supports list ability. Base implementation performs no check - override in child
+	 * 
+	 * @throws RuntimeException if this element cannot be made a list */
+	protected void checkListAbility() {}
+
+	/** Sets this Element to be optional. If so it can be omitted during configuration.<br>
+	 * If this Element shall be mandatory, simply do not call this method.<br>
+	 * If a Group is made optional all its elements can be omitted.
+	 * 
+	 * @return the ElementBuilder of which this method was call from */
+	public ElementBuilder optional() {
+		isOptional = true;
 		return this;
 	}
 

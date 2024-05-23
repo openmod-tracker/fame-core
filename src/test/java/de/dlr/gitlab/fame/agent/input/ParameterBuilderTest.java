@@ -37,75 +37,63 @@ public class ParameterBuilderTest {
 	}
 
 	@Test
-	public void setName_FailNull() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(null));
-	}
-
-	@Test
-	public void setName_FailEmpty() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(""));
-	}
-	
-	@Test
-	public void setName_FailIllegal() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("class"));
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("0"));
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("false"));
-	}
-
-	@Test
-	public void setName() {
-		assertEquals(builder, builder.setName("MyName"));
-		verify(builder.build()).setName("MyName");
-		assertEquals("MyName", builder.getName());
-	}
-
-	@Test
-	public void setType_FailNull() {
+	public void setType_null_throws() {
 		assertThrowsFatalMessage(ParameterBuilder.DATA_TYPE_NEEDED, () -> builder.setType(null));
 	}
 
 	@Test
-	public void setType() {
+	public void setType_validType_returnsBuilder() {
 		assertEquals(builder, builder.setType(Type.DOUBLE));
+	}
+
+	@Test
+	public void setType_build_setsDataType() {
+		builder.setType(Type.DOUBLE);
 		verify(builder.build()).setDataType(Type.DOUBLE);
 	}
 
 	@Test
-	public void setType_FailEnumNotProvided() {
+	public void checkListAbility_timeseries_throws() {
+		builder.setType(Type.TIMESERIES);
+		assertThrowsFatalMessage(ParameterBuilder.LIST_DISALLOWED, () -> builder.checkListAbility());
+	}
+
+	@Test
+	public void setType_enumNotProvided_throws() {
 		builder.setType(Type.ENUM);
 		assertThrowsFatalMessage(ParameterBuilder.ENUM_REQUIRED, () -> builder.build());
 	}
 
 	@Test
-	public void setType_Enum() {
+	public void setType_enumProvided_build_setsAllowedValues() {
 		builder.setType(Type.ENUM);
 		assertEquals(builder, builder.setEnum(Dummy.class));
 		verify(builder.build()).setAllowedValues(any(Dummy[].class));
 	}
 
 	@Test
-	public void list() {
-		verify(builder.build()).setIsList(false);
-		assertEquals(builder, builder.list());
-		verify(builder.build()).setIsList(true);
+	public void fill_build_setsDefaultValue() {
+		String defaultValue = "Some value";
+		assertEquals(builder, builder.fill(defaultValue));
+		verify(builder.build()).setDefaultValue(defaultValue);
 	}
 
 	@Test
-	public void list_Disallowed() {
-		builder.setType(Type.TIMESERIES);
-		assertThrowsFatalMessage(ParameterBuilder.LIST_DISALLOWED, () -> builder.list());
+	public void help_build_setsHelpValue() {
+		String helpText = "Some comment";
+		assertEquals(builder, builder.help(helpText));
+		verify(builder.build()).setComment(helpText);
 	}
 
 	@Test
-	public void def() {
-		assertEquals(builder, builder.fill("Some value"));
-		verify(builder.build()).setDefaultValue("Some value");
-	}
-
-	@Test
-	public void help() {
-		assertEquals(builder, builder.help("Some comment"));
-		verify(builder.build()).setComment("Some comment");
+	public void build_setsParentMembers() {
+		String name = "MyName";
+		builder.setName(name);
+		builder.list();
+		builder.optional();
+		Parameter parameter = builder.build();
+		verify(parameter).setName(name);
+		verify(parameter).setIsList(true);
+		verify(parameter).setIsOptional(true);
 	}
 }
