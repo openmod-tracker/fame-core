@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import java.util.ArrayList;
@@ -8,6 +11,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
@@ -16,38 +20,45 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
+import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
+import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.input.FileReader;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Reads input files on root and distributes data to other processes
  * 
  * @author Christoph Schimeczek */
 public class InputManager extends Service {
-	public static final String TIME_SERIES_INDEX_COLLISION = "TimeSeries index already used: ";
+	static final String ERR_TIME_SERIES_INDEX_COLLISION = "TimeSeries index already used: ";
 
 	static Logger logger = LoggerFactory.getLogger(InputManager.class);
+	private DataStorage allData = null;
 	private InputData inputData;
 
-	/** Create new InputManager connected to a given {@link MpiManager} */
-	InputManager(MpiManager mpi) {
+	/** Create new InputManager connected to a given {@link MpiManager}
+	 * 
+	 * @param mpi MpiManager used to exchange Data with other InputManager instances */
+	public InputManager(MpiManager mpi) {
 		super(mpi);
 	}
 
-	/** Reads given file by name to root's {@link InputData} storage */
-	void read(String inputFileName) {
-		if (mpi.isRoot()) {
-			inputData = FileReader.read(inputFileName);
+	/** Reads given file to root's {@link InputData} storage
+	 * 
+	 * @param inputFileName path of the File to be read */
+	public void read(String inputFileName) {
+		if (mpi.isInputOutputProcess()) {
+			allData = FileReader.read(inputFileName);
+			inputData = allData.getInput();
 		}
 	}
 
-	/** Distributes {@link InputData} from root to all other processes */
-	void distribute() {
+	/** Distributes previous read {@link InputData} from root to all other processes */
+	public void distribute() {
 		Bundle bundle = null;
-		if (mpi.isRoot()) {
+		if (mpi.isInputOutputProcess()) {
 			bundle = createBundleForInput(inputData);
 		}
-		bundle = mpi.broadcast(bundle, Constants.ROOT);
+		bundle = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS);
 		inputData = bundle.getMessage(0).getInput();
 	}
 
@@ -74,7 +85,7 @@ public class InputManager extends Service {
 			TimeSeries timeSeries = new TimeSeries(series);
 			Integer id = series.getSeriesId();
 			if (timeSeriesMap.containsKey(id)) {
-				throw Logging.logFatalException(logger, TIME_SERIES_INDEX_COLLISION + id);
+				throw Logging.logFatalException(logger, ERR_TIME_SERIES_INDEX_COLLISION + id);
 			}
 			timeSeriesMap.put(id, timeSeries);
 		}
@@ -100,5 +111,17 @@ public class InputManager extends Service {
 	/** @return true if input data is set */
 	boolean inputIsSet() {
 		return inputData != null;
+	}
+
+	/** @return first DataStorage read from input file - only available on root node, return null on other nodes */
+	DataStorage getInputDataStorage() {
+		return allData;
+	}
+
+	/** Returns Java package names for model classes containing Agents, DataItems, and Portables
+	 * 
+	 * @return wrapper of Java package names, or null if no model specifications are given */
+	public JavaPackages getPackageNames() {
+		return allData.hasModel() ? allData.getModel().getPackages() : null;
 	}
 }

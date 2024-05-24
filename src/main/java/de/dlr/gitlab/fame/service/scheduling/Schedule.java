@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.scheduling;
 
 import java.util.Map;
@@ -52,9 +55,9 @@ public class Schedule {
 		}
 	}
 
-	/** Returns next higher Entry in the schedule; updates {@link #currentTime}; removes this Entry from {@link #scheduleBoard}
+	/** Returns next higher Slot in the schedule; updates {@link #currentTime}; removes returned Slot from {@link #scheduleBoard}
 	 * 
-	 * @return next higher Entry in the schedule or, if no higher entry is present, an empty list of agents */
+	 * @return next higher Slot in the schedule or, if no higher Slot is present, an empty Slot */
 	public ScheduleSlot getNextScheduledEntry() {
 		Map.Entry<TimeStamp, ScheduleSlot> entry = scheduleBoard.higherEntry(currentTime);
 		if (entry != null) {
@@ -85,7 +88,7 @@ public class Schedule {
 		return new TimeStamp(Long.MAX_VALUE);
 	}
 
-	/** In case no actions are scheduled at the given {@link TimeStamp}, an empty event is inserted into this {@link Schedule} if
+	/** In case no actions are scheduled at the given {@link TimeStamp}, an empty slot is inserted into this {@link Schedule} if
 	 * before {@link #finalTime} of the schedule
 	 * 
 	 * @param nextScheduledTime TimeStamp to insert an event if none is already present */

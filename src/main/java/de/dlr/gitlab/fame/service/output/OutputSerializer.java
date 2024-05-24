@@ -1,9 +1,12 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.output;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
-import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
@@ -52,9 +55,7 @@ public class OutputSerializer {
 			outputBuilder.addAllSeries(output.getSeriesList());
 		}
 		dataStorageBuilder.setOutput(outputBuilder);
-		DataStorage dataStorage = dataStorageBuilder.build();
-		byte[] serialisedData = dataStorage.toByteArray();
-		fileWriter.write(serialisedData);
+		buildAndWriteDataStorage();
 	}
 
 	/** @return List of {@link Output} protobuf extracted from given {@link Bundle} of messages */
@@ -78,18 +79,30 @@ public class OutputSerializer {
 		}
 	}
 
+	/** Builds DataStorage from {@link #dataStorageBuilder} and writes it to file */
+	private void buildAndWriteDataStorage() {
+		DataStorage dataStorage = dataStorageBuilder.build();
+		fileWriter.write(dataStorage.toByteArray());
+	}
+
 	/** Closes the associated file stream */
 	public void close() {
 		fileWriter.close();
 	}
 
-	/** Stores content of given InputData to the output file
+	/** Stores content of given DataStorage to the output file
 	 * 
-	 * @param inputData to be written to the output file */
-	public void writeInput(InputData inputData) {
+	 * @param inputDataStorage to be written to the output file */
+	public void writeInputData(DataStorage inputDataStorage) {
+		fileWriter.write(inputDataStorage.toByteArray());
+	}
+
+	/** Stores content of given ExecutionData to the output file
+	 * 
+	 * @param executionData to be written to the output file */
+	public void writeExecutionData(ExecutionData executionData) {
 		dataStorageBuilder.clear();
-		dataStorageBuilder.setInput(inputData);
-		DataStorage dataStorage = dataStorageBuilder.build();
-		fileWriter.write(dataStorage.toByteArray());
+		dataStorageBuilder.setExecution(executionData);
+		buildAndWriteDataStorage();
 	}
 }

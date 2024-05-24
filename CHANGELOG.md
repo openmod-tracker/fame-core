@@ -1,4 +1,30 @@
+<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+
+SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
+
+## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24
+### Changed
+- Tie root node to all input and output processes #109 (@dlr-cjs)
+- Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
+- Update FAME-Protobuf version to v1.5.0 #37 (@dlr-cjs)
+- Update CI to run fewer pipelines when tests fail #113 (dlr-cjs)
+
+### Added
+- Trigger a warning if timeseries are extrapolated beyond their original regime of definition #67 (@dlr-cjs)
+- Add execution details to output #82 (@dlr-cjs)
+- Define set of classes with active output in fameSetup.yaml #109 (@dlr-cjs)
+- Add tracking of communication amount between agents #105 (dlr-cjs)
+- Add option in setup to enable communication tracking #105 (dlr-cjs)
+- Add tracking of action runtimes and tick coincidence for agents #104 (@dlr-cjs)
+- Add option in setup to enable runtime tracking #104 (dlr-cjs)
+- Add option to disable all complex outputs #83 (dlr-cjs)
+- Add optional reading of package names from input file #37 (@dlr-cjs)
+- Write complete first (input) DataStorage of input file to output file #109 (@dlr-cjs)
+- REUSE compatibility of repository #110 (@dlr-cjs)
+
+### Fixed
+- Allow re-usage of same parameter group multiple times #73 (@dlr-cjs)
 
 ## 1.6.3 - 2024-04-05
 ### Fixed

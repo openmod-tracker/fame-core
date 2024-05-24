@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication;
 
 import java.util.ArrayList;
@@ -13,9 +16,9 @@ import de.dlr.gitlab.fame.logging.Logging;
  *
  * @author Christoph Schimeczek */
 public final class CommUtils {
-	public static final String NOT_ONE_ENTRY = "List has not exactly one entry!";
-	public static final String NO_MESSAGES = "Nothing to extract data from - given message list missing or empty.";
-	public static final String NO_TYPE = "No type of DataItem specified.";
+	static final String NOT_ONE_ENTRY = "List has not exactly one entry!";
+	static final String NO_MESSAGES = "Nothing to extract data from - given message list missing or empty.";
+	static final String NO_TYPE = "No type of DataItem specified.";
 	private static final Logger logger = LoggerFactory.getLogger(CommUtils.class);
 
 	private CommUtils() {

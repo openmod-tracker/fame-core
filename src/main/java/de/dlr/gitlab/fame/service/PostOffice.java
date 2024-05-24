@@ -1,13 +1,16 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -22,27 +25,30 @@ import de.dlr.gitlab.fame.setup.Setup;
  * 
  * @author Christoph Schimeczek */
 public class PostOffice extends Service {
-	enum AGENT_STATUS_CHANGE {
-		REGISTER, UNREGISTER
-	};
-
 	/** stores processID for every {@link Agent} in simulation */
 	private final HashMap<Long, Integer> processIdByAgent = new HashMap<>();
 	/** unsorted list of all messages from local agents to be dispatched this tick */
 	private final ArrayList<ProtoMessage> messageHeap = new ArrayList<>();
 	private final HashMap<Long, Agent> localAgents = new HashMap<>();
-	private final HashMap<AGENT_STATUS_CHANGE, List<Long>> agentUpdates = new HashMap<>();
+	private final List<Long> registeredAgents = new ArrayList<>();
 	/** stores messages bundled by processID, ready to be built into a {@link Bundle} */
 	private final ArrayList<Builder> postBoxesBuilders = new ArrayList<>();
 	private final ArrayList<Bundle> postBoxes;
 	private final MessageBuilder messageBuilder;
+	private final CommTracking commTracking;
 
-	/** Construct a {@link PostOffice} that uses the specified {@link MpiManager} */
-	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider) {
+	/** Construct a {@link PostOffice}
+	 * 
+	 * @param mpi MpiManager to coordinate inter-process communication
+	 * @param setup information about packages and paths
+	 * @param timeSeriesProvider provides timeseries available on this process
+	 * @param commTracking gathers statistics of inter-agent communication */
+	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider, CommTracking commTracking) {
 		super(mpi);
 		messageBuilder = new MessageBuilder(setup, timeSeriesProvider);
 		prepareProcessSpecificPostBoxBuilders();
 		postBoxes = new ArrayList<>(mpi.getProcessCount());
+		this.commTracking = commTracking;
 	}
 
 	/** Creates a new {@link Builder Bundle_builder} for each active process, including own process */
@@ -55,14 +61,26 @@ public class PostOffice extends Service {
 	/** called by {@link Simulator}; delivers messages to their respective target {@link Agent Agents} thereby synchronises across
 	 * all processes */
 	void deliverMessages() {
+		Bundle myMessageBundle = exchangeMessagesWithOtherProcesses();
+		distributeLocalMessages(myMessageBundle);
+	}
+
+	/** Exchanges messages with other processes
+	 * 
+	 * @return messages for local distribution from all processes */
+	private Bundle exchangeMessagesWithOtherProcesses() {
 		clearPostBoxesBuilders();
 		sortMessagesByPostOffice();
 		messageHeap.clear();
 		buildPostBoxes();
+		return mpi.individualAllToAll(postBoxes, Tag.POST);
+	}
 
-		Bundle myMessageBundle = mpi.individualAllToAll(postBoxes, Tag.POST);
+	/** Distribute given messages among local agents */
+	private void distributeLocalMessages(Bundle myMessageBundle) {
 		for (MpiMessage mpiMessage : myMessageBundle.getMessageList()) {
 			ProtoMessage message = mpiMessage.getMessage();
+			commTracking.assessMessage(message);
 			long receiverId = message.getReceiverId();
 			Agent receiver = localAgents.get(receiverId);
 			Message agentMessage = new Message(message);
@@ -103,13 +121,7 @@ public class PostOffice extends Service {
 	void registerAgent(Agent agent) {
 		Long agentId = agent.getId();
 		localAgents.put(agentId, agent);
-		addAgentStatusChange(agentId, AGENT_STATUS_CHANGE.REGISTER);
-	}
-	
-	/** adds given status change for the given agentID */
-	private void addAgentStatusChange(long agentId, AGENT_STATUS_CHANGE statusChange) {
-		agentUpdates.putIfAbsent(statusChange, new ArrayList<>());
-		agentUpdates.get(statusChange).add(agentId);
+		registeredAgents.add(agentId);
 	}
 
 	/** Return true if given agent ID is registered as a local agent
@@ -120,30 +132,14 @@ public class PostOffice extends Service {
 		return localAgents.containsKey(agentId);
 	}
 
-	/** Return true if given agent ID is scheduled for the given status change
-	 * 
-	 * @param agentId the agent to check for the expected status change
-	 * @param update the expected status change
-	 * @return true if the given agent is scheduled for the given status change */
-	boolean agentHasStatusChange(long agentId, AGENT_STATUS_CHANGE update) {
-		List<Long> agentsWithGivenUpdate = agentUpdates.get(update);
-		return agentsWithGivenUpdate != null && agentsWithGivenUpdate.contains(agentId);
-	}
-
 	/** synchronises updates for address books from all processes */
 	void synchroniseAddressBookUpdates() {
-		List<Long> myAgentUpdates = getAgentsWithStatusChange(AGENT_STATUS_CHANGE.REGISTER);
 		AddressBook.Builder addressBookBuilder = AddressBook.newBuilder().setProcessId(mpi.getRank())
-				.addAllAgentId(myAgentUpdates);
+				.addAllAgentId(registeredAgents);
 		Bundle bundle = createBundleForAddressBook(addressBookBuilder);
 		bundle = mpi.aggregateAll(bundle, Tag.ADDRESSES);
 		updateAddressBook(bundle);
-		agentUpdates.clear();
-	}
-
-	/** @return ArrayList with IDs of local agents scheduled with given status change */
-	List<Long> getAgentsWithStatusChange(AGENT_STATUS_CHANGE update) {
-		return agentUpdates.getOrDefault(update, Collections.<Long>emptyList());		
+		registeredAgents.clear();
 	}
 
 	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes
@@ -185,5 +181,10 @@ public class PostOffice extends Service {
 	private void post(Message message) {
 		ProtoMessage protobufRepresentation = message.createProtobufRepresentation();
 		messageHeap.add(protobufRepresentation);
+	}
+
+	/** @return communication statistics */
+	public String getStats() {
+		return commTracking.getStatsJson();
 	}
 }

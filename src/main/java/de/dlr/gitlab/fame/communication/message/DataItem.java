@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.message;
 
 import java.lang.reflect.Constructor;
@@ -11,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.DataUidManager;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
-import de.dlr.gitlab.fame.service.SetupManager;
+import de.dlr.gitlab.fame.setup.SetupManager;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 import de.dlr.gitlab.fame.logging.Logging;

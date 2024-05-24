@@ -1,11 +1,15 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.mpi;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
@@ -17,13 +21,10 @@ import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
-/** 
- * Tests for {@link MpiManager}
+/** Tests for {@link MpiManager}
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MpiManagerTest {
 	private MpiFacade mpi;
 	private MpiManager mpiManager;
@@ -34,8 +35,8 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testIsRootTrue() {
-		setMpiManager(Constants.ROOT, 0);
+	public void isRoot_root_returnsTrue() {
+		setMpiManager(Constants.ROOT, 2);
 		assertTrue(mpiManager.isRoot());
 	}
 
@@ -47,41 +48,53 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testIsRootFalse() {
-		setMpiManager(Constants.ROOT + 1, 0);
+	public void isRoot_notRoot_false() {
+		setMpiManager(Constants.ROOT + 1, 2);
 		assertFalse(mpiManager.isRoot());
 	}
 
 	@Test
-	public void testIsRankTrue() {
+	public void isInputOutputProcess_isMainProcess_returnsTrue() {
+		setMpiManager(Constants.INPUT_OUTPUT_PROCESS, 2);
+		assertTrue(mpiManager.isInputOutputProcess());
+	}
+
+	@Test
+	public void isInputOutputProcess_notMainProcess_returnsFalse() {
+		setMpiManager(Constants.INPUT_OUTPUT_PROCESS + 1, 2);
+		assertFalse(mpiManager.isInputOutputProcess());
+	}
+
+	@Test
+	public void isRank_sameRank_returnsTrue() {
 		int myRank = 5;
-		setMpiManager(myRank, 0);
+		setMpiManager(myRank, 10);
 		assertTrue(mpiManager.isRank(myRank));
 	}
 
 	@Test
-	public void testIsRankFalse() {
+	public void isRank_otherRank_returnsFalse() {
 		int myRank = 5;
-		setMpiManager(myRank, 0);
+		setMpiManager(myRank, 10);
 		assertFalse(mpiManager.isRank(myRank + 1));
 	}
 
 	@Test
-	public void testGetRank() {
+	public void getRank_returnsRank() {
 		int myRank = 42;
-		setMpiManager(myRank, 0);
+		setMpiManager(myRank, 100);
 		assertEquals(myRank, mpiManager.getRank());
 	}
 
 	@Test
-	public void testGetProcessCount() {
+	public void getProcessCount_returnsProcessCount() {
 		int processCount = 11;
 		setMpiManager(0, processCount);
 		assertEquals(processCount, mpiManager.getProcessCount());
 	}
 
 	@Test
-	public void testBroadcastReturnInputIfNoOtherProcess() {
+	public void broadcast_noOtherProcess_returnsInput() {
 		setMpiManager(0, 1);
 		Bundle bundle = mock(Bundle.class);
 
@@ -90,7 +103,7 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testBroadcastSenderReturnOwnInput() {
+	public void broadcast_senderProcess_returnsOwnInput() {
 		int rankOfSender = 1;
 		setMpiManager(rankOfSender, 2);
 		Bundle bundle = mock(Bundle.class);
@@ -100,7 +113,7 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testBroadcastReturnBundleFromSender() {
+	public void broadcast_otherRank_returnsBundleFromSender() {
 		int rankOfSender = 0;
 		int myRank = 1;
 		setMpiManager(myRank, 2);
@@ -117,31 +130,30 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testParseBundleFromInvalidBytes() {
-		mpiManager = new MpiManager(mpi);
-		byte[] bytes = new byte[] {-5}; // negative length of first entry causes the protobuffer to be invalid
-		try {
-			AccessPrivates.callPrivateMethodOn("parseBundleFrom", mpiManager, bytes);
-			fail("Exception expected!");
-		} catch (RuntimeException e) {
-			assertEquals(MpiManager.PARSER_ERROR, e.getMessage());
-		}
+	public void broadcast_invalidBundleData_throws() {
+		int rankOfSender = 0;
+		int myRank = 1;
+		setMpiManager(myRank, 2);
+
+		byte[] bytes = new byte[] {-5}; // negative length of first entry causes the protobuf to be invalid
+		when(mpi.broadcastBytes(any(), eq(rankOfSender))).thenReturn(bytes);
+		assertThrowsFatalMessage(MpiManager.PARSER_ERROR, () -> mpiManager.broadcast(null, rankOfSender));
 	}
 
 	@Test
-	public void testAggregateMessagesAtNotTarget() {
+	public void aggregateAt_notTarget_returnsOwnBundle() {
 		int processCount = 3;
 		int myRank = 2;
 		int rankOfTarget = 0;
 		setMpiManager(myRank, processCount);
 		Bundle bundle = mock(Bundle.class);
 
-		Bundle returnValue = mpiManager.aggregateMessagesAt(bundle, rankOfTarget, mock(Tag.class));
+		Bundle returnValue = mpiManager.aggregateAt(bundle, rankOfTarget, mock(Tag.class));
 		assertEquals(bundle, returnValue);
 	}
 
 	@Test
-	public void testAggregateMessagesAtIsTarget() {
+	public void aggregateAt_isTarget_returnsAllMessages() {
 		int processCount = 3;
 		int myRank = 2;
 		setMpiManager(myRank, processCount);
@@ -150,7 +162,7 @@ public class MpiManagerTest {
 		when(mpi.receiveBytesWithTag(5)).thenReturn(createBundleWithOneMessage(1L).toByteArray())
 				.thenReturn(createBundleWithOneMessage(2L).toByteArray());
 
-		Bundle returnedBundle = mpiManager.aggregateMessagesAt(bundle, myRank, tag);
+		Bundle returnedBundle = mpiManager.aggregateAt(bundle, myRank, tag);
 		assertEquals(processCount, returnedBundle.getMessageCount());
 		assertTrue(messageListContainsMessagesWithSenderIds(returnedBundle.getMessageList(), 0L, 1L, 2L));
 	}
@@ -188,7 +200,7 @@ public class MpiManagerTest {
 	}
 
 	@Test
-	public void testIndividualAllToAll() {
+	public void individualAllToAll_returnsAggregatedMessages() {
 		setMpiManager(0, 3);
 		ArrayList<Bundle> inputBundles = new ArrayList<>();
 		inputBundles.add(createBundleWithOneMessage(0));
@@ -198,9 +210,9 @@ public class MpiManagerTest {
 		Tag tag = mockTag(5);
 		when(mpi.receiveBytesWithTag(5)).thenReturn(createBundleWithOneMessage(1L).toByteArray())
 				.thenReturn(createBundleWithOneMessage(2L).toByteArray());
-		
+
 		Bundle result = mpiManager.individualAllToAll(inputBundles, tag);
 		assertEquals(3, result.getMessageCount());
-		assertTrue(messageListContainsMessagesWithSenderIds(result.getMessageList(), 0L, 1L, 2L));	
+		assertTrue(messageListContainsMessagesWithSenderIds(result.getMessageList(), 0L, 1L, 2L));
 	}
 }

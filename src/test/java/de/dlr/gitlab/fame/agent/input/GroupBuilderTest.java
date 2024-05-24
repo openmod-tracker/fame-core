@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
@@ -126,12 +129,14 @@ public class GroupBuilderTest {
 
 	@Test
 	public void addAs() {
-		TreeElement element = mock(TreeElement.class);
-		when(element.get()).thenReturn(element);
-		builder.addAs("NewName", element);
-		verify(element).setName("NewName");
+		TreeElement innerGroup = mock(TreeElement.class);
+		TreeElement copiedInnerGroup = mock(TreeElement.class);		
+		when(innerGroup.deepCopy()).thenReturn(copiedInnerGroup);
+		when(copiedInnerGroup.get()).thenReturn(copiedInnerGroup);
+		builder.addAs("NewName", innerGroup);
+		verify(copiedInnerGroup).setName("NewName");
 		Group group = builder.build();
-		verify(element).setParent(group);
+		verify(copiedInnerGroup).setParent(group);
 	}
 
 	@Test

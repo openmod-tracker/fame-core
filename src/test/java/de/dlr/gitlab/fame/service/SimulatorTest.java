@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import org.junit.Test;
@@ -20,5 +23,11 @@ public class SimulatorTest {
 		assert message1.contains("0.06 seconds");
 		assert message2.contains("1.20 seconds");
 		assert message3.contains("1,231.20 seconds");
+	}
+
+	@Test
+	public void formatDate() {
+		String result = Simulator.formatDate(0);
+		assert result.equals("UTC 1970-01-01 00:00:00");
 	}
 }

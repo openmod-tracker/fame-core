@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
@@ -10,7 +13,7 @@ import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.Signal;
 import de.dlr.gitlab.fame.data.TimeSeries;
-import de.dlr.gitlab.fame.service.output.ActiveBuffer;
+import de.dlr.gitlab.fame.service.output.AllColumnBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /**
@@ -46,7 +49,7 @@ public class SpecialAgent extends Agent {
 		}
 	}
 
-	/** sends {@link #MESSAGE_COUNT} messages to a random target agent, stores 2 values in its {@link ActiveBuffer} */
+	/** sends {@link #MESSAGE_COUNT} messages to a random target agent, stores 2 values in its {@link AllColumnBuffer} */
 	public void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {
 		for (int i = 0; i < MESSAGE_COUNT; i++) {
 			sendMessageTo(targetId, new Signal(0));

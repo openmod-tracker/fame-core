@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.mpi;
 
 import java.util.ArrayList;
@@ -37,6 +40,11 @@ public class MpiManager {
 	/** @return true if the process is the MPI root process */
 	public boolean isRoot() {
 		return rank == Constants.ROOT;
+	}
+
+	/** @return true if the process is the main process responsible for reading inputs and writing outputs */
+	public boolean isInputOutputProcess() {
+		return rank == Constants.INPUT_OUTPUT_PROCESS;
 	}
 
 	/** Returns true if the process has the specified MPI rank
@@ -84,18 +92,17 @@ public class MpiManager {
 		try {
 			return Bundle.parseFrom(bytes);
 		} catch (InvalidProtocolBufferException e) {
-			e.printStackTrace();
 			throw Logging.logFatalException(logger, PARSER_ERROR);
 		}
 	}
 
 	/** Send a {@link Bundle} of messages from all processes to a single target under a given {@link Tag}
 	 * 
-	 * @param bundle data to be send
+	 * @param bundle data to be sent
 	 * @param target ID of the target process
 	 * @param tag data stream identifier
-	 * @return bundle input + on target process: Aggregated messages from all received bundles */
-	public Bundle aggregateMessagesAt(Bundle bundle, int target, Tag tag) {
+	 * @return on target process: Aggregated messages from all received bundles; on other processes: own bundle */
+	public Bundle aggregateAt(Bundle bundle, int target, Tag tag) {
 		if (rank != target) {
 			byte[] bytes = bundle.toByteArray();
 			mpi.sendBytesTo(bytes, target, tag.ordinal());
@@ -127,7 +134,7 @@ public class MpiManager {
 	 * @param tag data stream identifier
 	 * @return on each process: one Bundle containing all messages from all processes */
 	public Bundle aggregateAll(Bundle bundle, Tag tag) {
-		bundle = aggregateMessagesAt(bundle, Constants.ROOT, tag);
+		bundle = aggregateAt(bundle, Constants.ROOT, tag);
 		return broadcast(bundle, Constants.ROOT);
 	}
 

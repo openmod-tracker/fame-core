@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
@@ -14,7 +17,7 @@ import de.dlr.gitlab.fame.communication.message.Message;
  * 
  * @author Christoph Schimeczek */
 public class ActionManager {
-	public static final String OVERRIDE = "Overriding method binding for trigger ";
+	static final String OVERRIDE = "Overriding method binding for trigger ";
 	private static Logger logger = LoggerFactory.getLogger(ActionManager.class);
 	private final HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = new HashMap<>();
 

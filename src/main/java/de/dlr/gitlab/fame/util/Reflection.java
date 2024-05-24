@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.util;
 
 import java.lang.annotation.Annotation;
@@ -16,12 +19,15 @@ import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.AgentAbility;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
-import de.dlr.gitlab.fame.setup.Constants;
 
 /** Encapsulates reflections from org.reflections for a specified {@link ReflectionType type} of packages
  * 
  * @author Christoph Schimeczek, A. Achraf El Ghazi */
 public class Reflection {
+	static final String AGENT_PACKAGE_NAME = "de.dlr.gitlab.fame.agent";
+	static final String MESSAGE_PACKAGE_NAME = "de.dlr.gitlab.fame.communication.message";
+	static final String PORTABLE_PACKAGE_NAME = null;
+
 	public enum ReflectionType {
 		AGENT, COMMUNICATION, PORTABLE
 	};
@@ -36,9 +42,9 @@ public class Reflection {
 
 	public static final HashMap<ReflectionType, String> FAME_PACKAGES = new HashMap<>();
 	static {
-		FAME_PACKAGES.put(ReflectionType.AGENT, Constants.AGENT_PACKAGE_NAME);
-		FAME_PACKAGES.put(ReflectionType.COMMUNICATION, Constants.MESSAGE_PACKAGE_NAME);
-		FAME_PACKAGES.put(ReflectionType.PORTABLE, Constants.PORTABLE_PACKAGE_NAME);
+		FAME_PACKAGES.put(ReflectionType.AGENT, AGENT_PACKAGE_NAME);
+		FAME_PACKAGES.put(ReflectionType.COMMUNICATION, MESSAGE_PACKAGE_NAME);
+		FAME_PACKAGES.put(ReflectionType.PORTABLE, PORTABLE_PACKAGE_NAME);
 	}
 
 	private static Logger logger = LoggerFactory.getLogger(Reflection.class);

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.output;
 
 import static org.junit.Assert.assertEquals;
@@ -59,12 +62,12 @@ public class BufferManagerTest {
 	};
 
 	@Before
-	public void setup() {
+	public void setUp() {
 		bufferManager = new BufferManager();
 		outputColumnLists = new HashMap<>();
 		complexColumnLists = new HashMap<>();
 
-		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists);
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, false);
 		columnList.clear();
 		columnList.addAll(Arrays.asList(Columns.values()));
 		otherColumnList.clear();
@@ -72,13 +75,13 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void createBuffer_returnsNullIfAgentNotRegistered() {
+	public void createBuffer_agentNotRegistered_returnsNull() {
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
 		assertNull(buffer);
 	}
 
 	@Test
-	public void createBuffer_returnsNullIfAgentHasNoOutputColumns() {
+	public void createBuffer_agentHasNoOutputColumns_returnsNull() {
 		outputColumnLists.put(ActiveClassA.class, new ArrayList<Enum<?>>());
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 0);
 		assertNull(buffer);
@@ -113,7 +116,7 @@ public class BufferManagerTest {
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		assertEquals(0, outputBuilder.getAgentTypeCount());
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@Test
 	public void createBuffer_flushAllBuffersToOutputBuilder_HeaderHasComplexColumn() {
@@ -123,7 +126,7 @@ public class BufferManagerTest {
 		complexColumnLists.put(ActiveClassA.class.getSimpleName(), indices);
 		when(complexIndex.getFieldName()).thenReturn("A");
 		when(complexIndex.getKeyLabels()).thenReturn(OtherColumns.values());
-		
+
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		bufferManager.createBuffer(ActiveClassA.class, 4);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
@@ -134,31 +137,39 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void createBuffer_returnsIgnoreBufferForInactiveClass() {
+	public void createBuffer_inactiveClass_returnsIgnoreBuffer() {
 		outputColumnLists.put(InactiveClass.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(InactiveClass.class, 4);
 		assertTrue(buffer instanceof IgnoreBuffer);
 	}
 
 	@Test
-	public void createBuffer_returnsBufferForActiveClass() {
+	public void createBuffer_activeClass_returnsAllColumnBuffer() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
-		assertTrue(buffer instanceof ActiveBuffer);
+		assertTrue(buffer instanceof AllColumnBuffer);
 	}
 
 	@Test
-	public void createBuffer_ForwardsAgentId() {
+	public void createBuffer_activeClassComplexDisabled_returnsSimpleColumnBuffer() {
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, true);
+		outputColumnLists.put(ActiveClassA.class, columnList);
+		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
+		assertTrue(buffer instanceof SimpleColumnBuffer);
+	}
+
+	@Test
+	public void createBuffer_forwardsAgentId() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 99);
 		assertEquals(99L, buffer.getAgentId());
 	}
 
 	@Test
-	public void flushAllBuffersToOutputBuilder_FetchSeriesForActiveClass() {
+	public void flushAllBuffersToOutputBuilder_fetchesSeriesForActiveClass() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer mockedBuffer;
-		try (MockedConstruction<ActiveBuffer> mocked = Mockito.mockConstruction(ActiveBuffer.class)) {
+		try (MockedConstruction<AllColumnBuffer> mocked = Mockito.mockConstruction(AllColumnBuffer.class)) {
 			mockedBuffer = bufferManager.createBuffer(ActiveClassA.class, 4);
 		}
 		when(mockedBuffer.getSeries()).thenReturn(mock(Series.class));
@@ -168,7 +179,7 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void flushAllBuffersToOutputBuilder_IgnoreInactiveClass() {
+	public void flushAllBuffersToOutputBuilder_ignoresInactiveClass() {
 		outputColumnLists.put(InactiveClass.class, columnList);
 		OutputBuffer mockedBuffer;
 		try (MockedConstruction<IgnoreBuffer> mocked = Mockito.mockConstruction(IgnoreBuffer.class)) {
@@ -181,39 +192,39 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void isActive_TrueForActiveClass() {
+	public void isActive_activeClass_returnsTrue() {
 		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
 	}
 
 	@Test
-	public void isActive_FalseForInactiveClass() {
+	public void isActive_inactiveClass_returnsFalse() {
 		assertFalse(bufferManager.isActive(InactiveClass.class.getSimpleName()));
 	}
 
 	@Test
-	public void isActive_TrueAllClassesIfListIsNull() {
-		bufferManager.setBufferParameters(null, outputColumnLists, complexColumnLists);
+	public void isActive_listIsNull_returnsTrueForAllClasses() {
+		bufferManager.setBufferParameters(null, outputColumnLists, complexColumnLists, false);
 		assertTrue(bufferManager.isActive(InactiveClass.class.getSimpleName()));
 		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
 		assertTrue(bufferManager.isActive(ActiveClassB.class.getSimpleName()));
 	}
 
 	@Test
-	public void isActive_TrueAllClassesIfListIsEmpty() {
-		bufferManager.setBufferParameters(new ArrayList<String>(), outputColumnLists, complexColumnLists);
+	public void isActive_listIsEmpty_returnsTrueForAllClasses() {
+		bufferManager.setBufferParameters(new ArrayList<String>(), outputColumnLists, complexColumnLists, false);
 		assertTrue(bufferManager.isActive(InactiveClass.class.getSimpleName()));
 		assertTrue(bufferManager.isActive(ActiveClassA.class.getSimpleName()));
 		assertTrue(bufferManager.isActive(ActiveClassB.class.getSimpleName()));
 	}
 
 	@Test
-	public void finishTick_ticksAllActiveBuffers() {
+	public void finishTick_activeBuffers_ticked() {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		outputColumnLists.put(ActiveClassB.class, otherColumnList);
 
 		OutputBuffer bufferA;
 		OutputBuffer bufferB;
-		try (MockedConstruction<ActiveBuffer> mocked = Mockito.mockConstruction(ActiveBuffer.class)) {
+		try (MockedConstruction<AllColumnBuffer> mocked = Mockito.mockConstruction(AllColumnBuffer.class)) {
 			bufferA = bufferManager.createBuffer(ActiveClassA.class, 4);
 			bufferB = bufferManager.createBuffer(ActiveClassA.class, 2);
 		}
@@ -223,7 +234,7 @@ public class BufferManagerTest {
 	}
 
 	@Test
-	public void finishTick_notTickInactiveBuffers() {
+	public void finishTick_inactiveBuffers_notTicked() {
 		outputColumnLists.put(InactiveClass.class, columnList);
 		OutputBuffer mockedBuffer;
 		try (MockedConstruction<IgnoreBuffer> mocked = Mockito.mockConstruction(IgnoreBuffer.class)) {

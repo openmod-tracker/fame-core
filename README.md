@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+
+SPDX-License-Identifier: Apache-2.0 -->
 # FAME-Core
 FAME's core library written in Java. 
 
@@ -38,7 +41,7 @@ In your Java project, just add the FAME-Core dependency to your `pom.xml`:
 <dependency>
     <groupId>de.dlr.gitlab.fame</groupId>
     <artifactId>core</artifactId>
-    <version>1.6.0</version>
+    <version>1.7.0</version>
 </dependency>
 ```
 

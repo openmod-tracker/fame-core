@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import static org.junit.Assert.assertEquals;
@@ -6,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,6 +22,7 @@ import org.mockito.stubbing.Answer;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
+import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -26,7 +32,6 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
-import de.dlr.gitlab.fame.service.PostOffice.AGENT_STATUS_CHANGE;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
@@ -39,6 +44,7 @@ public class PostOfficeTest {
 	private MpiManager mockMpi;
 	private Setup mockSetup;
 	private TimeSeriesProvider mockSeriesProvider;
+	private CommTracking commTracking;
 
 	public class DummyAgent extends Agent {
 		public DummyAgent(AgentDao dao) {
@@ -52,7 +58,8 @@ public class PostOfficeTest {
 		mockSetup = mock(Setup.class);
 		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer"));
 		mockSeriesProvider = mock(TimeSeriesProvider.class);
-		postOffice = new PostOffice(mockMpi, mockSetup, mockSeriesProvider);
+		commTracking = mock(CommTracking.class);
+		postOffice = new PostOffice(mockMpi, mockSetup, mockSeriesProvider, commTracking);
 	}
 
 	private void mockMpi() {
@@ -62,7 +69,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testSendMessageWithDataItem() {
+	public void sendMessageWithDataItem() {
 		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
 				.getPrivateFieldOf("messageHeap",
 						postOffice);
@@ -75,7 +82,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testSendMessageWithPortable() {
+	public void sendMessageWithPortable() {
 		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
 				.getPrivateFieldOf("messageHeap",
 						postOffice);
@@ -89,7 +96,7 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void testClearPostBoxesBuilders() {
+	public void clearPostBoxesBuilders() {
 		@SuppressWarnings("unchecked") ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates
 				.getPrivateFieldOf("postBoxesBuilders",
 						postOffice);
@@ -102,7 +109,7 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testSortMessagesByPostOffice() {
+	public void sortMessagesByPostOffice() {
 		ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates.getPrivateFieldOf("messageHeap",
 				postOffice);
 		ProtoMessage.Builder builder = ProtoMessage.newBuilder();
@@ -125,7 +132,7 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testBuildPostBoxes() {
+	public void buildPostBoxes() {
 		ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates.getPrivateFieldOf("postBoxesBuilders",
 				postOffice);
 		ArrayList<Bundle> postBoxes = (ArrayList<Bundle>) AccessPrivates.getPrivateFieldOf("postBoxes", postOffice);
@@ -143,12 +150,12 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void isLocalAgent_FalseOnEmptyList() {
+	public void isLocalAgent_noneRegistered_returnsFalse() {
 		assertFalse(postOffice.isLocalAgent(5L));
 	}
 
 	@Test
-	public void isLocalAgent_FalseOnMissingList() {
+	public void isLocalAgent_agentMissing_returnsFalse() {
 		registerAgents(11L);
 		assertFalse(postOffice.isLocalAgent(5L));
 	}
@@ -163,38 +170,9 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void isLocalAgent_TrueWhenRegistered() {
+	public void isLocalAgent_agentRegistered_returnsTrue() {
 		registerAgents(1L, 5L, 11L);
 		assertTrue(postOffice.isLocalAgent(5L));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnEmptyList() {
-		assertFalse(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.REGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnMissingAgent() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(2L, AGENT_STATUS_CHANGE.REGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnNullSTATUS() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(1L, null));
-	}
-
-	@Test
-	public void agentHasStatusChange_FalseOnOtherSTATUS() {
-		registerAgents(1L);
-		assertFalse(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.UNREGISTER));
-	}
-
-	@Test
-	public void agentHasStatusChange_TrueOnIdAndStatusMatch() {
-		registerAgents(1L);
-		assertTrue(postOffice.agentHasStatusChange(1L, AGENT_STATUS_CHANGE.REGISTER));
 	}
 
 	@Test
@@ -243,19 +221,36 @@ public class PostOfficeTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
+	public void distributeLocalMessages_handsMessageToTracking() {
+		DummyAgent dummyAgent = new DummyAgent(AgentDao.newBuilder().setClassName("Dummy").setId(99L).build());
+		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
+				postOffice);
+		localAgents.put(11L, dummyAgent);
+		localAgents.put(33L, dummyAgent);
+
+		Bundle messageBundle = Bundle.newBuilder().addMessage(
+				MpiMessage.newBuilder().setMessage(
+						ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(11L)))
+				.build();
+		AccessPrivates.callPrivateMethodOn("distributeLocalMessages", postOffice, messageBundle);
+		verify(commTracking, times(1)).assessMessage(any());
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
 	public void synchroniseAddressBooks() {
-		registerAgents(11L, 33L);	
+		registerAgents(11L, 33L);
 		Bundle otherProcessAddressBundle = buildAddressBookBundle(1, 22L);
 		HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
 				.getPrivateFieldOf("processIdByAgent", postOffice);
 		processIdByAgent.put(99L, MY_RANK);
-		
+
 		when(mockMpi.aggregateAll(any(), eq(Tag.ADDRESSES))).thenAnswer(new Answer<Bundle>() {
-			 @Override
-		    public Bundle answer(InvocationOnMock invocation) throws Throwable {
-				 Object[] functionArgs = invocation.getArguments();
-				 return joinBundles((Bundle) functionArgs[0], otherProcessAddressBundle);
-			 }
+			@Override
+			public Bundle answer(InvocationOnMock invocation) throws Throwable {
+				Object[] functionArgs = invocation.getArguments();
+				return joinBundles((Bundle) functionArgs[0], otherProcessAddressBundle);
+			}
 		});
 
 		postOffice.synchroniseAddressBookUpdates();
@@ -276,7 +271,7 @@ public class PostOfficeTest {
 		}
 		return bundleBuilder.addMessage(messageBuilder.setAddressBook(addressBuilder)).build();
 	}
-	
+
 	/** Joins any amount of Bundles to a single bundle
 	 * 
 	 * @param bundles to join
@@ -287,5 +282,13 @@ public class PostOfficeTest {
 			bundleBuilder.addAllMessage(bundle.getMessageList());
 		}
 		return bundleBuilder.build();
+	}
+	
+	@Test
+	public void finalise_returnsCommStats() {
+		String expectedString = "abc";
+		when(commTracking.getStatsJson()).thenReturn(expectedString);
+		String result = postOffice.getStats();
+		assert result == expectedString;
 	}
 }

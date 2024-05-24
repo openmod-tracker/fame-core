@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
 import java.util.ArrayList;
@@ -26,15 +29,21 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public abstract class Agent implements AgentAbility {
-	public static final String ERR_UNHANDLED_MESSAGE = "Unhandled message from: ";
-	public static final String ERR_MESSAGES_MISSING = " is missing input messages to execute action: ";
-	public static final String ERR_NO_ACTION = " has no action for reason ";
-	public static final String LOG_EXECUTION = " executes contract action at ";
-	public static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
+	static final String ERR_UNHANDLED_MESSAGE = "Unhandled message from: ";
+	static final String ERR_MESSAGES_MISSING = " is missing input messages to execute action: ";
+	static final String ERR_NO_ACTION = " has no action for reason ";
+	static final String LOG_EXECUTION = " executes contract action at ";
+	static final String INFO_NO_FOLLOW_UP = " schedules no direct subsequent action(s) at ";
 	private static final long MESSAGE_OVERFLOW_THRESHOLD = (long) 1E5;
 
+	/** Tells upon the Agent's status during warm-up */
 	public enum WarmUpStatus {
-		INCOMPLETE, COMPLETED
+		/** Warm-up not yet completed */
+		INCOMPLETE,
+		/** No more warm-up iterations required */
+		COMPLETED,
+		/** No warm-up required at all */
+		UNNECESSARY,
 	};
 
 	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
@@ -43,6 +52,7 @@ public abstract class Agent implements AgentAbility {
 	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
 	private final MessageManager messageManager = new MessageManager(MESSAGE_OVERFLOW_THRESHOLD);
+	/** Manages all of the Agent's contracts */
 	protected final ContractManager contractManager;
 	private OutputBuffer outputBuffer;
 
@@ -80,10 +90,10 @@ public abstract class Agent implements AgentAbility {
 	}
 
 	/** Internal FAME function - <b>do not call</b> in simulations!<br>
-	 * Called by {@link Scheduler} to trigger an action of this agent at a given {@link TimeStamp}.
+	 * Trigger an action of this agent at a given {@link TimeStamp}.
 	 * 
-	 * @param reasons list of reasons for why this Agent is being scheduled */
-	public final void executeActions(ArrayList<Enum<?>> reasons) {
+	 * @param reasons for why this Agent is being scheduled */
+	public final void executeActions(List<Enum<?>> reasons) {
 		TimeStamp currentTime = localServices.getCurrentTime();
 		for (Enum<?> reason : reasons) {
 			executeAction(reason, currentTime);
@@ -221,6 +231,15 @@ public abstract class Agent implements AgentAbility {
 		return "Agent(" + getClass().getSimpleName() + ", " + id + ")";
 	}
 
+	/** Initialises the {@link Agent}'s action schedule. <br>
+	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
+	 * 
+	 * @param initialTime first time step to be considered by the simulation */
+	public final void initialiseActions(TimeStamp initialTime) {
+		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
+		transmitPlannedActionsToScheduler(initialTime, nextActions);
+	}
+
 	/** Executes warm-up functionalities at the beginning of the simulation.<br>
 	 * This function is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * In order to create agent-specific warm-up behaviour override function {@link #warmUp(TimeStamp)}.
@@ -229,21 +248,19 @@ public abstract class Agent implements AgentAbility {
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed<br>
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required */
 	public final WarmUpStatus executeWarmUp(TimeStamp initialTime) {
-		ArrayList<PlannedAction> nextActions = contractManager.scheduleDeliveriesBeginningAt(initialTime);
 		WarmUpStatus needsFurtherWarmUp = warmUp(initialTime);
-		transmitPlannedActionsToScheduler(initialTime, nextActions);
 		return needsFurtherWarmUp;
 	}
 
-	/** <b>Override</b> this method to define agent-specific warm-up. <br>
-	 * Executes warm-up functionalities at the beginning of the simulation.
+	/** <b>Override</b> this method to define agent-specific warm-up functionality at the beginning of the simulation. <br>
+	 * It is called by the {@link Scheduler} and must not be called by the {@link Agent} itself!<br>
 	 * 
 	 * @param initialTime first time step to be considered by the simulation
 	 * @return {@link WarmUpStatus#COMPLETED} if warm-up has been completed, this method is not called again;<br>
 	 *         {@link WarmUpStatus#INCOMPLETE} if more warm-up steps are required, this method is called again after exchanging
 	 *         messages with all other {@link Agent}s */
 	protected WarmUpStatus warmUp(TimeStamp initialTime) {
-		return WarmUpStatus.COMPLETED;
+		return WarmUpStatus.UNNECESSARY;
 	}
 
 	@Override

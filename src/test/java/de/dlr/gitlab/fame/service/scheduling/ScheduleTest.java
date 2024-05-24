@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.scheduling;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
@@ -9,6 +12,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -59,7 +63,7 @@ public class ScheduleTest {
 
 	/** succeeds if given ScheduleSlot contains given agent and all of the given reasons */
 	private void assertScheduledAgentHasReasons(ScheduleSlot slot, Agent agent, Enum<?>... reasons) {
-		ArrayList<Enum<?>> scheduledReasons = slot.getReasons(agent);
+		List<Enum<?>> scheduledReasons = slot.getReasons(agent);
 		assertEquals(reasons.length, scheduledReasons.size());
 		assertThat(scheduledReasons, hasItems(reasons));
 	}
