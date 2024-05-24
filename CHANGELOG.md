@@ -3,7 +3,7 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
-## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - TBA
+## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24
 ### Changed
 - Tie root node to all input and output processes #109 (@dlr-cjs)
 - Move output-interval definition from scenario.yaml to fameSetup.yaml #109 (@dlr-cjs)
