@@ -3,6 +3,9 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - TBA
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
+
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24
 ### Changed
 - Tie root node to all input and output processes #109 (@dlr-cjs)
