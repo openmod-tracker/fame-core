@@ -41,6 +41,21 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 		return this;
 	}
 
+	/** @throws RuntimeException if given String is null or empty
+	 * @param name to be checked */
+	protected void ensureNotNullOrEmpty(String name) {
+		if (name == null || name.isEmpty()) {
+			throw new RuntimeException(NAME_NEEDED);
+		}
+	}
+
+	/** @throws RuntimeException if given String has illegal characters */
+	private void ensureIsValidIdentifier(String name) {
+		if (!SourceVersion.isName(name)) {
+			throw new RuntimeException(NAME_ILLEGAL + name);
+		}
+	}
+
 	/** Sets this Element to be treated as List
 	 * <p>
 	 * If applied to a <b>Group</b>: all inner elements can be repeated in a list format. Do not call this method if inner items
@@ -73,21 +88,6 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	public ElementBuilder optional() {
 		isOptional = true;
 		return this;
-	}
-
-	/** @throws RuntimeException if given String is null or empty
-	 * @param name to be checked */
-	protected void ensureNotNullOrEmpty(String name) {
-		if (name == null || name.isEmpty()) {
-			throw new RuntimeException(NAME_NEEDED);
-		}
-	}
-
-	/** @throws RuntimeException if given String has illegal characters */
-	private void ensureIsValidIdentifier(String name) {
-		if (!SourceVersion.isName(name)) {
-			throw new RuntimeException(NAME_ILLEGAL + name);
-		}
 	}
 
 	/** Copies this Builder's attributes (name, isList) to the given Element
