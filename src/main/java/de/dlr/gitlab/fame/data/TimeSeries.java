@@ -74,8 +74,8 @@ public class TimeSeries {
 	 * </ul>
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next lower time or lowest time element stored */
-	public double getValueLowerEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next earlier time or otherwise first time element stored */
+	public double getValueEarlierEqual(TimeStamp timeStamp) {
 		return getValueLowerEqual(timeStamp.getStep());
 	}
 
@@ -129,8 +129,8 @@ public class TimeSeries {
 	 * If no element exists for the next later time, the value of the last element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next higher time or highest time element stored */
-	public double getValueHigherEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next later time or otherwise latest time element stored */
+	public double getValueLaterEqual(TimeStamp timeStamp) {
 		return getValueHigherEqual(timeStamp.getStep());
 	}
 
@@ -156,12 +156,12 @@ public class TimeSeries {
 	 * <p>
 	 * If no value is stored for the specified time the value is interpolated from direct neighbouring elements
 	 * <p>
-	 * If no element is stored for lower times, the value of the lowest element is returned.
+	 * If no element is stored for earlier times, the value of the earliest element is returned.
 	 * <p>
-	 * If no element is stored for higher times, the value of the highest element is returned.
+	 * If no element is stored for later times, the value of the latest element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Interpolated value for specified time, lowest time or highest time stored */
+	 * @return Interpolated value for specified time, earliest time or latest time stored */
 	public double getValueLinear(TimeStamp timeStamp) {
 		return getValueLinear(timeStamp.getStep());
 	}
