@@ -26,7 +26,7 @@ public final class Make {
 	 * @param name of the parameter group to be created - must not be empty or null
 	 * @return new Builder to create the group */
 	public static GroupBuilder newGroup(String name) {
-		return (new GroupBuilder()).setName(name);
+		return new GroupBuilder().setName(name);
 	}
 
 	/** Returns new {@link GroupBuilder} to create a root group of a new parameter tree.<br>
@@ -41,15 +41,15 @@ public final class Make {
 	 * GroupBuilder without calling its get() method.<br />
 	 * Call {@link ParameterBuilder#get()} only in case a stand-alone Parameter shall be obtained, e.g. for reuse in multiple
 	 * parameter trees.<br />
-	 * To take effect, Parameter or their Builders need to be added to a ParameterGroup.<br>
-	 * One can also use the Type-specific ShortCuts {@link #newInt(String)}, {@link #newDouble(String)}, {@link #newString(String)}
-	 * {@link #newSeries(String)} or {@link #newEnum(String, Class)}
+	 * To take effect, Parameters or their Builders need to be added to ParameterGroups or their Builders.<br>
+	 * Use the {@link Type}-specific ShortCuts {@link #newInt(String)}, {@link #newDouble(String)}, {@link #newString(String)}
+	 * {@link #newSeries(String)} or {@link #newEnum(String, Class)} instead of this method.
 	 * 
 	 * @param name of the new parameter - must not be empty or null
 	 * @param type {@link Type} of the parameter - if {@link Type#ENUM} is used ParameterBuilder
-	 * @return new {@link ParameterBuilder} to create the parameter */
+	 * @return a new {@link ParameterBuilder} to create the parameter */
 	private static ParameterBuilder newParam(String name, Type type) {
-		return (new ParameterBuilder()).setName(name).setType(type);
+		return new ParameterBuilder().setName(name).setType(type);
 	}
 
 	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#INTEGER}.
@@ -110,7 +110,7 @@ public final class Make {
 	 * 
 	 * @param <T> any Enum can be used
 	 * @param name of the new parameter - must not be empty or null
-	 * @param enumType type of Enum that the parameter corresponds to
+	 * @param enumType class of the Enum that the parameter corresponds to
 	 * @return new {@link ParameterBuilder} to create the parameter
 	 * @see #newParam(String, Type) */
 	public static <T extends Enum<T>> ParameterBuilder newEnum(String name, Class<T> enumType) {

@@ -14,17 +14,10 @@ public final class ParameterBuilder extends ElementBuilder {
 	static final String DATA_TYPE_NEEDED = "DataType must be defined but was null.";
 	static final String LIST_DISALLOWED = "List not supported for Type: ";
 
-	private boolean isOptional = false;
 	private String defaultValue;
 	private String comment;
 	private Type dataType;
 	private Enum<?>[] valueList;
-
-	@Override
-	protected ParameterBuilder setName(String name) {
-		super.setName(name);
-		return this;
-	}
 
 	ParameterBuilder setType(Type dataType) {
 		Util.ensureNotNull(dataType, DATA_TYPE_NEEDED);
@@ -32,28 +25,19 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
-	/** Sets this Parameter to be treated as List: Multiple values of same {@link Type} can be assigned to this Parameter.<br>
-	 * {@link Type#TIMESERIES} does not support this feature.<br>
-	 * If only one value shall be assigned - simply do not call this method.
-	 * 
-	 * @return the ParameterBuilder of which this method was call from */
-	@Override
-	public ParameterBuilder list() {
-		if (dataType == Type.TIMESERIES) {
-			throw new RuntimeException(LIST_DISALLOWED + dataType);
-		} else {
-			super.setList();
-		}
-		return this;
+	/** @return data type of the Parameter represented by this {@link ParameterBuilder} */
+	Type getType() {
+		return dataType;
 	}
 
-	/** Sets this Parameter to be optional. If so it needs not to be specified during configuration.<br>
-	 * If this Parameter shall be mandatory, simply do not call this method.
+	/** {@inheritDoc}
 	 * 
-	 * @return the ParameterBuilder of which this method was call from */
-	public ParameterBuilder optional() {
-		isOptional = true;
-		return this;
+	 * @throws RuntimeException for {@link #dataType} timeseries */
+	@Override
+	protected void checkListAbility() {
+		if (dataType == Type.TIMESERIES) {
+			throw new RuntimeException(LIST_DISALLOWED + dataType);
+		}
 	}
 
 	/** Sets this Parameter to fill in a default value for configuration in e.g. FAME-Io.<br>
@@ -89,11 +73,14 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
+	Enum<?>[] getAllowedValues() {
+		return valueList;
+	}
+
 	@Override
 	protected Parameter build() {
 		Parameter parameter = new Parameter();
 		super.setAttributes(parameter);
-		parameter.setOptional(isOptional);
 		parameter.setDefaultValue(defaultValue);
 		parameter.setComment(comment);
 		parameter.setDataType(dataType);
@@ -102,5 +89,20 @@ public final class ParameterBuilder extends ElementBuilder {
 		}
 		parameter.setAllowedValues(valueList);
 		return parameter;
+	}
+
+	@Override
+	protected ParameterBuilder setName(String name) {
+		return (ParameterBuilder) super.setName(name);
+	}
+
+	@Override
+	public ParameterBuilder list() {
+		return (ParameterBuilder) super.list();
+	}
+
+	@Override
+	public ParameterBuilder optional() {
+		return (ParameterBuilder) super.optional();
 	}
 }

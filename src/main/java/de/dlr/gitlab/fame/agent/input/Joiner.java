@@ -72,12 +72,13 @@ public final class Joiner {
 	 * @param element TreeElement that is to be matched with one of the provided fields
 	 * @param fields List of nested fields that contain data corresponding to the given TreeElement
 	 * @param provider provides the actual data from the input file
-	 * @param data HashMap to store each parameter with its associated address */
+	 * @param data HashMap to store each parameter with its associated address
+	 * @throws RuntimeException if a non-optional parameter is missing in input */
 	private static void extractElement(String path, TreeElement element, List<NestedField> fields, DataProvider provider,
 			HashMap<String, Object> data) {
 		NestedField matchingField = searchMatchingField(fields, element.getName());
 		if (matchingField == null) {
-			if (element.isPropagatedMandatory()) {
+			if (!element.isOptional()) {
 				throw new RuntimeException(EX_PARAM_MISSING + element);
 			}
 		} else {

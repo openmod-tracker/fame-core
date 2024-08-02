@@ -22,6 +22,7 @@ public class ParameterData {
 	static final String GROUP_MISSING = "Group could not be found: ";
 	static final String DEFAULT_USED = "Default value used for parameter: ";
 	static final String GROUP_IS_LIST = "Group is a list - use getGroupList(<Path>) instead for: ";
+	static final String NOT_A_GROUP = "Is not a group but a parameter: ";
 	static final String GROUP_NOT_LIST = "Group is not a list - use getGroup(<Path>) instead for: ";
 
 	private static final Logger logger = LoggerFactory.getLogger(ParameterData.class);
@@ -52,10 +53,15 @@ public class ParameterData {
 	 * @return new {@link ParameterData} linking to the input data subset
 	 * @throws MissingDataException if no element address could be found to start with the given path */
 	public ParameterData getGroup(String path) throws MissingDataException {
-		path = parentPath + path + ".";
-		ensurePathHasElements(path);
-		ensureNotList(path);
-		return new ParameterData(data, path);
+		String groupPath = fullGroupPath(path);
+		ensurePathHasElements(groupPath);
+		ensureNotList(groupPath);
+		return new ParameterData(data, groupPath);
+	}
+
+	/** @return full path from parent + given path + separator */
+	private String fullGroupPath(String path) {
+		return parentPath + path + TreeElement.ADDRESS_SEPARATOR;
 	}
 
 	/** @throws MissingDataException if no element address could be found to start with the given path */
@@ -81,18 +87,25 @@ public class ParameterData {
 	 * {@link Tree}.<br>
 	 * Returns <code>null</code> if group at given path does not exist - use {@link #getGroup(String)} instead if the path must
 	 * exist.<br>
-	 * <b>Disallowed</b> for Groups that are lists - use {@link #getGroupList(String)} for those instead.
+	 * <b>Disallowed</b> for Groups that are lists - use {@link #getOptionalGroupList(String)} for those instead.
 	 * 
 	 * @param path of the group in the {@link Tree}
-	 * @return new {@link ParameterData} linking to the input data subset or <code>null</code> if given path is missing */
+	 * @return new {@link ParameterData} linking to the input data subset or <code>null</code> if given path is missing
+	 * @throws RuntimeException if path points to a parameter instead of a group */
 	public ParameterData getOptionalGroup(String path) {
-		path = parentPath + path + ".";
-		ParameterData group = null;
-		if (hasElements(path)) {
-			ensureNotList(path);
-			group = new ParameterData(data, path);
+		String groupPath = fullGroupPath(path);
+		if (hasElements(groupPath)) {
+			ensureNotList(groupPath);
+			return new ParameterData(data, groupPath);
+		} else if (hasElements(fullPath(path))) {
+			Logging.logAndThrowFatal(logger, NOT_A_GROUP + fullPath(path));
 		}
-		return group;
+		return null;
+	}
+
+	/** @return full path including parent + path */
+	private String fullPath(String path) {
+		return parentPath + path;
 	}
 
 	/** Returns a new List of {@link ParameterData}. Each List entry refers to the n-th subset of data available at the given path
@@ -103,10 +116,10 @@ public class ParameterData {
 	 * @return new List of {@link ParameterData} with a separate group for each list entry in the input file
 	 * @throws MissingDataException if no element address could be found to start with the given path */
 	public List<ParameterData> getGroupList(String path) throws MissingDataException {
-		path = parentPath + path + ".";
-		ensurePathHasElements(path);
-		ensureIsList(path);
-		return extractSubgroups(path);
+		String groupPath = fullGroupPath(path);
+		ensurePathHasElements(groupPath);
+		ensureIsList(groupPath);
+		return extractSubgroups(groupPath);
 	}
 
 	/** @throws RuntimeException if no direct subgroup with name "0" is present */
@@ -125,6 +138,32 @@ public class ParameterData {
 			listId++;
 		}
 		return list;
+	}
+
+	/** Returns a new List of {@link ParameterData}. Each List entry refers to the n-th subset of data available at the given path
+	 * of the associated {@link Tree}.<br>
+	 * <b>Disallowed</b> for Groups that aren't lists - use {@link #getOptionalGroup(String)} for those instead.
+	 * 
+	 * @param path of the group-list in the {@link Tree}
+	 * @return new List of {@link ParameterData} with a separate group for each list entry in the input file; an empty list is
+	 *         returned if the path does not exist
+	 * @throws RuntimeException if applied to any existing path that is not a group list. */
+	public List<ParameterData> getOptionalGroupList(String path) {
+		String groupPath = fullGroupPath(path);
+		if (!hasElements(groupPath)) {
+			return new ArrayList<>();
+		}
+		ensureIsList(groupPath);
+		return extractSubgroups(groupPath);
+	}
+
+	/** Returns {@link TimeSeries} at the given subPath of the associated {@link Tree} group
+	 * 
+	 * @param subPath Path within the associated {@link Tree} group
+	 * @return stored TimeSeries
+	 * @throws MissingDataException in case no data is stored at the given path */
+	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
+		return getParameterOrThrow(subPath, TimeSeries.class);
 	}
 
 	/** @return the value of given class type T if an element is present at the path built from the given subPath and the
@@ -148,15 +187,6 @@ public class ParameterData {
 		} catch (ClassCastException e) {
 			throw Logging.logFatalException(logger, address + WRONG_TYPE + clas.getSimpleName());
 		}
-	}
-
-	/** Returns {@link TimeSeries} at the given subPath of the associated {@link Tree} group
-	 * 
-	 * @param subPath Path within the associated {@link Tree} group
-	 * @return stored TimeSeries
-	 * @throws MissingDataException in case no data is stored at the given path */
-	public TimeSeries getTimeSeries(String subPath) throws MissingDataException {
-		return getParameterOrThrow(subPath, TimeSeries.class);
 	}
 
 	/** Returns {@link TimeSeries} at the given subPath of the associated {@link Tree} group or a given default

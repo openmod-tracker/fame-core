@@ -11,19 +11,10 @@ import de.dlr.gitlab.fame.agent.input.Make.Type;
  * 
  * @author Christoph Schimeczek */
 public final class Parameter extends TreeElement {
-	private boolean isOptional;
 	private String defaultValue;
 	private String comment;
 	private Enum<?>[] allowedValues;
 	private Type dataType;
-
-	boolean isOptional() {
-		return isOptional;
-	}
-
-	void setOptional(boolean isOptional) {
-		this.isOptional = isOptional;
-	}
 
 	String getDefaultValue() {
 		return defaultValue;
@@ -61,7 +52,6 @@ public final class Parameter extends TreeElement {
 	Parameter deepCopy() {
 		Parameter copy = new Parameter();
 		super.setAttributes(copy);
-		copy.setOptional(isOptional);
 		copy.setDefaultValue(defaultValue);
 		copy.setComment(comment);
 		copy.setDataType(dataType);
@@ -72,10 +62,5 @@ public final class Parameter extends TreeElement {
 	@Override
 	protected List<TreeElement> getInnerElements() {
 		return Collections.emptyList();
-	}
-
-	@Override
-	boolean isPropagatedMandatory() {
-		return !isOptional;
 	}
 }

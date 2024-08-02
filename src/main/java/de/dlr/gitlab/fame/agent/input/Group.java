@@ -34,14 +34,4 @@ public class Group extends TreeElement {
 		copy.setInnerElements(copiedElements);
 		return copy;
 	}
-
-	@Override
-	boolean isPropagatedMandatory() {
-		for (TreeElement innerElement : innerElements) {
-			if (innerElement.isPropagatedMandatory()) {
-				return true;
-			}
-		}
-		return false;
-	}
 }

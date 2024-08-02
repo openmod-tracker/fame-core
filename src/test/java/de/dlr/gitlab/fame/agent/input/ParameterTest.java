@@ -5,13 +5,12 @@ package de.dlr.gitlab.fame.agent.input;
 
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
@@ -33,16 +32,8 @@ public class ParameterTest {
 	}
 
 	@Test
-	public void getInnerElements() {
+	public void getInnerElements_returnsEmptyList() {
 		assertTrue(parameter.getInnerElements().isEmpty());
-	}
-
-	@Test
-	public void isPropagatedMandatory() {
-		parameter.setOptional(true);
-		assertFalse(parameter.isPropagatedMandatory());
-		parameter.setOptional(false);
-		assertTrue(parameter.isPropagatedMandatory());
 	}
 
 	@Test
@@ -58,9 +49,9 @@ public class ParameterTest {
 		parameter.setComment("Comment");
 		parameter.setDefaultValue("Default");
 		parameter.setIsList(true);
+		parameter.setIsOptional(true);
 		parameter.setName("MyName");
 		parameter.setParent(mock(TreeElement.class));
-		parameter.setOptional(true);
 
 		Parameter copy = parameter.deepCopy();
 		assertEquals(Type.ENUM, copy.getDataType());
@@ -68,61 +59,36 @@ public class ParameterTest {
 		assertEquals("Comment", copy.getComment());
 		assertEquals("Default", copy.getDefaultValue());
 		assertTrue(copy.isList());
+		assertTrue(copy.isOptional());
 		assertEquals("MyName", copy.getName());
 		assertNull(copy.getParent());
-		assertTrue(copy.isOptional());
 	}
 
 	@Test
-	public void getRoot_hasParent() {
-		TreeElement parent = mockParent(null);
-		assertEquals(parent, parameter.getRoot());
+	public void setDetaultValue_getDefaultValue_returnsSettedValue() {
+		String myDefault = "SomeValue";
+		parameter.setDefaultValue(myDefault);
+		assertEquals(myDefault, parameter.getDefaultValue());
 	}
 
 	@Test
-	public void getRoot_IsRoot() {
-		assertEquals(parameter, parameter.getRoot());
-	}
-
-	/** injects a newly mocked TreeElement into {@link #parameter} as parent */
-	private TreeElement mockParent(String address) {
-		TreeElement parent = mock(TreeElement.class);
-		when(parent.getRoot()).thenReturn(parent);
-		when(parent.getAddress()).thenReturn(address);
-		parameter.setParent(parent);
-		return parent;
+	public void setComment_getComment_returnsSettedValue() {
+		String myComment = "SomeComment";
+		parameter.setComment(myComment);
+		assertEquals(myComment, parameter.getComment());
 	}
 
 	@Test
-	public void isRoot() {
-		assertTrue(parameter.isRoot());
-		mockParent(null);
-		assertFalse(parameter.isRoot());
+	public void setAllowedValues_getAllowedValues_returnsSettedValues() {
+		parameter.setAllowedValues(Dummy.values());
+		assertArrayEquals(Dummy.values(), parameter.getAllowedValues());
 	}
 
 	@Test
-	public void getAddress_WithParent() {
-		parameter.setName("MyName");
-		mockParent("Parent.Address");
-		assertEquals("Parent.Address.MyName", parameter.getAddress());
-	}
-
-	@Test
-	public void getAddress_EmptyForRoot() {
-		parameter.setName("MyName");
-		assertEquals("", parameter.getAddress());
-	}
-
-	@Test
-	public void getAddress_RootParentThenParentAddressIgnored() {
-		parameter.setName("MyName");
-		TreeElement parent = mockParent("Parent.Address");
-		when(parent.isRoot()).thenReturn(true);
-		assertEquals("MyName", parameter.getAddress());
-	}
-
-	@Test
-	public void get_ReturnsOtherObject() {
-		assertNotEquals(parameter, parameter.get());
+	public void setDataType_getDataType_returnsSettedvalue() {
+		for (Type type : Type.values()) {
+			parameter.setDataType(type);
+			assertEquals(type, parameter.getDataType());
+		}
 	}
 }
