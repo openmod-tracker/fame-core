@@ -83,6 +83,11 @@ public final class ParameterBuilder extends ElementBuilder {
 	}
 
 	@Override
+	protected ParameterBuilder setName(String name) {
+		return (ParameterBuilder) super.setName(name);
+	}
+
+	@Override
 	public ParameterBuilder list() {
 		return (ParameterBuilder) super.list();
 	}

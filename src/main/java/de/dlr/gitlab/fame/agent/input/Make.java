@@ -26,7 +26,7 @@ public final class Make {
 	 * @param name of the parameter group to be created - must not be empty or null
 	 * @return new Builder to create the group */
 	public static GroupBuilder newGroup(String name) {
-		return (GroupBuilder) new GroupBuilder().setName(name);
+		return new GroupBuilder().setName(name);
 	}
 
 	/** Returns new {@link GroupBuilder} to create a root group of a new parameter tree.<br>
@@ -49,7 +49,7 @@ public final class Make {
 	 * @param type {@link Type} of the parameter - if {@link Type#ENUM} is used ParameterBuilder
 	 * @return new {@link ParameterBuilder} to create the parameter */
 	private static ParameterBuilder newParam(String name, Type type) {
-		return ((ParameterBuilder) new ParameterBuilder().setName(name)).setType(type);
+		return new ParameterBuilder().setName(name).setType(type);
 	}
 
 	/** Returns new {@link ParameterBuilder} to create a new parameter of {@link Type#INTEGER}.

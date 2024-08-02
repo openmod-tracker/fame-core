@@ -78,6 +78,11 @@ public final class GroupBuilder extends ElementBuilder {
 	}
 
 	@Override
+	protected GroupBuilder setName(String name) {
+		return (GroupBuilder) super.setName(name);
+	}
+
+	@Override
 	public GroupBuilder list() {
 		return (GroupBuilder) super.list();
 	}

@@ -64,9 +64,10 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	 * @throws RuntimeException if this element cannot be made a list */
 	protected void checkListAbility() {}
 
-	/** Sets this Element to be optional. If so it can be omitted during configuration.<br>
+	/** Sets this Element to be optional, thus it can be omitted during configuration.<br>
 	 * If this Element shall be mandatory, simply do not call this method.<br>
-	 * If a Group is made optional all its elements can be omitted.
+	 * If a <b>Group</b> is declared optional, the group as a whole can be omitted even if some of its inner elements are not
+	 * optional.
 	 * 
 	 * @return the ElementBuilder of which this method was call from */
 	public ElementBuilder optional() {
