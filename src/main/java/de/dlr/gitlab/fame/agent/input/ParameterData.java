@@ -90,17 +90,17 @@ public class ParameterData {
 	 * <b>Disallowed</b> for Groups that are lists - use {@link #getOptionalGroupList(String)} for those instead.
 	 * 
 	 * @param path of the group in the {@link Tree}
-	 * @return new {@link ParameterData} linking to the input data subset or <code>null</code> if given path is missing */
+	 * @return new {@link ParameterData} linking to the input data subset or <code>null</code> if given path is missing
+	 * @throws RuntimeException if path points to a parameter instead of a group */
 	public ParameterData getOptionalGroup(String path) {
 		String groupPath = fullGroupPath(path);
-		ParameterData group = null;
 		if (hasElements(groupPath)) {
 			ensureNotList(groupPath);
-			group = new ParameterData(data, groupPath);
+			return new ParameterData(data, groupPath);
 		} else if (hasElements(fullPath(path))) {
 			Logging.logAndThrowFatal(logger, NOT_A_GROUP + fullPath(path));
 		}
-		return group;
+		return null;
 	}
 
 	/** @return full path including parent + path */
@@ -146,7 +146,8 @@ public class ParameterData {
 	 * 
 	 * @param path of the group-list in the {@link Tree}
 	 * @return new List of {@link ParameterData} with a separate group for each list entry in the input file; an empty list is
-	 *         returned if the path does not exist */
+	 *         returned if the path does not exist
+	 * @throws RuntimeException if applied to any existing path that is not a group list. */
 	public List<ParameterData> getOptionalGroupList(String path) {
 		String groupPath = fullGroupPath(path);
 		if (!hasElements(groupPath)) {

@@ -97,10 +97,9 @@ public abstract class TreeElement extends ElementOrBuilder {
 
 	/** @return List of inner elements - or an empty List if no inner elements are present */
 	abstract List<TreeElement> getInnerElements();
-	
+
 	@Override
 	public String toString() {
-		return parent + ADDRESS_SEPARATOR + name;
-		
+		return getAddress();
 	}
 }

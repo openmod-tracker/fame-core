@@ -164,4 +164,29 @@ public class TreeElementTest {
 		assertEquals(1, myElement.deepCopied);
 		assertEquals(MyElement.deepCopy, result);
 	}
+
+	@Test
+	public void toString_noParent_returnsEmptyString() {
+		element.setParent(null);
+		element.setName("ThisNameIsIgnored");
+		assertTrue(element.getAddress().isEmpty());
+	}
+
+	@Test
+	public void toString_singleParent_address() {
+		String name = "ThisIsMyName";
+		buildAncestorsFor(element, "A");
+		element.setName(name);
+		assert name.equals(element.toString());
+	}
+
+	@Test
+	public void toString_manyAncestors_returnsElementAddressIgnoringRootName() {
+		buildAncestorsFor(element, "root", "A", "B", "C");
+		String name = "ThisIsMyName";
+		element.setName(name);
+		String sep = TreeElement.ADDRESS_SEPARATOR;
+		String expected = "A" + sep + "B" + sep + "C" + sep + name;
+		assert expected.equals(element.toString());
+	}
 }
