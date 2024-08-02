@@ -59,9 +59,9 @@ compatibility:jdk17:
   extends: .compatibility
   image: maven:3-eclipse-temurin-17
 
-#compatibility:jdk21:
-#  extends: .compatibility
-#  image: maven:3-eclipse-temurin-21
+compatibility:jdk21:
+  extends: .compatibility
+  image: maven:3-eclipse-temurin-21
 
 .deploy:
   stage: deploy

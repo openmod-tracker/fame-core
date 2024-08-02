@@ -14,6 +14,9 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 ### Added
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 
+### Fixed
+- Fix tests on JDK21
+
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24
 ### Changed
 - Tie root node to all input and output processes #109 (@dlr-cjs)
