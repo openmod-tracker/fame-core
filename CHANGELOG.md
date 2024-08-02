@@ -8,6 +8,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Changed
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
+- **Breaking**: TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` renamed to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
 
 ### Added
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)

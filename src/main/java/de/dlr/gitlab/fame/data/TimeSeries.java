@@ -74,12 +74,12 @@ public class TimeSeries {
 	 * </ul>
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next lower time or lowest time element stored */
-	public double getValueLowerEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next earlier time or otherwise first time element stored */
+	public double getValueEarlierEqual(TimeStamp timeStamp) {
 		return getValueLowerEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next lower time or lowest time element stored */
+	/** @return Value for specified time step, next lower time step or lowest time element stored */
 	private double getValueLowerEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		return data.get(arrayIndex).value;
@@ -129,12 +129,12 @@ public class TimeSeries {
 	 * If no element exists for the next later time, the value of the last element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next higher time or highest time element stored */
-	public double getValueHigherEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next later time or otherwise latest time element stored */
+	public double getValueLaterEqual(TimeStamp timeStamp) {
 		return getValueHigherEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next higher time or highest time element stored */
+	/** @return Value for specified time step, next higher time step or highest time element stored */
 	private double getValueHigherEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
@@ -156,12 +156,12 @@ public class TimeSeries {
 	 * <p>
 	 * If no value is stored for the specified time the value is interpolated from direct neighbouring elements
 	 * <p>
-	 * If no element is stored for lower times, the value of the lowest element is returned.
+	 * If no element is stored for earlier times, the value of the earliest element is returned.
 	 * <p>
-	 * If no element is stored for higher times, the value of the highest element is returned.
+	 * If no element is stored for later times, the value of the latest element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Interpolated value for specified time, lowest time or highest time stored */
+	 * @return Interpolated value for specified time, earliest time or latest time stored */
 	public double getValueLinear(TimeStamp timeStamp) {
 		return getValueLinear(timeStamp.getStep());
 	}
@@ -180,13 +180,13 @@ public class TimeSeries {
 
 	/** @return Interpolated value at timeStep, where timeStep lies between time of lowerTimeItem and upperTimeItem or at the
 	 *         boundary of this interval */
-	private double interpolateBetween(long requestedTime, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
+	private double interpolateBetween(long requestedTimeStep, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
 		long t0 = lowerTimeItem.timeStep;
 		long t1 = upperTimeItem.timeStep;
 		double y0 = lowerTimeItem.value;
 		double y1 = upperTimeItem.value;
 		double gradient = (y1 - y0) / (t1 - t0);
-		long timeDelta = requestedTime - t0;
+		long timeDelta = requestedTimeStep - t0;
 		return y0 + gradient * timeDelta;
 	}
 
