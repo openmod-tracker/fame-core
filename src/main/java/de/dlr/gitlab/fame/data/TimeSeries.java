@@ -79,7 +79,7 @@ public class TimeSeries {
 		return getValueLowerEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next lower time or lowest time element stored */
+	/** @return Value for specified time step, next lower time step or lowest time element stored */
 	private double getValueLowerEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		return data.get(arrayIndex).value;
@@ -134,7 +134,7 @@ public class TimeSeries {
 		return getValueHigherEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next higher time or highest time element stored */
+	/** @return Value for specified time step, next higher time step or highest time element stored */
 	private double getValueHigherEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
@@ -180,13 +180,13 @@ public class TimeSeries {
 
 	/** @return Interpolated value at timeStep, where timeStep lies between time of lowerTimeItem and upperTimeItem or at the
 	 *         boundary of this interval */
-	private double interpolateBetween(long requestedTime, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
+	private double interpolateBetween(long requestedTimeStep, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
 		long t0 = lowerTimeItem.timeStep;
 		long t1 = upperTimeItem.timeStep;
 		double y0 = lowerTimeItem.value;
 		double y1 = upperTimeItem.value;
 		double gradient = (y1 - y0) / (t1 - t0);
-		long timeDelta = requestedTime - t0;
+		long timeDelta = requestedTimeStep - t0;
 		return y0 + gradient * timeDelta;
 	}
 
