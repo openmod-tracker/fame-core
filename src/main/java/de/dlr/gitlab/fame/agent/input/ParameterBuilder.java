@@ -25,6 +25,11 @@ public final class ParameterBuilder extends ElementBuilder {
 		return this;
 	}
 
+	/** @return data type of the Parameter represented by this {@link ParameterBuilder} */
+	Type getType() {
+		return dataType;
+	}
+
 	/** {@inheritDoc}
 	 * 
 	 * @throws RuntimeException for {@link #dataType} timeseries */
@@ -66,6 +71,10 @@ public final class ParameterBuilder extends ElementBuilder {
 	<T extends Enum<T>> ParameterBuilder setEnum(Class<T> type) {
 		valueList = type.getEnumConstants();
 		return this;
+	}
+
+	Enum<?>[] getAllowedValues() {
+		return valueList;
 	}
 
 	@Override

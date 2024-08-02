@@ -4,6 +4,7 @@
 package de.dlr.gitlab.fame.agent.input;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockConstruction;
@@ -53,6 +54,13 @@ public class ParameterBuilderTest {
 	}
 
 	@Test
+	public void setType_getType_match() {
+		Type type = Type.DOUBLE;
+		builder.setType(type);
+		assertEquals(type, builder.getType());
+	}
+
+	@Test
 	public void checkListAbility_timeseries_throws() {
 		builder.setType(Type.TIMESERIES);
 		assertThrowsFatalMessage(ParameterBuilder.LIST_DISALLOWED, () -> builder.checkListAbility());
@@ -69,6 +77,13 @@ public class ParameterBuilderTest {
 		builder.setType(Type.ENUM);
 		assertEquals(builder, builder.setEnum(Dummy.class));
 		verify(builder.build()).setAllowedValues(any(Dummy[].class));
+	}
+
+	@Test
+	public void setEnum_getAllowedValues_matchEnumValues() {
+		builder.setType(Type.ENUM);
+		assertEquals(builder, builder.setEnum(Dummy.class));
+		assertArrayEquals(Dummy.values(), builder.getAllowedValues());
 	}
 
 	@Test
