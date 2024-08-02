@@ -3,6 +3,7 @@
 SPDX-License-Identifier: Apache-2.0 -->
 # FAME-Core
 FAME's core library written in Java. 
+Minimum required JDK version is 11.
 
 ## What is FAME?
 FAME is an open **F**ramework for distributed **A**gent-based **M**odels of **E**nergy systems.
@@ -41,7 +42,7 @@ In your Java project, just add the FAME-Core dependency to your `pom.xml`:
 <dependency>
     <groupId>de.dlr.gitlab.fame</groupId>
     <artifactId>core</artifactId>
-    <version>1.7.0</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 

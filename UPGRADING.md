@@ -4,10 +4,10 @@ SPDX-License-Identifier: Apache-2.0 -->
 # Upgrading
 
 ## [2.0.0]
-### JDK 8 support dropped
-This version drops JDK8 support.
-If you have a higher JDK already installed, no steps are required.
-Check your JDK version with `java --version` (or `java -version` on some systems). 
+### Old JDK support dropped
+This version drops support for older Java versions 8, 9, and 10.
+Minimum JDK version is now 11 which you can check with `java -version`.
+If you have JDK 11 or higher already installed, no steps are required.
 If your Java version is below 11, please download and install a recent JDK from e.g. [here](https://adoptium.net/).
 
 ### Explicit group optionality
