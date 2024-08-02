@@ -55,10 +55,6 @@ unittestAndCoverage:jdk11:
   extends: .unittest
   stage: compatibility
 
-compatibility:jdk8:
-  extends: .compatibility
-  image: maven:3-eclipse-temurin-8
-
 compatibility:jdk17:
   extends: .compatibility
   image: maven:3-eclipse-temurin-17
