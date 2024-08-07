@@ -215,6 +215,14 @@ public class DataProviderTest {
 		assertThat(result, hasItems("La", "Le", "Lu"));
 		assertEquals(3, result.size());
 	}
+	
+	@Test
+	public void getValue_StringSet_returnsString() {
+		String value = "MyValue";
+		setParameter(Type.STRINGSET, false);
+		setStringFieldMock(value);
+		assertEquals(value, retrieve(String.class));
+	}
 
 	@Test
 	public void getValue_Enum() {

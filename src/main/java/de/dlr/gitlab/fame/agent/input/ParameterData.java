@@ -227,7 +227,7 @@ public class ParameterData {
 		return getOrDefault(subPath, Double.class, defaultValue);
 	}
 
-	/** Returns String at the given subPath of the associated {@link Tree} group
+	/** Returns String at the given subPath of the associated {@link Tree} group - use for String and StringSet data types
 	 * 
 	 * @param subPath Path within the associated {@link Tree} group
 	 * @return stored String
