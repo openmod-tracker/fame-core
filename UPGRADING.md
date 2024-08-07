@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ## [2.0.0]
 ### Renamed Agent.store methods
-In this version, `store` methods in Agent to are renamed to `dump`.
-It is very likely that your code uses these methods, so you need to redirect your calls of these methods as well.
+In this version, `store` methods in Agent are renamed to `dump`.
+It is very likely that your code uses these methods, so you need to update your calls of `store` to `dump`.
+There is no change to these methods from their behaviour - so no other action than renaming is required.
 
 ### Explicit group optionality
 This version makes @Input Groups optionality explicit.
