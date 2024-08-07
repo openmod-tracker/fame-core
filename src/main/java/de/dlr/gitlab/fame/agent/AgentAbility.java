@@ -30,15 +30,15 @@ public interface AgentAbility {
 	 * 
 	 * @param column an Enum denoting the column to associate the value with; Enum definition must be annotated with {@link Output}
 	 * @param value to be written to file */
-	void store(Enum<?> column, double value);
+	void dump(Enum<?> column, double value);
 
 	/** Writes a value to the agent's associated output file.<br>
-	 * Value will be assigned to a multi-level {@link ComplexIndex} plus the agent's id and time stamp matching the simulation time
+	 * Value will be assigned to a multi-level {@link ComplexIndex} plus the agent's ID and time stamp matching the simulation time
 	 * when this method is called.
 	 * 
 	 * @param complexIndex that contains the data to write - will be reset during this call - no extra call to clear() is required.
-	 * @param value to be stored in the given columnin string representation */
-	void store(ComplexIndex<?> complexIndex, Object value);
+	 * @param value to be stored in the given column - will be converted to its string representation */
+	void dump(ComplexIndex<?> complexIndex, Object value);
 
 	/** Fulfils the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
 	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
