@@ -46,11 +46,19 @@ reuse:
   before_script: [] # do not load default environment
   script:
     - reuse lint
+  only:
+    - merge_requests
+    - main
+    - dev
 
 .unittest:
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS verify'
+  only:
+    - merge_requests
+    - main
+    - dev
 
 .coverage:
   extends: .unittest
