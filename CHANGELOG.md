@@ -15,6 +15,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 ### Added
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 - Add new `Make.newStringSet` method denoting Strings that are to be harmonised in a joint set #121 (@dlr_fn, @dlr-cjs)
+- Add test that CHANGELOG.md is updated #122 (@dlr-cjs)
 
 ### Fixed
 - Fix tests on JDK21
