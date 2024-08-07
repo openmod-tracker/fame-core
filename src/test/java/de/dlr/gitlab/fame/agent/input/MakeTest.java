@@ -53,6 +53,14 @@ public class MakeTest {
 	}
 
 	@Test
+	public void newStringSet_hasGivenNameAndCorrectType() {
+		String name = "MyParameterName";
+		ParameterBuilder builder = Make.newStringSet(name);
+		assertEquals(name, builder.getName());
+		assertEquals(Type.STRINGSET, builder.getType());
+	}
+
+	@Test
 	public void newSeries_hasGivenNameAndCorrectType() {
 		String name = "MyParameterName";
 		ParameterBuilder builder = Make.newSeries(name);

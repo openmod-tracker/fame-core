@@ -66,10 +66,12 @@ public class DataProvider {
 				return getTimeStampOrList(parameter, field);
 			case STRING:
 				return getStringOrList(parameter, field);
-			case TIMESERIES:
-				return getTimeSeries(field);
+			case STRINGSET:
+				return getStringOrList(parameter, field);
 			case ENUM:
 				return getEnumOrList(parameter, field);
+			case TIMESERIES:
+				return getTimeSeries(field);
 			default:
 				throw Logging.logFatalException(logger, UNIMPLEMENTED + parameter.getDataType());
 		}
@@ -115,7 +117,7 @@ public class DataProvider {
 		return longValues.stream().map(x -> new TimeStamp(x)).collect(Collectors.toList());
 	}
 
-	/** @return a single String or List of Strings (if given parameter is list) from given field */
+	/** @return a single String or List of Strings (if given parameter is list) from given field of types String and StringSet */
 	private Object getStringOrList(Parameter parameter, NestedField field) {
 		checkValueCount(parameter, field.getStringValueCount());
 		return parameter.isList() ? field.getStringValueList() : field.getStringValue(0);
