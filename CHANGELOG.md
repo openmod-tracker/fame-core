@@ -7,6 +7,7 @@ SPDX-License-Identifier: CC0-1.0 -->
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Changed
+- **Breaking**: Rename `store` methods in Agent to `dump` #70 (@dlr-cjs)
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
 - **Breaking**: Rename TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
 - **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
