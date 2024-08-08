@@ -9,13 +9,14 @@ import java.util.Arrays;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class MessageTransfer {
@@ -29,10 +30,12 @@ public class MessageTransfer {
 		mpi.initialise(args);
 		setupAddessBook();
 		MessageTransfer.mpiManager = new MpiManager(mpi);
-		Setup mockSetup = mock(Setup.class);
+
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
+		Composer composer = new Composer(new ArrayList<>(), mockSeriesProvider, 100);
+		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider, commTracking);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
 
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
 			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());

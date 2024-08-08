@@ -11,9 +11,11 @@ import java.util.TimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.stats.FullTracking;
 import de.dlr.gitlab.fame.communication.stats.NoTracking;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
@@ -49,6 +51,7 @@ public class Simulator {
 	 * @param setup configuration options for the simulation */
 	public Simulator(MpiManager mpiManager, InputManager inputManager, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
+		var javaPackageNames = inputManager.getPackageNames();
 
 		boolean isOutputProcess = mpiManager.isInputOutputProcess();
 		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
@@ -59,18 +62,21 @@ public class Simulator {
 		SimulationParam config = inputManager.getConfig();
 		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
 
+		List<String> portablePackageNames = javaPackageNames.getPortablePackages();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
+		Composer composer = new Composer(portablePackageNames, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
 		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
-		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
+		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
 
-		outputManager.setOutputParameters(setup);
+		List<String> agentPackages = javaPackageNames.getAgentPackages();
+		outputManager.setOutputParameters(setup, agentPackages);
 		outputManager.writeInputData(inputManager.getInputDataStorage());
 		outputManager.logEnvironmentData();
 
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
 
-		List<String> agentPackages = setup.getAgentPackages();
 		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
 		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
 				rngProvider);
