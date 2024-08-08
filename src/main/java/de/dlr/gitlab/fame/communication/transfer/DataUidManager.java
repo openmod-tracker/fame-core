@@ -8,13 +8,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.setup.Setup;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Creates and stores unique identification numbers for all class types implementing {@link Portable}
  * 
@@ -33,8 +33,8 @@ public class DataUidManager {
 	private HashMap<Class<? extends Portable>, Integer> mapClassToId;
 	private ArrayList<Constructor<? extends Portable>> constructorsById;
 
-	public DataUidManager(Setup setup) {
-		Reflection reflection = new Reflection(ReflectionType.PORTABLE, setup.getPortablePackages());
+	public DataUidManager(List<String> portablePackageNames) {
+		Reflection reflection = new Reflection(ReflectionType.PORTABLE, portablePackageNames);
 		Set<Class<? extends Portable>> portableTypes = reflection.getSubTypesOf(Portable.class);
 		ArrayList<Class<? extends Portable>> classList = sortClassTypesByName(portableTypes);
 		if (classList.size() == 0) {

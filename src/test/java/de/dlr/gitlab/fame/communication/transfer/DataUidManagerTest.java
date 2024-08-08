@@ -6,8 +6,6 @@ package de.dlr.gitlab.fame.communication.transfer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -21,7 +19,6 @@ import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
 import de.dlr.gitlab.fame.communication.transfer.portablesB.DummyPortableSingleBoolean;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
@@ -31,38 +28,31 @@ public class DataUidManagerTest {
 	private LogChecker logChecker = new LogChecker(DataUidManager.class);
 
 	@Before
-	public void setupTest() {
-		Setup mockSetup = prepareMockSetup("de.dlr.gitlab.fame.communication.transfer.portablesA");
-		dataUidManager = new DataUidManager(mockSetup);
+	public void setUp() {
+		dataUidManager = new DataUidManager(asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
 		logChecker.clear();
 	}
 
-	/** Creates a mocked {@link Setup} returning given Strings as "portablePackages" */
-	private Setup prepareMockSetup(String... packages) {
-		List<String> portablePackages = Arrays.asList(packages);
-		Setup mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(portablePackages);
-		return mockSetup;
+	/** @return list of strings created from given arguments */
+	private List<String> asList(String... strings) {
+		return Arrays.asList(strings);
 	}
 
 	@Test
 	public void testConstructorNoPortablesInPackage() {
-		Setup mockSetup = prepareMockSetup("de.dlr.gitlab.fame.testUtils");
-		dataUidManager = new DataUidManager(mockSetup);
+		dataUidManager = new DataUidManager(asList("de.dlr.gitlab.fame.testUtils"));
 		logChecker.assertLogsContain(DataUidManager.WARN_NO_PORTABLES);
 	}
 
 	@Test
 	public void testConstructorNoPackage() {
-		Setup mockSetup = prepareMockSetup();
-		dataUidManager = new DataUidManager(mockSetup);
+		dataUidManager = new DataUidManager(new ArrayList<String>(0));
 		logChecker.assertLogsContain(DataUidManager.WARN_NO_PORTABLES);
 	}
 
 	@Test
 	public void testConstructor() {
-		@SuppressWarnings("unchecked")
-		HashMap<Class<? extends Portable>, Integer> mapClassToId = (HashMap<Class<? extends Portable>, Integer>) AccessPrivates
+		@SuppressWarnings("unchecked") HashMap<Class<? extends Portable>, Integer> mapClassToId = (HashMap<Class<? extends Portable>, Integer>) AccessPrivates
 				.getPrivateFieldOf("mapClassToId", dataUidManager);
 		assertTrue(mapClassToId.containsKey(DummyPortablePrimitives.class));
 		assertTrue(mapClassToId.containsKey(DummyPortableWithSubcomponents.class));
@@ -130,11 +120,10 @@ public class DataUidManagerTest {
 					e.getMessage());
 		}
 	}
-	
+
 	@Test
 	public void testGetTypeIdOfClass_KnownClass_NoCrash() {
-		Setup mockSetup = prepareMockSetup("de.dlr.gitlab.fame.communication.transfer.portablesB");
-		dataUidManager = new DataUidManager(mockSetup);
+		dataUidManager = new DataUidManager(asList("de.dlr.gitlab.fame.communication.transfer.portablesB"));
 		dataUidManager.getTypeIdOfClass(DummyPortableSingleBoolean.class);
 	}
 }
