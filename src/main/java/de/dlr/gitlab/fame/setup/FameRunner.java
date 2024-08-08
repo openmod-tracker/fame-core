@@ -7,7 +7,6 @@ import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.service.InputManager;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
@@ -47,8 +46,8 @@ public class FameRunner implements Runnable {
 		mpi.initialise(mpiArgs);
 
 		MpiManager mpiManager = new MpiManager(mpi);
+		Setup setup = loadAndDistributeSetup(new SetupManager(mpiManager), pathToSetup);
 		InputManager inputManager = loadAndDistributeInputData(new InputManager(mpiManager), pathToInputFile);
-		Setup setup = loadAndDistributeSetup(new SetupManager(mpiManager), pathToSetup, inputManager.getPackageNames());
 
 		Simulator simulator = new Simulator(mpiManager, inputManager, setup);
 		simulator.warmUp();
@@ -62,9 +61,8 @@ public class FameRunner implements Runnable {
 	 * @param setupManager {@link SetupManager} to load and distribute simulation setup
 	 * @param pathToSetup file to be read
 	 * @return {@link Setup} loaded from file */
-	public static Setup loadAndDistributeSetup(SetupManager setupManager, String pathToSetup, JavaPackages packages) {
+	public static Setup loadAndDistributeSetup(SetupManager setupManager, String pathToSetup) {
 		setupManager.loadSetup(pathToSetup);
-		setupManager.updatePackageNames(packages);
 		return setupManager.distributeSetup();
 	}
 
