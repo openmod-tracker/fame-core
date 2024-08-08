@@ -19,7 +19,6 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
-import de.dlr.gitlab.fame.setup.Setup;
 
 /** Manages delivery of messages between agents on any processes
  * 
@@ -43,9 +42,9 @@ public class PostOffice extends Service {
 	 * @param setup information about packages and paths
 	 * @param timeSeriesProvider provides timeseries available on this process
 	 * @param commTracking gathers statistics of inter-agent communication */
-	PostOffice(MpiManager mpi, Setup setup, TimeSeriesProvider timeSeriesProvider, CommTracking commTracking) {
+	PostOffice(MpiManager mpi, MessageBuilder messageBuilder, CommTracking commTracking) {
 		super(mpi);
-		messageBuilder = new MessageBuilder(setup, timeSeriesProvider);
+		this.messageBuilder = messageBuilder;
 		prepareProcessSpecificPostBoxBuilders();
 		postBoxes = new ArrayList<>(mpi.getProcessCount());
 		this.commTracking = commTracking;
@@ -164,7 +163,7 @@ public class PostOffice extends Service {
 		messageBuilder.clear();
 		messageBuilder.setSenderId(senderId).setReceiverId(receiverId);
 		addItems(portable, dataItems);
-		post(messageBuilder.build());
+		addToHeap(messageBuilder.build());
 	}
 
 	/** adds {@link DataItem}s and {@link Portable}s to the {@link #messageBuilder} */
@@ -178,9 +177,8 @@ public class PostOffice extends Service {
 	}
 
 	/** saves given {@link Message} to {@link #messageHeap} */
-	private void post(Message message) {
-		ProtoMessage protobufRepresentation = message.createProtobufRepresentation();
-		messageHeap.add(protobufRepresentation);
+	private void addToHeap(Message message) {
+		messageHeap.add(message.createProtobufRepresentation());
 	}
 
 	/** @return communication statistics */
