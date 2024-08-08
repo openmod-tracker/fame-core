@@ -4,36 +4,50 @@
 package de.dlr.gitlab.fame.communication.message;
 
 import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.gitlab.fame.service.TimeSeriesProvider;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Used to construct new {@link Message}s
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class MessageBuilder {
-	public static final String TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message factory!";
-	public static final String INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
+	public static final String ERR_TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message builder!";
+	public static final String ERR_INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
 	private static Logger logger = LoggerFactory.getLogger(MessageBuilder.class);
 	private long senderId = Long.MIN_VALUE;
 	private long receiverId = Long.MIN_VALUE;
-	private ArrayList<DataItem> dataItems = new ArrayList<>();
-	private ArrayList<Portable> portables = new ArrayList<>();
+	private final ArrayList<DataItem> dataItems;
+	private final ArrayList<Portable> portables;
 	private final Composer composer;
 
 	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s
 	 * 
 	 * @param setup simulation {@link Setup} containing required classes
 	 * @param timeSeriesProvider provides TimeSeries from input data */
-	public MessageBuilder(Setup setup, TimeSeriesProvider timeSeriesProvider) {
-		composer = new Composer(setup, timeSeriesProvider);
+	public MessageBuilder(Composer composer, List<String> dataItemPackageNames) {
+		this(composer, dataItemPackageNames, new ArrayList<>(), new ArrayList<>());
+	}
+
+	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s
+	 * 
+	 * @param setup simulation {@link Setup} containing required classes
+	 * @param timeSeriesProvider provides TimeSeries from input data
+	 * @param itemStorage container to hold DataItems
+	 * @param portableStorage container to hold Portables */
+	MessageBuilder(Composer composer, List<String> dataItemPackageNames, ArrayList<DataItem> itemStorage,
+			ArrayList<Portable> portableStorage) {
+		this.composer = composer;
 		Message.setComposer(composer);
+		DataItem.setDataItemClasses(dataItemPackageNames);
+		this.dataItems = itemStorage;
+		this.portables = portableStorage;
 	}
 
 	/** Adds the given {@link DataItem} to this {@link MessageBuilder} of {@link Message}; any type of DataItem may only occur once,
@@ -45,7 +59,7 @@ public class MessageBuilder {
 		if (dataItem == null) {
 			return this;
 		} else if (typeIsalreadyListed(dataItem)) {
-			throw Logging.logFatalException(logger, TYPE_ALREADY_EXISTS);
+			throw Logging.logFatalException(logger, ERR_TYPE_ALREADY_EXISTS);
 		}
 		dataItems.add(dataItem);
 		return this;
@@ -77,7 +91,7 @@ public class MessageBuilder {
 	 * @throws RuntimeException in case that Message {@link #isNotComplete()} */
 	public Message build() {
 		if (isNotComplete()) {
-			throw Logging.logFatalException(logger, INCOMPLETE);
+			throw Logging.logFatalException(logger, ERR_INCOMPLETE);
 		}
 		ProtoDataItem[] protoItems = getProtoDataItems();
 		NestedItem[] portableItems = getProtoPortables();

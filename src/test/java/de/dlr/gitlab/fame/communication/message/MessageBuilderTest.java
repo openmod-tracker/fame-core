@@ -7,17 +7,15 @@ import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMes
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
-import de.dlr.gitlab.fame.service.TimeSeriesProvider;
-import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
+import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 /** Tests for {@link MessageBuilder}
@@ -30,76 +28,72 @@ public class MessageBuilderTest {
 	private ArrayList<DataItem> dataItems;
 	private ArrayList<Portable> portables;
 	private LogChecker logChecker = new LogChecker(MessageBuilder.class);
+	private Composer mockComposer;
 
 	@Before
 	public void setup() {
-		Setup mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer"));
-		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		builder = new MessageBuilder(mockSetup, mockSeriesProvider);
-		builder.setReceiverId(receiverId).setSenderId(senderId);
+		mockComposer = mock(Composer.class);
+		var packageNames = Arrays.asList("de.dlr.gitlab.fame.communication.transfer");
 		dataItems = new ArrayList<>();
-		dataItems.add(new DummyDataItem());
-		AccessPrivates.setPrivateField("dataItems", builder, dataItems);
 		portables = new ArrayList<>();
+		builder = new MessageBuilder(mockComposer, packageNames, dataItems, portables);
+
+		builder.setReceiverId(receiverId).setSenderId(senderId);
+		dataItems.add(new DummyDataItem());
 		portables.add(new DummyPortableEmpty());
-		AccessPrivates.setPrivateField("portables", builder, portables);
 		logChecker.clear();
 	}
 
 	@Test
-	public void testAdd() {
+	public void add_addsDataItem() {
 		Signal signal = new Signal(0);
 		builder.add(signal);
 		assertTrue(dataItems.contains(signal));
 	}
 
 	@Test
-	public void testAddFailsDuplicate() {
-		assertThrowsFatalMessage(MessageBuilder.TYPE_ALREADY_EXISTS, () -> builder.add(new DummyDataItem()));
-		logChecker.assertLogsContain(MessageBuilder.TYPE_ALREADY_EXISTS);
+	public void add_addsPortable() {
+		Portable dummy = new DummyPortablePrimitives();
+		builder.add(dummy);
+		assertTrue(portables.contains(dummy));
 	}
 
 	@Test
-	public void testIsNotComplete() {
-		assertTrue(!(boolean) AccessPrivates.callPrivateMethodOn("isNotComplete", builder));
+	public void add_duplicateDataItemType_throws() {
+		assertThrowsFatalMessage(MessageBuilder.ERR_TYPE_ALREADY_EXISTS, () -> builder.add(new DummyDataItem()));
+		logChecker.assertLogsContain(MessageBuilder.ERR_TYPE_ALREADY_EXISTS);
 	}
 
 	@Test
-	public void testIsNotCompleteMissingSender() {
-		builder.setSenderId(Long.MIN_VALUE);
-		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("isNotComplete", builder));
-	}
-
-	@Test
-	public void testIsNotCompleteMissingReceiver() {
-		builder.setReceiverId(Long.MIN_VALUE);
-		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("isNotComplete", builder));
-	}
-
-	@Test
-	public void testIsNotCompleteMissingDataItems() {
-		dataItems.clear();
-		assertTrue((boolean) AccessPrivates.callPrivateMethodOn("isNotComplete", builder));
-	}
-
-	@Test
-	public void testClear() {
+	public void build_missingSender_throws() {
 		builder.clear();
-		assertEquals(0, dataItems.size());
-		assertEquals(Long.MIN_VALUE, (long) AccessPrivates.getPrivateFieldOf("senderId", builder));
-		assertEquals(Long.MIN_VALUE, (long) AccessPrivates.getPrivateFieldOf("receiverId", builder));
+		builder.setReceiverId(1L).add(new DummyDataItem());
+		assertThrowsFatalMessage(MessageBuilder.ERR_INCOMPLETE, () -> builder.build());
 	}
 
 	@Test
-	public void testBuildIncomplete() {
+	public void build_missingReceiver_throws() {
 		builder.clear();
-		assertThrowsFatalMessage(MessageBuilder.INCOMPLETE, () -> builder.build());
-		logChecker.assertLogsContain(MessageBuilder.INCOMPLETE);
+		builder.setSenderId(0L).add(new DummyDataItem());
+		assertThrowsFatalMessage(MessageBuilder.ERR_INCOMPLETE, () -> builder.build());
 	}
 
 	@Test
-	public void testBuild() {
+	public void build_missingDataItem_throws() {
+		builder.clear();
+		builder.setSenderId(0L).setReceiverId(1L);
+		assertThrowsFatalMessage(MessageBuilder.ERR_INCOMPLETE, () -> builder.build());
+	}
+
+	@Test
+	public void build_incomplete_logsError() {
+		builder.clear();
+		assertThrowsFatalMessage(MessageBuilder.ERR_INCOMPLETE, () -> builder.build());
+		logChecker.assertLogsContain(MessageBuilder.ERR_INCOMPLETE);
+	}
+
+	@Test
+	public void build_complete_containsAllData() {
 		Message message = builder.build();
 		assertEquals(senderId, message.senderId);
 		assertEquals(receiverId, message.receiverId);
