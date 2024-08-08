@@ -5,6 +5,7 @@ package de.dlr.gitlab.fame.service;
 
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
+import de.dlr.gitlab.fame.protobuf.Model.ModelData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
@@ -40,9 +41,10 @@ public abstract class Service {
 	 * 
 	 * @param inputData to be transmitted
 	 * @return created Bundle containing the given data */
-	protected Bundle createBundleForInput(InputData inputData) {
+	protected Bundle createBundleForInput(InputData inputData, ModelData modelData) {
 		clearMessageBuilders();
 		mpiMessageBuilder.setInput(inputData);
+		mpiMessageBuilder.setModel(modelData);
 		return buildBundleFromBuilders();
 	}
 
