@@ -12,11 +12,10 @@ import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
-import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
  * 
@@ -29,9 +28,9 @@ public class Composer {
 	private final DataUidManager dataUidManager;
 	private final TimeSeriesProvider timeSeriesProvider;
 
-	public Composer(Setup setup, TimeSeriesProvider timeSeriesProvider) {
-		maxHierarchyDepth = setup.getMaxPortableHierarchyDepth();
-		dataUidManager = new DataUidManager(setup);
+	public Composer(List<String> portablePackageNames, TimeSeriesProvider timeSeriesProvider, int maxHierarchyDepth) {
+		this.maxHierarchyDepth = maxHierarchyDepth;
+		dataUidManager = new DataUidManager(portablePackageNames);
 		this.timeSeriesProvider = timeSeriesProvider;
 	}
 
