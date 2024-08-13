@@ -7,17 +7,17 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.transfer.DataUidManager;
+import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
-import de.dlr.gitlab.fame.setup.SetupManager;
 import de.dlr.gitlab.fame.util.Reflection;
 import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
-import de.dlr.gitlab.fame.logging.Logging;
 
 /** Abstract base class for data items as part of a {@link Message}; Extend this class if you wish to create a new type of data
  * payload to be transferred with {@link Message}s.<br>
@@ -31,12 +31,17 @@ public abstract class DataItem {
 
 	private static Logger logger = LoggerFactory.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
-	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId = mapClassesToUniqueId();
-	private static HashMap<Integer, Constructor<?>> mapIdToConstructor = mapIdsToConstructors();
+	private static HashMap<Class<? extends DataItem>, Integer> mapClassToId;
+	private static HashMap<Integer, Constructor<?>> mapIdToConstructor;
+
+	static void setDataItemClasses(List<String> dataItemPackageNames) {
+		mapClassToId = mapClassesToUniqueId(dataItemPackageNames);
+		mapIdToConstructor = mapIdsToConstructors();
+	}
 
 	/** Assigns each subtype of {@link DataItem} a unique id */
-	private static HashMap<Class<? extends DataItem>, Integer> mapClassesToUniqueId() {
-		Reflection reflection = new Reflection(ReflectionType.COMMUNICATION, SetupManager.getMessagePackageNames());
+	private static HashMap<Class<? extends DataItem>, Integer> mapClassesToUniqueId(List<String> dataItemPackageNames) {
+		Reflection reflection = new Reflection(ReflectionType.COMMUNICATION, dataItemPackageNames);
 		Set<Class<? extends DataItem>> dataItemClasses = reflection.getSubTypesOf(DataItem.class);
 		ArrayList<Class<? extends DataItem>> sortedItemClasses = DataUidManager.sortClassTypesByName(dataItemClasses);
 		return DataUidManager.createClassToIdMap(sortedItemClasses);

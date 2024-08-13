@@ -46,6 +46,7 @@ public class SetupManagerTest {
 	@Test
 	public void loadSetup_notRoot_noAction() {
 		when(mpiManager.isInputOutputProcess()).thenReturn(false);
+		setupManager = new SetupManager(mpiManager, yaml);
 		setupManager.loadSetup("");
 		assertNull(setupManager.getSetup());
 	}

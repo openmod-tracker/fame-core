@@ -75,12 +75,15 @@ public class MessageBuilder {
 		return false;
 	}
 
-	/** Adds the given {@link Portable} to this {@link MessageBuilder}; Any number of portables can be added;
+	/** Adds the given {@link Portable} to this {@link MessageBuilder}; Any number of portables can be added; null pointers are
+	 * ignored and not added to the list
 	 * 
 	 * @param portable to be added to the message to be built
 	 * @return the modified MessageBuilder */
 	public MessageBuilder add(Portable portable) {
-		portables.add(portable);
+		if (portable != null) {
+			portables.add(portable);
+		}
 		return this;
 	}
 
@@ -149,5 +152,15 @@ public class MessageBuilder {
 	public MessageBuilder setReceiverId(long receiverId) {
 		this.receiverId = receiverId;
 		return this;
+	}
+
+	/** @return ID of sender */
+	long getSender() {
+		return senderId;
+	}
+
+	/** @return ID of receiver */
+	long getReceiver() {
+		return receiverId;
 	}
 }
