@@ -6,6 +6,7 @@ package de.dlr.gitlab.fame.service;
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
@@ -48,7 +49,7 @@ public class MessageTransfer {
 		int tickCount = 10;
 		for (int tick = 0; tick < tickCount; tick++) {
 			for (Agent agent : localAgents) {
-				agent.executeActions(null);
+				agent.executeActions(Collections.emptyList());
 			}
 			postOffice.deliverMessages();
 		}
