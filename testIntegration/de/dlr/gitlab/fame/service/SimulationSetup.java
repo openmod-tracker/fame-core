@@ -27,7 +27,7 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 /** Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder */
 public class SimulationSetup {
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
-	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
+	private static final String INPUT_FILE_NAME = "./testIntegration/de/dlr/gitlab/fame/service/testInput.pb";
 	private static final String SETUP_FILE_NAME = "./fameSetup.yaml";
 	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);
 	private static final Scheduler scheduler = mock(Scheduler.class);

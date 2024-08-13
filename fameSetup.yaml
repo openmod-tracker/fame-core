@@ -10,12 +10,3 @@ outputComplexDisabled: False
 
 performanceTrackingRuntimes: False
 performanceTrackingCommunication: False
-
-agentPackages:
-   - "myAgents"
-
-messagePackages:
-   - "myMessageTypes"
-   
-portablePackages:
-   - "myPortables"

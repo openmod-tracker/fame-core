@@ -1,0 +1,31 @@
+Schema:
+  JavaPackages:
+    Agents: ["de.dlr.gitlab.fame.agent"]
+    DataItems: ["de.dlr.gitlab.fame.communication"]
+    Portables: ["de.dlr.gitlab.fame.time"]
+  AgentTypes:
+    SpecialAgent:
+      Attributes:
+        DummySeries:
+          AttributeType: time_series
+          List: false
+          Mandatory: true
+      Products: []
+      Outputs: 
+        TestColumnA:
+        TestColumnB:
+
+GeneralProperties:
+  RunId: 1
+  Simulation:
+    StartTime: 0
+    StopTime: 84600
+    RandomSeed: 1
+
+Agents:
+  - Type: SpecialAgent
+    Id: 1
+    Attributes:
+      DummySeries: ./dummySeries.csv
+
+Contracts: []
