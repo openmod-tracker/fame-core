@@ -12,7 +12,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.communication.transfer.DataUidManager;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
@@ -26,8 +26,9 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * 
  * @author Christoph Schimeczek, Ben Fuchs, Ulrich Frey */
 public abstract class DataItem {
-	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
-	public static final String ERR_MISSING_CONSTRUCTOR = "Cannot find Constructor for DataItem ";
+	static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
+	static final String ERR_MISSING_CONSTRUCTOR = "Could not find Constructor for DataItem ";
+	static final String ERR_CREATION_FAILED = "Could not create DataItem ";
 
 	private static Logger logger = LoggerFactory.getLogger(DataItem.class);
 	private static Builder builder = ProtoDataItem.newBuilder();
@@ -43,8 +44,8 @@ public abstract class DataItem {
 	private static HashMap<Class<? extends DataItem>, Integer> mapClassesToUniqueId(List<String> dataItemPackageNames) {
 		Reflection reflection = new Reflection(ReflectionType.COMMUNICATION, dataItemPackageNames);
 		Set<Class<? extends DataItem>> dataItemClasses = reflection.getSubTypesOf(DataItem.class);
-		ArrayList<Class<? extends DataItem>> sortedItemClasses = DataUidManager.sortClassTypesByName(dataItemClasses);
-		return DataUidManager.createClassToIdMap(sortedItemClasses);
+		ArrayList<Class<? extends DataItem>> sortedItemClasses = PortableUidManager.sortClassTypesByName(dataItemClasses);
+		return PortableUidManager.createClassToIdMap(sortedItemClasses);
 	}
 
 	/** @return a {@link HashMap} mapping internal IDs of {@link DataItem} subtypes to their {@link Constructor} */
@@ -93,7 +94,7 @@ public abstract class DataItem {
 		try {
 			return (DataItem) constructor.newInstance(data);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-			String message = "Cannot create DataItem " + constructor.getName();
+			String message = ERR_CREATION_FAILED + constructor.getName();
 			throw Logging.logFatalException(logger, message);
 		}
 	}

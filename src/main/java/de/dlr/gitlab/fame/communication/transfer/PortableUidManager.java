@@ -19,21 +19,23 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
 /** Creates and stores unique identification numbers for all class types implementing {@link Portable}
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
-public class DataUidManager {
-	private static Logger logger = LoggerFactory.getLogger(DataUidManager.class);
-	public static final String WARN_NO_PORTABLES = "No Portables found";
-	public static final String NO_DEFAULT_CONSTRUCTOR = "Default constructor missing for ";
-	public static final String CLASS_NOT_KNOWN = "Class not registered - ensure portablePackages cover class ";
-	public static final Comparator<Class<?>> CLASS_COMPARATOR = new Comparator<Class<?>>() {
+public class PortableUidManager {
+	static final String WARN_NO_PORTABLES = "No Portables found";
+	static final String NO_DEFAULT_CONSTRUCTOR = "Default constructor missing for ";
+	static final String CLASS_NOT_KNOWN = "Class not registered - ensure portablePackages cover class ";
+
+	private static Logger logger = LoggerFactory.getLogger(PortableUidManager.class);
+	private static final Comparator<Class<?>> CLASS_COMPARATOR = new Comparator<Class<?>>() {
 		@Override
 		public int compare(Class<?> c1, Class<?> c2) {
 			return c1.getName().compareTo(c2.getName());
 		}
 	};
+
 	private HashMap<Class<? extends Portable>, Integer> mapClassToId;
 	private ArrayList<Constructor<? extends Portable>> constructorsById;
 
-	public DataUidManager(List<String> portablePackageNames) {
+	public PortableUidManager(List<String> portablePackageNames) {
 		Reflection reflection = new Reflection(ReflectionType.PORTABLE, portablePackageNames);
 		Set<Class<? extends Portable>> portableTypes = reflection.getSubTypesOf(Portable.class);
 		ArrayList<Class<? extends Portable>> classList = sortClassTypesByName(portableTypes);
@@ -54,7 +56,7 @@ public class DataUidManager {
 		for (Class<? extends T> item : dataItemClasses) {
 			classes.add(item);
 		}
-		Collections.sort(classes, DataUidManager.CLASS_COMPARATOR);
+		Collections.sort(classes, PortableUidManager.CLASS_COMPARATOR);
 		return classes;
 	}
 

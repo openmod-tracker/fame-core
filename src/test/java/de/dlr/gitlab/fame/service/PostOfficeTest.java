@@ -14,7 +14,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InOrder;
@@ -69,6 +71,9 @@ public class PostOfficeTest {
 
 		Message message = mock(Message.class);
 		when(messageBuilder.build()).thenReturn(message);
+
+		AccessPrivates.callPrivateStaticMethod("setDataItemClasses", DataItem.class, new Class<?>[] {List.class},
+				Arrays.asList(""));
 	}
 
 	private void mockMpi() {

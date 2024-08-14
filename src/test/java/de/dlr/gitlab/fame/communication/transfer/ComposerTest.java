@@ -32,7 +32,7 @@ public class ComposerTest {
 
 	private LogChecker logChecker = new LogChecker(Composer.class);
 	private Composer composer;
-	private DataUidManager dataUidManager;
+	private PortableUidManager dataUidManager;
 
 	@Before
 	public void setup() throws MissingSeriesException {
@@ -52,7 +52,7 @@ public class ComposerTest {
 		}
 		composer = new Composer(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"), tsProvider,
 				hierarchyLevel);
-		dataUidManager = new DataUidManager(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		dataUidManager = new PortableUidManager(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
 	}
 
 	@Test

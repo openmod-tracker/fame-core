@@ -25,12 +25,12 @@ public class Composer {
 	public static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
 	public static final String INIT_FAIL = "Could not instantiate - ensure default constructor exists for ";
 	private final int maxHierarchyDepth;
-	private final DataUidManager dataUidManager;
+	private final PortableUidManager dataUidManager;
 	private final TimeSeriesProvider timeSeriesProvider;
 
 	public Composer(List<String> portablePackageNames, TimeSeriesProvider timeSeriesProvider, int maxHierarchyDepth) {
 		this.maxHierarchyDepth = maxHierarchyDepth;
-		dataUidManager = new DataUidManager(portablePackageNames);
+		dataUidManager = new PortableUidManager(portablePackageNames);
 		this.timeSeriesProvider = timeSeriesProvider;
 	}
 
