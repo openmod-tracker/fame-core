@@ -27,7 +27,6 @@ Input protobuf files created with versions of FAME-Io < v3.0 are not compatible 
 Thus, you will need to also upgrade to a FAME-Io release >= v3.0.
 If you want to run an existing protobuf file compiled with FAME-Io v2, first extract its inputs with FAME-Io v2 and the recompile the input protobuf with FAME-Io v3.
 
-
 ### Old JDK support dropped
 This version drops support for older Java versions 8, 9, and 10.
 Minimum JDK version is now 11 which you can check with `java -version`.
