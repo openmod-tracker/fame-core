@@ -12,7 +12,6 @@ import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.gitlab.fame.setup.Setup;
 
 /** Used to construct new {@link Message}s
  * 
@@ -29,18 +28,18 @@ public class MessageBuilder {
 
 	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s
 	 * 
-	 * @param setup simulation {@link Setup} containing required classes
-	 * @param timeSeriesProvider provides TimeSeries from input data */
+	 * @param composer to manage the composition and decomposition of {@link Portable}s
+	 * @param dataItemPackageNames names of packages that may contain {@link DataItem}s */
 	public MessageBuilder(Composer composer, List<String> dataItemPackageNames) {
 		this(composer, dataItemPackageNames, new ArrayList<>(), new ArrayList<>());
 	}
 
 	/** Creates a {@link MessageBuilder factory} to produce {@link Message}s
 	 * 
-	 * @param setup simulation {@link Setup} containing required classes
-	 * @param timeSeriesProvider provides TimeSeries from input data
-	 * @param itemStorage container to hold DataItems
-	 * @param portableStorage container to hold Portables */
+	 * @param composer to manage the composition and decomposition of {@link Portable}s
+	 * @param dataItemPackageNames names of packages that may contain {@link DataItem}s
+	 * @param itemStorage container to hold {@link DataItem}s
+	 * @param portableStorage container to hold {@link Portable}s */
 	MessageBuilder(Composer composer, List<String> dataItemPackageNames, ArrayList<DataItem> itemStorage,
 			ArrayList<Portable> portableStorage) {
 		this.composer = composer;
