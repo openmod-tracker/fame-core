@@ -10,15 +10,16 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
+import de.dlr.gitlab.fame.protobuf.Model.ModelData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
-import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType;
 import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
+import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 
@@ -32,17 +33,18 @@ public class ServiceTest {
 	}
 
 	@Test
-	public void testCreateBundleForInput() {
-		InputData data = InputData.newBuilder()
-			.setRunId(0L)
-			.setSimulation(SimulationParam.newBuilder()
-				.setStartTime(0L)
-				.setStopTime(1L)
-				.setRandomSeed(0L))
-			.build();
-		Bundle bundle = service.createBundleForInput(data);
-		InputData result = bundle.getMessage(0).getInput();
-		assertEquals(data, result);
+	public void createBundleForInput_addsInputAndModelData() {
+		InputData inputData = InputData.newBuilder()
+				.setRunId(0L)
+				.setSimulation(SimulationParam.newBuilder()
+						.setStartTime(0L)
+						.setStopTime(1L)
+						.setRandomSeed(0L))
+				.build();
+		ModelData modelData = ModelData.newBuilder().build();
+		Bundle bundle = service.createBundleForInput(inputData, modelData);
+		assertEquals(inputData, bundle.getMessage(0).getInput());
+		assertEquals(modelData, bundle.getMessage(0).getModel());
 	}
 
 	@Test
@@ -72,15 +74,15 @@ public class ServiceTest {
 	@Test
 	public void testCreateBundleForOutput() {
 		Output.Builder data = Output.newBuilder()
-			.addAgentType(AgentType.newBuilder()
-				.setClassName("DummyClass")
-				.addField(Field.newBuilder().setFieldId(0).setFieldName("EmptyField")))
-			.addSeries(Series.newBuilder()
-				.setClassName("DummyClass")
-				.setAgentId(33L)
-				.addLine(Line.newBuilder()
-					.setTimeStep(15L)
-					.addColumn(Column.newBuilder().setFieldId(13).setValue(15.55d))));
+				.addAgentType(AgentType.newBuilder()
+						.setClassName("DummyClass")
+						.addField(Field.newBuilder().setFieldId(0).setFieldName("EmptyField")))
+				.addSeries(Series.newBuilder()
+						.setClassName("DummyClass")
+						.setAgentId(33L)
+						.addLine(Line.newBuilder()
+								.setTimeStep(15L)
+								.addColumn(Column.newBuilder().setFieldId(13).setValue(15.55d))));
 		Bundle bundle = service.createBundleForOutput(data);
 		Output result = bundle.getMessage(0).getOutput();
 		assertEquals(data.build(), result);
@@ -88,11 +90,7 @@ public class ServiceTest {
 
 	@Test
 	public void testCreateBundleForSetup() {
-		ProtoSetup.Builder data = ProtoSetup.newBuilder()
-			.setOutputPath("A")
-			.addAgentPackageNames("B")
-			.addMessagePackageNames("C")
-			.addPortablePackageNames("XX");
+		ProtoSetup.Builder data = ProtoSetup.newBuilder().setOutputComplexDisabled(false).setOutputInterval(100);
 		Bundle bundle = service.createBundleForSetup(data);
 		ProtoSetup result = bundle.getMessage(0).getSetup();
 		assertEquals(data.build(), result);

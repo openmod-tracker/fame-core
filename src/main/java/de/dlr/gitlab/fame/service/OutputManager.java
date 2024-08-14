@@ -55,10 +55,10 @@ public class OutputManager extends Service {
 	}
 
 	/** Set relevant output parameters */
-	void setOutputParameters(Setup setup) {
+	void setOutputParameters(Setup setup, List<String> agentPackageNames) {
 		outputInterval = setup.getOutputInterval();
 
-		Reflection reflection = new Reflection(ReflectionType.AGENT, setup.getAgentPackages());
+		Reflection reflection = new Reflection(ReflectionType.AGENT, agentPackageNames);
 		HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists = reflection
 				.findAnnotatedEnumsInHierarchyForChildrenOf(Output.class, Agent.class);
 		HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
+import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -54,7 +55,7 @@ public class OutputManagerTest {
 		when(setup.getOutputActiveClassNames()).thenReturn(new ArrayList<>());
 		when(setup.getOutputComplexDisabled()).thenReturn(false);
 
-		outputManager.setOutputParameters(setup);
+		outputManager.setOutputParameters(setup, Collections.emptyList());
 	}
 
 	@Test
@@ -85,7 +86,7 @@ public class OutputManagerTest {
 	/** Initialises {@link #outputManager} without OutputSerialiser */
 	private void initPassiveOutputManager() {
 		outputManager = new OutputManager(mpi, bufferManager, null);
-		outputManager.setOutputParameters(setup);
+		outputManager.setOutputParameters(setup, Collections.emptyList());
 		when(mpi.isInputOutputProcess()).thenReturn(false);
 	}
 

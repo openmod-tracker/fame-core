@@ -11,13 +11,20 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
 - **Breaking**: Rename TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
 - **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
+- **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.0 #123 (@dlr-cjs)
+- Move java package name transfer from package `Setup` to `Input` #117 (@dlr-cjs)
 
 ### Added
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 - Add new `Make.newStringSet` method denoting Strings that are to be harmonised in a joint set #121 (@dlr_fn, @dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
+### Removed
+- **Breaking**: Remove support of java package definition in `setup.yaml` #123 (@dlr-cjs)
+- Delete static methods from Setup #116 (@dlr-cjs)
+
 ### Fixed
+- Fix missing output information transfer across nodes using new new fame-protobuf v2.0.0 format #123 (@dlr-cjs)
 - Fix tests on JDK21
 
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24

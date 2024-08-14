@@ -8,6 +8,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -15,14 +16,20 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InOrder;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
+import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.communication.message.Message;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
@@ -32,7 +39,6 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
 
@@ -42,8 +48,7 @@ public class PostOfficeTest {
 
 	private PostOffice postOffice;
 	private MpiManager mockMpi;
-	private Setup mockSetup;
-	private TimeSeriesProvider mockSeriesProvider;
+	private MessageBuilder messageBuilder;
 	private CommTracking commTracking;
 
 	public class DummyAgent extends Agent {
@@ -55,11 +60,20 @@ public class PostOfficeTest {
 	@Before
 	public void setUp() {
 		mockMpi();
-		mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer"));
-		mockSeriesProvider = mock(TimeSeriesProvider.class);
+		messageBuilder = mock(MessageBuilder.class);
 		commTracking = mock(CommTracking.class);
-		postOffice = new PostOffice(mockMpi, mockSetup, mockSeriesProvider, commTracking);
+		postOffice = new PostOffice(mockMpi, messageBuilder, commTracking);
+
+		when(messageBuilder.setSenderId(any(Long.class))).thenReturn(messageBuilder);
+		when(messageBuilder.setReceiverId(any(Long.class))).thenReturn(messageBuilder);
+		when(messageBuilder.add(any(DataItem.class))).thenReturn(messageBuilder);
+		when(messageBuilder.add(any(Portable.class))).thenReturn(messageBuilder);
+
+		Message message = mock(Message.class);
+		when(messageBuilder.build()).thenReturn(message);
+
+		AccessPrivates.callPrivateStaticMethod("setDataItemClasses", DataItem.class, new Class<?>[] {List.class},
+				Arrays.asList(""));
 	}
 
 	private void mockMpi() {
@@ -69,34 +83,36 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void sendMessageWithDataItem() {
-		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
-				.getPrivateFieldOf("messageHeap",
-						postOffice);
-		messageHeap.clear();
-		postOffice.sendMessage(0L, 1L, null, new DummyDataItem());
-		ProtoMessage createdMessage = messageHeap.get(0);
-		assertEquals(0L, createdMessage.getSenderId());
-		assertEquals(1L, createdMessage.getReceiverId());
-		assertEquals(1, createdMessage.getDataItemCount());
+	public void sendMessage_clearsMessageBuilderFirst() {
+		postOffice.sendMessage(0L, 1L, null);
+		InOrder inOrder = inOrder(messageBuilder);
+		inOrder.verify(messageBuilder).clear();
+		inOrder.verify(messageBuilder).setSenderId(any(Long.class));
 	}
 
 	@Test
-	public void sendMessageWithPortable() {
-		@SuppressWarnings("unchecked") ArrayList<ProtoMessage> messageHeap = (ArrayList<ProtoMessage>) AccessPrivates
-				.getPrivateFieldOf("messageHeap",
-						postOffice);
-		messageHeap.clear();
-		postOffice.sendMessage(2L, 13L, new DummyPortableEmpty(), new DummyDataItem());
-		ProtoMessage createdMessage = messageHeap.get(0);
-		assertEquals(2L, createdMessage.getSenderId());
-		assertEquals(13L, createdMessage.getReceiverId());
-		assertEquals(1, createdMessage.getDataItemCount());
-		assertEquals(1, createdMessage.getNestedItemCount());
+	public void sendMessage_addsSenderAndReceiver() {
+		postOffice.sendMessage(0L, 1L, null);
+		verify(messageBuilder).setSenderId(0L);
+		verify(messageBuilder).setReceiverId(1L);
 	}
 
 	@Test
-	public void clearPostBoxesBuilders() {
+	public void sendMessage_withDataItem_addsDataItem() {
+		DataItem dummyItem = new DummyDataItem();
+		postOffice.sendMessage(0L, 1L, null, dummyItem);
+		verify(messageBuilder).add(dummyItem);
+	}
+
+	@Test
+	public void sendMessage_withPortable_addsPortable() {
+		Portable dummyPortable = new DummyPortableEmpty();
+		postOffice.sendMessage(2L, 13L, dummyPortable);
+		verify(messageBuilder).add(dummyPortable);
+	}
+
+	@Test
+	public void clearPostBoxesBuilders_clearsBuilders() {
 		@SuppressWarnings("unchecked") ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates
 				.getPrivateFieldOf("postBoxesBuilders",
 						postOffice);
@@ -223,8 +239,7 @@ public class PostOfficeTest {
 	@Test
 	public void distributeLocalMessages_handsMessageToTracking() {
 		DummyAgent dummyAgent = new DummyAgent(AgentDao.newBuilder().setClassName("Dummy").setId(99L).build());
-		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
-				postOffice);
+		var localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents", postOffice);
 		localAgents.put(11L, dummyAgent);
 		localAgents.put(33L, dummyAgent);
 
@@ -283,7 +298,7 @@ public class PostOfficeTest {
 		}
 		return bundleBuilder.build();
 	}
-	
+
 	@Test
 	public void finalise_returnsCommStats() {
 		String expectedString = "abc";

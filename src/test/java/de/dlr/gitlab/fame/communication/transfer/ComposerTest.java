@@ -19,14 +19,11 @@ import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSub
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
-/**
- * Tests for {@link Composer}
+/** Tests for {@link Composer}
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ComposerTest {
 	private static final int COUNT = 3;
 	private static final int HIERARCHY_LEVEL = 2;
@@ -35,7 +32,7 @@ public class ComposerTest {
 
 	private LogChecker logChecker = new LogChecker(Composer.class);
 	private Composer composer;
-	private DataUidManager dataUidManager;
+	private PortableUidManager portableUidManager;
 
 	@Before
 	public void setup() throws MissingSeriesException {
@@ -48,16 +45,13 @@ public class ComposerTest {
 	}
 
 	private void prepareComposer(int hierarchyLevel) throws MissingSeriesException {
-		Setup setup = mock(Setup.class);
-		when(setup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
-		when(setup.getMaxPortableHierarchyDepth()).thenReturn(hierarchyLevel);
 		TimeSeriesProvider tsProvider = mock(TimeSeriesProvider.class);
 		when(tsProvider.getSeriesById(anyInt())).thenThrow(new MissingSeriesException(DUMMY_ERROR));
 		for (int i = 0; i < COUNT; i++) {
 			doReturn(timeSeries[i]).when(tsProvider).getSeriesById(i);
 		}
-		composer = new Composer(setup, tsProvider);
-		dataUidManager = new DataUidManager(setup);
+		portableUidManager = new PortableUidManager(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		composer = new Composer(portableUidManager, tsProvider, hierarchyLevel);
 	}
 
 	@Test
@@ -104,18 +98,18 @@ public class ComposerTest {
 
 	private NestedItem prepareNestedItemWithPrimivites(int seriesId) {
 		return NestedItem.newBuilder()
-			.setDataTypeId(dataUidManager.getTypeIdOfClass(DummyPortablePrimitives.class))
-			.addIntValue(1)
-			.addBoolValue(true)
-			.addIntValue(42)
-			.addLongValue(420000000000000L)
-			.addFloatValue(4.2f)
-			.addDoubleValue(0.42d)
-			.addStringValue("42")
-			.addTimeSeriesId(seriesId)
-			.build();
+				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortablePrimitives.class))
+				.addIntValue(1)
+				.addBoolValue(true)
+				.addIntValue(42)
+				.addLongValue(420000000000000L)
+				.addFloatValue(4.2f)
+				.addDoubleValue(0.42d)
+				.addStringValue("42")
+				.addTimeSeriesId(seriesId)
+				.build();
 	}
-	
+
 	@Test
 	public void testComposeSubcomponents() {
 		NestedItem nestedItem = prepareNestedItemSubcomponents();
@@ -126,10 +120,10 @@ public class ComposerTest {
 
 	private NestedItem prepareNestedItemSubcomponents() {
 		return NestedItem.newBuilder()
-			.setDataTypeId(dataUidManager.getTypeIdOfClass(DummyPortableWithSubcomponents.class))
-			.addComponent(prepareNestedItemWithPrimivites(0))
-			.addComponent(prepareNestedItemWithPrimivites(0))
-			.build();
+				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortableWithSubcomponents.class))
+				.addComponent(prepareNestedItemWithPrimivites(0))
+				.addComponent(prepareNestedItemWithPrimivites(0))
+				.build();
 	}
 
 	@Test
@@ -138,5 +132,5 @@ public class ComposerTest {
 		NestedItem nestedItem = prepareNestedItemWithPrimivites(seriesId);
 		assertThrowsFatalMessage(DUMMY_ERROR, () -> composer.compose(nestedItem));
 		logChecker.assertLogsContain(DUMMY_ERROR);
-	}	
+	}
 }

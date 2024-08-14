@@ -3,37 +3,35 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.message;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.hamcrest.CoreMatchers.*;
 import java.util.Arrays;
+import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
-import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
-import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableSingleValue;
+import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
-/**
- * Tests for {@link Message}
+/** Tests for {@link Message}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MessageTest {
 	private ProtoDataItem[] dataItems;
 	private NestedItem[] nestedItems;
@@ -42,12 +40,12 @@ public class MessageTest {
 
 	@Before
 	public void setup() {
-		Setup mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
-		when(mockSetup.getMaxPortableHierarchyDepth()).thenReturn(1);
-		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		composer = new Composer(mockSetup, mockSeriesProvider);
+		TimeSeriesProvider seriesProvider = mock(TimeSeriesProvider.class);
+		var portableUidManager = new PortableUidManager(
+				Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		composer = new Composer(portableUidManager, seriesProvider, 1);
 		Message.setComposer(composer);
+		DataItem.setDataItemClasses(Collections.emptyList());
 		dataItems = new ProtoDataItem[] {new DummyDataItem().getProtobuf()};
 		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableEmpty())};
 		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);

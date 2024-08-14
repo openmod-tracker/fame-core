@@ -82,6 +82,7 @@ public class Message {
 		return createCopyWithNewReceiver(receiverId);
 	}
 
+	/** @return Id of this {@link Message}'s sender */
 	public long getSenderId() {
 		return senderId;
 	}

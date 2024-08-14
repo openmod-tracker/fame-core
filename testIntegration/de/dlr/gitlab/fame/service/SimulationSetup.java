@@ -5,19 +5,20 @@ package de.dlr.gitlab.fame.service;
 
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map.Entry;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.SpecialAgent;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.data.DataEntry;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.OutputParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.setup.FameRunner;
 import de.dlr.gitlab.fame.setup.Setup;
@@ -27,7 +28,7 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 /** Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder */
 public class SimulationSetup {
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
-	private static final String INPUT_FILE_NAME = "./testIntegration/service/testInput.pb";
+	private static final String INPUT_FILE_NAME = "./testIntegration/de/dlr/gitlab/fame/service/testInput.pb";
 	private static final String SETUP_FILE_NAME = "./fameSetup.yaml";
 	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);
 	private static final Scheduler scheduler = mock(Scheduler.class);
@@ -37,15 +38,18 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME, null);
+		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME);
 
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);
 		input.distribute();
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
+		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
 
 		ArrayList<String> agentPackages = new ArrayList<>();
 		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());
@@ -55,7 +59,6 @@ public class SimulationSetup {
 				localServices);
 
 		assertCorrectConfig(input.getConfig());
-		assertCorrectOutputParameters(input.getOutputParameters());
 
 		agentBuilder.createAgentsFromConfig(input.getAgentConfigs());
 		HashMap<Long, Agent> localAgents = (HashMap<Long, Agent>) AccessPrivates.getPrivateFieldOf("localAgents",
@@ -72,14 +75,6 @@ public class SimulationSetup {
 		assert 0L == config.getStartTime() : "Wrong StartTime";
 		assert 84600L == config.getStopTime() : "Wrong StopTime";
 		assert 1L == config.getRandomSeed() : "Wrong RandomSeed";
-	}
-
-	private static void assertCorrectOutputParameters(OutputParam outputParameters) {
-		assert 100 == outputParameters.getInterval() : "Wrong OutputInterval";
-		assert 0 == outputParameters.getProcess() : "Wrong OutputProcess";
-		for (String className : Arrays.asList("Exchange", "SpecialAgent", "Demand", "Supply")) {
-			assert outputParameters.getActiveClassNameList().contains(className) : "Active class missing in List";
-		}
 	}
 
 	@SuppressWarnings("unchecked")

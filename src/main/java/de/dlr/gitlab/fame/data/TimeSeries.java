@@ -10,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Represents a time series of double values, offering different interpolation mechanics
@@ -21,6 +20,7 @@ public class TimeSeries {
 	static final String WARN_EXTRAPOLATING_HIGHER = ": TimeSeries extrapolated after last element. Requested time: ";
 	static final String ERR_DUPLICATION = "Duplicate time steps found in series ";
 	static final String ERR_TOO_MANY_EXTRAPOLATIONS = "Many extrapolations detected. Please check your timeseries and/or update FAME-Io to at least v2.1";
+	static final String ERR_INCOMPLETE_DATA = "Corrupt series! Number of time steps is not matching number of values in series: ";
 	static final int MAX_WARNING_COUNT = 1000;
 
 	private static int warningCount = 0;
@@ -36,16 +36,19 @@ public class TimeSeries {
 	public TimeSeries(TimeSeriesDao rawData) {
 		name = rawData.getSeriesName();
 		id = rawData.getSeriesId();
-		addRowData(rawData.getRowList());
+		addRowData(rawData.getTimeStepsList(), rawData.getValuesList());
 		Collections.sort(data);
 		checkNoDuplicates();
 		extrapolation_index_high = -(data.size() + 1);
 	}
 
-	/** Adds data entries from given List of {@link Row}s to {@link #data} */
-	private void addRowData(List<Row> rows) {
-		for (Row row : rows) {
-			data.add(new DataEntry(row.getTimeStep(), row.getValue()));
+	/** Adds data entries from given List of time steps and associated values to {@link #data} */
+	private void addRowData(List<Long> timeSteps, List<Double> values) {
+		if (timeSteps.size() != values.size()) {
+			throw Logging.logFatalException(logger, ERR_INCOMPLETE_DATA + name);
+		}
+		for (int index = 0; index < timeSteps.size(); index++) {
+			data.add(new DataEntry(timeSteps.get(index), values.get(index)));
 		}
 	}
 
