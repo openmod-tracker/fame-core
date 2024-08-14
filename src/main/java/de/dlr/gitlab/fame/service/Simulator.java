@@ -16,6 +16,7 @@ import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.stats.FullTracking;
 import de.dlr.gitlab.fame.communication.stats.NoTracking;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
@@ -64,7 +65,8 @@ public class Simulator {
 
 		List<String> portablePackageNames = javaPackageNames.getPortablePackages();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
-		Composer composer = new Composer(portablePackageNames, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		PortableUidManager portableUidManager = new PortableUidManager(portablePackageNames);
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
 		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
 		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

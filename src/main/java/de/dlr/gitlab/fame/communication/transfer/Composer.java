@@ -22,15 +22,16 @@ import de.dlr.gitlab.fame.service.TimeSeriesProvider;
  * @author Christoph Schimeczek */
 public class Composer {
 	static Logger logger = LoggerFactory.getLogger(Composer.class);
-	public static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
-	public static final String INIT_FAIL = "Could not instantiate - ensure default constructor exists for ";
+	static final String MAX_DEPTH_EXCEEDED = "Max hierarchy depth exceeded. Check for loop of references.";
+	static final String INIT_FAIL = "Could not instantiate - ensure default constructor exists for ";
+
 	private final int maxHierarchyDepth;
-	private final PortableUidManager dataUidManager;
+	private final PortableUidManager portableUidManager;
 	private final TimeSeriesProvider timeSeriesProvider;
 
-	public Composer(List<String> portablePackageNames, TimeSeriesProvider timeSeriesProvider, int maxHierarchyDepth) {
+	public Composer(PortableUidManager portableUidManager, TimeSeriesProvider timeSeriesProvider, int maxHierarchyDepth) {
 		this.maxHierarchyDepth = maxHierarchyDepth;
-		dataUidManager = new PortableUidManager(portablePackageNames);
+		this.portableUidManager = portableUidManager;
 		this.timeSeriesProvider = timeSeriesProvider;
 	}
 
@@ -40,7 +41,7 @@ public class Composer {
 	 * @param item {@link Portable} object to be decomposed into a {@link NestedItem}
 	 * @return {@link NestedItem} containing all data necessary to construct the given Object using {@link #compose(NestedItem)} */
 	public NestedItem decompose(Portable item) {
-		int typeId = dataUidManager.getTypeIdOfClass(item.getClass());
+		int typeId = portableUidManager.getTypeIdOfClass(item.getClass());
 		Builder builder = NestedItem.newBuilder().setDataTypeId(typeId);
 		decompose(0, builder, item);
 		return builder.build();
@@ -53,7 +54,7 @@ public class Composer {
 		ComponentCollector collector = new ComponentCollector(parentBuilder);
 		parentItem.addComponentsTo(collector);
 		for (Portable subComponent : collector.getSubComponents()) {
-			int subTypeId = dataUidManager.getTypeIdOfClass(subComponent.getClass());
+			int subTypeId = portableUidManager.getTypeIdOfClass(subComponent.getClass());
 			Builder subComponentBuilder = NestedItem.newBuilder().setDataTypeId(subTypeId);
 			decompose(depth + 1, subComponentBuilder, subComponent);
 			parentBuilder.addComponent(subComponentBuilder);
@@ -78,7 +79,7 @@ public class Composer {
 		componentProvider.setPrimitives(item);
 		componentProvider.setTimeSeriesArray(fetchTimeSeries(item.getTimeSeriesIdList()));
 		componentProvider.setComponentArray(getComponentsFor(item.getComponentList()));
-		Constructor<? extends Portable> constructor = dataUidManager.getConstructorById(item.getDataTypeId());
+		Constructor<? extends Portable> constructor = portableUidManager.getConstructorById(item.getDataTypeId());
 		return readyInstance(constructor, componentProvider);
 	}
 
@@ -131,6 +132,6 @@ public class Composer {
 	 * @param classType class of Portable
 	 * @return ID matching given classType */
 	public int getIdOfDataType(Class<? extends Portable> classType) {
-		return dataUidManager.getTypeIdOfClass(classType);
+		return portableUidManager.getTypeIdOfClass(classType);
 	}
 }

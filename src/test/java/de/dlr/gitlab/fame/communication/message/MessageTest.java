@@ -18,6 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableSingleValue;
@@ -40,7 +41,9 @@ public class MessageTest {
 	@Before
 	public void setup() {
 		TimeSeriesProvider seriesProvider = mock(TimeSeriesProvider.class);
-		composer = new Composer(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"), seriesProvider, 1);
+		var portableUidManager = new PortableUidManager(
+				Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		composer = new Composer(portableUidManager, seriesProvider, 1);
 		Message.setComposer(composer);
 		DataItem.setDataItemClasses(Collections.emptyList());
 		dataItems = new ProtoDataItem[] {new DummyDataItem().getProtobuf()};

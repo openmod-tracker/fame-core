@@ -12,6 +12,7 @@ import de.dlr.gitlab.fame.agent.SpecialAgent;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.data.DataEntry;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
@@ -44,7 +45,8 @@ public class SimulationSetup {
 		input.distribute();
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
-		Composer composer = new Composer(new ArrayList<>(), timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

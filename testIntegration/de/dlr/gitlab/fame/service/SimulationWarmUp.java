@@ -10,6 +10,7 @@ import de.dlr.gitlab.fame.agent.WarmUpAgent;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
@@ -31,7 +32,8 @@ public class SimulationWarmUp {
 
 		Setup setup = new Setup();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(new HashMap<Integer, TimeSeries>());
-		Composer composer = new Composer(new ArrayList<>(), timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

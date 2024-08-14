@@ -18,6 +18,7 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
@@ -39,7 +40,8 @@ public class ChannelTest {
 		ChannelTest.mpiManager = new MpiManager(mpi);
 
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		Composer composer = new Composer(new ArrayList<>(), mockSeriesProvider, 100);
+		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
+		Composer composer = new Composer(portableUidManager, mockSeriesProvider, 100);
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

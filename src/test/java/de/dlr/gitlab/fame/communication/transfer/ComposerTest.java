@@ -32,7 +32,7 @@ public class ComposerTest {
 
 	private LogChecker logChecker = new LogChecker(Composer.class);
 	private Composer composer;
-	private PortableUidManager dataUidManager;
+	private PortableUidManager portableUidManager;
 
 	@Before
 	public void setup() throws MissingSeriesException {
@@ -50,9 +50,8 @@ public class ComposerTest {
 		for (int i = 0; i < COUNT; i++) {
 			doReturn(timeSeries[i]).when(tsProvider).getSeriesById(i);
 		}
-		composer = new Composer(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"), tsProvider,
-				hierarchyLevel);
-		dataUidManager = new PortableUidManager(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		portableUidManager = new PortableUidManager(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		composer = new Composer(portableUidManager, tsProvider, hierarchyLevel);
 	}
 
 	@Test
@@ -99,7 +98,7 @@ public class ComposerTest {
 
 	private NestedItem prepareNestedItemWithPrimivites(int seriesId) {
 		return NestedItem.newBuilder()
-				.setDataTypeId(dataUidManager.getTypeIdOfClass(DummyPortablePrimitives.class))
+				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortablePrimitives.class))
 				.addIntValue(1)
 				.addBoolValue(true)
 				.addIntValue(42)
@@ -121,7 +120,7 @@ public class ComposerTest {
 
 	private NestedItem prepareNestedItemSubcomponents() {
 		return NestedItem.newBuilder()
-				.setDataTypeId(dataUidManager.getTypeIdOfClass(DummyPortableWithSubcomponents.class))
+				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortableWithSubcomponents.class))
 				.addComponent(prepareNestedItemWithPrimivites(0))
 				.addComponent(prepareNestedItemWithPrimivites(0))
 				.build();
