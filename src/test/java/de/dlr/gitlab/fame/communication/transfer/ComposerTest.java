@@ -13,12 +13,12 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
+import de.dlr.gitlab.fame.service.TimeSeriesProvider.MissingSeriesException;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 /** Tests for {@link Composer}

@@ -13,6 +13,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
 - **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.0 #123 (@dlr-cjs)
 - Move java package name transfer from package `Setup` to `Input` #117 (@dlr-cjs)
+- Move `MissingSeriesException` to `TimeSeriesProvider` #124 (@dlr-cjs)
 
 ### Added
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
@@ -22,6 +23,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 ### Removed
 - **Breaking**: Remove support of java package definition in `setup.yaml` #123 (@dlr-cjs)
 - Delete static methods from Setup #116 (@dlr-cjs)
+- Delete package `agent.exception` #124 (@dlr-cjs)
 
 ### Fixed
 - Fix missing output information transfer across nodes using new new fame-protobuf v2.0.0 format #123 (@dlr-cjs)
