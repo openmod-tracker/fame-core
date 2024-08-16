@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.service.TimeSeriesProvider.MissingSeriesException;
 
 /**
  * Test cases for {@link TimeSeriesProvider}

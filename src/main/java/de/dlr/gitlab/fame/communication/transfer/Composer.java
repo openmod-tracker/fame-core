@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.NestedItem.Builder;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
+import de.dlr.gitlab.fame.service.TimeSeriesProvider.MissingSeriesException;
 
 /** Manages the composition and decomposition of {@link Portable} objects, their components and primitives data
  * 
