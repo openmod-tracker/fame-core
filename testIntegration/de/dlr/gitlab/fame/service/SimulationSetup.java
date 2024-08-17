@@ -20,16 +20,13 @@ import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
-import de.dlr.gitlab.fame.setup.FameRunner;
 import de.dlr.gitlab.fame.setup.Setup;
-import de.dlr.gitlab.fame.setup.SetupManager;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 /** Tests setup chain of simulation: Python:: CreateInput Java:: InputManager, InputData, MPI, AgentBuilder */
 public class SimulationSetup {
 	private static MpiFacade mpi = MpiInstantiator.getMpi(MpiMode.SINGLE_CORE);
 	private static final String INPUT_FILE_NAME = "./testIntegration/de/dlr/gitlab/fame/service/testInput.pb";
-	private static final String SETUP_FILE_NAME = "./fameSetup.yaml";
 	private static final RandomNumberGeneratorProvider rngProvider = mock(RandomNumberGeneratorProvider.class);
 	private static final Scheduler scheduler = mock(Scheduler.class);
 	private static final OutputManager outputManager = mock(OutputManager.class);
@@ -38,7 +35,7 @@ public class SimulationSetup {
 	public static void main(String[] args) {
 		mpi.initialise(args);
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = FameRunner.loadAndDistributeSetup(new SetupManager(mpiManager), SETUP_FILE_NAME);
+		Setup setup = new Setup();
 
 		InputManager input = new InputManager(mpiManager);
 		input.read(INPUT_FILE_NAME);
@@ -46,7 +43,7 @@ public class SimulationSetup {
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
 		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
-		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getHierarchyDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

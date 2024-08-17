@@ -58,17 +58,16 @@ public class Simulator {
 		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
 		outputManager = new OutputManager(mpiManager, outputSerialiser);
 
-		boolean hasRuntimeTracking = setup.getPerformanceTrackingRuntimes();
-		RuntimeTracking runtimeTracking = hasRuntimeTracking ? new FullRuntimeTracking() : new NoRuntimeTracking();
+		RuntimeTracking runtimeTracking = setup.isTrackRuntime() ? new FullRuntimeTracking() : new NoRuntimeTracking();
 		SimulationParam config = inputManager.getConfig();
 		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
 
 		List<String> portablePackageNames = javaPackageNames.getPortablePackages();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		PortableUidManager portableUidManager = new PortableUidManager(portablePackageNames);
-		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getMaxPortableHierarchyDepth());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getHierarchyDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
-		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
+		CommTracking commTracking = setup.isTrackExchange() ? new FullTracking() : new NoTracking();
 		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
 
 		List<String> agentPackages = javaPackageNames.getAgentPackages();

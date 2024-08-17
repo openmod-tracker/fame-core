@@ -52,15 +52,15 @@ public class OutputManagerTest {
 
 		setup = mock(Setup.class);
 		when(setup.getOutputInterval()).thenReturn(outputInterval);
-		when(setup.getOutputActiveClassNames()).thenReturn(new ArrayList<>());
-		when(setup.getOutputComplexDisabled()).thenReturn(false);
+		when(setup.getOutputAgents()).thenReturn(new ArrayList<>());
+		when(setup.isOutputComplex()).thenReturn(true);
 
 		outputManager.setOutputParameters(setup, Collections.emptyList());
 	}
 
 	@Test
 	public void setOutputParameters_bufferManagerInitialised() {
-		verify(bufferManager).setBufferParameters(any(), any(), any(), eq(false));
+		verify(bufferManager).setBufferParameters(any(), any(), any(), eq(true));
 	}
 
 	@Test

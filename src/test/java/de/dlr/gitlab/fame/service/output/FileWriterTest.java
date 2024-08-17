@@ -55,8 +55,8 @@ public class FileWriterTest {
 	private void initialiseSetup(String path, String prefix, boolean withTimeStamp) {
 		mockSetup = mock(Setup.class);
 		when(mockSetup.getOutputPath()).thenReturn(path);
-		when(mockSetup.getOutputFilePrefix()).thenReturn(prefix);
-		when(mockSetup.getOutputFileTimeStamp()).thenReturn(withTimeStamp);
+		when(mockSetup.getOutputFile()).thenReturn(prefix);
+		when(mockSetup.isAddTimeStamp()).thenReturn(withTimeStamp);
 	}
 
 	@Test

@@ -32,7 +32,7 @@ public class BufferManager {
 	private AgentType.Builder agentBuilder = AgentType.newBuilder();
 	private AgentType.Field.Builder fieldBuilder = Field.newBuilder();
 	private Builder outputBuilder = Output.newBuilder();
-	private boolean complexOutputDisabled;
+	private boolean complexOutputEnabled;
 
 	/** Set parameters for output buffer
 	 * 
@@ -40,15 +40,15 @@ public class BufferManager {
 	 *          if <code>null</code>, <b>all</b> available {@link AllColumnBuffer}s will write to disc
 	 * @param outputColumnLists map of agent classes to their respective output column {@link Enum}s
 	 * @param complexColumnLists map of agent class names to their complex output columns
-	 * @param complexOutputDisabled if true, complex output is not buffered but ignored */
+	 * @param complexOutputEnabled if true, complex output is buffered, otherwise ignored */
 	public void setBufferParameters(List<String> activeClasses,
 			HashMap<Class<? extends Agent>, List<Enum<?>>> outputColumnLists,
 			HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists,
-			boolean complexOutputDisabled) {
+			boolean complexOutputEnabled) {
 		this.activeClasses = activeClasses;
 		this.outputColumnLists = outputColumnLists;
 		this.complexColumnLists = complexColumnLists;
-		this.complexOutputDisabled = complexOutputDisabled;
+		this.complexOutputEnabled = complexOutputEnabled;
 	}
 
 	/** Register a class instance via class name, agentId and column enum
@@ -67,10 +67,10 @@ public class BufferManager {
 		OutputBuffer newBuffer;
 		if (isActive(className)) {
 			storeColumnNamesForClass(className, columnList);
-			if (complexOutputDisabled) {
-				newBuffer = new SimpleColumnBuffer(className, agentId, columnList);
-			} else {
+			if (complexOutputEnabled) {
 				newBuffer = new AllColumnBuffer(className, agentId, columnList);
+			} else {
+				newBuffer = new SimpleColumnBuffer(className, agentId, columnList);
 			}
 			activeBuffers.add(newBuffer);
 		} else {

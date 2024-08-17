@@ -67,7 +67,7 @@ public class BufferManagerTest {
 		outputColumnLists = new HashMap<>();
 		complexColumnLists = new HashMap<>();
 
-		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, false);
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, true);
 		columnList.clear();
 		columnList.addAll(Arrays.asList(Columns.values()));
 		otherColumnList.clear();
@@ -152,7 +152,7 @@ public class BufferManagerTest {
 
 	@Test
 	public void createBuffer_activeClassComplexDisabled_returnsSimpleColumnBuffer() {
-		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, true);
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, false);
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
 		assertTrue(buffer instanceof SimpleColumnBuffer);

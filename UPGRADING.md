@@ -9,6 +9,51 @@ In this version, `store` methods in Agent are renamed to `dump`.
 It is very likely that your code uses these methods, so you need to update your calls of `store` to `dump`.
 There is no change to these methods from their behaviour - so no other action than renaming is required.
 
+### fameSetup.yaml -> fame.properties
+This version replaces the `fameSetup.yaml` with `fame.properties` file.
+The .properties is similar but slightly different than that of YAML, see e.g., [Wikipedia](https://en.wikipedia.org/wiki/.properties).
+An example `fame.properties` file is included in the root of the repository.
+It also provides some hints of how to edit the file.
+`fame.properties` is optional - if no file is found, hard-coded defaults for command-line parameters are used.
+
+### New command-line interface
+The command-line interface (CLI) is completely replaced in this version.
+All relevant parameters can now be set via the CLI.
+Each parameter has now a default, thus it is possible to run FAME-applications without any CLI arguments.
+In addition, one can override the standard defaults by editing the `fame.properties` file.
+Please use the `--help` argument of the CLI to get an overview of all available parameters and their defaults.
+
+#### Changed command-line arguments
+These arguments were already present previously but are now renamed or removed:
+
+| old argument | new argument     |
+|--------------|------------------|
+| -m, --mode   | -m, --mpi-mode   |
+| -f, --file   | -f, --input-file |
+| -s, --setup  | removed          |
+
+#### New command-line arguments
+New command-line arguments are featured in this version, of which most were previously only accessible via editing `fameSetup.yaml`.
+
+| old name in fameSetup.yaml       | new CLI argument     |
+|----------------------------------|----------------------|
+| outputPath                       | -p, --output-path    |
+| outputFilePrefix                 | -f, --output-file    |
+| outputFileTimeStamp              | -t, --add-timestamp  |
+| outputActiveClassNames           | -a, --output-agents  |
+| outputComplexDisabled            | -c, --output-complex |
+| performanceTrackingRuntimes      | -r, --track-runtime  |
+| performanceTrackingCommunication | -x, --track-exchange |
+
+Warning: some parameters also changed their default values. Please visit the CLI's `--help` page to see the new defaults.
+
+#### Hidden command-line arguments
+Some command-line arguments are hidden to prevent users from messing with them.
+These arguments should not be changed without a very good reason.
+These are:
+* -d, --hierarchy-depth: Defines how many layers Portable message data components can have.
+* -n, --output-interval: replaces "outputInterval" in `fameSetup.yaml`
+
 ### Explicit group optionality
 This version makes @Input Groups optionality explicit.
 Thus, if a Group is optional is no longer derived from its inner elements.

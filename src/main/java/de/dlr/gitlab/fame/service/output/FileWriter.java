@@ -71,13 +71,13 @@ public final class FileWriter {
 		if (path == null || path.trim().isEmpty()) {
 			throw new IllegalArgumentException(ERR_MISSING_PATH);
 		}
-		String filePrefix = setup.getOutputFilePrefix();
+		String filePrefix = setup.getOutputFile();
 		if (filePrefix == null || filePrefix.trim().isEmpty()) {
 			throw new IllegalArgumentException(ERR_MISSING_FILE_PREFIX);
 		}
 
 		String fileName = path + PATH_SEPARATOR + filePrefix;
-		if (setup.getOutputFileTimeStamp()) {
+		if (setup.isAddTimeStamp()) {
 			fileName += TIMESTAMP_SEPARATOR + getCurrentTimeStamp();
 		}
 		return fileName + OUT_FILE_ENDING;
