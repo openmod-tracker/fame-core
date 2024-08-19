@@ -13,7 +13,7 @@ There is no change to these methods from their behaviour - so no other action th
 This version replaces the `fameSetup.yaml` with a `fame.properties` file.
 The syntax of the `.properties` file is comparable to that of YAML, but with some minor differences, see e.g., [Wikipedia](https://en.wikipedia.org/wiki/.properties).
 Please find an example of a `fame.properties` file included in the root of the repository.
-It also provides some hints of how to edit the file.
+It also provides some guidance on how to edit the file.
 `fame.properties` is optional - if no file is found, hard-coded defaults for command-line parameters are used.
 
 ### New command-line interface
