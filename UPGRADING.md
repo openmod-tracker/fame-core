@@ -47,8 +47,7 @@ New command-line arguments are featured in this version, of which most were prev
 
 **Warning** 
 * Some parameters have had their default values changed. For further details, please refer to the CLI's `--help` page, which provides information on the new defaults.
-* If a time stamp is added to the file name, the time stamp is now prepended instead of appended. 
-
+* If a time stamp is added to the file name, the time stamp is now prepended instead of appended.
 
 #### Hidden CLI arguments
 Some CLI arguments are hidden to prevent inexperienced users from making unintended changes that could disrupt the functionality of the program.

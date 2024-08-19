@@ -52,10 +52,10 @@ public class FileWriterTest {
 	}
 
 	/** Updates the mocked Setup with given parameters */
-	private void initialiseSetup(String path, String prefix, boolean withTimeStamp) {
+	private void initialiseSetup(String path, String fileName, boolean withTimeStamp) {
 		mockSetup = mock(Setup.class);
 		when(mockSetup.getOutputPath()).thenReturn(path);
-		when(mockSetup.getOutputFile()).thenReturn(prefix);
+		when(mockSetup.getOutputFile()).thenReturn(fileName);
 		when(mockSetup.isAddTimeStamp()).thenReturn(withTimeStamp);
 	}
 
@@ -109,24 +109,38 @@ public class FileWriterTest {
 	}
 
 	@Test
-	public void FileWriter_BlankPrefix() {
+	public void FileWriter_blankPrefix() {
 		initialiseSetup(WORKING_PATH, "	 ", false);
 		assertThrowsMessage(IllegalArgumentException.class, FileWriter.ERR_MISSING_FILE_PREFIX,
 				() -> new FileWriter(mockSetup));
 	}
 
 	@Test
-	public void fullFileName_FileNameNoTimeStamp() {
+	public void fullFileName_fileNameNoTimeStamp() {
 		initialiseSetup(WORKING_PATH, "abc", false);
 		String result = FileWriter.fullFileName(mockSetup);
 		assertEquals(WORKING_PATH + "/abc.pb", result);
 	}
 
 	@Test
-	public void fullFileName_FileNameWithTimeStamp() {
+	public void fullFileName_fileNameWithTimeStamp() {
 		initialiseSetup(WORKING_PATH, "abc", true);
 		String result = FileWriter.fullFileName(mockSetup);
 		assertTrue(result.matches(WORKING_PATH + "/[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.abc.pb"));
+	}
+
+	@Test
+	public void fullFileName_missingEnding_logsWarning() {
+		initialiseSetup(WORKING_PATH, "abc", false);
+		FileWriter.fullFileName(mockSetup);
+		logChecker.assertLogsContain(FileWriter.WARN_FILE_ENDING);
+	}
+
+	@Test
+	public void fullFileName_missingEnding_endingAttached() {
+		initialiseSetup(WORKING_PATH, "abc", false);
+		String newFileName = FileWriter.fullFileName(mockSetup);
+		assertTrue(newFileName.endsWith(FileWriter.OUT_FILE_ENDING));
 	}
 
 	@Test

@@ -24,11 +24,12 @@ public final class FileWriter {
 	static final String ERR_MISSING_PATH = "Output path is missing, empty or all whitespaces.";
 	static final String ERR_MISSING_FILE_PREFIX = "Output file prefix is missing, empty or all whitespaces.";
 	static final String WARN_EMPTY_CONTENT = "Output FileWriter received no data to write - nothing written.";
+	static final String WARN_FILE_ENDING = "Output file name does not end in '.pb' - proper ending attached.";
 
-	private static final String OUT_FILE_ENDING = ".pb";
-	private static final String PATH_SEPARATOR = "/";
-	private static final String TIMESTAMP_SEPARATOR = ".";
-	private static final String TIMESTAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss";
+	static final String OUT_FILE_ENDING = ".pb";
+	static final String PATH_SEPARATOR = "/";
+	static final String TIMESTAMP_SEPARATOR = ".";
+	static final String TIMESTAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss";
 
 	static Logger logger = LoggerFactory.getLogger(FileWriter.class);
 
@@ -65,18 +66,23 @@ public final class FileWriter {
 		}
 	}
 
-	/** @return the full file name, including its path, name-prefix, an optional TimeStamp and the file ending */
+	/** @return the full file name, including its path and name, an optional TimeStamp, and the file ending */
 	static String fullFileName(Setup setup) {
 		String path = setup.getOutputPath();
-		if (path == null || path.trim().isEmpty()) {
+		if (path == null || path.isBlank()) {
 			throw new IllegalArgumentException(ERR_MISSING_PATH);
 		}
-		String filePrefix = setup.getOutputFile();
-		if (filePrefix == null || filePrefix.trim().isEmpty()) {
+
+		String fileName = setup.getOutputFile();
+		if (fileName == null || fileName.isBlank()) {
 			throw new IllegalArgumentException(ERR_MISSING_FILE_PREFIX);
 		}
+		if (!fileName.endsWith(OUT_FILE_ENDING)) {
+			fileName += OUT_FILE_ENDING;
+			logger.warn(WARN_FILE_ENDING);
+		}
 		String timeString = setup.isAddTimeStamp() ? getCurrentTimeStamp() + TIMESTAMP_SEPARATOR : "";
-		return path + PATH_SEPARATOR + timeString + filePrefix + OUT_FILE_ENDING;
+		return path + PATH_SEPARATOR + timeString + fileName;
 	}
 
 	/** @return {@link String} representing the wall-time in human readable format */

@@ -21,6 +21,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - Add new options to command line interface that cover all allowed setup parameters #74 (@dlr-cjs)
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 - Add new `Make.newStringSet` method denoting Strings that are to be harmonised in a joint set #121 (@dlr_fn, @dlr-cjs)
+- Add warning if file name has no ending `.pb` #74 (@dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
 ### Removed
