@@ -31,7 +31,7 @@ public final class Cli {
 		public static final String MPI_ARGS = "3 positional arguments required in PARALLEL mpi-mode only; provided by mpi starter - do not specify manually!";
 		public static final String MPI_MODE = "select execution mode: [SINGLE_CORE, PARALLEL]; default: ${DEFAULT-VALUE}";
 		public static final String INPUT_FILE = "path to input protobuf file; default: ${DEFAULT-VALUE}";
-		public static final String HIERARCH_DEPTH = "maximum number of inner elements for Portables; default: ${DEFAULT-VALUE}";
+		public static final String HIERARCHY_DEPTH = "maximum number of inner elements for Portables; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_PATH = "path to where the ouput file will be created - folders must already exist; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_FILE = "name of the output file that will be created; omit '.pb' - file ending, it will be added automatically; default: ${DEFAULT-VALUE}";
 		public static final String ADD_TIMESTAMP = "enable to attach a timestamp to the output file name; default: ${DEFAULT-VALUE}";

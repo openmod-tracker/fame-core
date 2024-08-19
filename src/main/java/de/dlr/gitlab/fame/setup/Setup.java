@@ -24,7 +24,7 @@ public class Setup implements Runnable {
 
 	@Option(names = {"-f", "--input-file"}, description = Help.INPUT_FILE) private String inputFile = Defaults.INPUT_FILE;
 
-	@Option(names = {"-d", "--hierarchy-depth"}, description = Help.HIERARCH_DEPTH,
+	@Option(names = {"-d", "--hierarchy-depth"}, description = Help.HIERARCHY_DEPTH,
 			hidden = true) private int hierarchyDepth = Defaults.HIERARCHY_DEPTH;
 
 	@Option(names = {"-p", "--output-path"},
