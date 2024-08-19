@@ -10,7 +10,7 @@ It is very likely that your code uses these methods, so you need to update your 
 There is no change to these methods from their behaviour - so no other action than renaming is required.
 
 ### fameSetup.yaml -> fame.properties
-This version replaces the `fameSetup.yaml` with `fame.properties` file.
+This version replaces the `fameSetup.yaml` with a `fame.properties` file.
 The .properties is similar but slightly different than that of YAML, see e.g., [Wikipedia](https://en.wikipedia.org/wiki/.properties).
 An example `fame.properties` file is included in the root of the repository.
 It also provides some hints of how to edit the file.
