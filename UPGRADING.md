@@ -14,45 +14,44 @@ This version replaces the `fameSetup.yaml` with a `fame.properties` file.
 The syntax of the `.properties` file is comparable to that of YAML, but with some minor differences, see e.g., [Wikipedia](https://en.wikipedia.org/wiki/.properties).
 Please find an example of a `fame.properties` file included in the root of the repository.
 It also provides some guidance on how to edit the file.
-`fame.properties` is optional - if no file is found, hard-coded defaults for command-line parameters are used.
+Be aware that the `fame.properties` file is optional. If no file is provided or found, hard-coded defaults for command-line parameters will be used.
 
 ### New command-line interface
-The command-line interface (CLI) is completely replaced in this version.
-All relevant parameters can now be set via the CLI.
-Each parameter has now a default, thus it is possible to run FAME-applications without any CLI arguments.
-In addition, one can override the standard defaults by editing the `fame.properties` file.
+This version provides a complete revision of the command-line interface (CLI).
+All relevant parameters can now be configured via the CLI.
+Each parameter has now been assigned a default value, allowing users to run FAME applications without any CLI arguments.
+Furthermore, users can override the default settings by modifying the `fame.properties` file.
 Please use the `--help` argument of the CLI to get an overview of all available parameters and their defaults.
 
-#### Changed command-line arguments
+#### Changed CLI arguments
 These arguments were already present previously but are now renamed or removed:
 
 | old argument | new argument     |
 |--------------|------------------|
-| -m, --mode   | -m, --mpi-mode   |
-| -f, --file   | -f, --input-file |
-| -s, --setup  | removed          |
+| `-m`, `--mode`   | `-m`, `--mpi-mode`   |
+| `-f`, `--file`   | `-f`, `--input-file` |
+| `-s`, `--setup`  | _removed_            |
 
-#### New command-line arguments
+#### New CLI arguments
 New command-line arguments are featured in this version, of which most were previously only accessible via editing `fameSetup.yaml`.
 
-| old name in fameSetup.yaml       | new CLI argument     |
-|----------------------------------|----------------------|
-| outputPath                       | -p, --output-path    |
-| outputFilePrefix                 | -f, --output-file    |
-| outputFileTimeStamp              | -t, --add-timestamp  |
-| outputActiveClassNames           | -a, --output-agents  |
-| outputComplexDisabled            | -c, --output-complex |
-| performanceTrackingRuntimes      | -r, --track-runtime  |
-| performanceTrackingCommunication | -x, --track-exchange |
+| old name in `fameSetup.yaml`     | new CLI argument         |
+|----------------------------------|--------------------------|
+| outputPath                       | `-p`, `--output-path`    |
+| outputFilePrefix                 | `-f`, `--output-file`    |
+| outputFileTimeStamp              | `-t`, `--add-timestamp`  |
+| outputActiveClassNames           | `-a`, `--output-agents`  |
+| outputComplexDisabled            | `-c`, `--output-complex` |
+| performanceTrackingRuntimes      | `-r`, `--track-runtime`  |
+| performanceTrackingCommunication | `-x`, `--track-exchange` |
 
-Warning: some parameters also changed their default values. Please visit the CLI's `--help` page to see the new defaults.
+**Warning:** some parameters have had their default values changed. For further details, please refer to the CLI's `--help` page, which provides information on the new defaults.
 
-#### Hidden command-line arguments
-Some command-line arguments are hidden to prevent users from messing with them.
-These arguments should not be changed without a very good reason.
-These are:
-* -d, --hierarchy-depth: Defines how many layers Portable message data components can have.
-* -n, --output-interval: replaces "outputInterval" in `fameSetup.yaml`
+#### Hidden CLI arguments
+Some CLI arguments are hidden to prevent inexperienced users from making unintended changes that could disrupt the functionality of the program.
+The following arguments should not be changed without a very good reason:
+* `-d`, `--hierarchy-depth`: Defines how many layers Portable message data components can have
+* `-n`, `--output-interval`: replaces `outputInterval` in `fameSetup.yaml`
 
 ### Explicit group optionality
 This version makes @Input Groups optionality explicit.
