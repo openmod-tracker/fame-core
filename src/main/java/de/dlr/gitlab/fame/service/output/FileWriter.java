@@ -75,12 +75,8 @@ public final class FileWriter {
 		if (filePrefix == null || filePrefix.trim().isEmpty()) {
 			throw new IllegalArgumentException(ERR_MISSING_FILE_PREFIX);
 		}
-
-		String fileName = path + PATH_SEPARATOR + filePrefix;
-		if (setup.isAddTimeStamp()) {
-			fileName += TIMESTAMP_SEPARATOR + getCurrentTimeStamp();
-		}
-		return fileName + OUT_FILE_ENDING;
+		String timeString = setup.isAddTimeStamp() ? getCurrentTimeStamp() + TIMESTAMP_SEPARATOR : "";
+		return path + PATH_SEPARATOR + timeString + filePrefix + OUT_FILE_ENDING;
 	}
 
 	/** @return {@link String} representing the wall-time in human readable format */

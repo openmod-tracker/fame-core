@@ -126,7 +126,7 @@ public class FileWriterTest {
 	public void fullFileName_FileNameWithTimeStamp() {
 		initialiseSetup(WORKING_PATH, "abc", true);
 		String result = FileWriter.fullFileName(mockSetup);
-		assertTrue(result.matches(WORKING_PATH + "/abc.[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.pb"));
+		assertTrue(result.matches(WORKING_PATH + "/[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.abc.pb"));
 	}
 
 	@Test
