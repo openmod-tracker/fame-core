@@ -27,7 +27,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Remove support of java package definition in `setup.yaml` #123 (@dlr-cjs)
 - Remove yaml dependency #74 (@dlr-cjs)
 - Delete static methods from Setup #116 (@dlr-cjs)
-- Delete SetupManager class since transfer of Setup information between nodes is no longer required as those are read from command line by all nodes #74 (@dlr-cjs)
+- Delete SetupManager class since the transfer of Setup information between nodes is no longer required, as all nodes now read the information from the command line #74 (@dlr-cjs)
 - Delete package `agent.exception` #124 (@dlr-cjs)
 
 ### Fixed
