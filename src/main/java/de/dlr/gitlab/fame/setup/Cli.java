@@ -16,8 +16,7 @@ public final class Cli {
 		public static final String[] MPI_ARGS = new String[0];
 		public static final MpiMode MPI_MODE = MpiMode.SINGLE_CORE;
 		public static final String INPUT_FILE = "input.pb";
-		public static final String OUTPUT_PATH = "./";
-		public static final String OUTPUT_FILE = "output";
+		public static final String OUTPUT_FILE = "./output.pb";
 		public static final int OUTPUT_INTERVAL = 100;
 		public static final boolean ADD_TIMESTAMP = false;
 		public static final boolean OUTPUT_COMPLEX = false;
@@ -32,8 +31,7 @@ public final class Cli {
 		public static final String MPI_MODE = "select execution mode: [SINGLE_CORE, PARALLEL]; default: ${DEFAULT-VALUE}";
 		public static final String INPUT_FILE = "path to input protobuf file; default: ${DEFAULT-VALUE}";
 		public static final String HIERARCHY_DEPTH = "maximum number of inner elements for Portables; default: ${DEFAULT-VALUE}";
-		public static final String OUTPUT_PATH = "path to where the ouput file will be created - folders must already exist; default: ${DEFAULT-VALUE}";
-		public static final String OUTPUT_FILE = "name of the output file that will be created; adds '.pb' file ending if missing; default: ${DEFAULT-VALUE}";
+		public static final String OUTPUT_FILE = "(path to) the output file that will be created; adds '.pb' file ending if missing; default: ${DEFAULT-VALUE}";
 		public static final String ADD_TIMESTAMP = "enable to attach a timestamp to the output file name; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_COMPLEX = "enable to also write complex output to file; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_INTERVAL = "tick interval after which stored outputs are flushed to file; default: ${DEFAULT-VALUE}";

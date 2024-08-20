@@ -26,28 +26,28 @@ Please use the `--help` argument of the CLI to get an overview of all available 
 #### Changed CLI arguments
 These arguments were already present previously but are now renamed or removed:
 
-| old argument | new argument     |
-|--------------|------------------|
+| old argument   | new argument       |
+|----------------|--------------------|
 | `-m`, `--mode`   | `-m`, `--mpi-mode`   |
 | `-f`, `--file`   | `-f`, `--input-file` |
-| `-s`, `--setup`  | _removed_            |
+| `-s`, `--setup`  | _removed_          |
 
 #### New CLI arguments
-New command-line arguments are featured in this version, of which most were previously only accessible via editing `fameSetup.yaml`.
+Options that were previously only accessible via editing `fameSetup.yaml` but are removed, or now accessible via CLI under a new name:
 
-| old name in `fameSetup.yaml`     | new CLI argument         |
-|----------------------------------|--------------------------|
-| outputPath                       | `-p`, `--output-path`    |
-| outputFilePrefix                 | `-f`, `--output-file`    |
-| outputFileTimeStamp              | `-t`, `--add-timestamp`  |
-| outputActiveClassNames           | `-a`, `--output-agents`  |
-| outputComplexDisabled            | `-c`, `--output-complex` |
-| performanceTrackingRuntimes      | `-r`, `--track-runtime`  |
-| performanceTrackingCommunication | `-x`, `--track-exchange` |
+| old name in `fameSetup.yaml`       | new CLI argument      | changed behaviour                 |
+|----------------------------------|-----------------------|-----------------------------------|
+| outputPath                       | _removed_             |                                   |
+| outputFilePrefix                 | `-f`, `--output-file`    | now takes a path                  | 
+| outputFileTimeStamp              | `-t`, `--add-timestamp`  | time stamp prepended to file name |
+| outputActiveClassNames           | `-a`, `--output-agents`  | no changes                        |
+| outputComplexDisabled            | `-c`, `--output-complex` | no changes                        |
+| performanceTrackingRuntimes      | `-r`, `--track-runtime`  | no changes                        |
+| performanceTrackingCommunication | `-x`, `--track-exchange` | no changes                        |
 
-**Warning** 
-* Some parameters have had their default values changed. For further details, please refer to the CLI's `--help` page, which provides information on the new defaults.
-* If a time stamp is added to the file name, the time stamp is now prepended instead of appended.
+
+**Warning**: Some parameters have had their default values changed.
+For further details, please refer to the CLI's `--help` page, which provides information on the new defaults.
 
 #### Hidden CLI arguments
 Some CLI arguments are hidden to prevent inexperienced users from making unintended changes that could disrupt the functionality of the program.

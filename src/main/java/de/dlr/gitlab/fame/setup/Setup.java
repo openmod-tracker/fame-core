@@ -27,9 +27,6 @@ public class Setup implements Runnable {
 	@Option(names = {"-d", "--hierarchy-depth"}, description = Help.HIERARCHY_DEPTH,
 			hidden = true) private int hierarchyDepth = Defaults.HIERARCHY_DEPTH;
 
-	@Option(names = {"-p", "--output-path"},
-			description = Help.OUTPUT_PATH) private String outputPath = Defaults.OUTPUT_PATH;
-
 	@Option(names = {"-o", "--output-file"},
 			description = Help.OUTPUT_FILE) private String outputFile = Defaults.OUTPUT_FILE;
 
@@ -74,10 +71,6 @@ public class Setup implements Runnable {
 		return hierarchyDepth;
 	}
 
-	public String getOutputPath() {
-		return outputPath;
-	}
-
 	public String getOutputFile() {
 		return outputFile;
 	}
@@ -113,8 +106,6 @@ public class Setup implements Runnable {
 		builder.append("mpiArgs: ").append(Arrays.toString(mpiArgs)).append("; ");
 		builder.append("mpiMode: ").append(mpiMode).append(";");
 		builder.append("inputFile: ").append(inputFile).append(";");
-		builder.append("hierarchyDepth: ").append(hierarchyDepth).append(";");
-		builder.append("outputPath: ").append(outputPath).append(";");
 		builder.append("outputFile: ").append(outputFile).append(";");
 		builder.append("addTimeStamp: ").append(addTimeStamp).append(";");
 		builder.append("outputComplex: ").append(outputComplex).append(";");
@@ -122,6 +113,7 @@ public class Setup implements Runnable {
 		builder.append("outputAgents: ").append(outputAgents).append(";");
 		builder.append("trackExchange: ").append(trackExchange).append(";");
 		builder.append("trackRuntime: ").append(trackRuntime).append(";");
+		builder.append("hierarchyDepth: ").append(hierarchyDepth).append(";");
 		return builder.toString();
 	}
 }

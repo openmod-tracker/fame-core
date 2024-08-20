@@ -7,6 +7,9 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import org.slf4j.Logger;
@@ -21,13 +24,12 @@ public final class FileWriter {
 	static final String ERR_ILLEGAL_PATH = "Illegal Path to output file: ";
 	static final String ERR_WRITE_FAILED = "Could not write to output file!";
 	static final String ERR_CLOSE_FAILED = "Could not close output file!";
-	static final String ERR_MISSING_PATH = "Output path is missing, empty or all whitespaces.";
-	static final String ERR_MISSING_FILE_PREFIX = "Output file prefix is missing, empty or all whitespaces.";
+	static final String ERR_MISSING_FILE_NAME = "Output file name is missing, empty or all whitespaces.";
+	static final String ERR_FILE_IS_DIR = "Output file points to a directory - please add a file name.";
 	static final String WARN_EMPTY_CONTENT = "Output FileWriter received no data to write - nothing written.";
 	static final String WARN_FILE_ENDING = "Output file name does not end in '.pb' - proper ending attached.";
 
 	static final String OUT_FILE_ENDING = ".pb";
-	static final String PATH_SEPARATOR = "/";
 	static final String TIMESTAMP_SEPARATOR = ".";
 	static final String TIMESTAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss";
 
@@ -56,33 +58,38 @@ public final class FileWriter {
 
 	/** Creates a FileOutputStream for writing data to
 	 * 
-	 * @param fileName including fully qualified path - overwrites file (if existing)
-	 * @return created file stream */
-	private static FileOutputStream getFileOutputStream(String fileName) {
+	 * @param filePath path to output file - overwrites file (if existing)
+	 * @return created file output stream */
+	private static FileOutputStream getFileOutputStream(String filePath) {
 		try {
-			return new FileOutputStream(fileName);
+			return new FileOutputStream(filePath);
 		} catch (FileNotFoundException e) {
-			throw new RuntimeException(ERR_ILLEGAL_PATH + fileName);
+			throw new RuntimeException(ERR_ILLEGAL_PATH + filePath);
 		}
 	}
 
 	/** @return the full file name, including its path and name, an optional TimeStamp, and the file ending */
 	static String fullFileName(Setup setup) {
-		String path = setup.getOutputPath();
-		if (path == null || path.isBlank()) {
-			throw new IllegalArgumentException(ERR_MISSING_PATH);
+		String outputFile = setup.getOutputFile();
+		if (outputFile == null || outputFile.isBlank()) {
+			throw new IllegalArgumentException(ERR_MISSING_FILE_NAME);
 		}
-
-		String fileName = setup.getOutputFile();
-		if (fileName == null || fileName.isBlank()) {
-			throw new IllegalArgumentException(ERR_MISSING_FILE_PREFIX);
+		Path outputFilePath = Paths.get(outputFile.trim());
+		if (Files.isDirectory(outputFilePath)) {
+			throw new IllegalArgumentException(ERR_FILE_IS_DIR);
 		}
+		String fileName = outputFilePath.getFileName().toString();
 		if (!fileName.endsWith(OUT_FILE_ENDING)) {
-			fileName += OUT_FILE_ENDING;
+			fileName = fileName + OUT_FILE_ENDING;
 			logger.warn(WARN_FILE_ENDING);
 		}
-		String timeString = setup.isAddTimeStamp() ? getCurrentTimeStamp() + TIMESTAMP_SEPARATOR : "";
-		return path + PATH_SEPARATOR + timeString + fileName;
+		if (setup.isAddTimeStamp()) {
+			fileName = getCurrentTimeStamp() + TIMESTAMP_SEPARATOR + fileName;
+		}
+
+		Path parent = outputFilePath.getParent();
+		String folder = parent != null ? parent.toString() : "";
+		return Paths.get(folder, fileName.toString()).toString();
 	}
 
 	/** @return {@link String} representing the wall-time in human readable format */
