@@ -101,7 +101,7 @@ public class FileWriterTest {
 
 	@Test
 	public void FileWriter_outputPathMissing_createsPath() throws IOException {
-		String fileString = "abc.pb";
+		String fileString = WORKING_PATH + "abc.pb";
 		initialiseSetup(fileString, false);
 		try (MockedStatic<Files> files = Mockito.mockStatic(Files.class)) {
 			files.when(() -> Files.exists(any(Path.class))).thenReturn(false);

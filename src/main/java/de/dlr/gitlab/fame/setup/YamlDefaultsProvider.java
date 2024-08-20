@@ -18,31 +18,30 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
 import picocli.CommandLine.Model.PositionalParamSpec;
 
-/** Provides default values for command line parsing from a {@link #DEFAULTS_FILE} in YAML format. Code mostly copied based on
+/** Provides default values for command line parsing from a given file in YAML format. Some code copied from
  * <a href="https://picocli.info/">picocli's</a> class PropertiesDefaultProvider
  * 
  * @author Christoph Schimeczek */
 public class YamlDefaultsProvider implements IDefaultValueProvider {
-	static final String DEFAULTS_FILE = "fameSetup.yaml";
-
 	static final String ERR_CANNOT_READ_FILE = "Could not access command-line defaults in file: ";
 	static final String ERR_DISALLOWED_COMPLEX = "Expected primitive or list, but found complex value: ";
 	static final String WARN_NO_CHILDREN = "Could not access defaults for subcommand: ";
-	static final String INFO_NO_FILE = "No command-line defaults file found at: ";
+	static final String INFO_NO_FILE = "No command-line defaults file found.";
 	static final String INFO_NO_DEFAULT = "No default provided in file for parameter or sub-command: ";
 
 	static Logger logger = LoggerFactory.getLogger(YamlDefaultsProvider.class);
 
 	private final Map<String, Object> defaults;
 
-	/** Creates a new {@link YamlDefaultsProvider} to read the standard {@link #DEFAULTS_FILE} */
-	public YamlDefaultsProvider() {
-		File file = new File(DEFAULTS_FILE);
+	/** Creates a new {@link YamlDefaultsProvider} to read the given file and extract default values
+	 * 
+	 * @param file to read the command-line defaults from */
+	public YamlDefaultsProvider(File file) {
 		if (file != null && file.exists()) {
 			defaults = (new Yaml()).load(getReader(file));
 		} else {
 			defaults = null;
-			logger.info(INFO_NO_FILE + DEFAULTS_FILE);
+			logger.info(INFO_NO_FILE);
 		}
 	}
 
@@ -55,11 +54,18 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 		try {
 			return new FileReader(file);
 		} catch (FileNotFoundException e) {
-			throw new RuntimeException(ERR_CANNOT_READ_FILE + DEFAULTS_FILE);
+			throw new RuntimeException(ERR_CANNOT_READ_FILE + file.toString());
 		}
 	}
 
-	/** Copied from <a href="https://picocli.info/">picocli's</a> class PropertiesDefaultProvider */
+	/** Creates a new {@link YamlDefaultsProvider} using the provided default value mappings
+	 * 
+	 * @param defaults mapping of parameter names to default values */
+	YamlDefaultsProvider(Map<String, Object> defaults) {
+		this.defaults = defaults;
+	}
+
+	/** Based on <a href="https://picocli.info/">picocli's</a> class PropertiesDefaultProvider */
 	@Override
 	public String defaultValue(ArgSpec argSpec) throws Exception {
 		if (defaults == null || defaults.isEmpty()) {
@@ -95,6 +101,10 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 
 	/** Based on <a href="https://picocli.info/">picocli's</a> class PropertiesDefaultProvider */
 	private String getValue(String key, CommandSpec spec) {
+		if (key == null || key.isEmpty()) {
+			return null;
+		}
+
 		String result = null;
 		if (spec != null) {
 			String cmd = spec.qualifiedName(".").replaceAll("<main class>", "");
@@ -105,9 +115,6 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 		}
 		if (result != null) {
 			return result;
-		}
-		if (key == null || key.isEmpty()) {
-			return null;
 		}
 		return getDefault(defaults, key);
 	}
@@ -143,7 +150,8 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 			return stringRepresentationOfList((List<?>) value);
 		}
 		if (value instanceof Map) {
-			throw new RuntimeException(ERR_DISALLOWED_COMPLEX + value);
+			logger.error(ERR_DISALLOWED_COMPLEX + value);
+			return null;
 		}
 		return value.toString();
 	}
