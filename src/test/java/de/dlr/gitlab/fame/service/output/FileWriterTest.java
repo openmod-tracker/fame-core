@@ -14,7 +14,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -26,14 +25,15 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import de.dlr.gitlab.fame.setup.Setup;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import de.dlr.gitlab.fame.service.FileConstants;
+import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class FileWriterTest {
 	public static final String WORKING_PATH = "./src/test/resources/keepThisFolder/";
-	private final String illegalPath = "/illegal/path/";
-	private final String fileName = "test";
+	private final String fileName = "test.pb";
 
 	private Setup mockSetup;
 	private FileOutputStream mockFos;
@@ -45,12 +45,6 @@ public class FileWriterTest {
 		mockFos = mock(FileOutputStream.class);
 		fileWriter = new FileWriter(mockFos);
 		logChecker.clear();
-	}
-
-	@Test
-	public void FileWriter_illegalPath_throws() {
-		initialiseSetup(illegalPath + fileName, false);
-		assertThrowsFatalMessage(FileWriter.ERR_ILLEGAL_PATH, () -> new FileWriter(mockSetup));
 	}
 
 	/** Updates the mocked Setup with given parameters */
@@ -106,15 +100,39 @@ public class FileWriterTest {
 	}
 
 	@Test
+	public void FileWriter_outputPathMissing_createsPath() throws IOException {
+		String fileString = "abc.pb";
+		initialiseSetup(fileString, false);
+		try (MockedStatic<Files> files = Mockito.mockStatic(Files.class)) {
+			files.when(() -> Files.exists(any(Path.class))).thenReturn(false);
+			files.when(() -> Files.createDirectories(any(Path.class))).thenReturn(mock(Path.class));
+			new FileWriter(mockSetup);
+		}
+		logChecker.assertLogsContain(FileWriter.INFO_CREATE_FOLDER);
+	}
+
+	@Test
+	public void FileWriter_outputPathCreationFail_throws() throws IOException {
+		String fileString = "abc.pb";
+		initialiseSetup(fileString, false);
+		try (MockedStatic<Files> files = Mockito.mockStatic(Files.class)) {
+			files.when(() -> Files.createDirectories(any(Path.class))).thenThrow(IOException.class);
+			files.when(() -> Files.exists(any(Path.class))).thenReturn(false);
+
+			assertThrowsFatalMessage(FileWriter.ERR_FOLDER_CREATE, () -> new FileWriter(mockSetup));
+		}
+	}
+
+	@Test
 	public void fullFileName_noTimeStamp_returnsPathWithoutTimeStamp() {
-		initialiseSetup(WORKING_PATH + "abc", false);
+		initialiseSetup(WORKING_PATH + "abc.pb", false);
 		String result = FileWriter.fullFileName(mockSetup).replace("\\", "/");
 		assertEquals(WORKING_PATH + "abc.pb", result);
 	}
 
 	@Test
 	public void fullFileName_withTimeStamp_returnsPathWithTimeStamp() {
-		initialiseSetup(WORKING_PATH + "abc", true);
+		initialiseSetup(WORKING_PATH + "abc.pb", true);
 		String result = FileWriter.fullFileName(mockSetup).replace("\\", "/");
 		assertTrue(result.matches(WORKING_PATH + "[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}.abc.pb"));
 	}
