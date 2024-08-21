@@ -33,7 +33,7 @@ public class SimulationWarmUp {
 		Setup setup = new Setup();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(new HashMap<Integer, TimeSeries>());
 		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
-		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getHierarchyDepth());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

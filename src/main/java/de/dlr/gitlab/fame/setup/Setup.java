@@ -24,8 +24,8 @@ public class Setup implements Runnable {
 
 	@Option(names = {"-f", "--input-file"}, description = Help.INPUT_FILE) private String inputFile = Defaults.INPUT_FILE;
 
-	@Option(names = {"-d", "--hierarchy-depth"}, description = Help.HIERARCHY_DEPTH,
-			hidden = true) private int hierarchyDepth = Defaults.HIERARCHY_DEPTH;
+	@Option(names = {"-d", "--portable-depth"}, description = Help.PORTABLE_DEPTH,
+			hidden = true) private int portableDepth = Defaults.PORTABLE_DEPTH;
 
 	@Option(names = {"-o", "--output-file"},
 			description = Help.OUTPUT_FILE) private String outputFile = Defaults.OUTPUT_FILE;
@@ -67,8 +67,8 @@ public class Setup implements Runnable {
 		return inputFile;
 	}
 
-	public int getHierarchyDepth() {
-		return hierarchyDepth;
+	public int getPortableDepth() {
+		return portableDepth;
 	}
 
 	public String getOutputFile() {
@@ -113,7 +113,7 @@ public class Setup implements Runnable {
 		builder.append("outputAgents: ").append(outputAgents).append(";");
 		builder.append("trackExchange: ").append(trackExchange).append(";");
 		builder.append("trackRuntime: ").append(trackRuntime).append(";");
-		builder.append("hierarchyDepth: ").append(hierarchyDepth).append(";");
+		builder.append("hierarchyDepth: ").append(portableDepth).append(";");
 		return builder.toString();
 	}
 }

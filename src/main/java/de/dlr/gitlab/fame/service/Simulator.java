@@ -65,7 +65,7 @@ public class Simulator {
 		List<String> portablePackageNames = javaPackageNames.getPortablePackages();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
 		PortableUidManager portableUidManager = new PortableUidManager(portablePackageNames);
-		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getHierarchyDepth());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
 		CommTracking commTracking = setup.isTrackExchange() ? new FullTracking() : new NoTracking();
 		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

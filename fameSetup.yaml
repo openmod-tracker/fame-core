@@ -31,7 +31,7 @@ track-exchange: false
 
 # It is not advisable to change the following two additional hidden parameters unless there is a valid reason to do so.
 # output-interval: 100
-# hierarchy-depth: 100
+# portable-depth: 100
 
 # Last, three hidden positional String arguments exist, which must not be set manually, as they are added automatically by MPI wrappers.
 # mpi-args:

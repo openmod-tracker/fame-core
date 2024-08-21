@@ -43,7 +43,7 @@ public class SimulationSetup {
 
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(input.getTimeSeries());
 		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
-		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getHierarchyDepth());
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);

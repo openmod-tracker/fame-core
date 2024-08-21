@@ -54,7 +54,7 @@ For further details, please refer to the CLI's `--help` page, which provides inf
 #### Hidden CLI arguments
 Some CLI arguments are hidden to prevent users from making unintended changes that could disrupt the functionality of the program.
 The following arguments should not be changed without a very good reason:
-* `-d`, `--hierarchy-depth`: Defines how many layers Portable message data components can have
+* `-d`, `--portable-depth`: Defines how many nesting levels Portable message data components can have
 * `-n`, `--output-interval`: replaces `outputInterval` in `fameSetup.yaml`
 
 ### Explicit group optionality
