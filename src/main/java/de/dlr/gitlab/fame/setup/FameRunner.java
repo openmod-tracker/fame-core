@@ -3,67 +3,51 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.setup;
 
+import java.io.File;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
-import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.service.InputManager;
 import de.dlr.gitlab.fame.service.Simulator;
 import picocli.CommandLine;
-import picocli.CommandLine.Option;
-import picocli.CommandLine.Parameters;
 
-/** Main class to load setup and execute FAME
+/** Main class to read command line arguments and execute FAME
  * 
  * @author Christoph Schimeczek */
-public class FameRunner implements Runnable {
-	@Option(names = {"-h", "--help"}, usageHelp = true,
-			description = "show a help message") private boolean helpRequested = false;
+public class FameRunner {
+	public static final String DEFAULTS_FILE = "fameSetup.yaml";
 
-	@Parameters(paramLabel = "MpiArgs",
-			description = "3 positional arguments to specify when PARALLEL mode is used (<myrank> <conf_file> <device_name>)") String[] mpiArgs;
-
-	@Option(names = {"-m", "--mode"},
-			description = "select execution mode: [SINGLE_CORE(default), PARALLEL]") private MpiMode mode = MpiMode.SINGLE_CORE;
-
-	@Option(names = {"-s", "--setup"},
-			description = "path to fame setup file") private String pathToSetup = "./fameSetup.yaml";
-
-	@Option(names = {"-f", "--file"}, required = true,
-			description = "path to input protobuf file") private String pathToInputFile;
-
-	/** execute FAME
+	/** Execute FAME model
 	 * 
 	 * @param arguments for MPI and named options */
 	public static void main(String[] arguments) {
-		int exitCode = new CommandLine(new FameRunner()).execute(arguments);
-		System.exit(exitCode);
-	}
+		Setup setup = unpackCommandLineArguments(arguments);
 
-	@Override
-	public void run() {
-		MpiFacade mpi = MpiInstantiator.getMpi(mode);
-		mpi.initialise(mpiArgs);
-
+		MpiFacade mpi = MpiInstantiator.getMpi(setup.getMpiMode());
+		mpi.initialise(setup.getMpiArgs());
 		MpiManager mpiManager = new MpiManager(mpi);
-		Setup setup = loadAndDistributeSetup(new SetupManager(mpiManager), pathToSetup);
-		InputManager inputManager = loadAndDistributeInputData(new InputManager(mpiManager), pathToInputFile);
 
+		InputManager inputManager = loadAndDistributeInputData(new InputManager(mpiManager), setup.getInputFile());
 		Simulator simulator = new Simulator(mpiManager, inputManager, setup);
 		simulator.warmUp();
 		simulator.run();
 
 		mpi.finalize();
+		System.exit(0);
 	}
 
-	/** Use given setup manager to load simulation setup from file and distribute it among all nodes
+	/** Unpacks given command line arguments and writes them to a new {@link Setup} file. If a command line argument is not
+	 * explicitly specified, its default is used. Standard hard-coded defaults in specified {@link Cli} can be overridden in a the
+	 * `fameSetup.yaml` file located at {@link #DEFAULTS_FILE}.
 	 * 
-	 * @param setupManager {@link SetupManager} to load and distribute simulation setup
-	 * @param pathToSetup file to be read
-	 * @return {@link Setup} loaded from file */
-	public static Setup loadAndDistributeSetup(SetupManager setupManager, String pathToSetup) {
-		setupManager.loadSetup(pathToSetup);
-		return setupManager.distributeSetup();
+	 * @param arguments from command line
+	 * @return Setup with parameters associated with command line arguments or their defaults */
+	private static Setup unpackCommandLineArguments(String[] arguments) {
+		Setup setup = new Setup();
+		CommandLine cmd = new CommandLine(setup);
+		cmd.setDefaultValueProvider(new YamlDefaultsProvider(new File(DEFAULTS_FILE)));
+		cmd.execute(arguments);
+		return setup;
 	}
 
 	/** Use given input manager to load input data from file and distribute them among all nodes

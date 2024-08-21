@@ -72,3 +72,4 @@ Please, check the following points before submitting a pull request:
 * Ulrich Frey
 * Benjamin Fuchs
 * A. Achraf El Ghazi
+* Felix Nitsch

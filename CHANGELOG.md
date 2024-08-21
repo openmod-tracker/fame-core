@@ -8,6 +8,8 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Changed
 - **Breaking**: Rename `store` methods in Agent to `dump` #70 (@dlr-cjs)
+- **Breaking**: Replace content of `fameSetup.yaml` to be consistent with names of command-line arguments #74 (@dlr-cjs)
+- **Breaking**: Renaming of existing command-line arguments #74 (@dlr-cjs)
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
 - **Breaking**: Rename TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
 - **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
@@ -16,13 +18,18 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - Move `MissingSeriesException` to `TimeSeriesProvider` #124 (@dlr-cjs)
 
 ### Added
+- Add new options to command line interface that cover all allowed setup parameters #74 (@dlr-cjs)
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 - Add new `Make.newStringSet` method denoting Strings that are to be harmonised in a joint set #121 (@dlr_fn, @dlr-cjs)
+- Add ability to lead defaults for command-line arguments from `fameSetup.yaml` #74 (@dlr-cjs)
+- Add warning if output file name has no ending `.pb` #74 (@dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
 ### Removed
 - **Breaking**: Remove support of java package definition in `setup.yaml` #123 (@dlr-cjs)
+- **Breaking**: Drop command-line argument `-s`, `--setup` - this name can no longer be changed dynamically #74 (@dlr-cjs)
 - Delete static methods from Setup #116 (@dlr-cjs)
+- Delete SetupManager class since the transfer of Setup information between nodes is no longer required, as all nodes now read the information from the command line #74 (@dlr-cjs)
 - Delete package `agent.exception` #124 (@dlr-cjs)
 
 ### Fixed

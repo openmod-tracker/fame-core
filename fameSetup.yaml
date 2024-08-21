@@ -1,12 +1,37 @@
-# SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+# SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 #
-# SPDX-License-Identifier: Apache-2.0
-outputPath: "./result/"
-outputFilePrefix: "FameCore"
-outputFileTimeStamp: False
-outputInterval: 100
-outputActiveClassNames: []
-outputComplexDisabled: False
+# SPDX-License-Identifier: CC0-1.0
 
-performanceTrackingRuntimes: False
-performanceTrackingCommunication: False
+# This file contains custom defaults for command line parameters of FAME-Core.
+# These defaults can be used to reduce the number of command line specifications by providing custom defaults.
+# Any argument specified here can still be individually overridden from the command line.
+# The names of these parameters in this file correspond to their long name on the command line.
+
+mpi-mode: SINGLE_CORE
+
+input-file: input.pb
+
+# Path to the output file will be created if not yet existing
+output-file: .output.pb
+
+# ATTENTION: if boolean parameters are set to true here, adding them to the command line as well will >>invert<< the default, thus resulting in false
+add-timestamp: false
+
+# ATTENTION: add no value if all agents shall output; specify a list of all agent types that shall output
+output-agents: 
+
+# ATTENTION: if boolean parameters are set to true here, adding them to the command line as well will >>invert<< the default, thus resulting in false
+output-complex: false
+
+# ATTENTION: if boolean parameters are set to true here, adding them to the command line as well will >>invert<< the default, thus resulting in false
+track-runtime: false
+
+# ATTENTION: if boolean parameters are set to true here, adding them to the command line as well will >>invert<< the default, thus resulting in false
+track-exchange: false
+
+# It is not advisable to change the following two additional hidden parameters unless there is a valid reason to do so.
+# output-interval: 100
+# portable-depth: 100
+
+# Last, a hidden positional String argument exists, which must not be set manually, as it is added automatically by some MPI wrappers.
+# mpi-args:

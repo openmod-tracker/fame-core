@@ -63,8 +63,8 @@ public class OutputManager extends Service {
 				.findAnnotatedEnumsInHierarchyForChildrenOf(Output.class, Agent.class);
 		HashMap<String, List<ComplexIndex<? extends Enum<?>>>> complexColumnLists = reflection
 				.findComplexIndexHierarchyForAgents();
-		bufferManager.setBufferParameters(setup.getOutputActiveClassNames(), outputColumnLists, complexColumnLists,
-				setup.getOutputComplexDisabled());
+		bufferManager.setBufferParameters(setup.getOutputAgents(), outputColumnLists, complexColumnLists,
+				setup.isOutputComplex());
 	}
 
 	/** @returns output interval */

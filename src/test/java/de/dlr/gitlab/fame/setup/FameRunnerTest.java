@@ -6,28 +6,10 @@ package de.dlr.gitlab.fame.setup;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import org.junit.Test;
 import de.dlr.gitlab.fame.service.InputManager;
 
 public class FameRunnerTest {
-
-	@Test
-	public void loadAndDistributeSetup_forwardsGivenPath() {
-		SetupManager setupManager = mock(SetupManager.class);
-		String path = "SomePath";
-		FameRunner.loadAndDistributeSetup(setupManager, path);
-		verify(setupManager, times(1)).loadSetup(path);
-	}
-
-	@Test
-	public void loadAndDistributeSetup_returnsSetup() {
-		SetupManager setupManager = mock(SetupManager.class);
-		Setup setup = mock(Setup.class);
-		when(setupManager.distributeSetup()).thenReturn(setup);
-		Setup result = FameRunner.loadAndDistributeSetup(setupManager, "");
-		assert setup == result;
-	}
 
 	@Test
 	public void loadAndDistributeInputData_forwardsGivenPath() {
