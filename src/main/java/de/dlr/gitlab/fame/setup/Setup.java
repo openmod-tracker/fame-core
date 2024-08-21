@@ -14,7 +14,7 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 /** Unpacks command line arguments and associates them with a parameter in this class. If a parameter is not given, its default is
- * used. Standard defaults from {@link Cli} are used but can be overridden with a .properties file.
+ * used. Standard defaults from {@link Cli} are used but can be overridden if specified in the fameSetup.yaml file.
  * 
  * @author Christoph Schimeczek */
 public class Setup implements Runnable {

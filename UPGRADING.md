@@ -9,13 +9,6 @@ In this version, `store` methods in Agent are renamed to `dump`.
 It is very likely that your code uses these methods, so you need to update your calls of `store` to `dump`.
 There is no change to these methods from their behaviour - so no other action than renaming is required.
 
-### fameSetup.yaml -> fame.properties
-This version replaces the `fameSetup.yaml` with a `fame.properties` file.
-The syntax of the `.properties` file is comparable to that of YAML, but with some minor differences, see e.g., [Wikipedia](https://en.wikipedia.org/wiki/.properties).
-Please find an example of a `fame.properties` file included in the root of the repository.
-It also provides some guidance on how to edit the file.
-Be aware that the `fame.properties` file is optional. If no file is provided or found, hard-coded defaults for command-line parameters will be used.
-
 ### New command-line interface
 This version provides a complete revision of the command-line interface (CLI).
 All relevant parameters can now be configured via the CLI.
@@ -26,27 +19,27 @@ Please use the `--help` argument of the CLI to get an overview of all available 
 #### Changed CLI arguments
 These arguments were already present previously but are now renamed or removed:
 
-| old argument   | new argument       |
-|----------------|--------------------|
-| `-m`, `--mode`   | `-m`, `--mpi-mode`   |
-| `-f`, `--file`   | `-f`, `--input-file` |
-| `-s`, `--setup`  | _removed_          |
+| old argument    | new argument         |
+|-----------------|----------------------|
+| `-m`, `--mode`  | `-m`, `--mpi-mode`   |
+| `-f`, `--file`  | `-f`, `--input-file` |
+| `-s`, `--setup` | _removed_            |
 
 #### New CLI arguments
 Options that were previously only accessible via editing `fameSetup.yaml` are now accessible via CLI as well.
 However, all their names are updated:
 
-| old name in `fameSetup.yaml`        | new name in `fameSetup.yaml` | new CLI argument      | changed behaviour                 |
-|---------------------------------------------------------------|-----------------------|-----------------------------------|
-| _not available_                  | mpi-mode                   | see above             | no change                         |
-| _not available_                  | input-file                 | see above             | no change                         |
-| outputPath                       | _removed_                  | _none_                |                                   |
-| outputFilePrefix                 | output-file                | `-f`, `--output-file`    | now takes a path                  |
-| outputFileTimeStamp              | add-timestamp              | `-t`, `--add-timestamp`  | time stamp prepended to file name |
-| outputActiveClassNames           | output-agents              | `-a`, `--output-agents`  | no changes                        |
-| outputComplexDisabled            | output-complex             | `-c`, `--output-complex` | activates complex output          |
-| performanceTrackingRuntimes      | track-runtime              | `-r`, `--track-runtime`  | no changes                        |
-| performanceTrackingCommunication | track-exchange             | `-x`, `--track-exchange` | no changes                        |
+| old name in `fameSetup.yaml`     | new name in `fameSetup.yaml` | new CLI argument         | changed behaviour                 |
+|----------------------------------|------------------------------|--------------------------|-----------------------------------|
+| _not available_                  | mpi-mode                     | see above                | no change                         |
+| _not available_                  | input-file                   | see above                | no change                         |
+| outputPath                       | _removed_                    | _none_                   |                                   |
+| outputFilePrefix                 | output-file                  | `-f`, `--output-file`    | now takes a path                  |
+| outputFileTimeStamp              | add-timestamp                | `-t`, `--add-timestamp`  | time stamp prepended to file name |
+| outputActiveClassNames           | output-agents                | `-a`, `--output-agents`  | no changes                        |
+| outputComplexDisabled            | output-complex               | `-c`, `--output-complex` | activates complex output          |
+| performanceTrackingRuntimes      | track-runtime                | `-r`, `--track-runtime`  | no changes                        |
+| performanceTrackingCommunication | track-exchange               | `-x`, `--track-exchange` | no changes                        |
 
 **Warning**: Some parameters have had their default values changed.
 For further details, please refer to the CLI's `--help` page, which provides information on the new defaults.
@@ -54,7 +47,7 @@ For further details, please refer to the CLI's `--help` page, which provides inf
 #### Hidden CLI arguments
 Some CLI arguments are hidden to prevent users from making unintended changes that could disrupt the functionality of the program.
 The following arguments should not be changed without a very good reason:
-* `-d`, `--portable-depth`: Defines how many nesting levels Portable message data components can have
+* `-d`, `--portable-depth`: defines how many nesting levels Portable message data components can have
 * `-n`, `--output-interval`: replaces `outputInterval` in `fameSetup.yaml`
 
 ### Explicit group optionality

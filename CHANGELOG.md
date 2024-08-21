@@ -22,7 +22,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - Add new `ParameterData.GetOptionalGroupList` method to extract optional group lists without need for exception handling #60 (@dlr-cjs)
 - Add new `Make.newStringSet` method denoting Strings that are to be harmonised in a joint set #121 (@dlr_fn, @dlr-cjs)
 - Add ability to lead defaults for command-line arguments from `fameSetup.yaml` #74 (@dlr-cjs)
-- Add warning if file name has no ending `.pb` #74 (@dlr-cjs)
+- Add warning if output file name has no ending `.pb` #74 (@dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
 ### Removed

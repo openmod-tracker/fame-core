@@ -37,8 +37,8 @@ public class FameRunner {
 	}
 
 	/** Unpacks given command line arguments and writes them to a new {@link Setup} file. If a command line argument is not
-	 * explicitly specified, its default is used. Standard hard-coded defaults in specified {@link Cli} can be overridden in a
-	 * .properties file located at {@link #DEFAULTS_FILE}.
+	 * explicitly specified, its default is used. Standard hard-coded defaults in specified {@link Cli} can be overridden in a the
+	 * `fameSetup.yaml` file located at {@link #DEFAULTS_FILE}.
 	 * 
 	 * @param arguments from command line
 	 * @return Setup with parameters associated with command line arguments or their defaults */
