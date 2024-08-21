@@ -35,7 +35,7 @@ public final class Cli {
 		public static final String ADD_TIMESTAMP = "enable to attach a timestamp to the output file name; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_COMPLEX = "enable to also write complex output to file; default: ${DEFAULT-VALUE}";
 		public static final String OUTPUT_INTERVAL = "tick interval after which stored outputs are flushed to file; default: ${DEFAULT-VALUE}";
-		public static final String OUTPUT_AGENTS = "Comma-separeted list of Agent classes whose outputs will be written to file - leave out to activate output of all agent classes; do not add spaces between list items; default: ${DEFAULT-VALUE}";
+		public static final String OUTPUT_AGENTS = "Comma-separated list of Agent classes whose outputs will be written to file - leave out to activate output of all agent classes; do not add spaces between list items; default: ${DEFAULT-VALUE}";
 		public static final String TRACK_EXCHANGE = "enable to track exchange of message between agents; mpi-mode=SingleCore only; default: ${DEFAULT-VALUE}";
 		public static final String TRACK_RUNTIME = "enable to track runtime of agent actions; mpi-mode=SingleCore only; default: ${DEFAULT-VALUE}";
 	}

@@ -33,5 +33,5 @@ track-exchange: false
 # output-interval: 100
 # portable-depth: 100
 
-# Last, three hidden positional String arguments exist, which must not be set manually, as they are added automatically by MPI wrappers.
+# Last, a hidden positional String argument exists, which must not be set manually, as it is added automatically by some MPI wrappers.
 # mpi-args:
