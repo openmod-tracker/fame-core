@@ -35,6 +35,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 ### Fixed
 - Fix missing output information transfer across nodes using new new fame-protobuf v2.0.0 format #123 (@dlr-cjs)
 - Fix tests on JDK21
+- Correct wrong email in SPDX headers #131 (@dlr-cjs)
 
 ## [1.7.0](https://gitlab.com/fame-framework/fame-core/-/releases/v1.7.0) - 2024-05-24
 ### Changed
