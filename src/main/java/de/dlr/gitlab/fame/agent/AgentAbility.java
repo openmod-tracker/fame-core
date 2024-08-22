@@ -27,18 +27,20 @@ public interface AgentAbility {
 
 	/** Write a value to the agent's associated output file.<br>
 	 * Value will appear in the specified column and with the time stamp matching the simulation time when this method is called.
+	 * <b>Warning:</b> If you call this method multiple times on the same time stamp and column, the value will be overwritten.
 	 * 
 	 * @param column an Enum denoting the column to associate the value with; Enum definition must be annotated with {@link Output}
-	 * @param value to be written to file */
-	void dump(Enum<?> column, double value);
+	 * @param value to be written to the specified column of the output file */
+	void store(Enum<?> column, double value);
 
 	/** Writes a value to the agent's associated output file.<br>
 	 * Value will be assigned to a multi-level {@link ComplexIndex} plus the agent's ID and time stamp matching the simulation time
-	 * when this method is called.
+	 * when this method is called. <b>Warning:</b> If you call this method multiple times on the same time stamp with the exact same
+	 * ComplexIndex, the value will be overwritten.
 	 * 
 	 * @param complexIndex that contains the data to write - will be reset during this call - no extra call to clear() is required.
 	 * @param value to be stored in the given column - will be converted to its string representation */
-	void dump(ComplexIndex<?> complexIndex, Object value);
+	void store(ComplexIndex<?> complexIndex, Object value);
 
 	/** Fulfils the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by
 	 * adding to the specified {@link DataItem}s a {@link ContractData}-item which matches the next contracted {@link TimeStamp
