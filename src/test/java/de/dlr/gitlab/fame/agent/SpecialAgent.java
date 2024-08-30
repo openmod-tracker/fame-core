@@ -54,8 +54,8 @@ public class SpecialAgent extends Agent {
 		for (int i = 0; i < MESSAGE_COUNT; i++) {
 			sendMessageTo(targetId, new Signal(0));
 		}
-		dump(Columns.TestColumnA, targetId);
-		dump(Columns.TestColumnB, 1);
+		store(Columns.TestColumnA, targetId);
+		store(Columns.TestColumnB, 1);
 	}
 
 	public TimeSeries getDummySeries() {

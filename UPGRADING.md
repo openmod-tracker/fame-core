@@ -4,11 +4,6 @@ SPDX-License-Identifier: Apache-2.0 -->
 # Upgrading
 
 ## [2.0.0]
-### Renamed Agent.store methods
-In this version, `store` methods in Agent are renamed to `dump`.
-It is very likely that your code uses these methods, so you need to update your calls of `store` to `dump`.
-There is no change to these methods from their behaviour - so no other action than renaming is required.
-
 ### New command-line interface
 This version provides a complete revision of the command-line interface (CLI).
 All relevant parameters can now be configured via the CLI.

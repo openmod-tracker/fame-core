@@ -80,12 +80,12 @@ public abstract class Agent implements AgentAbility {
 	}
 
 	@Override
-	public final void dump(Enum<?> column, double value) {
+	public final void store(Enum<?> column, double value) {
 		outputBuffer.store(column, value);
 	}
 
 	@Override
-	public final void dump(ComplexIndex<?> complexField, Object value) {
+	public final void store(ComplexIndex<?> complexField, Object value) {
 		outputBuffer.store(complexField, value);
 	}
 
