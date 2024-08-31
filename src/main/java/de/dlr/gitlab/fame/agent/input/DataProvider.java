@@ -45,7 +45,7 @@ public class DataProvider {
 
 	/** @return List of top-level input parameters for the connected Agent (possibly with further inner components) */
 	List<NestedField> getFields() {
-		return agentDao.getFieldList();
+		return agentDao.getFieldsList();
 	}
 
 	/** @return Link to the associated computation node's {@link LocalServices} */
@@ -79,8 +79,8 @@ public class DataProvider {
 
 	/** @return a single Double or List of Doubles (if given parameter is list) from given field */
 	private Object getDoubleOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getDoubleValueCount());
-		return parameter.isList() ? field.getDoubleValueList() : field.getDoubleValue(0);
+		checkValueCount(parameter, field.getDoubleValuesCount());
+		return parameter.isList() ? field.getDoubleValuesList() : field.getDoubleValues(0);
 	}
 
 	/** @throws RuntimeException if no value is present or more than one value but not list */
@@ -96,20 +96,20 @@ public class DataProvider {
 
 	/** @return a single Integer or List of Integers (if given parameter is list) from given field */
 	private Object getIntegerOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getIntValueCount());
-		return parameter.isList() ? field.getIntValueList() : field.getIntValue(0);
+		checkValueCount(parameter, field.getIntValuesCount());
+		return parameter.isList() ? field.getIntValuesList() : field.getIntValues(0);
 	}
 
 	/** @return a single Long or List of Longs (if given parameter is list) from given field */
 	private Object getLongOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getLongValueCount());
-		return parameter.isList() ? field.getLongValueList() : field.getLongValue(0);
+		checkValueCount(parameter, field.getLongValuesCount());
+		return parameter.isList() ? field.getLongValuesList() : field.getLongValues(0);
 	}
 
 	/** @return a single TimeStamp or List of TimeStamps (if given parameter is list) from given field */
 	private Object getTimeStampOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getLongValueCount());
-		return parameter.isList() ? toTimeStamps(field.getLongValueList()) : new TimeStamp(field.getLongValue(0));
+		checkValueCount(parameter, field.getLongValuesCount());
+		return parameter.isList() ? toTimeStamps(field.getLongValuesList()) : new TimeStamp(field.getLongValues(0));
 	}
 
 	/** @return a List {@link TimeStamp}s containing {@link TimeStamp} created from given List of long values */
@@ -119,8 +119,8 @@ public class DataProvider {
 
 	/** @return a single String or List of Strings (if given parameter is list) from given field of types String and StringSet */
 	private Object getStringOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getStringValueCount());
-		return parameter.isList() ? field.getStringValueList() : field.getStringValue(0);
+		checkValueCount(parameter, field.getStringValuesCount());
+		return parameter.isList() ? field.getStringValuesList() : field.getStringValues(0);
 	}
 
 	/** @return a single TimeSeries from given field */
@@ -137,9 +137,9 @@ public class DataProvider {
 
 	/** @return a single Enum or List of Enums (if given parameter is list) from given field */
 	private Object getEnumOrList(Parameter parameter, NestedField field) {
-		checkValueCount(parameter, field.getStringValueCount());
+		checkValueCount(parameter, field.getStringValuesCount());
 		Enum<?>[] allowed = parameter.getAllowedValues();
-		return parameter.isList() ? toEnums(allowed, field.getStringValueList()) : toEnum(allowed, field.getStringValue(0));
+		return parameter.isList() ? toEnums(allowed, field.getStringValuesList()) : toEnum(allowed, field.getStringValues(0));
 	}
 
 	/** @return List of Enums with given enumNames, each matching an entry in given allowedValues */

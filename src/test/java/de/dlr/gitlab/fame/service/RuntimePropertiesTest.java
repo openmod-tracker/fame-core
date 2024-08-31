@@ -11,7 +11,7 @@ import java.io.InputStream;
 import java.util.Properties;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.VersionData;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class RuntimePropertiesTest {
@@ -56,7 +56,7 @@ public class RuntimePropertiesTest {
 	@Test
 	public void getVersions_allItemsPresent() {
 		RuntimeProperties properties = new RuntimeProperties();
-		Versions result = properties.getVersions();
+		VersionData result = properties.getVersions();
 		assert !result.getFameCore().equals(RuntimeProperties.MISSING_PLACEHOLDER);
 		assert !result.getFameProtobuf().equals(RuntimeProperties.MISSING_PLACEHOLDER);
 		assert !result.getOs().equals(RuntimeProperties.MISSING_PLACEHOLDER);

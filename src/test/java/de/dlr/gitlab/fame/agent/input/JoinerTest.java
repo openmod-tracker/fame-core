@@ -107,7 +107,7 @@ public class JoinerTest {
 		for (NestedField innerField : innerFields) {
 			fields.add(innerField);
 		}
-		when(field.getFieldList()).thenReturn(fields);
+		when(field.getFieldsList()).thenReturn(fields);
 		return field;
 	}
 

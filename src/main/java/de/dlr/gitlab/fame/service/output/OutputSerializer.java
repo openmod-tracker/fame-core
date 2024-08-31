@@ -70,10 +70,10 @@ public class OutputSerializer {
 	/** adds new {@link AgentType headers} to {@link #dataStorageBuilder} and marks them as written in
 	 * {@link #headersWrittenForAgent} */
 	private void updateAndAddNewHeadersToOutput(Output output) {
-		for (AgentType agentType : output.getAgentTypeList()) {
+		for (AgentType agentType : output.getAgentTypesList()) {
 			String className = agentType.getClassName();
 			if (!headersWrittenForAgent.containsKey(className)) {
-				outputBuilder.addAgentType(agentType);
+				outputBuilder.addAgentTypes(agentType);
 				headersWrittenForAgent.put(className, true);
 			}
 		}

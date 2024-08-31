@@ -11,10 +11,8 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
-import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
-import de.dlr.gitlab.fame.setup.Setup;
 
 /** Abstract representation of all services, which
  * <ul>
@@ -94,16 +92,6 @@ public abstract class Service {
 	protected Bundle createBundleForOutput(Output.Builder outputBuilder) {
 		clearMessageBuilders();
 		mpiMessageBuilder.setOutput(outputBuilder);
-		return buildBundleFromBuilders();
-	}
-
-	/** Returns a {@link Bundle} to transmit simulation {@link Setup} data
-	 * 
-	 * @param setupBuilder builder for protobuf ProtoSetup
-	 * @return created Bundle */
-	protected Bundle createBundleForSetup(ProtoSetup.Builder setupBuilder) {
-		clearMessageBuilders();
-		mpiMessageBuilder.setSetup(setupBuilder);
 		return buildBundleFromBuilders();
 	}
 }

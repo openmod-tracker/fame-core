@@ -58,20 +58,20 @@ public class ComposerTest {
 	public void testDecomposePrimitivesOnly() {
 		DummyPortablePrimitives originalItem = new DummyPortablePrimitives(COUNT);
 		NestedItem result = composer.decompose(originalItem);
-		assertEquals(COUNT, result.getBoolValueCount());
-		assertEquals(COUNT + 1, result.getIntValueCount()); // count-variable is transported as well
-		assertEquals(COUNT, result.getLongValueCount());
-		assertEquals(COUNT, result.getFloatValueCount());
-		assertEquals(COUNT, result.getDoubleValueCount());
-		assertEquals(COUNT, result.getStringValueCount());
-		assertEquals(COUNT, result.getTimeSeriesIdCount());
+		assertEquals(COUNT, result.getBoolValuesCount());
+		assertEquals(COUNT + 1, result.getIntValuesCount()); // count-variable is transported as well
+		assertEquals(COUNT, result.getLongValuesCount());
+		assertEquals(COUNT, result.getFloatValuesCount());
+		assertEquals(COUNT, result.getDoubleValuesCount());
+		assertEquals(COUNT, result.getStringValuesCount());
+		assertEquals(COUNT, result.getTimeSeriesIdsCount());
 	}
 
 	@Test
 	public void testDecomposeSubcomponents() {
 		DummyPortableWithSubcomponents originalItem = new DummyPortableWithSubcomponents(COUNT);
 		NestedItem result = composer.decompose(originalItem);
-		assertEquals(2, result.getComponentCount());
+		assertEquals(2, result.getComponentsCount());
 	}
 
 	@Test
@@ -99,14 +99,14 @@ public class ComposerTest {
 	private NestedItem prepareNestedItemWithPrimivites(int seriesId) {
 		return NestedItem.newBuilder()
 				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortablePrimitives.class))
-				.addIntValue(1)
-				.addBoolValue(true)
-				.addIntValue(42)
-				.addLongValue(420000000000000L)
-				.addFloatValue(4.2f)
-				.addDoubleValue(0.42d)
-				.addStringValue("42")
-				.addTimeSeriesId(seriesId)
+				.addIntValues(1)
+				.addBoolValues(true)
+				.addIntValues(42)
+				.addLongValues(420000000000000L)
+				.addFloatValues(4.2f)
+				.addDoubleValues(0.42d)
+				.addStringValues("42")
+				.addTimeSeriesIds(seriesId)
 				.build();
 	}
 
@@ -121,8 +121,8 @@ public class ComposerTest {
 	private NestedItem prepareNestedItemSubcomponents() {
 		return NestedItem.newBuilder()
 				.setDataTypeId(portableUidManager.getTypeIdOfClass(DummyPortableWithSubcomponents.class))
-				.addComponent(prepareNestedItemWithPrimivites(0))
-				.addComponent(prepareNestedItemWithPrimivites(0))
+				.addComponents(prepareNestedItemWithPrimivites(0))
+				.addComponents(prepareNestedItemWithPrimivites(0))
 				.build();
 	}
 

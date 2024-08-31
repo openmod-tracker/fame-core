@@ -28,7 +28,7 @@ public class ComponentCollector {
 	 * @param booleans any number of variables of type boolean or Boolean to be serialised in order */
 	public void storeBooleans(boolean... booleans) {
 		for (boolean bool : booleans) {
-			builder.addBoolValue(bool);
+			builder.addBoolValues(bool);
 		}
 	}
 
@@ -37,7 +37,7 @@ public class ComponentCollector {
 	 * @param integers any number of variables of type int or Integer to be serialised in order */
 	public void storeInts(int... integers) {
 		for (int integer : integers) {
-			builder.addIntValue(integer);
+			builder.addIntValues(integer);
 		}
 	}
 
@@ -46,7 +46,7 @@ public class ComponentCollector {
 	 * @param longs any number of variables of type long or Long to be serialised in order */
 	public void storeLongs(long... longs) {
 		for (long longValue : longs) {
-			builder.addLongValue(longValue);
+			builder.addLongValues(longValue);
 		}
 	}
 
@@ -55,7 +55,7 @@ public class ComponentCollector {
 	 * @param floats any number of variables of type float or Float to be serialised in order */
 	public void storeFloats(float... floats) {
 		for (float floatValue : floats) {
-			builder.addFloatValue(floatValue);
+			builder.addFloatValues(floatValue);
 		}
 	}
 
@@ -64,7 +64,7 @@ public class ComponentCollector {
 	 * @param doubles any number of variables of type double or Double to be serialised in order */
 	public void storeDoubles(double... doubles) {
 		for (double doubleValue : doubles) {
-			builder.addDoubleValue(doubleValue);
+			builder.addDoubleValues(doubleValue);
 		}
 	}
 
@@ -73,7 +73,7 @@ public class ComponentCollector {
 	 * @param strings any number of variables of type String to be serialised in order */
 	public void storeStrings(String... strings) {
 		for (String string : strings) {
-			builder.addStringValue(string);
+			builder.addStringValues(string);
 		}
 	}
 
@@ -82,7 +82,7 @@ public class ComponentCollector {
 	 * @param timeSeries any number of variables of type TimeSeries to be serialised in order */
 	public void storeTimeSeries(TimeSeries... timeSeries) {
 		for (TimeSeries aTimeSeries : timeSeries) {
-			builder.addTimeSeriesId(aTimeSeries.getId());
+			builder.addTimeSeriesIds(aTimeSeries.getId());
 		}
 	}
 

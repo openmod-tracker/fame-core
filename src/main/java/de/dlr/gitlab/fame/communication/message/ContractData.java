@@ -26,14 +26,14 @@ public class ContractData extends DataItem {
 
 	/** Constructs a new {@link ContractData} from ProtoBuffer */
 	ContractData(ProtoDataItem protoData) {
-		this.contractId = protoData.getLongValue(0);
-		this.deliveryTime = new TimeStamp(protoData.getLongValue(1));
+		this.contractId = protoData.getLongValues(0);
+		this.deliveryTime = new TimeStamp(protoData.getLongValues(1));
 	}
 
 	@Override
 	protected void fillDataFields(Builder builder) {
-		builder.addLongValue(contractId);
-		builder.addLongValue(deliveryTime.getStep());
+		builder.addLongValues(contractId);
+		builder.addLongValues(deliveryTime.getStep());
 	}
 
 	/** @return id of associated {@link Contract} */

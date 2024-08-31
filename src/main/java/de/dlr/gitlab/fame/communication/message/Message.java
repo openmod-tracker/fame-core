@@ -42,8 +42,8 @@ public class Message {
 	public Message(ProtoMessage messagePrototype) {
 		senderId = messagePrototype.getSenderId();
 		receiverId = messagePrototype.getReceiverId();
-		dataItems = messagePrototype.getDataItemList().toArray(new ProtoDataItem[0]);
-		nestedItems = messagePrototype.getNestedItemList().toArray(new NestedItem[0]);
+		dataItems = messagePrototype.getDataItemsList().toArray(new ProtoDataItem[0]);
+		nestedItems = messagePrototype.getNestedItemsList().toArray(new NestedItem[0]);
 	}
 
 	/** <b>FAME-internal routine - do not call</b>!<br>
@@ -58,10 +58,10 @@ public class Message {
 		Builder messageBuilder = ProtoMessage.newBuilder();
 		messageBuilder.setSenderId(senderId).setReceiverId(newReceiverId);
 		for (ProtoDataItem dataItem : dataItems) {
-			messageBuilder.addDataItem(dataItem);
+			messageBuilder.addDataItems(dataItem);
 		}
 		for (NestedItem nestedItem : nestedItems) {
-			messageBuilder.addNestedItem(nestedItem);
+			messageBuilder.addNestedItems(nestedItem);
 		}
 		return messageBuilder.build();
 	}

@@ -57,7 +57,7 @@ public class Composer {
 			int subTypeId = portableUidManager.getTypeIdOfClass(subComponent.getClass());
 			Builder subComponentBuilder = NestedItem.newBuilder().setDataTypeId(subTypeId);
 			decompose(depth + 1, subComponentBuilder, subComponent);
-			parentBuilder.addComponent(subComponentBuilder);
+			parentBuilder.addComponents(subComponentBuilder);
 		}
 	}
 
@@ -77,8 +77,8 @@ public class Composer {
 	public Portable compose(NestedItem item) {
 		ComponentProvider componentProvider = new ComponentProvider();
 		componentProvider.setPrimitives(item);
-		componentProvider.setTimeSeriesArray(fetchTimeSeries(item.getTimeSeriesIdList()));
-		componentProvider.setComponentArray(getComponentsFor(item.getComponentList()));
+		componentProvider.setTimeSeriesArray(fetchTimeSeries(item.getTimeSeriesIdsList()));
+		componentProvider.setComponentArray(getComponentsFor(item.getComponentsList()));
 		Constructor<? extends Portable> constructor = portableUidManager.getConstructorById(item.getDataTypeId());
 		return readyInstance(constructor, componentProvider);
 	}

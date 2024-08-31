@@ -134,7 +134,7 @@ public class PostOffice extends Service {
 	/** synchronises updates for address books from all processes */
 	void synchroniseAddressBookUpdates() {
 		AddressBook.Builder addressBookBuilder = AddressBook.newBuilder().setProcessId(mpi.getRank())
-				.addAllAgentId(registeredAgents);
+				.addAllAgentIds(registeredAgents);
 		Bundle bundle = createBundleForAddressBook(addressBookBuilder);
 		bundle = mpi.aggregateAll(bundle, Tag.ADDRESSES);
 		updateAddressBook(bundle);
@@ -147,7 +147,7 @@ public class PostOffice extends Service {
 		for (MpiMessage mpiMessage : bundle.getMessageList()) {
 			AddressBook addresses = mpiMessage.getAddressBook();
 			Integer processId = addresses.getProcessId();
-			for (Long agentId : addresses.getAgentIdList()) {
+			for (Long agentId : addresses.getAgentIdsList()) {
 				processIdByAgent.put(agentId, processId);
 			}
 		}

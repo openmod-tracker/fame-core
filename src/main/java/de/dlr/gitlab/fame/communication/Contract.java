@@ -39,16 +39,16 @@ public class Contract {
 		firstDeliveryTime = new TimeStamp(protoType.getFirstDeliveryTime());
 		deliveryInterval = new TimeSpan(protoType.getDeliveryIntervalInSteps());
 		expirationTime = new TimeStamp(protoType.getExpirationTime());
-		data = protoType.getFieldCount() == 0 ? Collections.emptyMap() : new HashMap<>();
-		extractFieldData("", protoType.getFieldList());
+		data = protoType.getFieldsCount() == 0 ? Collections.emptyMap() : new HashMap<>();
+		extractFieldData("", protoType.getFieldsList());
 	}
 
 	/** Adds (nested) information from list of NestedField to given dataContainer under the specified path */
 	private void extractFieldData(String path, List<NestedField> innerFields) {
 		for (NestedField field : innerFields) {
 			String elementPath = path + field.getFieldName();
-			if (field.getFieldCount() > 0) {
-				extractFieldData(elementPath + ADDRESS_SEPARATOR, field.getFieldList());
+			if (field.getFieldsCount() > 0) {
+				extractFieldData(elementPath + ADDRESS_SEPARATOR, field.getFieldsList());
 			} else {
 				data.put(elementPath, getValueList(field));
 			}
@@ -60,10 +60,10 @@ public class Contract {
 		if (field.hasSeriesId()) {
 			throw new RuntimeException(SERIES_NOT_ALLOWED);
 		}
-		List<?> values = replaceFirstIfSecondIsNotEmpty(Collections.EMPTY_LIST, field.getIntValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getStringValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getDoubleValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getLongValueList());
+		List<?> values = replaceFirstIfSecondIsNotEmpty(Collections.EMPTY_LIST, field.getIntValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getStringValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getDoubleValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getLongValuesList());
 		return values;
 	}
 

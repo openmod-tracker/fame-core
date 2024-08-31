@@ -62,7 +62,7 @@ public class MessageTest {
 	@Test
 	public void testConstructor() {
 		ProtoMessage protoMessage = ProtoMessage.newBuilder().setSenderId(0L).setReceiverId(1L)
-				.addDataItem(new DummyDataItem().getProtobuf()).addNestedItem(composer.decompose(new DummyPortableEmpty()))
+				.addDataItems(new DummyDataItem().getProtobuf()).addNestedItems(composer.decompose(new DummyPortableEmpty()))
 				.build();
 		Message message = new Message(protoMessage);
 		assertEquals(0L, message.senderId);
@@ -77,8 +77,8 @@ public class MessageTest {
 				.callPrivateMethodOn("createProtobufRepresentationWithReceiver", message, 11L);
 		assertEquals(11L, protoMessage.getReceiverId());
 		assertEquals(message.senderId, protoMessage.getSenderId());
-		assertEquals(1, protoMessage.getDataItemCount());
-		assertEquals(1, protoMessage.getNestedItemCount());
+		assertEquals(1, protoMessage.getDataItemsCount());
+		assertEquals(1, protoMessage.getNestedItemsCount());
 	}
 
 	@Test
@@ -115,8 +115,8 @@ public class MessageTest {
 		ProtoMessage proto = message.createProtobufRepresentation();
 		assertEquals(message.senderId, proto.getSenderId());
 		assertEquals(message.receiverId, proto.getReceiverId());
-		assertEquals(1, proto.getDataItemCount());
-		assertEquals(1, proto.getNestedItemCount());
+		assertEquals(1, proto.getDataItemsCount());
+		assertEquals(1, proto.getNestedItemsCount());
 	}
 
 	@Test

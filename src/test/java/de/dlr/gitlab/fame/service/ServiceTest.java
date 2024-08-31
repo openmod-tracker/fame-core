@@ -19,7 +19,6 @@ import de.dlr.gitlab.fame.protobuf.Services.Output.AgentType.Field;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Series.Line.Column;
-import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
 
@@ -65,7 +64,7 @@ public class ServiceTest {
 
 	@Test
 	public void testCreateBundleForAddressBook() {
-		AddressBook.Builder data = AddressBook.newBuilder().setProcessId(55).addAgentId(21L).addAgentId(42L);
+		AddressBook.Builder data = AddressBook.newBuilder().setProcessId(55).addAgentIds(21L).addAgentIds(42L);
 		Bundle bundle = service.createBundleForAddressBook(data);
 		AddressBook result = bundle.getMessage(0).getAddressBook();
 		assertEquals(data.build(), result);
@@ -74,25 +73,17 @@ public class ServiceTest {
 	@Test
 	public void testCreateBundleForOutput() {
 		Output.Builder data = Output.newBuilder()
-				.addAgentType(AgentType.newBuilder()
+				.addAgentTypes(AgentType.newBuilder()
 						.setClassName("DummyClass")
-						.addField(Field.newBuilder().setFieldId(0).setFieldName("EmptyField")))
+						.addFields(Field.newBuilder().setFieldId(0).setFieldName("EmptyField")))
 				.addSeries(Series.newBuilder()
 						.setClassName("DummyClass")
 						.setAgentId(33L)
-						.addLine(Line.newBuilder()
+						.addLines(Line.newBuilder()
 								.setTimeStep(15L)
-								.addColumn(Column.newBuilder().setFieldId(13).setValue(15.55d))));
+								.addColumns(Column.newBuilder().setFieldId(13).setValue(15.55d))));
 		Bundle bundle = service.createBundleForOutput(data);
 		Output result = bundle.getMessage(0).getOutput();
-		assertEquals(data.build(), result);
-	}
-
-	@Test
-	public void testCreateBundleForSetup() {
-		ProtoSetup.Builder data = ProtoSetup.newBuilder().setOutputComplexDisabled(false).setOutputInterval(100);
-		Bundle bundle = service.createBundleForSetup(data);
-		ProtoSetup result = bundle.getMessage(0).getSetup();
 		assertEquals(data.build(), result);
 	}
 }

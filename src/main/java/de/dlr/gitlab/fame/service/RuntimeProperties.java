@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.VersionData;
 
 /** Extract version properties of runtime environment and FAME components
  * 
@@ -50,8 +50,8 @@ public class RuntimeProperties {
 	}
 
 	/** @return version information about runtime environment and FAME components */
-	Versions getVersions() {
-		return Versions.newBuilder()
+	VersionData getVersions() {
+		return VersionData.newBuilder()
 				.setOs(getProperty("os.name"))
 				.setJvm(getProperty("java.vm.version"))
 				.setFameCore(getProperty("fame.core.version"))

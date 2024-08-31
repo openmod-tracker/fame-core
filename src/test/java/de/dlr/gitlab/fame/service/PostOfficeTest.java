@@ -196,9 +196,9 @@ public class PostOfficeTest {
 		Bundle.Builder bundleBuilder = Bundle.newBuilder();
 		AddressBook.Builder builder = AddressBook.newBuilder();
 		bundleBuilder.addMessage(
-				MpiMessage.newBuilder().setAddressBook(builder.addAgentId(11L).addAgentId(33L).setProcessId(0).build()));
+				MpiMessage.newBuilder().setAddressBook(builder.addAgentIds(11L).addAgentIds(33L).setProcessId(0).build()));
 		bundleBuilder
-				.addMessage(MpiMessage.newBuilder().setAddressBook(builder.clear().addAgentId(22L).setProcessId(1).build()));
+				.addMessage(MpiMessage.newBuilder().setAddressBook(builder.clear().addAgentIds(22L).setProcessId(1).build()));
 
 		AccessPrivates.callPrivateMethodOn("updateAddressBook", postOffice, bundleBuilder.build());
 		@SuppressWarnings("unchecked") HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
@@ -282,7 +282,7 @@ public class PostOfficeTest {
 		MpiMessage.Builder messageBuilder = MpiMessage.newBuilder();
 		addressBuilder.setProcessId(processId);
 		for (long agentId : agentIds) {
-			addressBuilder.addAgentId(agentId);
+			addressBuilder.addAgentIds(agentId);
 		}
 		return bundleBuilder.addMessage(messageBuilder.setAddressBook(addressBuilder)).build();
 	}

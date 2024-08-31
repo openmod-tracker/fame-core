@@ -40,7 +40,7 @@ public final class Joiner {
 				NestedField subGroupField = searchMatchingField(fields, String.valueOf(index));
 				for (TreeElement innerElement : element.getInnerElements()) {
 					String elementPath = subPath + innerElement.getName();
-					extractElement(elementPath, innerElement, subGroupField.getFieldList(), provider, data);
+					extractElement(elementPath, innerElement, subGroupField.getFieldsList(), provider, data);
 				}
 			}
 		} else {
@@ -85,7 +85,7 @@ public final class Joiner {
 			if (element instanceof Parameter) {
 				data.put(path, provider.getValue((Parameter) element, matchingField));
 			} else {
-				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldList(), provider, data);
+				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldsList(), provider, data);
 			}
 		}
 	}
