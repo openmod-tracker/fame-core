@@ -25,14 +25,22 @@ import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
  * @author Christoph Schimeczek */
 public abstract class Service {
 	protected MpiManager mpi;
-	private Builder bundleBuilder = Bundle.newBuilder();
-	private de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
+	private final Builder bundleBuilder;
+	private final MpiMessage.Builder mpiMessageBuilder;
 
 	/** Create Service connected to the specified {@link MpiManager}
 	 * 
 	 * @param mpi an MpiManager to coordinate inter-process communication */
 	public Service(MpiManager mpi) {
 		this.mpi = mpi;
+		this.bundleBuilder = Bundle.newBuilder();
+		this.mpiMessageBuilder = MpiMessage.newBuilder();
+	}
+
+	Service(MpiManager mpi, MpiMessage.Builder messageBuilder, Builder bundleBuilder) {
+		this.mpi = mpi;
+		this.mpiMessageBuilder = messageBuilder;
+		this.bundleBuilder = bundleBuilder;
 	}
 
 	/** Create a {@link Bundle} to transmit protobuf input data

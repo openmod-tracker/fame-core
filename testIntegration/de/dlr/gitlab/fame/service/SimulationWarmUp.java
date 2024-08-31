@@ -36,7 +36,8 @@ public class SimulationWarmUp {
 		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
+		AddressBook addressBook = new AddressBook(mpiManager);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		Scheduler scheduler = new Scheduler(mpiManager, new NoRuntimeTracking(), new Schedule(0L, 0L));
 		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
@@ -49,7 +50,7 @@ public class SimulationWarmUp {
 			scheduler.registerAgent(agent);
 		}
 
-		postOffice.synchroniseAddressBookUpdates();
+		addressBook.synchroniseAddressBookUpdates();
 		scheduler.initialiseSchedules();
 
 		int warmUpTick = 0;

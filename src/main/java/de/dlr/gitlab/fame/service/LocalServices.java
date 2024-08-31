@@ -23,16 +23,18 @@ public class LocalServices {
 	private final Notary notary;
 	private final TimeSeriesProvider timeSeriesProvider;
 	private final RandomNumberGeneratorProvider rngProvider;
+	private final AddressBook addressBook;
 	private static final ActionActivator actionActivator = new ActionActivator();
 
 	public LocalServices(Scheduler scheduler, PostOffice postOffice, OutputManager outputManager, Notary notary,
-			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider) {
+			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider, AddressBook addressBook) {
 		this.scheduler = scheduler;
 		this.postOffice = postOffice;
 		this.outputManager = outputManager;
 		this.notary = notary;
 		this.timeSeriesProvider = timeSeriesProvider;
 		this.rngProvider = rngProvider;
+		this.addressBook = addressBook;
 	}
 
 	public PostOffice getPostOffice() {
@@ -49,6 +51,7 @@ public class LocalServices {
 	 * @return {@link OutputBuffer} for that agent */
 	public OutputBuffer registerAgent(Agent agent) {
 		postOffice.registerAgent(agent);
+		addressBook.registerAgent(agent);
 		scheduler.registerAgent(agent);
 		notary.registerLocalAgent(agent);
 		return outputManager.registerAgent(agent);

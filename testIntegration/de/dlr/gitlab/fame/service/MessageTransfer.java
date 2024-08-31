@@ -38,14 +38,16 @@ public class MessageTransfer {
 		Composer composer = new Composer(portableUidManager, mockSeriesProvider, 100);
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
+
+		AddressBook addressBook = new AddressBook(mpiManager);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
 			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
 		}
-		postOffice.synchroniseAddressBookUpdates();
+		addressBook.synchroniseAddressBookUpdates();
 		assertAddressBooksAreSychnronized(postOffice);
 
 		int tickCount = 10;
