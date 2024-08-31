@@ -5,6 +5,7 @@ package de.dlr.gitlab.fame.service.output;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -17,7 +18,6 @@ import static org.mockito.Mockito.when;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -27,7 +27,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import de.dlr.gitlab.fame.service.FileConstants;
+import de.dlr.gitlab.fame.service.input.FileConstants;
 import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
@@ -67,7 +67,7 @@ public class FileWriterTest {
 
 		fileWriter = new FileWriter(mockSetup);
 		fileWriter.close();
-		int expected_length = FileConstants.FILE_HEADER.length;
+		int expected_length = FileConstants.getLatestHeader().length;
 		assertEquals(expected_length, Files.size(Paths.get(outFileName)));
 	}
 
@@ -171,8 +171,7 @@ public class FileWriterTest {
 		ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
 		verify(mockFos, times(1)).write(captor.capture());
 		byte[] result = captor.getValue();
-		String expected = FileConstants.FILE_HEADER_PREFIX + FileConstants.FILE_HEADER_VERSION;
-		assertEquals(expected, new String(result, StandardCharsets.UTF_8));
+		assertArrayEquals(FileConstants.getLatestHeader(), result);
 	}
 
 	@Test

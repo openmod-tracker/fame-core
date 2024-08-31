@@ -14,7 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.service.FileConstants;
+import de.dlr.gitlab.fame.service.input.FileConstants;
 import de.dlr.gitlab.fame.setup.Setup;
 
 /** Writes binary data to an output file
@@ -126,7 +126,7 @@ public final class FileWriter {
 	FileWriter(FileOutputStream fileStream) {
 		this.fileStream = fileStream;
 		try {
-			fileStream.write(FileConstants.FILE_HEADER);
+			fileStream.write(FileConstants.getLatestHeader());
 		} catch (IOException e) {
 			throw new RuntimeException(ERR_WRITE_FAILED);
 		}
