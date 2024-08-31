@@ -42,15 +42,15 @@ public class ServiceTest {
 				.build();
 		ModelData modelData = ModelData.newBuilder().build();
 		Bundle bundle = service.createBundleForInput(inputData, modelData);
-		assertEquals(inputData, bundle.getMessage(0).getInput());
-		assertEquals(modelData, bundle.getMessage(0).getModel());
+		assertEquals(inputData, bundle.getMessages(0).getInput());
+		assertEquals(modelData, bundle.getMessages(0).getModel());
 	}
 
 	@Test
 	public void testCreateBundleForScheduledTime() {
 		ScheduledTime.Builder data = ScheduledTime.newBuilder().setTimeStep(11L);
 		Bundle bundle = service.createBundleForScheduledTime(data);
-		ScheduledTime result = bundle.getMessage(0).getScheduledTime();
+		ScheduledTime result = bundle.getMessages(0).getScheduledTime();
 		assertEquals(data.build(), result);
 	}
 
@@ -58,7 +58,7 @@ public class ServiceTest {
 	public void testCreateBundleForWarmUpMessage() {
 		WarmUpMessage.Builder data = WarmUpMessage.newBuilder().setNeeded(true);
 		Bundle bundle = service.createBundleForWarmUpMessage(data);
-		WarmUpMessage result = bundle.getMessage(0).getWarmUp();
+		WarmUpMessage result = bundle.getMessages(0).getWarmUp();
 		assertEquals(data.build(), result);
 	}
 
@@ -66,7 +66,7 @@ public class ServiceTest {
 	public void testCreateBundleForAddressBook() {
 		AddressBook.Builder data = AddressBook.newBuilder().setProcessId(55).addAgentIds(21L).addAgentIds(42L);
 		Bundle bundle = service.createBundleForAddressBook(data);
-		AddressBook result = bundle.getMessage(0).getAddressBook();
+		AddressBook result = bundle.getMessages(0).getAddressBook();
 		assertEquals(data.build(), result);
 	}
 
@@ -83,7 +83,7 @@ public class ServiceTest {
 								.setTimeStep(15L)
 								.addColumns(Column.newBuilder().setFieldId(13).setValue(15.55d))));
 		Bundle bundle = service.createBundleForOutput(data);
-		Output result = bundle.getMessage(0).getOutput();
+		Output result = bundle.getMessages(0).getOutput();
 		assertEquals(data.build(), result);
 	}
 }

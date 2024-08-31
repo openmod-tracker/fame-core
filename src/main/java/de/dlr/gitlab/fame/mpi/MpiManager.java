@@ -119,11 +119,11 @@ public class MpiManager {
 	 * @return updated Bundle with previous + received content */
 	private Bundle addBundlesFromAllOtherProcessesToMy(Bundle myBundle, Tag tag) {
 		bundleBuilder.clear();
-		bundleBuilder.addAllMessage(myBundle.getMessageList());
+		bundleBuilder.addAllMessages(myBundle.getMessagesList());
 		for (int count = 0; count < processCount - 1; count++) {
 			byte[] bytes = mpi.receiveBytesWithTag(tag.ordinal());
 			Bundle receivedBundle = parseBundleFrom(bytes);
-			bundleBuilder.addAllMessage(receivedBundle.getMessageList());
+			bundleBuilder.addAllMessages(receivedBundle.getMessagesList());
 		}
 		return bundleBuilder.build();
 	}

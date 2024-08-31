@@ -113,14 +113,13 @@ public class PostOfficeTest {
 
 	@Test
 	public void clearPostBoxesBuilders_clearsBuilders() {
-		@SuppressWarnings("unchecked") ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates
-				.getPrivateFieldOf("postBoxesBuilders",
-						postOffice);
-		postBoxesBuilders.get(0).addMessage(MpiMessage.newBuilder());
-		postBoxesBuilders.get(1).addMessage(MpiMessage.newBuilder());
+		@SuppressWarnings("unchecked") ArrayList<MpiMessage.Builder> postBoxesBuilders = (ArrayList<MpiMessage.Builder>) AccessPrivates
+				.getPrivateFieldOf("postBoxBuilders", postOffice);
+		postBoxesBuilders.get(0).addMessages(ProtoMessage.newBuilder().setSenderId(1L).setReceiverId(2L));
+		postBoxesBuilders.get(1).addMessages(ProtoMessage.newBuilder().setSenderId(1L).setReceiverId(2L));
 		AccessPrivates.callPrivateMethodOn("clearPostBoxesBuilders", postOffice);
-		assertEquals(0, postBoxesBuilders.get(0).getMessageCount());
-		assertEquals(0, postBoxesBuilders.get(1).getMessageCount());
+		assertEquals(0, postBoxesBuilders.get(0).getMessagesCount());
+		assertEquals(0, postBoxesBuilders.get(1).getMessagesCount());
 	}
 
 	@SuppressWarnings("unchecked")
@@ -140,29 +139,30 @@ public class PostOfficeTest {
 		processIdByAgent.put(2L, 0);
 
 		AccessPrivates.callPrivateMethodOn("sortMessagesByPostOffice", postOffice);
-		ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates.getPrivateFieldOf("postBoxesBuilders",
+		ArrayList<MpiMessage.Builder> postBoxBuilders = (ArrayList<MpiMessage.Builder>) AccessPrivates.getPrivateFieldOf("postBoxBuilders",
 				postOffice);
-		assertEquals(2, postBoxesBuilders.get(0).getMessageCount());
-		assertEquals(1, postBoxesBuilders.get(1).getMessageCount());
+		assertEquals(2, postBoxBuilders.get(0).getMessagesCount());
+		assertEquals(1, postBoxBuilders.get(1).getMessagesCount());
 	}
 
 	@SuppressWarnings("unchecked")
 	@Test
 	public void buildPostBoxes() {
-		ArrayList<Builder> postBoxesBuilders = (ArrayList<Builder>) AccessPrivates.getPrivateFieldOf("postBoxesBuilders",
-				postOffice);
+		ArrayList<MpiMessage.Builder> postBoxBuilders = (ArrayList<MpiMessage.Builder>) AccessPrivates.getPrivateFieldOf(
+				"postBoxBuilders", postOffice);
+		for (var builder : postBoxBuilders) {
+			builder.clear();
+		}
 		ArrayList<Bundle> postBoxes = (ArrayList<Bundle>) AccessPrivates.getPrivateFieldOf("postBoxes", postOffice);
-		MpiMessage.Builder builder = MpiMessage.newBuilder();
-		postBoxesBuilders.get(0)
-				.addMessage(builder.clear().setMessage(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(0L)).build());
-		postBoxesBuilders.get(0)
-				.addMessage(builder.clear().setMessage(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(2L)).build());
-		postBoxesBuilders.get(1)
-				.addMessage(builder.clear().setMessage(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(1L)).build());
+		postBoxBuilders.get(0).addMessages(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(0L));
+		postBoxBuilders.get(0).addMessages(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(2L));
+		postBoxBuilders.get(1).addMessages(ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(1L));
 
 		AccessPrivates.callPrivateMethodOn("buildPostBoxes", postOffice);
-		assertEquals(2, postBoxes.get(0).getMessageCount());
-		assertEquals(1, postBoxes.get(1).getMessageCount());
+		assertEquals(1, postBoxes.get(0).getMessagesCount());
+		assertEquals(1, postBoxes.get(1).getMessagesCount());
+		assertEquals(2, postBoxes.get(0).getMessages(0).getMessagesCount());
+		assertEquals(1, postBoxes.get(1).getMessages(0).getMessagesCount());
 	}
 
 	@Test
@@ -195,10 +195,10 @@ public class PostOfficeTest {
 	public void testUpdateAddressBook() {
 		Bundle.Builder bundleBuilder = Bundle.newBuilder();
 		AddressBook.Builder builder = AddressBook.newBuilder();
-		bundleBuilder.addMessage(
+		bundleBuilder.addMessages(
 				MpiMessage.newBuilder().setAddressBook(builder.addAgentIds(11L).addAgentIds(33L).setProcessId(0).build()));
 		bundleBuilder
-				.addMessage(MpiMessage.newBuilder().setAddressBook(builder.clear().addAgentIds(22L).setProcessId(1).build()));
+				.addMessages(MpiMessage.newBuilder().setAddressBook(builder.clear().addAgentIds(22L).setProcessId(1).build()));
 
 		AccessPrivates.callPrivateMethodOn("updateAddressBook", postOffice, bundleBuilder.build());
 		@SuppressWarnings("unchecked") HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
@@ -243,8 +243,8 @@ public class PostOfficeTest {
 		localAgents.put(11L, dummyAgent);
 		localAgents.put(33L, dummyAgent);
 
-		Bundle messageBundle = Bundle.newBuilder().addMessage(
-				MpiMessage.newBuilder().setMessage(
+		Bundle messageBundle = Bundle.newBuilder().addMessages(
+				MpiMessage.newBuilder().addMessages(
 						ProtoMessage.newBuilder().setSenderId(99L).setReceiverId(11L)))
 				.build();
 		AccessPrivates.callPrivateMethodOn("distributeLocalMessages", postOffice, messageBundle);
@@ -284,7 +284,7 @@ public class PostOfficeTest {
 		for (long agentId : agentIds) {
 			addressBuilder.addAgentIds(agentId);
 		}
-		return bundleBuilder.addMessage(messageBuilder.setAddressBook(addressBuilder)).build();
+		return bundleBuilder.addMessages(messageBuilder.setAddressBook(addressBuilder)).build();
 	}
 
 	/** Joins any amount of Bundles to a single bundle
@@ -294,7 +294,7 @@ public class PostOfficeTest {
 	private static Bundle joinBundles(Bundle... bundles) {
 		Builder bundleBuilder = Bundle.newBuilder();
 		for (Bundle bundle : bundles) {
-			bundleBuilder.addAllMessage(bundle.getMessageList());
+			bundleBuilder.addAllMessages(bundle.getMessagesList());
 		}
 		return bundleBuilder.build();
 	}

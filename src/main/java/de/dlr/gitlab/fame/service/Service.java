@@ -52,7 +52,7 @@ public abstract class Service {
 	}
 
 	private Bundle buildBundleFromBuilders() {
-		return bundleBuilder.addMessage(mpiMessageBuilder).build();
+		return bundleBuilder.addMessages(mpiMessageBuilder).build();
 	}
 
 	/** Returns a {@link Bundle} to transmit ScheduledTimes

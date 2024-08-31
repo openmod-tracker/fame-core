@@ -153,7 +153,7 @@ public class Scheduler extends Service {
 	 *         processes) */
 	private Bundle whenRootThenBundleNextTime(Bundle bundle) {
 		if (mpi.isRoot()) {
-			long nextScheduledTimeStep = findLowestNextScheduledTime(bundle.getMessageList());
+			long nextScheduledTimeStep = findLowestNextScheduledTime(bundle.getMessagesList());
 			bundle = super.createBundleForScheduledTime(ScheduledTime.newBuilder().setTimeStep(nextScheduledTimeStep));
 		}
 		return bundle;
@@ -176,7 +176,7 @@ public class Scheduler extends Service {
 	 * @return the next scheduled time higher than and closest to the current time from any of the schedulers */
 	private TimeStamp receiveNextScheduledTimeFromRoot(Bundle bundle) {
 		bundle = mpi.broadcast(bundle, Constants.ROOT);
-		ScheduledTime scheduledTimeMessage = bundle.getMessage(0).getScheduledTime();
+		ScheduledTime scheduledTimeMessage = bundle.getMessages(0).getScheduledTime();
 		return new TimeStamp(scheduledTimeMessage.getTimeStep());
 	}
 
@@ -236,13 +236,13 @@ public class Scheduler extends Service {
 			bundle = anyProcessNeedsWarmUp(bundle);
 		}
 		bundle = mpi.broadcast(bundle, Constants.ROOT);
-		needsFurtherWarmUp = bundle.getMessage(0).getWarmUp().getNeeded();
+		needsFurtherWarmUp = bundle.getMessages(0).getWarmUp().getNeeded();
 	}
 
 	/** @return a {@link Bundle} with {@link WarmUpMessage}, that equals true if any process needs another warm-up iteration */
 	private Bundle anyProcessNeedsWarmUp(Bundle bundle) {
 		boolean warmUpNeeded = false;
-		for (MpiMessage message : bundle.getMessageList()) {
+		for (MpiMessage message : bundle.getMessagesList()) {
 			if (message.getWarmUp().getNeeded()) {
 				warmUpNeeded = true;
 			}

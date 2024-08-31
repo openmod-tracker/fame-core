@@ -87,7 +87,7 @@ public class InputManager extends Service {
 		if (mpi.isInputOutputProcess()) {
 			bundle = createBundleForInput(inputData, modelData);
 		}
-		var message = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS).getMessage(0);
+		var message = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS).getMessages(0);
 		inputData = message.getInput();
 		modelData = message.getModel();
 	}

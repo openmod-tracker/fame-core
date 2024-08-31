@@ -76,7 +76,7 @@ public class OutputSerializerTest {
 			when(messageMock.getOutput()).thenReturn(output);
 			messages.add(messageMock);
 		}
-		when(bundleMock.getMessageList()).thenReturn(messages);
+		when(bundleMock.getMessagesList()).thenReturn(messages);
 		return bundleMock;
 	}
 

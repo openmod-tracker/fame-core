@@ -61,7 +61,7 @@ public class OutputSerializer {
 	/** @return List of {@link Output} protobuf extracted from given {@link Bundle} of messages */
 	private List<Output> extractOutputList(Bundle bundledOutputData) {
 		return bundledOutputData
-				.getMessageList()
+				.getMessagesList()
 				.stream()
 				.map(MpiMessage::getOutput)
 				.collect(Collectors.toList());

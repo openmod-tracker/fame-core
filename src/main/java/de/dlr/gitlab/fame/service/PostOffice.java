@@ -31,9 +31,10 @@ public class PostOffice extends Service {
 	private final HashMap<Long, Agent> localAgents = new HashMap<>();
 	private final List<Long> registeredAgents = new ArrayList<>();
 	/** stores messages bundled by processID, ready to be built into a {@link Bundle} */
-	private final ArrayList<Builder> postBoxesBuilders = new ArrayList<>();
+	private final ArrayList<MpiMessage.Builder> postBoxBuilders = new ArrayList<>();
 	private final ArrayList<Bundle> postBoxes;
-	private final MessageBuilder messageBuilder;
+	private final MessageBuilder agentMessageBuilder;
+	private final Builder bundleBuilder = Bundle.newBuilder();
 	private final CommTracking commTracking;
 
 	/** Construct a {@link PostOffice}
@@ -44,16 +45,16 @@ public class PostOffice extends Service {
 	 * @param commTracking gathers statistics of inter-agent communication */
 	PostOffice(MpiManager mpi, MessageBuilder messageBuilder, CommTracking commTracking) {
 		super(mpi);
-		this.messageBuilder = messageBuilder;
+		this.agentMessageBuilder = messageBuilder;
+		this.commTracking = commTracking;
 		prepareProcessSpecificPostBoxBuilders();
 		postBoxes = new ArrayList<>(mpi.getProcessCount());
-		this.commTracking = commTracking;
 	}
 
-	/** Creates a new {@link Builder Bundle_builder} for each active process, including own process */
+	/** Creates a new {@link MpiMessage.Builder Builder} for each active process, including own process */
 	private void prepareProcessSpecificPostBoxBuilders() {
 		for (int processId = 0; processId < mpi.getProcessCount(); processId++) {
-			postBoxesBuilders.add(Bundle.newBuilder());
+			postBoxBuilders.add(MpiMessage.newBuilder());
 		}
 	}
 
@@ -77,40 +78,39 @@ public class PostOffice extends Service {
 
 	/** Distribute given messages among local agents */
 	private void distributeLocalMessages(Bundle myMessageBundle) {
-		for (MpiMessage mpiMessage : myMessageBundle.getMessageList()) {
-			ProtoMessage message = mpiMessage.getMessage();
-			commTracking.assessMessage(message);
-			long receiverId = message.getReceiverId();
-			Agent receiver = localAgents.get(receiverId);
-			Message agentMessage = new Message(message);
-			receiver.receive(agentMessage);
+		for (MpiMessage mpiMessage : myMessageBundle.getMessagesList()) {
+			for (ProtoMessage message : mpiMessage.getMessagesList()) {
+				commTracking.assessMessage(message);
+				long receiverId = message.getReceiverId();
+				Agent receiver = localAgents.get(receiverId);
+				Message agentMessage = new Message(message);
+				receiver.receive(agentMessage);
+			}
 		}
 	}
 
-	/** clears all {@link #postBoxesBuilders} from messages of previous tick */
+	/** clears all {@link #postBoxBuilders} from messages of previous tick */
 	private void clearPostBoxesBuilders() {
-		for (Builder postBoxBuilder : postBoxesBuilders) {
+		for (var postBoxBuilder : postBoxBuilders) {
 			postBoxBuilder.clear();
 		}
 	}
 
 	/** distributes all {@link ProtoMessage}s of the {@link #messageHeap} to the postBoxBuilder of the receiver's process */
 	private void sortMessagesByPostOffice() {
-		MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
 		for (ProtoMessage message : messageHeap) {
 			long receiverId = message.getReceiverId();
 			int processIdOfReceiver = processIdByAgent.get(receiverId);
-			mpiMessageBuilder.clear();
-			MpiMessage mpiMessage = mpiMessageBuilder.setMessage(message).build();
-			postBoxesBuilders.get(processIdOfReceiver).addMessage(mpiMessage);
+			postBoxBuilders.get(processIdOfReceiver).addMessages(message);
 		}
 	}
 
-	/** Builds {@link Bundle Bundles} from {@link #postBoxesBuilders BundleBuilders} */
+	/** Builds {@link Bundle Bundles} from {@link #postBoxBuilders BundleBuilders} */
 	private void buildPostBoxes() {
 		postBoxes.clear();
-		for (Builder bundleBuilder : postBoxesBuilders) {
-			postBoxes.add(bundleBuilder.build());
+		for (var messageBuilder : postBoxBuilders) {
+			postBoxes.add(bundleBuilder.addMessages(messageBuilder).build());
+			bundleBuilder.clear();
 		}
 	}
 
@@ -144,7 +144,7 @@ public class PostOffice extends Service {
 	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes
 	 * they reside on */
 	private void updateAddressBook(Bundle bundle) {
-		for (MpiMessage mpiMessage : bundle.getMessageList()) {
+		for (MpiMessage mpiMessage : bundle.getMessagesList()) {
 			AddressBook addresses = mpiMessage.getAddressBook();
 			Integer processId = addresses.getProcessId();
 			for (Long agentId : addresses.getAgentIdsList()) {
@@ -160,19 +160,19 @@ public class PostOffice extends Service {
 	 * @param portable 0..1 {@link Portable} to include in message
 	 * @param dataItems 0..N {@link DataItem}s to include in message */
 	public void sendMessage(long senderId, long receiverId, Portable portable, DataItem... dataItems) {
-		messageBuilder.clear();
-		messageBuilder.setSenderId(senderId).setReceiverId(receiverId);
+		agentMessageBuilder.clear();
+		agentMessageBuilder.setSenderId(senderId).setReceiverId(receiverId);
 		addItems(portable, dataItems);
-		addToHeap(messageBuilder.build());
+		addToHeap(agentMessageBuilder.build());
 	}
 
-	/** adds {@link DataItem}s and {@link Portable}s to the {@link #messageBuilder} */
+	/** adds {@link DataItem}s and {@link Portable}s to the {@link #agentMessageBuilder} */
 	private void addItems(Portable portable, DataItem... dataItems) {
 		for (DataItem dataItem : dataItems) {
-			messageBuilder.add(dataItem);
+			agentMessageBuilder.add(dataItem);
 		}
 		if (portable != null) {
-			messageBuilder.add(portable);
+			agentMessageBuilder.add(portable);
 		}
 	}
 
