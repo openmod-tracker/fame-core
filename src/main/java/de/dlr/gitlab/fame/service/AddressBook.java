@@ -18,13 +18,13 @@ import de.dlr.gitlab.fame.protobuf.Services.AddressBook.Builder;
  * 
  * @author Christoph Schimeczek */
 public class AddressBook extends Service {
-	static final String ERR_UNKNOWN_AGENT_ID = "";
+	static final String ERR_UNKNOWN_AGENT_ID = "Unknown agent with id ";
 
 	/** Stores processID for every {@link Agent} in simulation */
 	private final HashMap<Long, Integer> processIdByAgent;
 	/** Builds protobuf messages for exchanging updates with other processes */
 	private final Builder builder;
-	/** Holds IDs of {@link Agent}s that registered after the last inter-process update */
+	/** Holds IDs of {@link Agent}s that registered to this process's {@link AddressBook} after the last inter-process update */
 	private final List<Long> newAgents;
 
 	/** Construct new AddressBook
@@ -55,7 +55,7 @@ public class AddressBook extends Service {
 	 * 
 	 * @param agentId ID of agent whose process ID is searched
 	 * @return id of the process the given agent resides on
-	 * @throws RuntimException if the given agentId is unknown */
+	 * @throws RuntimException if the given agent's ID is unknown */
 	public int getProcessId(long agentId) {
 		Integer processId = processIdByAgent.get(agentId);
 		if (processId == null) {
@@ -64,14 +64,15 @@ public class AddressBook extends Service {
 		return processId;
 	}
 
-	/** Register an {@link Agent} at this {@link AddressBook}
+	/** Register an {@link Agent} at this {@link AddressBook}; requires call to {@link #synchroniseAddressBookUpdates()} to make
+	 * agent available on this and other processes
 	 * 
 	 * @param agent to register */
 	void registerAgent(Agent agent) {
 		newAgents.add(agent.getId());
 	}
 
-	/** synchronises updates for address books from all processes */
+	/** synchronises updates for {@link AddressBook}s from all processes */
 	void synchroniseAddressBookUpdates() {
 		builder.clear();
 		builder.setProcessId(mpi.getRank()).addAllAgentIds(newAgents);
@@ -81,7 +82,7 @@ public class AddressBook extends Service {
 		newAgents.clear();
 	}
 
-	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains all agents and the processes
+	/** update own addressBook {@link #processIdByAgent} using the given {@link Bundle} that contains new agents and the processes
 	 * they reside on */
 	private void updateAddressBook(Bundle bundle) {
 		for (MpiMessage mpiMessage : bundle.getMessagesList()) {
