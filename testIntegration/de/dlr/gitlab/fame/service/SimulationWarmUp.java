@@ -40,7 +40,7 @@ public class SimulationWarmUp {
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		Scheduler scheduler = new Scheduler(mpiManager, new NoRuntimeTracking(), new Schedule(0L, 0L));
-		UuidManager uuidManager = new UuidManager(mpiManager.getRank());
+		UuidGenerator uuidManager = new UuidGenerator(mpiManager.getRank());
 
 		ArrayList<WarmUpAgent> localAgents = new ArrayList<>();
 		for (int i = 0; i <= mpiManager.getRank(); i++) {

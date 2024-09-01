@@ -8,28 +8,28 @@ import java.util.Random;
 import org.junit.Test;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
-public class UuidManagerTest {
+public class UuidGeneratorTest {
 	
 	
 	@Test
 	public void testConstructor0() {
-		UuidManager uuidManager = (UuidManager) AccessPrivates.usePrivateConstructorOn(UuidManager.class, 0);
+		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 0);
 		long processIdOffset = (long) AccessPrivates.getPrivateFieldOf("processIdOffset", uuidManager);
-		assertEquals(UuidManager.ADDRESS_SPACE, processIdOffset);
+		assertEquals(UuidGenerator.ADDRESS_SPACE, processIdOffset);
 	}
 	
 	@Test
 	public void testConstructor4() {
-		UuidManager uuidManager = (UuidManager) AccessPrivates.usePrivateConstructorOn(UuidManager.class, 4);
+		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 4);
 		long processIdOffset = (long) AccessPrivates.getPrivateFieldOf("processIdOffset", uuidManager);
-		assertEquals(5L * UuidManager.ADDRESS_SPACE, processIdOffset);
+		assertEquals(5L * UuidGenerator.ADDRESS_SPACE, processIdOffset);
 	}
 	
 	@Test
 	public void testGenerateNext() {
-		UuidManager uuidManager = (UuidManager) AccessPrivates.usePrivateConstructorOn(UuidManager.class, 0);
+		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 0);
 		Random random = new Random(173954739L);
-		long expectedUuid = UuidManager.ADDRESS_SPACE - 1;
+		long expectedUuid = UuidGenerator.ADDRESS_SPACE - 1;
 		for (int i = 0; i < 10; i++) {
 			long uuid = 0L;
 			for (int numberOfGenerations = 0; numberOfGenerations <= random.nextInt(3); numberOfGenerations++) {

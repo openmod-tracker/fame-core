@@ -5,7 +5,6 @@ package de.dlr.gitlab.fame.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
@@ -27,10 +26,10 @@ public class PostOffice extends Service {
 	private final AddressBook addressBook;
 	private final MessageBuilder agentMessageBuilder;
 	private final CommTracking commTracking;
-	private final LinkedHashMap<Integer, OutBox> outBoxes;
+	private final ArrayList<OutBox> outBoxes;
 	private final ArrayList<Bundle> bundles;
-	private final HashMap<Long, Agent> localAgents;
 	private final Builder bundleBuilder;
+	private final HashMap<Long, Agent> localAgents;
 
 	/** Construct a {@link PostOffice}
 	 * 
@@ -44,7 +43,7 @@ public class PostOffice extends Service {
 	}
 
 	PostOffice(MpiManager mpi, MessageBuilder messageBuilder, CommTracking commTracking, AddressBook addressBook,
-			LinkedHashMap<Integer, OutBox> outBoxes, ArrayList<Bundle> postBoxes, HashMap<Long, Agent> localAgents,
+			ArrayList<OutBox> outBoxes, ArrayList<Bundle> postBoxes, HashMap<Long, Agent> localAgents,
 			Builder bundleBuilder) {
 		super(mpi);
 		this.agentMessageBuilder = messageBuilder;
@@ -57,10 +56,10 @@ public class PostOffice extends Service {
 	}
 
 	/** @return a new OutBox for each active process, including own process */
-	static LinkedHashMap<Integer, OutBox> prepareOutBoxes(int processCount) {
-		LinkedHashMap<Integer, OutBox> outBoxes = new LinkedHashMap<>();
+	static ArrayList<OutBox> prepareOutBoxes(int processCount) {
+		ArrayList<OutBox> outBoxes = new ArrayList<>();
 		for (int processId = 0; processId < processCount; processId++) {
-			outBoxes.put(processId, new OutBox());
+			outBoxes.add(new OutBox(MpiMessage.newBuilder()));
 		}
 		return outBoxes;
 	}
@@ -82,7 +81,7 @@ public class PostOffice extends Service {
 	/** Builds {@link Bundle}s from messages stored in {@link OutBox}es */
 	private void buildBundles() {
 		bundles.clear();
-		for (OutBox outBox : outBoxes.values()) {
+		for (OutBox outBox : outBoxes) {
 			bundles.add(outBox.bundle(bundleBuilder));
 		}
 	}

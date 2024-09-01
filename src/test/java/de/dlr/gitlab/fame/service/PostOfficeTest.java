@@ -49,7 +49,7 @@ public class PostOfficeTest {
 	private MessageBuilder messageBuilder;
 	private CommTracking commTracking;
 	private AddressBook addressBook;
-	private LinkedHashMap<Integer, OutBox> outBoxes;
+	private ArrayList<OutBox> outBoxes;
 	private ArrayList<Bundle> bundles;
 	private HashMap<Long, Agent> localAgents;
 	private Builder bundleBuilder;
@@ -92,10 +92,10 @@ public class PostOfficeTest {
 		when(mockMpi.getRank()).thenReturn(MY_RANK);
 	}
 
-	private LinkedHashMap<Integer, OutBox> mockOutBoxes(int processCount) {
-		LinkedHashMap<Integer, OutBox> outBoxes = new LinkedHashMap<>();
+	private ArrayList<OutBox> mockOutBoxes(int processCount) {
+		ArrayList<OutBox> outBoxes = new ArrayList<>();
 		for (int index = 0; index < processCount; index++) {
-			outBoxes.put(index, mock(OutBox.class));
+			outBoxes.add(mock(OutBox.class));
 		}
 		return outBoxes;
 	}
@@ -107,12 +107,9 @@ public class PostOfficeTest {
 	}
 
 	@Test
-	public void prepareOutBoxes_createsBoxWithAscendingProcessIds() {
+	public void prepareOutBoxes_createsOneBoxForEachProcess() {
 		var result = PostOffice.prepareOutBoxes(140);
-		var iterator = result.keySet().iterator();
-		for (int index = 0; index < 140; index++) {
-			assertEquals(index, (int) iterator.next());
-		}
+		assertEquals(140, result.size());
 	}
 
 	@Test
