@@ -18,7 +18,8 @@ public class RuntimeProperties {
 	private static final Logger logger = LoggerFactory.getLogger(RuntimeProperties.class);
 
 	private final Properties properties;
-	public static final String MISSING_PLACEHOLDER = "n/a";
+
+	static final String MISSING_PLACEHOLDER = "n/a";
 
 	/** Create a new RuntimeProperties object
 	 * 
@@ -32,7 +33,7 @@ public class RuntimeProperties {
 		}
 		for (String name : System.getProperties().stringPropertyNames()) {
 			this.properties.setProperty(name, System.getProperty(name));
-		}		
+		}
 	}
 
 	/** Create a new RuntimeProperties object */

@@ -12,7 +12,9 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
  * 
  * @author Christoph Schimeczek */
 public class ContractData extends DataItem {
+	/** Unique ID of the associated {@link Contract} */
 	public final long contractId;
+	/** Time of fulfilment of the associated Contract that this message refers to */
 	public final TimeStamp deliveryTime;
 
 	/** Constructs a new {@link ContractData}

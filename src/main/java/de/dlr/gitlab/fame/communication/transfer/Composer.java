@@ -29,6 +29,11 @@ public class Composer {
 	private final PortableUidManager portableUidManager;
 	private final TimeSeriesProvider timeSeriesProvider;
 
+	/** Create new {@link Composer}
+	 * 
+	 * @param portableUidManager knows UIDs for all {@link Portable} types in the simulation
+	 * @param timeSeriesProvider holds all {@link TimeSeries} available from input
+	 * @param maxHierarchyDepth maximum depth of nesting allowed for {@link Portable} objects */
 	public Composer(PortableUidManager portableUidManager, TimeSeriesProvider timeSeriesProvider, int maxHierarchyDepth) {
 		this.maxHierarchyDepth = maxHierarchyDepth;
 		this.portableUidManager = portableUidManager;

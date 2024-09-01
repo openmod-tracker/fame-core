@@ -24,6 +24,7 @@ import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
  * 
  * @author Christoph Schimeczek */
 public abstract class Service {
+	/** To manage MPI communication */
 	protected MpiManager mpi;
 	private final Builder bundleBuilder;
 	private final MpiMessage.Builder mpiMessageBuilder;
@@ -43,9 +44,10 @@ public abstract class Service {
 		this.bundleBuilder = bundleBuilder;
 	}
 
-	/** Create a {@link Bundle} to transmit protobuf input data
+	/** Create a {@link Bundle} to transmit protobuf data for input and model
 	 * 
 	 * @param inputData to be transmitted
+	 * @param modelData to be transmitted
 	 * @return created Bundle containing the given data */
 	protected Bundle createBundleForInput(InputData inputData, ModelData modelData) {
 		clearMessageBuilders();

@@ -32,6 +32,11 @@ public class DataProvider {
 	private final LocalServices localServices;
 	private final Map<Integer, TimeSeries> mapOfTimeSeries;
 
+	/** Creates new {@link DataProvider}
+	 * 
+	 * @param agentDao protobuf representation of input data for an {@link Agent}
+	 * @param mapOfTimeSeries maps unique IDs of {@link TimeSeries} to their corresponding data
+	 * @param localServices to be made available to {@link Agent}s */
 	public DataProvider(AgentDao agentDao, Map<Integer, TimeSeries> mapOfTimeSeries, LocalServices localServices) {
 		this.agentDao = agentDao;
 		this.mapOfTimeSeries = mapOfTimeSeries;
@@ -139,7 +144,8 @@ public class DataProvider {
 	private Object getEnumOrList(Parameter parameter, NestedField field) {
 		checkValueCount(parameter, field.getStringValuesCount());
 		Enum<?>[] allowed = parameter.getAllowedValues();
-		return parameter.isList() ? toEnums(allowed, field.getStringValuesList()) : toEnum(allowed, field.getStringValues(0));
+		return parameter.isList() ? toEnums(allowed, field.getStringValuesList())
+				: toEnum(allowed, field.getStringValues(0));
 	}
 
 	/** @return List of Enums with given enumNames, each matching an entry in given allowedValues */

@@ -7,7 +7,7 @@ package de.dlr.gitlab.fame.util;
  * 
  * @author Christoph Schimeczek */
 public final class Util {
-	public static final String NO_INSTANCE = "Do not instantiate class: ";
+	static final String NO_INSTANCE = "Do not instantiate class: ";
 
 	private Util() {
 		throw new IllegalStateException(NO_INSTANCE + getClass().getCanonicalName());

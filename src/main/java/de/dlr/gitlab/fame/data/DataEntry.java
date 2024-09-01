@@ -19,10 +19,12 @@ public class DataEntry implements Comparable<DataEntry> {
 		this.value = value;
 	}
 
+	/** @return time step of this {@link DataEntry} */
 	public long getTimeStep() {
 		return timeStep;
 	}
 
+	/** @return value assigned to the associated time */
 	public double getValue() {
 		return value;
 	}

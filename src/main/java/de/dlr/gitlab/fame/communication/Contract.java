@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
@@ -20,7 +21,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 public class Contract {
 	static final String SERIES_NOT_ALLOWED = "TIME_SERIES not supported for Contract payload.";
 	static final String INCORRECT_PAYLOAD = "More than one data type on single field of Contract payload.";
-	public static final String ADDRESS_SEPARATOR = ".";
+
+	static final String ADDRESS_SEPARATOR = ".";
 
 	private final long contractId;
 	private final long senderId;
@@ -31,6 +33,11 @@ public class Contract {
 	private final TimeStamp expirationTime;
 	private final Map<String, List<?>> data;
 
+	/** Create new {@link Contract}
+	 * 
+	 * @param protoType protobuf representation of the {@link Contract} to be created
+	 * @param contractId unique ID of the {@link Contract} to be created
+	 * @param product to which this {@link Contract} refers */
 	public Contract(ProtoContract protoType, long contractId, Enum<?> product) {
 		this.contractId = contractId;
 		this.product = product;
@@ -79,14 +86,17 @@ public class Contract {
 		return first;
 	}
 
+	/** @return unique ID of this {@link Contract} */
 	public long getContractId() {
 		return contractId;
 	}
 
+	/** @return ID of {@link Agent} that sends the Product in this {@link Contract} */
 	public long getSenderId() {
 		return senderId;
 	}
 
+	/** @return ID of {@link Agent} that receives the Product in this {@link Contract} */
 	public long getReceiverId() {
 		return receiverId;
 	}

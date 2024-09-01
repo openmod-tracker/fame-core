@@ -13,9 +13,10 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class TimeSpan {
-	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
+	static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
 
 	private static Logger logger = LoggerFactory.getLogger(TimeSpan.class);
+	/** Number of time steps that this {@link TimeSpan} represents */
 	protected final long steps;
 
 	/** Create {@link TimeSpan} based on specified number of simulation steps
@@ -74,7 +75,7 @@ public class TimeSpan {
 	public int hashCode() {
 		return Objects.hash(steps);
 	}
-	
+
 	/** Returns String representation of TimeSpan, see {@link Formatter#formatTimeSpan(long)}
 	 * 
 	 * @return formatted String */

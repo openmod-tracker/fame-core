@@ -8,8 +8,10 @@ import de.dlr.gitlab.fame.agent.ActionActivator;
 import de.dlr.gitlab.fame.agent.ActionBuilder;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.PlannedAction;
+import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
+import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.service.output.OutputBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
@@ -26,6 +28,15 @@ public class LocalServices {
 	private final AddressBook addressBook;
 	private static final ActionActivator actionActivator = new ActionActivator();
 
+	/** Create new {@link LocalServices}
+	 * 
+	 * @param scheduler to schedule {@link Agent}s
+	 * @param postOffice to organise message exchange
+	 * @param outputManager to organise output writing
+	 * @param notary to organise {@link Contract}s
+	 * @param timeSeriesProvider that provides data of {@link TimeSeries}
+	 * @param rngProvider providing random number generators
+	 * @param addressBook to locate {@link Agent}s across processors */
 	public LocalServices(Scheduler scheduler, PostOffice postOffice, OutputManager outputManager, Notary notary,
 			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider, AddressBook addressBook) {
 		this.scheduler = scheduler;
@@ -37,10 +48,12 @@ public class LocalServices {
 		this.addressBook = addressBook;
 	}
 
+	/** @return local {@link PostOffice} */
 	public PostOffice getPostOffice() {
 		return postOffice;
 	}
 
+	/** @return local {@link TimeSeriesProvider} */
 	public TimeSeriesProvider getTimeSeriesProvider() {
 		return timeSeriesProvider;
 	}

@@ -15,8 +15,8 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Ulrich Frey, Benjamin Fuchs, Christoph Schimeczek */
 public final class TimeStamp implements Comparable<TimeStamp>, Portable {
-	public static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
-	public static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
+	static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
+	static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
 	private static Logger logger = LoggerFactory.getLogger(TimeStamp.class);
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
@@ -127,6 +127,11 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		}
 	}
 
+	/** Returns a TimeStamp shifter towards the past by the given 'multiplier' times the given TimeSpan
+	 * 
+	 * @param timeSpan the base TimeSpan
+	 * @param multiplier the number of times the TimeSpan is taken to shift the TimeStamp
+	 * @return new shifted TimeStamp */
 	public TimeStamp earlierBy(TimeSpan timeSpan, int multiplier) {
 		ensurePositive(multiplier);
 		return laterBy((-1) * timeSpan.getSteps() * multiplier);

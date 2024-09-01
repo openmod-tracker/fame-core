@@ -17,9 +17,11 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class MessageBuilder {
-	public static final String ERR_TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message builder!";
-	public static final String ERR_INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
+	static final String ERR_TYPE_ALREADY_EXISTS = "DataItem of that type already exists in this message builder!";
+	static final String ERR_INCOMPLETE = "Each message must contain at a receiverId, senderId, and at least one DataItem.";
+
 	private static Logger logger = LoggerFactory.getLogger(MessageBuilder.class);
+
 	private long senderId = Long.MIN_VALUE;
 	private long receiverId = Long.MIN_VALUE;
 	private final ArrayList<DataItem> dataItems;

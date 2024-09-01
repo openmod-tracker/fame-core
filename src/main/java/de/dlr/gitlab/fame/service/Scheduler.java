@@ -30,8 +30,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Benjamin Fuchs */
 public class Scheduler extends Service {
-	public static final String ERR_NO_MORE_ACTIONS = " has no remaining actions.";
-	public static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
+	static final String ERR_NO_MORE_ACTIONS = " has no remaining actions.";
+	static final String ERR_ACTION_COUNT_NEGATIVE = "Negative count of scheduled actions for agent ";
 
 	private static final Logger logger = LoggerFactory.getLogger(Scheduler.class);
 

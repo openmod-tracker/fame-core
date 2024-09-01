@@ -8,6 +8,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage.Builder;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 
@@ -16,7 +17,9 @@ import de.dlr.gitlab.fame.communication.transfer.Portable;
  * 
  * @author Christoph Schimeczek, Ben Fuchs */
 public class Message {
+	/** ID of {@link Agent} that sends this message */
 	public final long senderId;
+	/** ID of {@link Agent} that receives this message */
 	public final long receiverId;
 	private final ProtoDataItem[] dataItems;
 	private final NestedItem[] nestedItems;

@@ -9,7 +9,7 @@ package de.dlr.gitlab.fame.service;
  * 
  * @author Christoph Schimeczek */
 public class UuidGenerator {
-	public static final long ADDRESS_SPACE = (long) Integer.MAX_VALUE;
+	static final long ADDRESS_SPACE = (long) Integer.MAX_VALUE;
 	private long localObjectCount = 0;
 	private final long processIdOffset;
 

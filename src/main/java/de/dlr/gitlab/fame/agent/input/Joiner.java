@@ -11,13 +11,18 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
  *
  * @author Christoph Schimeczek, Achraf El Ghazi */
 public final class Joiner {
-	public static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
-	public static final String DONT_INSTANTIATE = "Do not instantiate ";
+	static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
+	static final String DONT_INSTANTIATE = "Do not instantiate ";
 
 	private Joiner() {
 		throw new IllegalStateException(DONT_INSTANTIATE + Joiner.class.getSimpleName());
 	}
 
+	/** Creates new {@link Joiner}
+	 * 
+	 * @param tree defines the expected structure of the input data
+	 * @param dataProvider holds the input data read from file
+	 * @return inputs read from file matched to their expected tree representation */
 	public static ParameterData join(Tree tree, DataProvider dataProvider) {
 		HashMap<String, Object> data = new HashMap<>();
 		extractData("", tree, dataProvider.getFields(), dataProvider, data);

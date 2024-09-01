@@ -27,6 +27,7 @@ public class ParameterData {
 
 	private static final Logger logger = LoggerFactory.getLogger(ParameterData.class);
 
+	/** Full path of the parent element */
 	public final String parentPath;
 	private final HashMap<String, Object> data;
 
@@ -34,6 +35,9 @@ public class ParameterData {
 	public class MissingDataException extends Exception {
 		private static final long serialVersionUID = 1L;
 
+		/** Create new {@link MissingDataException}
+		 * 
+		 * @param parameterName of the missing parameter */
 		public MissingDataException(String parameterName) {
 			super(parameterName);
 		}

@@ -55,7 +55,7 @@ public class AddressBook extends Service {
 	 * 
 	 * @param agentId ID of agent whose process ID is searched
 	 * @return id of the process the given agent resides on
-	 * @throws RuntimException if the given agent's ID is unknown */
+	 * @throws RuntimeException if the given agent's ID is unknown */
 	public int getProcessId(long agentId) {
 		Integer processId = processIdByAgent.get(agentId);
 		if (processId == null) {

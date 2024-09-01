@@ -35,6 +35,9 @@ public class PortableUidManager {
 	private HashMap<Class<? extends Portable>, Integer> mapClassToId;
 	private ArrayList<Constructor<? extends Portable>> constructorsById;
 
+	/** Create new {@link PortableUidManager}
+	 * 
+	 * @param portablePackageNames packages to be scanned for {@link Portable} classes */
 	public PortableUidManager(List<String> portablePackageNames) {
 		Reflection reflection = new Reflection(ReflectionType.PORTABLE, portablePackageNames);
 		Set<Class<? extends Portable>> portableTypes = reflection.getSubTypesOf(Portable.class);

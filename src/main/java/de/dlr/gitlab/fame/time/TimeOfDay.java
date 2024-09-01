@@ -12,9 +12,9 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class TimeOfDay extends TimeSpan {
-	public static final String INVALID = "Hours should range from 0-24, minutes and seconds from 0-60.";
-	public static final String NEGATIVE = "Negative values for hour, minute or second are strongly discouraged.";
-	public static final String TOO_BIG = "Time of day can only be between 00:00:00h and 23:59:59h";
+	static final String INVALID = "Hours should range from 0-24, minutes and seconds from 0-60.";
+	static final String NEGATIVE = "Negative values for hour, minute or second are strongly discouraged.";
+	static final String TOO_BIG = "Time of day can only be between 00:00:00h and 23:59:59h";
 
 	private static Logger logger = LoggerFactory.getLogger(TimeOfDay.class);
 	/** Last second of each day */
