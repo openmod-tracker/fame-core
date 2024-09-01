@@ -72,7 +72,7 @@ SPDX-License-Identifier: Apache-2.0 -->
   <properties>
     <maven.compiler.release>11</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <fame.protobuf.version>2.0.0</fame.protobuf.version>
+    <fame.protobuf.version>2.0.1</fame.protobuf.version>
   </properties>
 
   <dependencies>
