@@ -4,66 +4,40 @@
 package de.dlr.gitlab.fame.communication.transfer;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.NoSuchElementException;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 
 /** Provides components of a {@link Portable} object, allowing its population with values
  * 
  * @author Christoph Schimeczek */
 public final class ComponentProvider {
-	private Iterator<Boolean> booleanIterator;
-	private Iterator<Integer> intIterator;
-	private Iterator<Long> longIterator;
-	private Iterator<Float> floatIterator;
-	private Iterator<Double> doubleIterator;
-	private Iterator<String> stringIterator;
-	private Iterator<TimeSeries> timeSeriesIterator;
-	private ListIterator<Portable> componentIterator;
+	private ComponentIterator<Boolean> booleanIterator = new ComponentIterator<>();
+	private ComponentIterator<Integer> intIterator = new ComponentIterator<>();
+	private ComponentIterator<Long> longIterator = new ComponentIterator<>();
+	private ComponentIterator<Float> floatIterator = new ComponentIterator<>();
+	private ComponentIterator<Double> doubleIterator = new ComponentIterator<>();
+	private ComponentIterator<String> stringIterator = new ComponentIterator<>();
+	private ComponentIterator<TimeSeries> timeSeriesIterator = new ComponentIterator<>();
+	private ComponentIterator<Portable> componentIterator = new ComponentIterator<>();
 
 	/** saves values of all primitives to this component provider */
 	void setPrimitives(NestedItem item) {
-		booleanIterator = item.getBoolValuesList().iterator();
-		intIterator = item.getIntValuesList().iterator();
-		longIterator = item.getLongValuesList().iterator();
-		floatIterator = item.getFloatValuesList().iterator();
-		doubleIterator = item.getDoubleValuesList().iterator();
-		stringIterator = item.getStringValuesList().iterator();
-	}
-
-	void setBoolArray(List<Boolean> bools) {
-		booleanIterator = bools.iterator();
-	}
-
-	void setIntArray(List<Integer> ints) {
-		intIterator = ints.iterator();
-	}
-
-	void setLongArray(List<Long> longs) {
-		longIterator = longs.iterator();
-	}
-
-	void setFloatArray(List<Float> floats) {
-		floatIterator = floats.iterator();
-	}
-
-	void setDoubleArray(List<Double> doubles) {
-		doubleIterator = doubles.iterator();
-	}
-
-	void setStringArray(List<String> strings) {
-		stringIterator = strings.iterator();
+		booleanIterator.iterateOver(item.getBoolValuesList());
+		intIterator.iterateOver(item.getIntValuesList());
+		longIterator.iterateOver(item.getLongValuesList());
+		floatIterator.iterateOver(item.getFloatValuesList());
+		doubleIterator.iterateOver(item.getDoubleValuesList());
+		stringIterator.iterateOver(item.getStringValuesList());
 	}
 
 	void setTimeSeriesArray(List<TimeSeries> timeSeries) {
-		timeSeriesIterator = timeSeries.iterator();
+		timeSeriesIterator.iterateOver(timeSeries);
 	}
 
 	void setComponentArray(List<Portable> components) {
-		componentIterator = components.listIterator();
+		componentIterator.iterateOver(components);
 	}
 
 	/** Return next stored boolean value
@@ -136,8 +110,7 @@ public final class ComponentProvider {
 	 *         <b>false</b> otherwise or if no next component exists */
 	public boolean hasNextComponent(Class<? extends Portable> type) {
 		if (componentIterator.hasNext()) {
-			Portable nextItem = componentIterator.next();
-			componentIterator.previous();
+			Portable nextItem = componentIterator.previewNext();
 			return type.isAssignableFrom(nextItem.getClass());
 		} else {
 			return false;
