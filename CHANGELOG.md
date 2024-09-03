@@ -30,6 +30,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Drop support for protobuf files written with older versions of FAME-Core or FAME-Io version <3.0.0 #134 (@dlr-cjs)
 - **Breaking**: Remove support of java package definition in `setup.yaml` #123 (@dlr-cjs)
 - **Breaking**: Drop command-line argument `-s`, `--setup` - this name can no longer be changed dynamically #74 (@dlr-cjs)
+- **Breaking**: Drop support of Channels #136 (@dlr-cjs)
 - Delete static methods from Setup #116 (@dlr-cjs)
 - Delete SetupManager class since the transfer of Setup information between nodes is no longer required, as all nodes now read the information from the command line #74 (@dlr-cjs)
 - Delete package `agent.exception` #124 (@dlr-cjs)

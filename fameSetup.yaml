@@ -12,7 +12,7 @@ mpi-mode: SINGLE_CORE
 input-file: input.pb
 
 # Path to the output file will be created if not yet existing
-output-file: .output.pb
+output-file: ./output.pb
 
 # ATTENTION: if boolean parameters are set to true here, adding them to the command line as well will >>invert<< the default, thus resulting in false
 add-timestamp: false
