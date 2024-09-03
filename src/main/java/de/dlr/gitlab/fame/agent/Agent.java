@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
-import java.nio.channels.Channel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -140,7 +139,6 @@ public abstract class Agent implements AgentAbility {
 
 	/** Internal FAME function - <b>do not call</b> in simulations!<br>
 	 * Called by {@link PostOffice} to deliver a {@link Message} to this agent.<br>
-	 * {@link Channel} (un-)subscriptions are handled by the {@link ChannelManager}; <br>
 	 * Messages regarding active {@link Contract}s are handled by the {@link MessageManager}
 	 * 
 	 * @param message to be received and handled */
