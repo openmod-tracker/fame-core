@@ -15,7 +15,6 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.agent.ChannelManager;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummy;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummyAbstract;
 import de.dlr.gitlab.fame.agent.dummy.AgentDummyConstructorThrows;
@@ -31,6 +30,8 @@ public class AgentBuilderTest {
 	private MpiManager mockMpiManager;
 	private LogChecker logChecker = new LogChecker(AgentBuilder.class);
 	private LocalServices mockedServices;
+
+	public class DummyClass {}
 
 	@Before
 	public void beforeEachTest() {
@@ -76,7 +77,7 @@ public class AgentBuilderTest {
 	@Test
 	public void testGetConstructorForFailWrongClass() {
 		assertThrowsFatalMessage(AgentBuilder.ERR_NO_CONSTRUCTOR,
-				() -> AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder, ChannelManager.class));
+				() -> AccessPrivates.callPrivateMethodOn("getConstructorFor", agentBuilder, DummyClass.class));
 	}
 
 	@Test

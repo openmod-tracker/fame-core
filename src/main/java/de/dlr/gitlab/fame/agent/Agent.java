@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
+import java.nio.channels.Channel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -11,8 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.MessageManager.MessageManagementException;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
-import de.dlr.gitlab.fame.communication.Channel;
-import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.DataItem;
@@ -50,7 +49,6 @@ public abstract class Agent implements AgentAbility {
 	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
 	private final long id;
 	private final LocalServices localServices;
-	private final ChannelManager channelManager = new ChannelManager(this);
 	private final ActionManager actionManager = new ActionManager();
 	private final MessageManager messageManager = new MessageManager(MESSAGE_OVERFLOW_THRESHOLD);
 	/** Manages all of the Agent's contracts */
@@ -147,7 +145,6 @@ public abstract class Agent implements AgentAbility {
 	 * 
 	 * @param message to be received and handled */
 	public final void receive(Message message) {
-		message = channelManager.handleMessage(message);
 		message = messageManager.handleMessage(message);
 		if (message != null) {
 			handleMessage(message);
@@ -200,31 +197,6 @@ public abstract class Agent implements AgentAbility {
 	 * @return the {@link PostOffice} that handle's this agents messages */
 	public final PostOffice getPostOffice() {
 		return localServices.getPostOffice();
-	}
-
-	/** <b> Warning: functionality is missing </b>! Create a new {@link Channel} for the given {@link MessageContext}. Use
-	 * {@link #publish(MessageContext, DataItem...)} to send messages to registered channel clients.
-	 * 
-	 * @param context of the channel to be opened */
-	protected void openChannel(MessageContext context) {
-		channelManager.openChannel(context);
-	}
-
-	/** <b> Warning: functionality is missing </b>! If a {@link Channel} exists for the specified {@link MessageContext}, it is
-	 * closed and clients are informed. After closing, messages can no longer be published.
-	 * 
-	 * @param context of the channel to be closed */
-	protected void closeChannel(MessageContext context) {
-		channelManager.closeChannel(context);
-	}
-
-	/** <b> Warning: functionality is missing </b>! Publish the given message on the channel with the given {@link MessageContext}
-	 * 
-	 * @param context of the channel where this message is to be published
-	 * @param dataItems contents of the message to be send to registered channel clients */
-	protected void publish(MessageContext context, DataItem... dataItems) {
-		// TODO Implement functionality of publishing via channel
-		throw new RuntimeException("Publish via channel not implemented!");
 	}
 
 	@Override
