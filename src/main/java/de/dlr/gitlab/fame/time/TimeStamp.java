@@ -100,7 +100,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return laterBy(timeSpan.getSteps());
 	}
 
-	/** Get new TimeStamp shifted in time;<br>
+	/** Get new {@link TimeStamp} shifted in time;<br>
 	 * <i>positive</i> values: shift towards future<br>
 	 * <i>negative</i> values: shift towards past
 	 * 
@@ -110,7 +110,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return new TimeStamp(getStep() + delta);
 	}
 
-	/** Returns new TimeStamp shifted towards the future 'multiplier' times the given TimeSpan
+	/** Returns new {@link TimeStamp} shifted towards the future 'multiplier' times the given {@link TimeSpan}
 	 * 
 	 * @param timeSpan the base TimeSpan
 	 * @param multiplier the number of times the timeSpan is taken to shift the TimeStamp
@@ -127,7 +127,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		}
 	}
 
-	/** Returns a TimeStamp shifter towards the past by the given 'multiplier' times the given TimeSpan
+	/** Returns a {@link TimeStamp} shifted towards the past by the given 'multiplier' times the given {@link TimeSpan}
 	 * 
 	 * @param timeSpan the base TimeSpan
 	 * @param multiplier the number of times the TimeSpan is taken to shift the TimeStamp
@@ -159,7 +159,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return laterBy(-1L);
 	}
 
-	/** Returns true if this {@link TimeStamp} represents an earlier time or time equal to the other TimeStamp
+	/** Returns true if this {@link TimeStamp} represents an earlier time or time equal to the other {@link TimeStamp}
 	 * 
 	 * @param other TimeStamp to compare this one to
 	 * @return true if this TimeStamp represents an earlier time or time equal to the other TimeStamp */
@@ -167,7 +167,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return getStep() <= other.getStep();
 	}
 
-	/** Returns true if this {@link TimeStamp} represents an earlier time to the other TimeStamp
+	/** Returns true if this {@link TimeStamp} represents an earlier time to the other {@link TimeStamp}
 	 * 
 	 * @param other TimeStamp to compare this one to
 	 * @return true if this TimeStamp represents an earlier time to the other TimeStamp */
@@ -175,7 +175,7 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return getStep() < other.getStep();
 	}
 
-	/** Returns true if this {@link TimeStamp} represents a later time to the other TimeStamp
+	/** Returns true if this {@link TimeStamp} represents a later time to the other {@link TimeStamp}
 	 * 
 	 * @param other TimeStamp to compare this one to
 	 * @return true if this TimeStamp represents a later time to the other TimeStamp */
@@ -183,10 +183,10 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 		return getStep() > other.getStep();
 	}
 
-	/** Returns true if this {@link TimeStamp} represents an equal or later time to the given TimeStamp
+	/** Returns true if this {@link TimeStamp} represents an equal or later time to the given {@link TimeStamp}
 	 * 
 	 * @param other TimeStamp to compare this one to
-	 * @return true if this {@link TimeStamp} represents an equal or later time to the given TimeStamp */
+	 * @return true if this {@link TimeStamp} represents an equal or later time to the given {@link TimeStamp} */
 	public boolean isGreaterEqualTo(TimeStamp other) {
 		return getStep() >= other.getStep();
 	}

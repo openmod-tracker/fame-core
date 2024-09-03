@@ -36,7 +36,7 @@ public class LocalServices {
 	 * @param notary to organise {@link Contract}s
 	 * @param timeSeriesProvider that provides data of {@link TimeSeries}
 	 * @param rngProvider providing random number generators
-	 * @param addressBook to locate {@link Agent}s across processors */
+	 * @param addressBook to locate {@link Agent}s across processes */
 	public LocalServices(Scheduler scheduler, PostOffice postOffice, OutputManager outputManager, Notary notary,
 			TimeSeriesProvider timeSeriesProvider, RandomNumberGeneratorProvider rngProvider, AddressBook addressBook) {
 		this.scheduler = scheduler;
