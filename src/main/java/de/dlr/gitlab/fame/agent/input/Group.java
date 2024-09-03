@@ -12,6 +12,9 @@ import java.util.List;
 public class Group extends TreeElement {
 	private List<TreeElement> innerElements;
 
+	/** Sets inner elements of this {@link Group} to the given ones
+	 * 
+	 * @param innerElements that define the inner elements of this Group */
 	protected void setInnerElements(List<TreeElement> innerElements) {
 		this.innerElements = innerElements;
 	}

@@ -20,6 +20,9 @@ public class TimeSeriesProvider {
 	public static class MissingSeriesException extends Exception {
 		private static final long serialVersionUID = 1L;
 
+		/** Create new {@link MissingSeriesException}
+		 * 
+		 * @param message associated with this Exception */
 		public MissingSeriesException(String message) {
 			super(message);
 		}

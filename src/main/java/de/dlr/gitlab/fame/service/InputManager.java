@@ -44,22 +44,22 @@ public class InputManager extends Service {
 		private final JavaPackages javaPackages;
 
 		private JavaPackageNames(ModelData modelData) {
-			this.javaPackages = modelData.getPackages();
+			this.javaPackages = modelData.getPackageDefinition();
 		}
 
 		/** @return Names of all packages that may contain {@link Agent}s for this simulation */
 		public List<String> getAgentPackages() {
-			return javaPackages.getAgentList();
+			return javaPackages.getAgentsList();
 		}
 
 		/** @return Names of all packages that may contain {@link DataItem}s for this simulation */
 		public List<String> getDataItemPackages() {
-			return javaPackages.getDataItemList();
+			return javaPackages.getDataItemsList();
 		}
 
 		/** @return Names of all packages that may contain {@link Portable}s for this simulation */
 		public List<String> getPortablePackages() {
-			return javaPackages.getPortableList();
+			return javaPackages.getPortablesList();
 		}
 	}
 
@@ -87,7 +87,7 @@ public class InputManager extends Service {
 		if (mpi.isInputOutputProcess()) {
 			bundle = createBundleForInput(inputData, modelData);
 		}
-		var message = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS).getMessage(0);
+		var message = mpi.broadcast(bundle, Constants.INPUT_OUTPUT_PROCESS).getMessages(0);
 		inputData = message.getInput();
 		modelData = message.getModel();
 	}
@@ -119,7 +119,7 @@ public class InputManager extends Service {
 	 * 
 	 * @return List of all agent configurations read from protobuf file */
 	public List<AgentDao> getAgentConfigs() {
-		return inputData.getAgentList();
+		return inputData.getAgentsList();
 	}
 
 	/** Returns a List of all {@link ProtoContract}s read from protobuf file
@@ -127,7 +127,7 @@ public class InputManager extends Service {
 	 * @return List of all {@link ProtoContract}s read from protobuf file */
 	public ArrayList<ProtoContract> getContractPrototypes() {
 		ArrayList<ProtoContract> prototypes = new ArrayList<>();
-		prototypes.addAll(inputData.getContractList());
+		prototypes.addAll(inputData.getContractsList());
 		return prototypes;
 	}
 

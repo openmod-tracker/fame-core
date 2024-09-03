@@ -11,6 +11,7 @@ import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
  * 
  * @author Christoph Schimeczek */
 public final class Cli {
+	/** Default values for all CLI parameters */
 	public static final class Defaults {
 		public static final int PORTABLE_DEPTH = 100;
 		public static final String[] MPI_ARGS = new String[0];
@@ -25,6 +26,7 @@ public final class Cli {
 		public static final boolean TRACK_RUNTIME = false;
 	}
 
+	/** Help texts for all CLI parameters */
 	public static final class Help {
 		public static final String HELP = "show a help message";
 		public static final String MPI_ARGS = "3 positional arguments required in PARALLEL mpi-mode only; provided by mpi starter - do not specify manually!";

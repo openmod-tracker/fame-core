@@ -51,9 +51,9 @@ public class InputManagerTest {
 		when(mockedDataStorage.getInput()).thenReturn(mockedInputData);
 		mockedModelData = mock(ModelData.class);
 		when(mockedDataStorage.getModel()).thenReturn(mockedModelData);
-		var packages = JavaPackages.newBuilder().addAgent(AGENT_PACKAGE).addDataItem(DATAITEM_PACKAGE)
-				.addPortable(PORTABLE_PACKAGE).build();
-		when(mockedModelData.getPackages()).thenReturn(packages);
+		var packages = JavaPackages.newBuilder().addAgents(AGENT_PACKAGE).addDataItems(DATAITEM_PACKAGE)
+				.addPortables(PORTABLE_PACKAGE).build();
+		when(mockedModelData.getPackageDefinition()).thenReturn(packages);
 	}
 
 	@Test
@@ -95,7 +95,7 @@ public class InputManagerTest {
 		readMockedInput();
 		ProtoContract proto1 = ContractTest.mockProto(1L, 2L, "ProductA", 3L, 4L, 5L);
 		ProtoContract proto2 = ContractTest.mockProto(6L, 7L, "ProductB", 8L, 9L, 10L);
-		when(mockedInputData.getContractList()).thenReturn(Arrays.asList(proto1, proto2));
+		when(mockedInputData.getContractsList()).thenReturn(Arrays.asList(proto1, proto2));
 
 		List<ProtoContract> contracts = inputManager.getContractPrototypes();
 		assertEquals(2, contracts.size());

@@ -6,11 +6,9 @@ package de.dlr.gitlab.fame.service;
 import java.util.HashMap;
 import java.util.Random;
 
-/**
- * Provides random number generators based on the agent's id and the simulations seed
+/** Provides random number generators based on the agent's id and the simulations seed
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class RandomNumberGeneratorProvider {
 	private static final long SEED_SHIFT_PER_CALL = 300997L; // some prime number, not Mersenne
 	private final long randomSeed;
@@ -20,13 +18,11 @@ public class RandomNumberGeneratorProvider {
 		this.randomSeed = randomSeed;
 	}
 
-	/**
-	 * Returns a new {@link Random} seeded according to the agent's id, the simulation seed and that agent's number of calls to that function
+	/** Returns a new {@link Random} seeded according to the agent's id, the simulation seed and that agent's number of calls to
+	 * that function
 	 * 
-	 * @param agentId
-	 *          UUID of the calling agent
-	 * @return a new {@link Random} with a new seed
-	 */
+	 * @param agentId UUID of the calling agent
+	 * @return a new {@link Random} with a new seed */
 	public Random getNewRandomNumberGeneratorForAgent(long agentId) {
 		return new Random(updateAndGetNewSeedForAgent(agentId));
 	}

@@ -17,10 +17,14 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class MpiManager {
-	public static final String PARSER_ERROR = "Unable to parse message bundle - data corruption during transmission occured.";
+	static final String PARSER_ERROR = "Unable to parse message bundle - data corruption during transmission occured.";
+
 	private final Logger logger = LoggerFactory.getLogger(MpiManager.class);
+
 	private final MpiFacade mpi;
+	/** MPI rank of this process */
 	protected final int rank;
+	/** Total number of processes participating in the simulation */
 	protected final int processCount;
 	private Builder bundleBuilder = Bundle.newBuilder();
 
@@ -119,11 +123,11 @@ public class MpiManager {
 	 * @return updated Bundle with previous + received content */
 	private Bundle addBundlesFromAllOtherProcessesToMy(Bundle myBundle, Tag tag) {
 		bundleBuilder.clear();
-		bundleBuilder.addAllMessage(myBundle.getMessageList());
+		bundleBuilder.addAllMessages(myBundle.getMessagesList());
 		for (int count = 0; count < processCount - 1; count++) {
 			byte[] bytes = mpi.receiveBytesWithTag(tag.ordinal());
 			Bundle receivedBundle = parseBundleFrom(bytes);
-			bundleBuilder.addAllMessage(receivedBundle.getMessageList());
+			bundleBuilder.addAllMessages(receivedBundle.getMessagesList());
 		}
 		return bundleBuilder.build();
 	}

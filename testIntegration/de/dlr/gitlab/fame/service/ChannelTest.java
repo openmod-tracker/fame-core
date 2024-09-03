@@ -44,8 +44,11 @@ public class ChannelTest {
 		Composer composer = new Composer(portableUidManager, mockSeriesProvider, 100);
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
-		createLocalAgentsAndSynchronise(postOffice);
+
+		AddressBook addressBook = new AddressBook(mpiManager);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
+		createLocalAgents(postOffice);
+		addressBook.synchroniseAddressBookUpdates();
 		openAllChannels();
 
 		SubscribeToAllChannels(postOffice);
@@ -78,13 +81,12 @@ public class ChannelTest {
 		globalAddressBook.add(new ArrayList<Long>());
 	}
 
-	private static void createLocalAgentsAndSynchronise(PostOffice postOffice) {
+	private static void createLocalAgents(PostOffice postOffice) {
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
 			ChannelAgent agent = new ChannelAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
 		}
-		postOffice.synchroniseAddressBookUpdates();
 	}
 
 	private static void openAllChannels() {

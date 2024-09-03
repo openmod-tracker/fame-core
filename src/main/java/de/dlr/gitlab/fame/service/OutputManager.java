@@ -12,9 +12,9 @@ import de.dlr.gitlab.fame.mpi.Constants;
 import de.dlr.gitlab.fame.mpi.Constants.Tag;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData;
-import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Configuration;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.ProcessConfiguration;
 import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Simulation;
-import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.VersionData;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Services.Output.Builder;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
@@ -129,13 +129,13 @@ public class OutputManager extends Service {
 	/** Writes MPI configuration and version strings to output file */
 	void logEnvironmentData() {
 		if (mpi.isInputOutputProcess()) {
-			Versions versionData = new RuntimeProperties().getVersions();
-			Configuration mpiConfig = Configuration.newBuilder()
+			VersionData versionData = new RuntimeProperties().getVersions();
+			ProcessConfiguration mpiConfig = ProcessConfiguration.newBuilder()
 					.setCoreCount(mpi.getProcessCount())
 					.setOutputProcess(Constants.INPUT_OUTPUT_PROCESS)
 					.setOutputInterval(outputInterval)
 					.build();
-			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersions(versionData).build();
+			ExecutionData data = ExecutionData.newBuilder().setConfiguration(mpiConfig).setVersionData(versionData).build();
 			outputSerializer.writeExecutionData(data);
 		}
 	}
@@ -149,8 +149,8 @@ public class OutputManager extends Service {
 		if (mpi.isInputOutputProcess()) {
 			Simulation.Builder simulationStats = Simulation.newBuilder()
 					.setStart(startDateTime)
-					.setDurationInMS(walltimeInMillis)
-					.setTicks(ticks);
+					.setDurationInMs(walltimeInMillis)
+					.setTickCount(ticks);
 			ExecutionData data = ExecutionData.newBuilder().setSimulation(simulationStats).build();
 			outputSerializer.writeExecutionData(data);
 		}

@@ -13,6 +13,7 @@ public abstract class ElementBuilder extends ElementOrBuilder {
 	static final String NAME_NEEDED = "Name must not be null or empty.";
 	static final String NAME_ILLEGAL = "Name must be a valid Java identifier but is: ";
 
+	/** Name of this input element */
 	protected String name;
 	private boolean isList = false;
 	private boolean isOptional = false;

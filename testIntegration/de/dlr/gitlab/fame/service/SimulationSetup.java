@@ -46,12 +46,13 @@ public class SimulationSetup {
 		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
+		AddressBook addressBook = new AddressBook(mpiManager);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		ArrayList<String> agentPackages = new ArrayList<>();
 		Notary notary = new Notary(mpiManager, agentPackages, input.getAgentConfigs());
 		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
-				rngProvider);
+				rngProvider, addressBook);
 		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(),
 				localServices);
 

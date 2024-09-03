@@ -34,6 +34,9 @@ public class ContractManager {
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
 	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
+	/** Creates new {@link ContractManager}
+	 * 
+	 * @param agentId of the {@link Agent} this {@link ContractManager} serves */
 	public ContractManager(long agentId) {
 		ownAgentId = agentId;
 	}

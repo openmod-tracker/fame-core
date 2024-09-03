@@ -8,6 +8,7 @@ import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage.Builder;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 
@@ -16,7 +17,9 @@ import de.dlr.gitlab.fame.communication.transfer.Portable;
  * 
  * @author Christoph Schimeczek, Ben Fuchs */
 public class Message {
+	/** ID of {@link Agent} that sends this message */
 	public final long senderId;
+	/** ID of {@link Agent} that receives this message */
 	public final long receiverId;
 	private final ProtoDataItem[] dataItems;
 	private final NestedItem[] nestedItems;
@@ -42,8 +45,8 @@ public class Message {
 	public Message(ProtoMessage messagePrototype) {
 		senderId = messagePrototype.getSenderId();
 		receiverId = messagePrototype.getReceiverId();
-		dataItems = messagePrototype.getDataItemList().toArray(new ProtoDataItem[0]);
-		nestedItems = messagePrototype.getNestedItemList().toArray(new NestedItem[0]);
+		dataItems = messagePrototype.getDataItemsList().toArray(new ProtoDataItem[0]);
+		nestedItems = messagePrototype.getNestedItemsList().toArray(new NestedItem[0]);
 	}
 
 	/** <b>FAME-internal routine - do not call</b>!<br>
@@ -58,10 +61,10 @@ public class Message {
 		Builder messageBuilder = ProtoMessage.newBuilder();
 		messageBuilder.setSenderId(senderId).setReceiverId(newReceiverId);
 		for (ProtoDataItem dataItem : dataItems) {
-			messageBuilder.addDataItem(dataItem);
+			messageBuilder.addDataItems(dataItem);
 		}
 		for (NestedItem nestedItem : nestedItems) {
-			messageBuilder.addNestedItem(nestedItem);
+			messageBuilder.addNestedItems(nestedItem);
 		}
 		return messageBuilder.build();
 	}

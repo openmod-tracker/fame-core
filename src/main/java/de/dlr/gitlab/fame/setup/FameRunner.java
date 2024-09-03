@@ -15,6 +15,7 @@ import picocli.CommandLine;
  * 
  * @author Christoph Schimeczek */
 public class FameRunner {
+	/** Name of the file that stores CLI defaults */
 	public static final String DEFAULTS_FILE = "fameSetup.yaml";
 
 	/** Execute FAME model

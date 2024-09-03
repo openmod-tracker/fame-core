@@ -102,7 +102,7 @@ public class BufferManager {
 	 * @return content of all connected buffers as {@link Builder} for a {@link Output}-Protobuf */
 	public Builder flushAllBuffersToOutputBuilder() {
 		outputBuilder.clear();
-		outputBuilder.addAllAgentType(getNewAgentTypes());
+		outputBuilder.addAllAgentTypes(getNewAgentTypes());
 		outputBuilder.addAllSeries(getSeries());
 		return outputBuilder;
 	}
@@ -138,7 +138,7 @@ public class BufferManager {
 					}
 				}
 			}
-			agentBuilder.addField(fieldBuilder.build());
+			agentBuilder.addFields(fieldBuilder.build());
 		}
 		return agentBuilder.build();
 	}

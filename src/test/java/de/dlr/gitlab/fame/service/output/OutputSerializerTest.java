@@ -76,7 +76,7 @@ public class OutputSerializerTest {
 			when(messageMock.getOutput()).thenReturn(output);
 			messages.add(messageMock);
 		}
-		when(bundleMock.getMessageList()).thenReturn(messages);
+		when(bundleMock.getMessagesList()).thenReturn(messages);
 		return bundleMock;
 	}
 
@@ -84,9 +84,9 @@ public class OutputSerializerTest {
 	public void writeBundledOutput_newAgentType_addedOnceOnly() {
 		Output outputMock = mock(Output.class);
 		AgentType agentTypeMock = createAgentMock("MyClassName");
-		when(outputMock.getAgentTypeList()).thenReturn(Arrays.asList(agentTypeMock, agentTypeMock, agentTypeMock));
+		when(outputMock.getAgentTypesList()).thenReturn(Arrays.asList(agentTypeMock, agentTypeMock, agentTypeMock));
 		serializer.writeBundledOutput(createBundleMock(outputMock));
-		verify(outputBuilderMock, times(1)).addAgentType(agentTypeMock);
+		verify(outputBuilderMock, times(1)).addAgentTypes(agentTypeMock);
 	}
 
 	/** @return mock of AgentType answering to "getClassName()" with given String */
@@ -102,10 +102,10 @@ public class OutputSerializerTest {
 		AgentType agentTypeMock2 = createAgentMock("MyClassName2");
 		AgentType agentTypeMock3 = createAgentMock("MyClassName3");
 		Output outputMock = mock(Output.class);
-		when(outputMock.getAgentTypeList()).thenReturn(Arrays.asList(agentTypeMock1, agentTypeMock2, agentTypeMock3));
+		when(outputMock.getAgentTypesList()).thenReturn(Arrays.asList(agentTypeMock1, agentTypeMock2, agentTypeMock3));
 		serializer.writeBundledOutput(createBundleMock(outputMock));
-		verify(outputBuilderMock, times(1)).addAgentType(agentTypeMock1);
-		verify(outputBuilderMock, times(1)).addAgentType(agentTypeMock2);
-		verify(outputBuilderMock, times(1)).addAgentType(agentTypeMock3);
+		verify(outputBuilderMock, times(1)).addAgentTypes(agentTypeMock1);
+		verify(outputBuilderMock, times(1)).addAgentTypes(agentTypeMock2);
+		verify(outputBuilderMock, times(1)).addAgentTypes(agentTypeMock3);
 	}
 }

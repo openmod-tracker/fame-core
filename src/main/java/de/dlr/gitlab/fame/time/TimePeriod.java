@@ -9,7 +9,7 @@ import java.util.Objects;
  *
  * @author Christoph Schimeczek */
 public class TimePeriod implements Comparable<TimePeriod> {
-	public static final String UNALLOWED_COMPARISON = "TimePeriods with different durations may not be compared!";
+	static final String UNALLOWED_COMPARISON = "TimePeriods with different durations may not be compared!";
 
 	private final TimeStamp firstValidTime;
 	private final TimeSpan duration;

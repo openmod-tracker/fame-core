@@ -44,6 +44,7 @@ public class Simulator {
 	private final OutputManager outputManager;
 	private final Scheduler scheduler;
 	private final PostOffice postOffice;
+	private final AddressBook addressBook;
 
 	/** Sets up a simulation
 	 * 
@@ -68,7 +69,8 @@ public class Simulator {
 		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
 		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
 		CommTracking commTracking = setup.isTrackExchange() ? new FullTracking() : new NoTracking();
-		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking);
+		addressBook = new AddressBook(mpiManager);
+		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		List<String> agentPackages = javaPackageNames.getAgentPackages();
 		outputManager.setOutputParameters(setup, agentPackages);
@@ -80,7 +82,7 @@ public class Simulator {
 
 		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
 		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
-				rngProvider);
+				rngProvider, addressBook);
 
 		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(),
 				localServices);
@@ -92,7 +94,7 @@ public class Simulator {
 
 	/** executes initial steps of agents, until all agents report "ready to run" */
 	public void warmUp() {
-		postOffice.synchroniseAddressBookUpdates();
+		addressBook.synchroniseAddressBookUpdates();
 		scheduler.initialiseSchedules();
 
 		int warmUpTick = 0;
@@ -126,7 +128,7 @@ public class Simulator {
 		proceedWithSchedule();
 		while (scheduler.hasTasksRemaining()) {
 			tick++;
-			postOffice.synchroniseAddressBookUpdates();
+			addressBook.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
 			outputManager.tickBuffersAndWriteOutData(tick, scheduler.getCurrentTime());
 			proceedWithSchedule();

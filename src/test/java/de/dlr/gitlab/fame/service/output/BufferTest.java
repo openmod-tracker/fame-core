@@ -55,7 +55,7 @@ public class BufferTest {
 		AllColumnBuffer buffer = new AllColumnBuffer("ClassName5", myId, new ArrayList<Enum<?>>());
 		Series series = buffer.getSeries();
 		assertValidSeries(series, "ClassName5");
-		assertTrue(series.getLineCount() == 0);
+		assertTrue(series.getLinesCount() == 0);
 	}
 
 	/** asserts that given Series is properly initialised */
@@ -71,7 +71,7 @@ public class BufferTest {
 		buffer.tick(5L);
 		Series series = buffer.getSeries();
 		assertValidSeries(series, "ClassName6");
-		assertTrue(series.getLineCount() == 0);
+		assertTrue(series.getLinesCount() == 0);
 	}
 
 	@Test
@@ -83,14 +83,16 @@ public class BufferTest {
 	@Test
 	public void store_FailsIfUnknownType() {
 		AllColumnBuffer buffer = new AllColumnBuffer("ClassName8", myId, Arrays.asList(Columns.values()));
-		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_UNKNOWN_COLUMN, () -> buffer.store(ColumnsX.UNKNOWN, 99.));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_UNKNOWN_COLUMN,
+				() -> buffer.store(ColumnsX.UNKNOWN, 99.));
 	}
 
 	@Test
 	public void store_FailsIfDoubleWriteOnSameColumn() {
 		AllColumnBuffer buffer = new AllColumnBuffer("ClassName88", myId, Arrays.asList(Columns.values()));
 		buffer.store(Columns.ONE, 99.);
-		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_OVERWRITE_COLUMN, () -> buffer.store(Columns.ONE, 99.));
+		ExceptionTesting.assertThrowsFatalMessage(AllColumnBuffer.EX_OVERWRITE_COLUMN,
+				() -> buffer.store(Columns.ONE, 99.));
 	}
 
 	@Test
@@ -112,12 +114,12 @@ public class BufferTest {
 		buffer.store(Columns.ONE, 100.);
 		buffer.tick(66L);
 		Series series = buffer.getSeries();
-		Line line1 = series.getLine(0);
-		Line line2 = series.getLine(1);
+		Line line1 = series.getLines(0);
+		Line line2 = series.getLines(1);
 		assertEquals(55L, line1.getTimeStep());
 		assertEquals(66L, line2.getTimeStep());
-		assertEquals(99., line1.getColumn(0).getValue(), 1E-14);
-		assertEquals(100., line2.getColumn(0).getValue(), 1E-14);
+		assertEquals(99., line1.getColumns(0).getValue(), 1E-14);
+		assertEquals(100., line2.getColumns(0).getValue(), 1E-14);
 	}
 
 	@Test
@@ -127,8 +129,8 @@ public class BufferTest {
 		buffer.tick(5L);
 		Series series = buffer.getSeries();
 		assertValidSeries(series, "ClassName9");
-		assertEquals(5L, series.getLine(0).getTimeStep());
-		Column storedColumn = series.getLine(0).getColumn(0);
+		assertEquals(5L, series.getLines(0).getTimeStep());
+		Column storedColumn = series.getLines(0).getColumns(0);
 		assertEquals(Columns.ONE.ordinal(), storedColumn.getFieldId());
 		assertEquals(99., storedColumn.getValue(), 1E-14);
 	}
@@ -183,19 +185,19 @@ public class BufferTest {
 
 		buffer.tick(5L);
 		Series series = buffer.getSeries();
-		Column storedColumnOne = series.getLine(0).getColumn(0);
+		Column storedColumnOne = series.getLines(0).getColumns(0);
 		assertEquals(Columns.ONE.ordinal(), storedColumnOne.getFieldId());
 		assertEquals(88., storedColumnOne.getValue(), 1E-14);
 
-		Column storedColumnTwo = series.getLine(0).getColumn(1);
+		Column storedColumnTwo = series.getLines(0).getColumns(1);
 		assertEquals(Columns.TWO.ordinal(), storedColumnTwo.getFieldId());
-		List<Map> entries = storedColumnTwo.getEntryList();
+		List<Map> entries = storedColumnTwo.getEntriesList();
 		assertEquals(((Double) 1.0).toString(), entries.get(0).getValue());
-		assertEquals("valueA1", entries.get(0).getIndexValue(0));
-		assertEquals("valueB1", entries.get(0).getIndexValue(1));
+		assertEquals("valueA1", entries.get(0).getIndexValues(0));
+		assertEquals("valueB1", entries.get(0).getIndexValues(1));
 
 		assertEquals(((Double) 2.0).toString(), entries.get(1).getValue());
-		assertEquals("valueA2", entries.get(1).getIndexValue(0));
-		assertEquals("valueB2", entries.get(1).getIndexValue(1));
+		assertEquals("valueA2", entries.get(1).getIndexValues(0));
+		assertEquals("valueB2", entries.get(1).getIndexValues(1));
 	}
 }

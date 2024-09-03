@@ -26,12 +26,12 @@ public final class ComponentProvider {
 
 	/** saves values of all primitives to this component provider */
 	void setPrimitives(NestedItem item) {
-		booleanIterator = item.getBoolValueList().iterator();
-		intIterator = item.getIntValueList().iterator();
-		longIterator = item.getLongValueList().iterator();
-		floatIterator = item.getFloatValueList().iterator();
-		doubleIterator = item.getDoubleValueList().iterator();
-		stringIterator = item.getStringValueList().iterator();
+		booleanIterator = item.getBoolValuesList().iterator();
+		intIterator = item.getIntValuesList().iterator();
+		longIterator = item.getLongValuesList().iterator();
+		floatIterator = item.getFloatValuesList().iterator();
+		doubleIterator = item.getDoubleValuesList().iterator();
+		stringIterator = item.getStringValuesList().iterator();
 	}
 
 	void setBoolArray(List<Boolean> bools) {

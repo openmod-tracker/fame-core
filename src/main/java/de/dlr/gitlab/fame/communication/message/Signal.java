@@ -21,11 +21,11 @@ public final class Signal extends DataItem {
 
 	/** Constructs a new {@link Signal} from ProtoBuffer */
 	Signal(ProtoDataItem protoData) {
-		this.tag = protoData.getIntValue(0);
+		this.tag = protoData.getIntValues(0);
 	}
 
 	@Override
 	protected void fillDataFields(Builder builder) {
-		builder.addIntValue(tag);
+		builder.addIntValues(tag);
 	}
 }

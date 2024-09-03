@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.Versions;
+import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.VersionData;
 
 /** Extract version properties of runtime environment and FAME components
  * 
@@ -18,7 +18,8 @@ public class RuntimeProperties {
 	private static final Logger logger = LoggerFactory.getLogger(RuntimeProperties.class);
 
 	private final Properties properties;
-	public static final String MISSING_PLACEHOLDER = "n/a";
+
+	static final String MISSING_PLACEHOLDER = "n/a";
 
 	/** Create a new RuntimeProperties object
 	 * 
@@ -32,7 +33,7 @@ public class RuntimeProperties {
 		}
 		for (String name : System.getProperties().stringPropertyNames()) {
 			this.properties.setProperty(name, System.getProperty(name));
-		}		
+		}
 	}
 
 	/** Create a new RuntimeProperties object */
@@ -50,8 +51,8 @@ public class RuntimeProperties {
 	}
 
 	/** @return version information about runtime environment and FAME components */
-	Versions getVersions() {
-		return Versions.newBuilder()
+	VersionData getVersions() {
+		return VersionData.newBuilder()
 				.setOs(getProperty("os.name"))
 				.setJvm(getProperty("java.vm.version"))
 				.setFameCore(getProperty("fame.core.version"))

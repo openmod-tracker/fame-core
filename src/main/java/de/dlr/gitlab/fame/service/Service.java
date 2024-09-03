@@ -11,10 +11,8 @@ import de.dlr.gitlab.fame.protobuf.Mpi.Bundle.Builder;
 import de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage;
 import de.dlr.gitlab.fame.protobuf.Services.AddressBook;
 import de.dlr.gitlab.fame.protobuf.Services.Output;
-import de.dlr.gitlab.fame.protobuf.Services.ProtoSetup;
 import de.dlr.gitlab.fame.protobuf.Services.ScheduledTime;
 import de.dlr.gitlab.fame.protobuf.Services.WarmUpMessage;
-import de.dlr.gitlab.fame.setup.Setup;
 
 /** Abstract representation of all services, which
  * <ul>
@@ -26,20 +24,30 @@ import de.dlr.gitlab.fame.setup.Setup;
  * 
  * @author Christoph Schimeczek */
 public abstract class Service {
+	/** To manage MPI communication */
 	protected MpiManager mpi;
-	private Builder bundleBuilder = Bundle.newBuilder();
-	private de.dlr.gitlab.fame.protobuf.Mpi.MpiMessage.Builder mpiMessageBuilder = MpiMessage.newBuilder();
+	private final Builder bundleBuilder;
+	private final MpiMessage.Builder mpiMessageBuilder;
 
 	/** Create Service connected to the specified {@link MpiManager}
 	 * 
 	 * @param mpi an MpiManager to coordinate inter-process communication */
 	public Service(MpiManager mpi) {
 		this.mpi = mpi;
+		this.bundleBuilder = Bundle.newBuilder();
+		this.mpiMessageBuilder = MpiMessage.newBuilder();
 	}
 
-	/** Create a {@link Bundle} to transmit protobuf input data
+	Service(MpiManager mpi, MpiMessage.Builder messageBuilder, Builder bundleBuilder) {
+		this.mpi = mpi;
+		this.mpiMessageBuilder = messageBuilder;
+		this.bundleBuilder = bundleBuilder;
+	}
+
+	/** Create a {@link Bundle} to transmit protobuf data for input and model
 	 * 
 	 * @param inputData to be transmitted
+	 * @param modelData to be transmitted
 	 * @return created Bundle containing the given data */
 	protected Bundle createBundleForInput(InputData inputData, ModelData modelData) {
 		clearMessageBuilders();
@@ -54,7 +62,7 @@ public abstract class Service {
 	}
 
 	private Bundle buildBundleFromBuilders() {
-		return bundleBuilder.addMessage(mpiMessageBuilder).build();
+		return bundleBuilder.addMessages(mpiMessageBuilder).build();
 	}
 
 	/** Returns a {@link Bundle} to transmit ScheduledTimes
@@ -94,16 +102,6 @@ public abstract class Service {
 	protected Bundle createBundleForOutput(Output.Builder outputBuilder) {
 		clearMessageBuilders();
 		mpiMessageBuilder.setOutput(outputBuilder);
-		return buildBundleFromBuilders();
-	}
-
-	/** Returns a {@link Bundle} to transmit simulation {@link Setup} data
-	 * 
-	 * @param setupBuilder builder for protobuf ProtoSetup
-	 * @return created Bundle */
-	protected Bundle createBundleForSetup(ProtoSetup.Builder setupBuilder) {
-		clearMessageBuilders();
-		mpiMessageBuilder.setSetup(setupBuilder);
 		return buildBundleFromBuilders();
 	}
 }

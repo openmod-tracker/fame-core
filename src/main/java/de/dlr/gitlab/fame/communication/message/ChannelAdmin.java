@@ -37,13 +37,13 @@ public class ChannelAdmin extends DataItem {
 	}
 
 	ChannelAdmin(ProtoDataItem protoData) {
-		this.topic = Topic.values()[protoData.getIntValue(0)];
-		this.context = MessageContext.values()[protoData.getIntValue(1)];
+		this.topic = Topic.values()[protoData.getIntValues(0)];
+		this.context = MessageContext.values()[protoData.getIntValues(1)];
 	}
 
 	@Override
 	protected void fillDataFields(Builder builder) {
-		builder.addIntValue(topic.ordinal());
-		builder.addIntValue(context.ordinal());
+		builder.addIntValues(topic.ordinal());
+		builder.addIntValues(context.ordinal());
 	}
 }

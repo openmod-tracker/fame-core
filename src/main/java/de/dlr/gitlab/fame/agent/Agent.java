@@ -46,6 +46,7 @@ public abstract class Agent implements AgentAbility {
 		UNNECESSARY,
 	};
 
+	/** Logger for {@link Agent} class */
 	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
 	private final long id;
 	private final LocalServices localServices;

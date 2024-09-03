@@ -8,6 +8,9 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Map.Entry;
 
+/** Holds constants relevant for reading FAME-protobuf messages from file
+ * 
+ * @author Christoph Schimeczek */
 public class FileConstants {
 	static final int HEADER_LENGTH = 30;
 	static final String HEADER_V1 = "famecoreprotobufstreamfilev001";
@@ -16,6 +19,7 @@ public class FileConstants {
 
 	static final Map<Integer, String> headerMap = Map.of(1, HEADER_V1, 2, HEADER_V2);
 
+	/** Number of bytes in data byte stream that encode the length of the next protobuf binary message */
 	public static final int MESSAGE_LENGTH_BYTE_COUNT = 4;
 
 	/** Returns version of the header encoded in the given test bytes, or 0 if no header is found.

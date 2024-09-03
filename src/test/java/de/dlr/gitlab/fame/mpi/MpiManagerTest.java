@@ -163,8 +163,8 @@ public class MpiManagerTest {
 				.thenReturn(createBundleWithOneMessage(2L).toByteArray());
 
 		Bundle returnedBundle = mpiManager.aggregateAt(bundle, myRank, tag);
-		assertEquals(processCount, returnedBundle.getMessageCount());
-		assertTrue(messageListContainsMessagesWithSenderIds(returnedBundle.getMessageList(), 0L, 1L, 2L));
+		assertEquals(processCount, returnedBundle.getMessagesCount());
+		assertTrue(messageListContainsMessagesWithSenderIds(returnedBundle.getMessagesList(), 0L, 1L, 2L));
 	}
 
 	/** @return a mocked {@link Tag} with given id */
@@ -178,8 +178,8 @@ public class MpiManagerTest {
 	/** @return {@link Bundle} with a single empty {@link Message} with sender = receiver = given number */
 	private Bundle createBundleWithOneMessage(long number) {
 		return Bundle.newBuilder()
-				.addMessage(
-						MpiMessage.newBuilder().setMessage(ProtoMessage.newBuilder().setSenderId(number).setReceiverId(number)))
+				.addMessages(
+						MpiMessage.newBuilder().addMessages(ProtoMessage.newBuilder().setSenderId(number).setReceiverId(number)))
 				.build();
 	}
 
@@ -190,7 +190,7 @@ public class MpiManagerTest {
 			checkList.add(value);
 		}
 		for (MpiMessage message : messages) {
-			Long senderId = message.getMessage().getSenderId();
+			Long senderId = message.getMessages(0).getSenderId();
 			if (!checkList.contains(senderId)) {
 				return false;
 			}
@@ -212,7 +212,7 @@ public class MpiManagerTest {
 				.thenReturn(createBundleWithOneMessage(2L).toByteArray());
 
 		Bundle result = mpiManager.individualAllToAll(inputBundles, tag);
-		assertEquals(3, result.getMessageCount());
-		assertTrue(messageListContainsMessagesWithSenderIds(result.getMessageList(), 0L, 1L, 2L));
+		assertEquals(3, result.getMessagesCount());
+		assertTrue(messageListContainsMessagesWithSenderIds(result.getMessagesList(), 0L, 1L, 2L));
 	}
 }

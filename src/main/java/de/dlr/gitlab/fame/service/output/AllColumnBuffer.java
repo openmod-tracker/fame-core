@@ -92,13 +92,13 @@ public class AllColumnBuffer extends OutputBuffer {
 
 		mapBuilder.setValue(value.toString());
 		for (Object indexValue : complexIndex.getKeyValues()) {
-			mapBuilder.addIndexValue(indexValue.toString());
+			mapBuilder.addIndexValues(indexValue.toString());
 		}
 
 		if (!columnBuilder.hasFieldId()) {
 			columnBuilder.setFieldId(columnId);
 		}
-		columnBuilder.addEntry(mapBuilder);
+		columnBuilder.addEntries(mapBuilder);
 		mapBuilder.clear();
 		complexIndex.clear();
 	}
@@ -106,9 +106,9 @@ public class AllColumnBuffer extends OutputBuffer {
 	@Override
 	protected void tick(long timeStep) {
 		addColumnsToLineAndClear();
-		if (!lineBuilder.getColumnList().isEmpty()) {
+		if (!lineBuilder.getColumnsList().isEmpty()) {
 			lineBuilder.setTimeStep(timeStep);
-			seriesBuilder.addLine(lineBuilder.build());
+			seriesBuilder.addLines(lineBuilder.build());
 			lineBuilder.clear();
 		}
 	}
@@ -118,7 +118,7 @@ public class AllColumnBuffer extends OutputBuffer {
 		for (int columnId = 0; columnId < columnBuilders.length; columnId++) {
 			Column.Builder columnBuilder = columnBuilders[columnId];
 			if (columnBuilder.isInitialized()) {
-				lineBuilder.addColumn(columnBuilder);
+				lineBuilder.addColumns(columnBuilder);
 				columnBuilder.clear();
 			}
 		}

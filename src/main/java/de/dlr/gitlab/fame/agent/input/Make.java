@@ -11,7 +11,22 @@ public final class Make {
 
 	/** Supported input data types */
 	public enum Type {
-		DOUBLE, INTEGER, LONG, TIMESTAMP, TIMESERIES, STRING, ENUM, STRINGSET
+		/** 64-bit floating point numbers */
+		DOUBLE,
+		/** 32-bit signed integer numbers */
+		INTEGER,
+		/** 64-bit signed integer numbers */
+		LONG,
+		/** 64-bit signed integer numbers representing a time */
+		TIMESTAMP,
+		/** Multiple pairs of times and values representing 1-dimensional functions over time */
+		TIMESERIES,
+		/** Strings of any kind or length */
+		STRING,
+		/** Strings restricted to values defined at compile time */
+		ENUM,
+		/** Strings restricted to values defined at simulation time */
+		STRINGSET
 	}
 
 	private Make() {
