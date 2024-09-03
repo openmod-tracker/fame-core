@@ -25,6 +25,7 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * DataItem&gt;
  * 
  * @author Christoph Schimeczek, Ben Fuchs, Ulrich Frey */
+@Deprecated(forRemoval = true, since = "2.0")
 public abstract class DataItem {
 	static final String CLASS_NOT_KNOWN = "Class not registered - ensure messagePackages cover class ";
 	static final String ERR_MISSING_CONSTRUCTOR = "Could not find Constructor for DataItem ";
