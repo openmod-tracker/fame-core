@@ -14,6 +14,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
 - **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.0 #123 (@dlr-cjs)
 - **Breaking**: Change DataItem field names to plural due to new fame-protobuf v2.0.1 #135 (@dlr-cjs)
+- Implement own iterator for Portable components #125 (@dlr-cjs)
 - Move java package name transfer from package `Setup` to `Input` #117 (@dlr-cjs)
 - Move `MissingSeriesException` to `TimeSeriesProvider` #124 (@dlr-cjs)
 
