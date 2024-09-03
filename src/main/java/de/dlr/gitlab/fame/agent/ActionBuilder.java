@@ -63,7 +63,7 @@ public class ActionBuilder {
 	 * {@link Product}s; essentially, this combines both {@link #on(Enum)} and {@link #use(Enum...)} in one command. You can still
 	 * add more used {@link Product}s by adding further calls to {@link #use(Enum...)}.
 	 * 
-	 * @param usedTriggeringProduct {@link Product} any other {@link Agent} that is also required by the scheduled action
+	 * @param usedTriggeringProduct {@link Product} of any other {@link Agent} that is also provided to the scheduled action
 	 * @return the same {@link ActionBuilder} to optionally add further used {@link Product}s */
 	public ActionBuilder onAndUse(Enum<?> usedTriggeringProduct) {
 		return on(usedTriggeringProduct).use(usedTriggeringProduct);
