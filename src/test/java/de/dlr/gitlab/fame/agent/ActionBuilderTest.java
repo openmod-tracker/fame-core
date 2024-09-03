@@ -24,32 +24,29 @@ import org.mockito.MockitoAnnotations;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.Message;
 
-/**
- * Tests of {@link ActionBuilder}
+/** Tests of {@link ActionBuilder}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class ActionBuilderTest {
 	private enum Dummy {
 		None, One, Two
 	};
-	
+
 	@Mock private ContractManager contractManagerMock;
 	@Mock private ActionManager actionManagerMock;
 	@Mock private MessageManager messageManagerMock;
 	@Captor private ArgumentCaptor<List<Enum<?>>> captor;
-	
-	
+
 	private AutoCloseable closeable;
 	private ActionBuilder actionBuilder;
 	private BiConsumer<ArrayList<Message>, List<Contract>> action = this::dummyMethod;
 
 	@Before
-	public void setup() {
+	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
 		actionBuilder = new ActionBuilder(action);
 	}
-	
+
 	@After
 	public void tearDown() throws Exception {
 		closeable.close();
@@ -61,28 +58,28 @@ public class ActionBuilderTest {
 	};
 
 	@Test
-	public void testConstructorFailNull() {
-		assertThrowsFatalMessage(ActionBuilder.ARGUMENT_IS_NULL, () -> new ActionBuilder(null));
+	public void constructor_actionIsNull_throws() {
+		assertThrowsFatalMessage(ActionBuilder.TRIGGER_IS_NULL, () -> new ActionBuilder(null));
 	}
 
 	@Test
-	public void testOnReturnsBuilder() {
+	public void on_returnsBuilder() {
 		assertEquals(actionBuilder, actionBuilder.on(Dummy.One));
 	}
 
 	@Test
-	public void testOnNotAcceptFailNull() {
-		assertThrowsFatalMessage(ActionBuilder.ARGUMENT_IS_NULL, () -> actionBuilder.on(null));
+	public void on_triggerIsNull_throws() {
+		assertThrowsFatalMessage(ActionBuilder.TRIGGER_IS_NULL, () -> actionBuilder.on(null));
 	}
 
 	@Test
-	public void testArmFailNoTrigger() {
+	public void arm_noTrigger_throws() {
 		assertThrowsFatalMessage(ActionBuilder.MISSING_TRIGGER,
 				() -> actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock));
 	}
 
 	@Test
-	public void testArmAfterUseNoInput() {
+	public void arm_withTriggerNoInput_arms() {
 		actionBuilder.on(Dummy.One);
 		actionBuilder.use();
 		actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock);
@@ -105,7 +102,7 @@ public class ActionBuilderTest {
 	}
 
 	@Test
-	public void testUseOneInput() {
+	public void use_oneInput_added() {
 		actionBuilder.on(Dummy.None);
 		actionBuilder.use(Dummy.One);
 		actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock);
@@ -113,17 +110,29 @@ public class ActionBuilderTest {
 	}
 
 	@Test
-	public void testUseTwoInputs() {
+	public void use_twoInputs_bothAdded() {
 		actionBuilder.on(Dummy.None);
 		actionBuilder.use(Dummy.One, Dummy.Two);
 		actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock);
-		assertArmed(Dummy.None, Dummy.One);
+		assertArmed(Dummy.None, Dummy.One, Dummy.Two);
 	}
 
 	@Test
-	public void testUseTriggerAsInput() {
+	public void use_triggerAsInput_arms() {
 		actionBuilder.on(Dummy.None);
 		actionBuilder.use(Dummy.None);
+		actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock);
+		assertArmed(Dummy.None, Dummy.None);
+	}
+
+	@Test
+	public void use_nullProduct_throws() {
+		assertThrowsFatalMessage(ActionBuilder.PRODUCT_IS_NULL, () -> actionBuilder.use((Enum<?>) null));
+	}
+
+	@Test
+	public void onAndUse_triggerAndInput_isTriggerAndInput() {
+		actionBuilder.onAndUse(Dummy.None);
 		actionBuilder.arm(contractManagerMock, actionManagerMock, messageManagerMock);
 		assertArmed(Dummy.None, Dummy.None);
 	}
