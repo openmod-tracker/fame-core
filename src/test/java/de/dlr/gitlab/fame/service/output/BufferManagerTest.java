@@ -131,9 +131,9 @@ public class BufferManagerTest {
 		bufferManager.createBuffer(ActiveClassA.class, 4);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
 		AgentType agentType = outputBuilder.getAgentTypes(0);
-		assertTrue(agentType.getFields(0).getIndexNameList().contains("X"));
-		assertFalse(agentType.getFields(1).getIndexNameList().contains("X"));
-		assertFalse(agentType.getFields(2).getIndexNameList().contains("X"));
+		assertTrue(agentType.getFields(0).getIndexNamesList().contains("X"));
+		assertFalse(agentType.getFields(1).getIndexNamesList().contains("X"));
+		assertFalse(agentType.getFields(2).getIndexNamesList().contains("X"));
 	}
 
 	@Test
