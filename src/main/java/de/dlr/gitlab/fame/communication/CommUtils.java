@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.communication.message.Message;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 
 /** Helper functions for tasks related to Messages and Contracts
@@ -18,7 +19,7 @@ import de.dlr.gitlab.fame.logging.Logging;
 public final class CommUtils {
 	static final String NOT_ONE_ENTRY = "List has not exactly one entry!";
 	static final String NO_MESSAGES = "Nothing to extract data from - given message list missing or empty.";
-	static final String NO_TYPE = "No type of DataItem specified.";
+	static final String NO_TYPE = "Type of content to search for was not specified.";
 	private static final Logger logger = LoggerFactory.getLogger(CommUtils.class);
 
 	private CommUtils() {
@@ -91,5 +92,31 @@ public final class CommUtils {
 			}
 		}
 		return messagesWithRequestedDataItem;
+	}
+
+	/** Returns all Messages from given messages that contain specified type of {@link Portable}<br>
+	 * * <b>Important:</b> Returned Messages are removed from the provided List of messages
+	 * 
+	 * @param messages to search and extract from - will be modified
+	 * @param clas type of {@link Portable} to filter for
+	 * @return new ArrayList of Messages from given List, where each Message contains at least of of the requested {@link Portable}
+	 *         type */
+	public static ArrayList<Message> extractMessagesContaining(List<Message> messages, Class<? extends Portable> clas) {
+		ArrayList<Message> messagesWithRequestedPortable = new ArrayList<>();
+		if (clas == null) {
+			throw Logging.logFatalException(logger, NO_TYPE);
+		} else if (messages == null || messages.size() == 0) {
+			logger.warn(NO_MESSAGES);
+		} else {
+			ListIterator<Message> iterator = messages.listIterator();
+			while (iterator.hasNext()) {
+				Message message = iterator.next();
+				if (message.getFirstPortableItemOfType(clas) != null) {
+					messagesWithRequestedPortable.add(message);
+					iterator.remove();
+				}
+			}
+		}
+		return messagesWithRequestedPortable;
 	}
 }
