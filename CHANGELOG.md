@@ -26,6 +26,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - Add ability to lead defaults for command-line arguments from `fameSetup.yaml` #74 (@dlr-cjs)
 - Add new method `onAndUse` for ActionBuilder that provides a shorter notation of response actions #133 (@dlr-cjs)
 - Add warning if output file name has no ending `.pb` #74 (@dlr-cjs)
+- Add Portable interface to `TimeSpan` and `TimePeriod` (@dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
 ### Removed

@@ -4,16 +4,22 @@
 package de.dlr.gitlab.fame.time;
 
 import java.util.Objects;
+import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
+import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 
 /** Immutable representation of a simulation time period defined by start moment and duration
  *
  * @author Christoph Schimeczek */
-public class TimePeriod implements Comparable<TimePeriod> {
+public class TimePeriod implements Comparable<TimePeriod>, Portable {
 	static final String UNALLOWED_COMPARISON = "TimePeriods with different durations may not be compared!";
 
-	private final TimeStamp firstValidTime;
-	private final TimeSpan duration;
-	private final TimeStamp lastValidTime;
+	private TimeStamp firstValidTime;
+	private TimeSpan duration;
+	private TimeStamp lastValidTime;
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	public TimePeriod() {}
 
 	/** Creates a new TimePeriod
 	 * 
@@ -22,7 +28,11 @@ public class TimePeriod implements Comparable<TimePeriod> {
 	public TimePeriod(TimeStamp firstValidTime, TimeSpan duration) {
 		this.firstValidTime = firstValidTime;
 		this.duration = duration;
-		this.lastValidTime = new TimeStamp(firstValidTime.getStep() + duration.getSteps() - 1L);
+		this.lastValidTime = calcLastValidTime(firstValidTime, duration);
+	}
+
+	private TimeStamp calcLastValidTime(TimeStamp firstValidTime, TimeSpan duration) {
+		return new TimeStamp(firstValidTime.getStep() + duration.getSteps() - 1L);
 	}
 
 	/** Returns first valid {@link TimeStamp} marking the start of this {@link TimePeriod}
@@ -102,5 +112,18 @@ public class TimePeriod implements Comparable<TimePeriod> {
 	@Override
 	public int hashCode() {
 		return Objects.hash(firstValidTime, duration);
+	}
+
+	@Override
+	public void addComponentsTo(ComponentCollector collector) {
+		collector.storeLongs(firstValidTime.getStep());
+		collector.storeLongs(duration.getSteps());
+	}
+
+	@Override
+	public void populate(ComponentProvider provider) {
+		this.firstValidTime = new TimeStamp(provider.nextLong());
+		this.duration = new TimeSpan(provider.nextLong());
+		this.lastValidTime = calcLastValidTime(firstValidTime, duration);
 	}
 }
