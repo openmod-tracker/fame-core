@@ -11,7 +11,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Renaming of existing command-line arguments #74 (@dlr-cjs)
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
 - **Breaking**: Rename TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
-- **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
+- **Breaking**: Drop support for Java versions 8, 9 and 10 #115 (@dlr-cjs)
 - **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.2 #123, #137 (@dlr-cjs)
 - **Breaking**: Change DataItem field names to plural due to new fame-protobuf v2.0.1 #135 (@dlr-cjs)
 - Implement own iterator for `Portable` components #125 (@dlr-cjs)
