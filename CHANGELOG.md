@@ -15,6 +15,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.2 #123, #137 (@dlr-cjs)
 - **Breaking**: Change DataItem field names to plural due to new fame-protobuf v2.0.1 #135 (@dlr-cjs)
 - Implement own iterator for `Portable` components #125 (@dlr-cjs)
+- `CommUtils`: Add extraction of messages with requested type of `Portable` #138 (@dlr-cjs)
 - Deprecate `DataItem` and mark for later removal #129 (@dlr-cjs)
 - Move java package name transfer from package `Setup` to `Input` #117 (@dlr-cjs)
 - Move `MissingSeriesException` to `TimeSeriesProvider` #124 (@dlr-cjs)

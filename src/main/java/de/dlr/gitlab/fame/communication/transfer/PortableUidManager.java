@@ -20,7 +20,6 @@ import de.dlr.gitlab.fame.util.Reflection.ReflectionType;
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class PortableUidManager {
-	static final String WARN_NO_PORTABLES = "No Portables found";
 	static final String NO_DEFAULT_CONSTRUCTOR = "Default constructor missing for ";
 	static final String CLASS_NOT_KNOWN = "Class not registered - ensure portablePackages cover class ";
 
@@ -42,9 +41,6 @@ public class PortableUidManager {
 		Reflection reflection = new Reflection(ReflectionType.PORTABLE, portablePackageNames);
 		Set<Class<? extends Portable>> portableTypes = reflection.getSubTypesOf(Portable.class);
 		ArrayList<Class<? extends Portable>> classList = sortClassTypesByName(portableTypes);
-		if (classList.size() == 0) {
-			logger.warn(WARN_NO_PORTABLES);
-		}
 		mapClassToId = createClassToIdMap(classList);
 		constructorsById = createConstructorList(classList);
 	}

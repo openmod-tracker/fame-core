@@ -39,18 +39,6 @@ public class PortableUidManagerTest {
 	}
 
 	@Test
-	public void testConstructorNoPortablesInPackage() {
-		dataUidManager = new PortableUidManager(asList("de.dlr.gitlab.fame.testUtils"));
-		logChecker.assertLogsContain(PortableUidManager.WARN_NO_PORTABLES);
-	}
-
-	@Test
-	public void testConstructorNoPackage() {
-		dataUidManager = new PortableUidManager(new ArrayList<String>(0));
-		logChecker.assertLogsContain(PortableUidManager.WARN_NO_PORTABLES);
-	}
-
-	@Test
 	public void testConstructor() {
 		@SuppressWarnings("unchecked") HashMap<Class<? extends Portable>, Integer> mapClassToId = (HashMap<Class<? extends Portable>, Integer>) AccessPrivates
 				.getPrivateFieldOf("mapClassToId", dataUidManager);
