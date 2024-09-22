@@ -41,6 +41,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Fixed
 - Fix missing output information transfer across nodes using new new fame-protobuf v2.0.0 format #123 (@dlr-cjs)
+- Fix overly sensitive error messages on not-contracted triggers spamming console #51 (@dlr-cjs)
 - Fix tests on JDK21
 - Correct wrong email in SPDX headers #131 (@dlr-cjs)
 

@@ -22,9 +22,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Christoph Schimeczek, Ulrich Frey */
 public class MessageManager {
 	static final String ERR_NO_MESSAGES = "No messages for action scheduled on product: ";
-	static final String IGNORE_NO_FOLLOW_UP = "Message ignored - No action uses input product: ";
-	static final String IGNORE_UNREGISTERED = "Message ignored - Contains reference to unregistered contract";
-	static final String IGNORE_TRIGGER_DISABLED = "Message ignored - Trigger not contracted: ";
+	static final String IGNORE_UNREGISTERED = "Message ignored: References unregistered contract.";
+	static final String IGNORE_NO_FOLLOW_UP = "Message ignored: No action uses input product: ";
+	static final String IGNORE_UNUSED = "Message ignored: No action is active that uses this product: ";
 	static final String MESSAGE_OVERFLOW = "Lots of messages stored! Causes could be many contract partners, "
 			+ "many individual messages or a terminated Action that was supposed to use these message. Check Actions triggered by: ";
 
@@ -129,10 +129,8 @@ public class MessageManager {
 		}
 	}
 
-	/** Stores given Message if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of an armed
-	 * action;<br />
-	 * if message is not associated with any Contract, the message is returned <br/>
-	 * in any other case the message is deleted
+	/** Stores given Message if it is associated with a {@link Contract} of this {@link Agent} and is needed for input of armed
+	 * actions; if the Message is not associated with Contracts, the message is returned
 	 * 
 	 * @return the given message if it is not associated with any Contract, otherwise <code>null</code> */
 	Message handleMessage(Message message) {
@@ -143,33 +141,37 @@ public class MessageManager {
 		if (contractData == null) {
 			return message;
 		}
-		Enum<?> product = productByContractId.get(contractData.getContractId());
-		if (product == null) {
+		Enum<?> productOfContract = productByContractId.get(contractData.getContractId());
+		if (productOfContract == null) {
 			LOGGER.error(IGNORE_UNREGISTERED);
 			return null;
 		}
-		List<Enum<?>> associatedTriggers = triggersForInput.get(product);
+		List<Enum<?>> associatedTriggers = triggersForInput.get(productOfContract);
 		if (associatedTriggers == null || associatedTriggers.isEmpty()) {
-			LOGGER.error(IGNORE_NO_FOLLOW_UP + product);
+			LOGGER.error(IGNORE_NO_FOLLOW_UP + productOfContract);
 			return null;
 		}
-		storeMessageToTriggers(message, associatedTriggers);
+		boolean messageUsed = storeMessageToTriggers(message, associatedTriggers);
+		if (!messageUsed) {
+			LOGGER.error(IGNORE_UNUSED + productOfContract);
+		}
 		return null;
 	}
 
-	/** saves copy of given message to specified associated triggers; logs error for any trigger that has not been contracted */
-	private void storeMessageToTriggers(Message message, List<Enum<?>> triggers) {
+	/** Saves copy of given message to specified associated triggers
+	 * 
+	 * @return true if message was used by any associated trigger */
+	private boolean storeMessageToTriggers(Message message, List<Enum<?>> triggers) {
 		boolean messageUsed = false;
 		for (Enum<?> trigger : triggers) {
 			ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
-			if (messageStorage == null) {
-				LOGGER.error(IGNORE_TRIGGER_DISABLED + trigger);
-				continue;
+			if (messageStorage != null) {
+				messageStorage.add(messageUsed ? message.deepCopy() : message);
+				warnOnOverflow(messageStorage, trigger);
+				messageUsed = true;
 			}
-			messageStorage.add(messageUsed ? message.deepCopy() : message);
-			warnOnOverflow(messageStorage, trigger);
-			messageUsed = true;
 		}
+		return messageUsed;
 	}
 
 	/** raises warning if {@link #overflowThreshold} is exceeded for given trigger */
@@ -213,9 +215,5 @@ public class MessageManager {
 			triggersForInput.put(inputProduct, new ArrayList<>());
 		}
 		return triggersForInput.get(inputProduct);
-	}
-
-	long getOverflowThreshold() {
-		return overflowThreshold;
 	}
 }
