@@ -29,7 +29,7 @@ However, all their names are updated:
 | _not available_                  | mpi-mode                     | see above                | no change                         |
 | _not available_                  | input-file                   | see above                | no change                         |
 | outputPath                       | _removed_                    | _none_                   |                                   |
-| outputFilePrefix                 | output-file                  | `-f`, `--output-file`    | now takes a path                  |
+| outputFilePrefix                 | output-file                  | `-o`, `--output-file`    | now takes a path                  |
 | outputFileTimeStamp              | add-timestamp                | `-t`, `--add-timestamp`  | time stamp prepended to file name |
 | outputActiveClassNames           | output-agents                | `-a`, `--output-agents`  | no changes                        |
 | outputComplexDisabled            | output-complex               | `-c`, `--output-complex` | activates complex output          |
