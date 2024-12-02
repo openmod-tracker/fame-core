@@ -3,6 +3,10 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - TBA
+### Fixed
+- Fixed vulnerability in protobuf 3.25.4 inherited from FAME-Protobuf v2.0.2 #139 (@dlr-cjs)
+
 ## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - 2024-12-02
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
