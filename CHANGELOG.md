@@ -3,7 +3,7 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
-## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - TBA
+## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - 2024-12-02
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Changed
