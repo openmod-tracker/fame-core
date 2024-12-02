@@ -5,6 +5,7 @@ package de.dlr.gitlab.fame.time;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 
 /** Represents a time of day, i.e. a certain point of time repeated every day, i.e. a time span one has to wait for starting at
@@ -12,13 +13,16 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Christoph Schimeczek */
 public class TimeOfDay extends TimeSpan {
-	static final String INVALID = "Hours should range from 0-24, minutes and seconds from 0-60.";
+	static final String INVALID = "Hours should range from 0-23, minutes and seconds from 0-59.";
 	static final String NEGATIVE = "Negative values for hour, minute or second are strongly discouraged.";
 	static final String TOO_BIG = "Time of day can only be between 00:00:00h and 23:59:59h";
 
 	private static Logger logger = LoggerFactory.getLogger(TimeOfDay.class);
 	/** Last second of each day */
 	public static final TimeOfDay END_OF_DAY = new TimeOfDay(23, 59, 59);
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	public TimeOfDay() {}
 
 	/** Create a {@link TimeOfDay} based on given time in hours, minutes and seconds
 	 * 

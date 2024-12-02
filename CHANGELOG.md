@@ -3,7 +3,7 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
-## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - TBA
+## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - 2024-12-02
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Changed
@@ -11,10 +11,11 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - **Breaking**: Renaming of existing command-line arguments #74 (@dlr-cjs)
 - **Breaking**: Input Groups and GroupLists do no longer derive their optionality from their inner elements. They can be made optional individually #60 (@dlr-cjs)
 - **Breaking**: Rename TimeSeries methods `getValueHigherEqual` and `getValueLowerEqual ` to `getValueLaterEqual` and `getValueEarlierEqual`, respectively #120 (@dlr-cjs)
-- **Breaking**: Drop support for Java versions 8, 9 and 10. #115 (@dlr-cjs)
+- **Breaking**: Drop support for Java versions 8, 9 and 10 #115 (@dlr-cjs)
 - **Breaking**: Definition of Timeseries in input protobuf format adapted to new fame-protobuf v2.0.2 #123, #137 (@dlr-cjs)
 - **Breaking**: Change DataItem field names to plural due to new fame-protobuf v2.0.1 #135 (@dlr-cjs)
 - Implement own iterator for `Portable` components #125 (@dlr-cjs)
+- `CommUtils`: Add extraction of messages with requested type of `Portable` #138 (@dlr-cjs)
 - Deprecate `DataItem` and mark for later removal #129 (@dlr-cjs)
 - Move java package name transfer from package `Setup` to `Input` #117 (@dlr-cjs)
 - Move `MissingSeriesException` to `TimeSeriesProvider` #124 (@dlr-cjs)
@@ -26,6 +27,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 - Add ability to lead defaults for command-line arguments from `fameSetup.yaml` #74 (@dlr-cjs)
 - Add new method `onAndUse` for ActionBuilder that provides a shorter notation of response actions #133 (@dlr-cjs)
 - Add warning if output file name has no ending `.pb` #74 (@dlr-cjs)
+- Add Portable interface to `TimeSpan` and `TimePeriod` (@dlr-cjs)
 - Add test that CHANGELOG.md is updated #122 !115 (@dlr-cjs)
 
 ### Removed
@@ -39,6 +41,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 
 ### Fixed
 - Fix missing output information transfer across nodes using new new fame-protobuf v2.0.0 format #123 (@dlr-cjs)
+- Fix overly sensitive error messages on not-contracted triggers spamming console #51 (@dlr-cjs)
 - Fix tests on JDK21
 - Correct wrong email in SPDX headers #131 (@dlr-cjs)
 

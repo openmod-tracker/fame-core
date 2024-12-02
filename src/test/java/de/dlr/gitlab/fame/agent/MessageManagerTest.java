@@ -73,18 +73,18 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void handleMessage_Null() {
+	public void handleMessage_null_returnsNull() {
 		assertNull(messageManager.handleMessage(null));
 	}
 
 	@Test
-	public void handleMessage_NoContractData() {
+	public void handleMessage_noContractData_returnsMessage() {
 		Message message = mock(Message.class);
 		assertEquals(message, messageManager.handleMessage(message));
 	}
 
 	@Test
-	public void handleMessage_UnknownContract() {
+	public void handleMessage_unknownSenderContract_returnsNullAndLogsError() {
 		assertNull(messageManager.handleMessage(makeMessage(now, 55)));
 		logChecker.assertLogsContain(MessageManager.IGNORE_UNREGISTERED);
 	}
@@ -103,7 +103,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void handleMessage_NotUsed() {
+	public void handleMessage_productNotUsedByAnyAction_returnsNullAndLogsError() {
 		connect(Products.A);
 		register(99, Products.A);
 		assertNull(messageManager.handleMessage(makeMessage(now, 99)));
@@ -124,7 +124,7 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void handleMessage_Overflow() {
+	public void handleMessage_overflowThresholdExceeded_logs() {
 		connect(Products.A, Products.A);
 		register(99, Products.A);
 		Message message = makeMessage(now, 99);
@@ -135,20 +135,22 @@ public class MessageManagerTest {
 	}
 
 	@Test
-	public void handleMessage_TriggerContractMissing() {
-		connect(Products.A, Products.B);
-		register(11, Products.B);
+	public void handleMessage_allTriggerContractMissing_returnsNullAndLogsError() {
+		connect(Products.A, Products.D);
+		connect(Products.B, Products.D);
+		connect(Products.C, Products.D);
+		register(11, Products.D);
 		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
-		logChecker.assertLogsContain(MessageManager.IGNORE_TRIGGER_DISABLED);
+		logChecker.assertLogsContain(MessageManager.IGNORE_UNUSED);
 	}
 
 	@Test
-	public void handleMessage_SomeTriggerContractMissing() {
+	public void handleMessage_someTriggerContractMissing_returnsNullLogsNoError() {
 		connect(Products.A, Products.B);
 		connect(Products.B, Products.B);
 		register(11, Products.B);
 		assertNull(messageManager.handleMessage(makeMessage(before, 11)));
-		logChecker.assertLogsContain(MessageManager.IGNORE_TRIGGER_DISABLED);
+		logChecker.assertLogsDoNotContain(MessageManager.IGNORE_UNUSED);
 	}
 
 	@Test

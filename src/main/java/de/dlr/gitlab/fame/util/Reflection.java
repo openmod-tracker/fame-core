@@ -28,7 +28,7 @@ import de.dlr.gitlab.fame.service.output.ComplexIndex;
 public class Reflection {
 	static final String AGENT_PACKAGE_NAME = "de.dlr.gitlab.fame.agent";
 	static final String MESSAGE_PACKAGE_NAME = "de.dlr.gitlab.fame.communication.message";
-	static final String PORTABLE_PACKAGE_NAME = null;
+	static final String PORTABLE_PACKAGE_NAME = "de.dlr.gitlab.fame.time";
 
 	/** Type of class a {@link Reflection} refers to */
 	public enum ReflectionType {
