@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -34,6 +34,9 @@ public class ContractManager {
 	private final HashMap<Enum<?>, ArrayList<Contract>> productContracts = new HashMap<>();
 	private final HashSet<Enum<?>> productsForSchedule = new HashSet<>();
 
+	/** Creates new {@link ContractManager}
+	 * 
+	 * @param agentId of the {@link Agent} this {@link ContractManager} serves */
 	public ContractManager(long agentId) {
 		ownAgentId = agentId;
 	}

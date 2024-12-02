@@ -1,39 +1,37 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.message;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.hamcrest.CoreMatchers.*;
 import java.util.Arrays;
+import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
-import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
-import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.communication.message.dataItemsA.DummyDataItem;
 import de.dlr.gitlab.fame.communication.transfer.Composer;
-import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableEmpty;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortablePrimitives;
 import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableSingleValue;
+import de.dlr.gitlab.fame.communication.transfer.portablesA.DummyPortableWithSubcomponents;
+import de.dlr.gitlab.fame.protobuf.Agent.NestedItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem;
+import de.dlr.gitlab.fame.protobuf.Agent.ProtoMessage;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
-/**
- * Tests for {@link Message}
+/** Tests for {@link Message}
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class MessageTest {
 	private ProtoDataItem[] dataItems;
 	private NestedItem[] nestedItems;
@@ -42,12 +40,12 @@ public class MessageTest {
 
 	@Before
 	public void setup() {
-		Setup mockSetup = mock(Setup.class);
-		when(mockSetup.getPortablePackages()).thenReturn(Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
-		when(mockSetup.getMaxPortableHierarchyDepth()).thenReturn(1);
-		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
-		composer = new Composer(mockSetup, mockSeriesProvider);
+		TimeSeriesProvider seriesProvider = mock(TimeSeriesProvider.class);
+		var portableUidManager = new PortableUidManager(
+				Arrays.asList("de.dlr.gitlab.fame.communication.transfer.portablesA"));
+		composer = new Composer(portableUidManager, seriesProvider, 1);
 		Message.setComposer(composer);
+		DataItem.setDataItemClasses(Collections.emptyList());
 		dataItems = new ProtoDataItem[] {new DummyDataItem().getProtobuf()};
 		nestedItems = new NestedItem[] {composer.decompose(new DummyPortableEmpty())};
 		message = (Message) AccessPrivates.usePrivateConstructorOn(Message.class, 0L, 1L, dataItems, nestedItems);
@@ -64,7 +62,7 @@ public class MessageTest {
 	@Test
 	public void testConstructor() {
 		ProtoMessage protoMessage = ProtoMessage.newBuilder().setSenderId(0L).setReceiverId(1L)
-				.addDataItem(new DummyDataItem().getProtobuf()).addNestedItem(composer.decompose(new DummyPortableEmpty()))
+				.addDataItems(new DummyDataItem().getProtobuf()).addNestedItems(composer.decompose(new DummyPortableEmpty()))
 				.build();
 		Message message = new Message(protoMessage);
 		assertEquals(0L, message.senderId);
@@ -79,8 +77,8 @@ public class MessageTest {
 				.callPrivateMethodOn("createProtobufRepresentationWithReceiver", message, 11L);
 		assertEquals(11L, protoMessage.getReceiverId());
 		assertEquals(message.senderId, protoMessage.getSenderId());
-		assertEquals(1, protoMessage.getDataItemCount());
-		assertEquals(1, protoMessage.getNestedItemCount());
+		assertEquals(1, protoMessage.getDataItemsCount());
+		assertEquals(1, protoMessage.getNestedItemsCount());
 	}
 
 	@Test
@@ -117,8 +115,8 @@ public class MessageTest {
 		ProtoMessage proto = message.createProtobufRepresentation();
 		assertEquals(message.senderId, proto.getSenderId());
 		assertEquals(message.receiverId, proto.getReceiverId());
-		assertEquals(1, proto.getDataItemCount());
-		assertEquals(1, proto.getNestedItemCount());
+		assertEquals(1, proto.getDataItemsCount());
+		assertEquals(1, proto.getNestedItemsCount());
 	}
 
 	@Test

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -27,17 +27,19 @@ public interface AgentAbility {
 
 	/** Write a value to the agent's associated output file.<br>
 	 * Value will appear in the specified column and with the time stamp matching the simulation time when this method is called.
+	 * <b>Warning:</b> If you call this method multiple times on the same time stamp and column, the value will be overwritten.
 	 * 
 	 * @param column an Enum denoting the column to associate the value with; Enum definition must be annotated with {@link Output}
-	 * @param value to be written to file */
+	 * @param value to be written to the specified column of the output file */
 	void store(Enum<?> column, double value);
 
 	/** Writes a value to the agent's associated output file.<br>
-	 * Value will be assigned to a multi-level {@link ComplexIndex} plus the agent's id and time stamp matching the simulation time
-	 * when this method is called.
+	 * Value will be assigned to a multi-level {@link ComplexIndex} plus the agent's ID and time stamp matching the simulation time
+	 * when this method is called. <b>Warning:</b> If you call this method multiple times on the same time stamp with the exact same
+	 * ComplexIndex, the value will be overwritten.
 	 * 
 	 * @param complexIndex that contains the data to write - will be reset during this call - no extra call to clear() is required.
-	 * @param value to be stored in the given columnin string representation */
+	 * @param value to be stored in the given column - will be converted to its string representation */
 	void store(ComplexIndex<?> complexIndex, Object value);
 
 	/** Fulfils the given {@link Contract} by sending a contract-related {@link Message} to the receiver of the given contract, by

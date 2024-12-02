@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.output;
@@ -67,7 +67,7 @@ public class BufferManagerTest {
 		outputColumnLists = new HashMap<>();
 		complexColumnLists = new HashMap<>();
 
-		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, false);
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, true);
 		columnList.clear();
 		columnList.addAll(Arrays.asList(Columns.values()));
 		otherColumnList.clear();
@@ -92,11 +92,11 @@ public class BufferManagerTest {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		bufferManager.createBuffer(ActiveClassA.class, 4);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
-		AgentType agentType = outputBuilder.getAgentType(0);
+		AgentType agentType = outputBuilder.getAgentTypes(0);
 		assertEquals("ActiveClassA", agentType.getClassName());
-		assertEquals("A", agentType.getField(0).getFieldName());
-		assertEquals("B", agentType.getField(1).getFieldName());
-		assertEquals("C", agentType.getField(2).getFieldName());
+		assertEquals("A", agentType.getFields(0).getFieldName());
+		assertEquals("B", agentType.getFields(1).getFieldName());
+		assertEquals("C", agentType.getFields(2).getFieldName());
 	}
 
 	@Test
@@ -106,7 +106,7 @@ public class BufferManagerTest {
 		bufferManager.flushAllBuffersToOutputBuilder();
 		bufferManager.createBuffer(ActiveClassA.class, 2);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
-		assertEquals(0, outputBuilder.getAgentTypeCount());
+		assertEquals(0, outputBuilder.getAgentTypesCount());
 	}
 
 	@Test
@@ -114,7 +114,7 @@ public class BufferManagerTest {
 		outputColumnLists.put(InactiveClass.class, columnList);
 		bufferManager.createBuffer(InactiveClass.class, 4);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
-		assertEquals(0, outputBuilder.getAgentTypeCount());
+		assertEquals(0, outputBuilder.getAgentTypesCount());
 	}
 
 	@SuppressWarnings("unchecked")
@@ -130,10 +130,10 @@ public class BufferManagerTest {
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		bufferManager.createBuffer(ActiveClassA.class, 4);
 		Builder outputBuilder = bufferManager.flushAllBuffersToOutputBuilder();
-		AgentType agentType = outputBuilder.getAgentType(0);
-		assertTrue(agentType.getField(0).getIndexNameList().contains("X"));
-		assertFalse(agentType.getField(1).getIndexNameList().contains("X"));
-		assertFalse(agentType.getField(2).getIndexNameList().contains("X"));
+		AgentType agentType = outputBuilder.getAgentTypes(0);
+		assertTrue(agentType.getFields(0).getIndexNamesList().contains("X"));
+		assertFalse(agentType.getFields(1).getIndexNamesList().contains("X"));
+		assertFalse(agentType.getFields(2).getIndexNamesList().contains("X"));
 	}
 
 	@Test
@@ -152,7 +152,7 @@ public class BufferManagerTest {
 
 	@Test
 	public void createBuffer_activeClassComplexDisabled_returnsSimpleColumnBuffer() {
-		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, true);
+		bufferManager.setBufferParameters(activeClasses, outputColumnLists, complexColumnLists, false);
 		outputColumnLists.put(ActiveClassA.class, columnList);
 		OutputBuffer buffer = bufferManager.createBuffer(ActiveClassA.class, 4);
 		assertTrue(buffer instanceof SimpleColumnBuffer);

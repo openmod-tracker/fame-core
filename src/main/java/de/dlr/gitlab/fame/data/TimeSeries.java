@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.data;
@@ -10,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** Represents a time series of double values, offering different interpolation mechanics
@@ -21,6 +20,7 @@ public class TimeSeries {
 	static final String WARN_EXTRAPOLATING_HIGHER = ": TimeSeries extrapolated after last element. Requested time: ";
 	static final String ERR_DUPLICATION = "Duplicate time steps found in series ";
 	static final String ERR_TOO_MANY_EXTRAPOLATIONS = "Many extrapolations detected. Please check your timeseries and/or update FAME-Io to at least v2.1";
+	static final String ERR_INCOMPLETE_DATA = "Corrupt series! Number of time steps is not matching number of values in series: ";
 	static final int MAX_WARNING_COUNT = 1000;
 
 	private static int warningCount = 0;
@@ -36,16 +36,19 @@ public class TimeSeries {
 	public TimeSeries(TimeSeriesDao rawData) {
 		name = rawData.getSeriesName();
 		id = rawData.getSeriesId();
-		addRowData(rawData.getRowList());
+		addRowData(rawData.getTimeStepsList(), rawData.getValuesList());
 		Collections.sort(data);
 		checkNoDuplicates();
 		extrapolation_index_high = -(data.size() + 1);
 	}
 
-	/** Adds data entries from given List of {@link Row}s to {@link #data} */
-	private void addRowData(List<Row> rows) {
-		for (Row row : rows) {
-			data.add(new DataEntry(row.getTimeStep(), row.getValue()));
+	/** Adds data entries from given List of time steps and associated values to {@link #data} */
+	private void addRowData(List<Long> timeSteps, List<Double> values) {
+		if (timeSteps.size() != values.size()) {
+			throw Logging.logFatalException(logger, ERR_INCOMPLETE_DATA + name);
+		}
+		for (int index = 0; index < timeSteps.size(); index++) {
+			data.add(new DataEntry(timeSteps.get(index), values.get(index)));
 		}
 	}
 
@@ -74,12 +77,12 @@ public class TimeSeries {
 	 * </ul>
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next lower time or lowest time element stored */
-	public double getValueLowerEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next earlier time or otherwise first time element stored */
+	public double getValueEarlierEqual(TimeStamp timeStamp) {
 		return getValueLowerEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next lower time or lowest time element stored */
+	/** @return Value for specified time step, next lower time step or lowest time element stored */
 	private double getValueLowerEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		return data.get(arrayIndex).value;
@@ -129,12 +132,12 @@ public class TimeSeries {
 	 * If no element exists for the next later time, the value of the last element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Value for specified time, next higher time or highest time element stored */
-	public double getValueHigherEqual(TimeStamp timeStamp) {
+	 * @return Value for specified time, next later time or otherwise latest time element stored */
+	public double getValueLaterEqual(TimeStamp timeStamp) {
 		return getValueHigherEqual(timeStamp.getStep());
 	}
 
-	/** @return Value for specified time, next higher time or highest time element stored */
+	/** @return Value for specified time step, next higher time step or highest time element stored */
 	private double getValueHigherEqual(long timeStep) {
 		int arrayIndex = getArrayIndexLowerEqual(timeStep);
 		if (isLastDataIndex(arrayIndex)) {
@@ -156,12 +159,12 @@ public class TimeSeries {
 	 * <p>
 	 * If no value is stored for the specified time the value is interpolated from direct neighbouring elements
 	 * <p>
-	 * If no element is stored for lower times, the value of the lowest element is returned.
+	 * If no element is stored for earlier times, the value of the earliest element is returned.
 	 * <p>
-	 * If no element is stored for higher times, the value of the highest element is returned.
+	 * If no element is stored for later times, the value of the latest element is returned.
 	 * 
 	 * @param timeStamp the time for which to return a value
-	 * @return Interpolated value for specified time, lowest time or highest time stored */
+	 * @return Interpolated value for specified time, earliest time or latest time stored */
 	public double getValueLinear(TimeStamp timeStamp) {
 		return getValueLinear(timeStamp.getStep());
 	}
@@ -180,13 +183,13 @@ public class TimeSeries {
 
 	/** @return Interpolated value at timeStep, where timeStep lies between time of lowerTimeItem and upperTimeItem or at the
 	 *         boundary of this interval */
-	private double interpolateBetween(long requestedTime, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
+	private double interpolateBetween(long requestedTimeStep, DataEntry lowerTimeItem, DataEntry upperTimeItem) {
 		long t0 = lowerTimeItem.timeStep;
 		long t1 = upperTimeItem.timeStep;
 		double y0 = lowerTimeItem.value;
 		double y1 = upperTimeItem.value;
 		double gradient = (y1 - y0) / (t1 - t0);
-		long timeDelta = requestedTime - t0;
+		long timeDelta = requestedTimeStep - t0;
 		return y0 + gradient * timeDelta;
 	}
 

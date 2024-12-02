@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.message;
@@ -12,7 +12,9 @@ import de.dlr.gitlab.fame.protobuf.Agent.ProtoDataItem.Builder;
  * 
  * @author Christoph Schimeczek */
 public class ContractData extends DataItem {
+	/** Unique ID of the associated {@link Contract} */
 	public final long contractId;
+	/** Time of fulfilment of the associated Contract that this message refers to */
 	public final TimeStamp deliveryTime;
 
 	/** Constructs a new {@link ContractData}
@@ -26,14 +28,14 @@ public class ContractData extends DataItem {
 
 	/** Constructs a new {@link ContractData} from ProtoBuffer */
 	ContractData(ProtoDataItem protoData) {
-		this.contractId = protoData.getLongValue(0);
-		this.deliveryTime = new TimeStamp(protoData.getLongValue(1));
+		this.contractId = protoData.getLongValues(0);
+		this.deliveryTime = new TimeStamp(protoData.getLongValues(1));
 	}
 
 	@Override
 	protected void fillDataFields(Builder builder) {
-		builder.addLongValue(contractId);
-		builder.addLongValue(deliveryTime.getStep());
+		builder.addLongValues(contractId);
+		builder.addLongValues(deliveryTime.getStep());
 	}
 
 	/** @return id of associated {@link Contract} */

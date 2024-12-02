@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -6,16 +6,19 @@ package de.dlr.gitlab.fame.service;
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.mpi.MpiFacade;
 import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.gitlab.fame.setup.Setup;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class MessageTransfer {
@@ -29,23 +32,28 @@ public class MessageTransfer {
 		mpi.initialise(args);
 		setupAddessBook();
 		MessageTransfer.mpiManager = new MpiManager(mpi);
-		Setup mockSetup = mock(Setup.class);
+
 		TimeSeriesProvider mockSeriesProvider = mock(TimeSeriesProvider.class);
+		PortableUidManager portableUidManager = new PortableUidManager(new ArrayList<>());
+		Composer composer = new Composer(portableUidManager, mockSeriesProvider, 100);
+		MessageBuilder messageBuilder = new MessageBuilder(composer, new ArrayList<>());
 		CommTracking commTracking = mock(CommTracking.class);
-		PostOffice postOffice = new PostOffice(mpiManager, mockSetup, mockSeriesProvider, commTracking);
+
+		AddressBook addressBook = new AddressBook(mpiManager);
+		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
 			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
 		}
-		postOffice.synchroniseAddressBookUpdates();
+		addressBook.synchroniseAddressBookUpdates();
 		assertAddressBooksAreSychnronized(postOffice);
 
 		int tickCount = 10;
 		for (int tick = 0; tick < tickCount; tick++) {
 			for (Agent agent : localAgents) {
-				agent.executeActions(null);
+				agent.executeActions(Collections.emptyList());
 			}
 			postOffice.deliverMessages();
 		}

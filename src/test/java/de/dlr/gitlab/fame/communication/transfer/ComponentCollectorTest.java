@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.transfer;
@@ -40,7 +40,7 @@ public class ComponentCollectorTest {
 	public void testStoreBooleans() {
 		boolean[] input = new boolean[] {true, false, false, true};
 		componentCollector.storeBooleans(input);
-		List<Boolean> storedValues = builder.getBoolValueList();
+		List<Boolean> storedValues = builder.getBoolValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], storedValues.get(i));
 		}
@@ -50,7 +50,7 @@ public class ComponentCollectorTest {
 	public void testStoreInts() {
 		int[] input = new int[] {1, 2, 3, 4, 5};
 		componentCollector.storeInts(input);
-		List<Integer> storedValues = builder.getIntValueList();
+		List<Integer> storedValues = builder.getIntValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], (int) storedValues.get(i));
 		}
@@ -60,7 +60,7 @@ public class ComponentCollectorTest {
 	public void testStoreLongs() {
 		long[] input = new long[] {98723409812734904L, 321479810798309L, 98704597085L, 127908712094387L};
 		componentCollector.storeLongs(input);
-		List<Long> storedValues = builder.getLongValueList();
+		List<Long> storedValues = builder.getLongValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], (long) storedValues.get(i));
 		}
@@ -70,7 +70,7 @@ public class ComponentCollectorTest {
 	public void testStoreFloats() {
 		float[] input = new float[] {.1f, .2f, .0f, -4.2f};
 		componentCollector.storeFloats(input);
-		List<Float> storedValues = builder.getFloatValueList();
+		List<Float> storedValues = builder.getFloatValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], storedValues.get(i), 10 - 6);
 		}
@@ -80,7 +80,7 @@ public class ComponentCollectorTest {
 	public void testStoreDoubles() {
 		double[] input = new double[] {.1d, .2d, .0d, -4.2d};
 		componentCollector.storeDoubles(input);
-		List<Double> storedValues = builder.getDoubleValueList();
+		List<Double> storedValues = builder.getDoubleValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], storedValues.get(i), 10 - 14);
 		}
@@ -90,7 +90,7 @@ public class ComponentCollectorTest {
 	public void testStoreStrings() {
 		String[] input = new String[] {"A", "BC", "DD", "1701D"};
 		componentCollector.storeStrings(input);
-		List<String> storedValues = builder.getStringValueList();
+		List<String> storedValues = builder.getStringValuesList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(input[i], storedValues.get(i));
 		}
@@ -108,7 +108,7 @@ public class ComponentCollectorTest {
 		TimeSeries[] input = new TimeSeries[] {seriesA, seriesB, seriesC};
 
 		componentCollector.storeTimeSeries(input);
-		List<Integer> storedValues = builder.getTimeSeriesIdList();
+		List<Integer> storedValues = builder.getTimeSeriesIdsList();
 		for (int i = 0; i < input.length; i++) {
 			assertEquals(ids[i], (int) storedValues.get(i));
 		}

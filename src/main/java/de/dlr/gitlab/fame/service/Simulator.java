@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -11,9 +11,12 @@ import java.util.TimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
+import de.dlr.gitlab.fame.communication.message.MessageBuilder;
 import de.dlr.gitlab.fame.communication.stats.CommTracking;
 import de.dlr.gitlab.fame.communication.stats.FullTracking;
 import de.dlr.gitlab.fame.communication.stats.NoTracking;
+import de.dlr.gitlab.fame.communication.transfer.Composer;
+import de.dlr.gitlab.fame.communication.transfer.PortableUidManager;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
@@ -41,6 +44,7 @@ public class Simulator {
 	private final OutputManager outputManager;
 	private final Scheduler scheduler;
 	private final PostOffice postOffice;
+	private final AddressBook addressBook;
 
 	/** Sets up a simulation
 	 * 
@@ -49,31 +53,36 @@ public class Simulator {
 	 * @param setup configuration options for the simulation */
 	public Simulator(MpiManager mpiManager, InputManager inputManager, Setup setup) {
 		processIsRoot = mpiManager.isRoot();
+		var javaPackageNames = inputManager.getPackageNames();
 
 		boolean isOutputProcess = mpiManager.isInputOutputProcess();
 		OutputSerializer outputSerialiser = isOutputProcess ? new OutputSerializer(new FileWriter(setup)) : null;
 		outputManager = new OutputManager(mpiManager, outputSerialiser);
 
-		boolean hasRuntimeTracking = setup.getPerformanceTrackingRuntimes();
-		RuntimeTracking runtimeTracking = hasRuntimeTracking ? new FullRuntimeTracking() : new NoRuntimeTracking();
+		RuntimeTracking runtimeTracking = setup.isTrackRuntime() ? new FullRuntimeTracking() : new NoRuntimeTracking();
 		SimulationParam config = inputManager.getConfig();
 		scheduler = new Scheduler(mpiManager, runtimeTracking, new Schedule(config.getStartTime(), config.getStopTime()));
 
+		List<String> portablePackageNames = javaPackageNames.getPortablePackages();
 		TimeSeriesProvider timeSeriesProvider = new TimeSeriesProvider(inputManager.getTimeSeries());
-		CommTracking commTracking = setup.getPerformanceTrackingCommunication() ? new FullTracking() : new NoTracking();
-		postOffice = new PostOffice(mpiManager, setup, timeSeriesProvider, commTracking);
+		PortableUidManager portableUidManager = new PortableUidManager(portablePackageNames);
+		Composer composer = new Composer(portableUidManager, timeSeriesProvider, setup.getPortableDepth());
+		MessageBuilder messageBuilder = new MessageBuilder(composer, javaPackageNames.getDataItemPackages());
+		CommTracking commTracking = setup.isTrackExchange() ? new FullTracking() : new NoTracking();
+		addressBook = new AddressBook(mpiManager);
+		postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
 
-		outputManager.setOutputParameters(setup);
+		List<String> agentPackages = javaPackageNames.getAgentPackages();
+		outputManager.setOutputParameters(setup, agentPackages);
 		outputManager.writeInputData(inputManager.getInputDataStorage());
 		outputManager.logEnvironmentData();
 
 		long randomSeed = inputManager.getConfig().getRandomSeed();
 		RandomNumberGeneratorProvider rngProvider = new RandomNumberGeneratorProvider(randomSeed);
 
-		List<String> agentPackages = setup.getAgentPackages();
 		Notary notary = new Notary(mpiManager, agentPackages, inputManager.getAgentConfigs());
 		LocalServices localServices = new LocalServices(scheduler, postOffice, outputManager, notary, timeSeriesProvider,
-				rngProvider);
+				rngProvider, addressBook);
 
 		AgentBuilder agentBuilder = new AgentBuilder(mpiManager, agentPackages, timeSeriesProvider.getMapOfTimeSeries(),
 				localServices);
@@ -85,7 +94,7 @@ public class Simulator {
 
 	/** executes initial steps of agents, until all agents report "ready to run" */
 	public void warmUp() {
-		postOffice.synchroniseAddressBookUpdates();
+		addressBook.synchroniseAddressBookUpdates();
 		scheduler.initialiseSchedules();
 
 		int warmUpTick = 0;
@@ -119,7 +128,7 @@ public class Simulator {
 		proceedWithSchedule();
 		while (scheduler.hasTasksRemaining()) {
 			tick++;
-			postOffice.synchroniseAddressBookUpdates();
+			addressBook.synchroniseAddressBookUpdates();
 			postOffice.deliverMessages();
 			outputManager.tickBuffersAndWriteOutData(tick, scheduler.getCurrentTime());
 			proceedWithSchedule();

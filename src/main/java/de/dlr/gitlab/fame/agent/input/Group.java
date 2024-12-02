@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -12,6 +12,9 @@ import java.util.List;
 public class Group extends TreeElement {
 	private List<TreeElement> innerElements;
 
+	/** Sets inner elements of this {@link Group} to the given ones
+	 * 
+	 * @param innerElements that define the inner elements of this Group */
 	protected void setInnerElements(List<TreeElement> innerElements) {
 		this.innerElements = innerElements;
 	}
@@ -33,15 +36,5 @@ public class Group extends TreeElement {
 		}
 		copy.setInnerElements(copiedElements);
 		return copy;
-	}
-
-	@Override
-	boolean isPropagatedMandatory() {
-		for (TreeElement innerElement : innerElements) {
-			if (innerElement.isPropagatedMandatory()) {
-				return true;
-			}
-		}
-		return false;
 	}
 }

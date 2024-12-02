@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -11,13 +11,18 @@ import de.dlr.gitlab.fame.protobuf.Field.NestedField;
  *
  * @author Christoph Schimeczek, Achraf El Ghazi */
 public final class Joiner {
-	public static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
-	public static final String DONT_INSTANTIATE = "Do not instantiate ";
+	static final String EX_PARAM_MISSING = "Missing input data for mandatory parameter ";
+	static final String DONT_INSTANTIATE = "Do not instantiate ";
 
 	private Joiner() {
 		throw new IllegalStateException(DONT_INSTANTIATE + Joiner.class.getSimpleName());
 	}
 
+	/** Creates new {@link Joiner}
+	 * 
+	 * @param tree defines the expected structure of the input data
+	 * @param dataProvider holds the input data read from file
+	 * @return inputs read from file matched to their expected tree representation */
 	public static ParameterData join(Tree tree, DataProvider dataProvider) {
 		HashMap<String, Object> data = new HashMap<>();
 		extractData("", tree, dataProvider.getFields(), dataProvider, data);
@@ -40,7 +45,7 @@ public final class Joiner {
 				NestedField subGroupField = searchMatchingField(fields, String.valueOf(index));
 				for (TreeElement innerElement : element.getInnerElements()) {
 					String elementPath = subPath + innerElement.getName();
-					extractElement(elementPath, innerElement, subGroupField.getFieldList(), provider, data);
+					extractElement(elementPath, innerElement, subGroupField.getFieldsList(), provider, data);
 				}
 			}
 		} else {
@@ -72,19 +77,20 @@ public final class Joiner {
 	 * @param element TreeElement that is to be matched with one of the provided fields
 	 * @param fields List of nested fields that contain data corresponding to the given TreeElement
 	 * @param provider provides the actual data from the input file
-	 * @param data HashMap to store each parameter with its associated address */
+	 * @param data HashMap to store each parameter with its associated address
+	 * @throws RuntimeException if a non-optional parameter is missing in input */
 	private static void extractElement(String path, TreeElement element, List<NestedField> fields, DataProvider provider,
 			HashMap<String, Object> data) {
 		NestedField matchingField = searchMatchingField(fields, element.getName());
 		if (matchingField == null) {
-			if (element.isPropagatedMandatory()) {
+			if (!element.isOptional()) {
 				throw new RuntimeException(EX_PARAM_MISSING + element);
 			}
 		} else {
 			if (element instanceof Parameter) {
 				data.put(path, provider.getValue((Parameter) element, matchingField));
 			} else {
-				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldList(), provider, data);
+				extractData(path + TreeElement.ADDRESS_SEPARATOR, element, matchingField.getFieldsList(), provider, data);
 			}
 		}
 	}

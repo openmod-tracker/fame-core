@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -226,7 +226,7 @@ public class SchedulerTest {
 	@Test
 	public void testReceiveNextScheduledTimeFromRoot() {
 		long nextScheduledStep = 5L;
-		Bundle bundle = Bundle.newBuilder().addMessage(buildScheduledTimeMessage(nextScheduledStep)).build();
+		Bundle bundle = Bundle.newBuilder().addMessages(buildScheduledTimeMessage(nextScheduledStep)).build();
 		when(mockedMpi.broadcast(any(), eq(Constants.ROOT))).thenReturn(bundle);
 		TimeStamp nextTimeStamp = (TimeStamp) AccessPrivates.callPrivateMethodOn("receiveNextScheduledTimeFromRoot",
 				scheduler, bundle);
@@ -237,10 +237,10 @@ public class SchedulerTest {
 	@Test
 	public void testWhenRootThenBundleNextTimeIsRoot() {
 		when(mockedMpi.isRoot()).thenReturn(true);
-		Bundle inputBundle = Bundle.newBuilder().addAllMessage(createMessageList()).build();
+		Bundle inputBundle = Bundle.newBuilder().addAllMessages(createMessageList()).build();
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("whenRootThenBundleNextTime", scheduler,
 				inputBundle);
-		List<MpiMessage> messageList = outputBundle.getMessageList();
+		List<MpiMessage> messageList = outputBundle.getMessagesList();
 		assertEquals(1, messageList.size());
 		long minimumOfInput = 1L;
 		long nextStepFrom = messageList.get(0).getScheduledTime().getTimeStep();
@@ -251,7 +251,7 @@ public class SchedulerTest {
 	public void testWhenRootThenBundleNextTimeNotRoot() {
 		when(mockedMpi.isRoot()).thenReturn(false);
 		long nextScheduledStep = 5L;
-		Bundle inputBundle = Bundle.newBuilder().addMessage(buildScheduledTimeMessage(nextScheduledStep)).build();
+		Bundle inputBundle = Bundle.newBuilder().addMessages(buildScheduledTimeMessage(nextScheduledStep)).build();
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("whenRootThenBundleNextTime", scheduler,
 				inputBundle);
 		assertEquals(inputBundle, outputBundle);
@@ -265,7 +265,7 @@ public class SchedulerTest {
 				.then(returnsFirstArg());
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("reportNextScheduledTimeToRoot", scheduler,
 				nextTimeStamp);
-		long transmittedTimeStep = outputBundle.getMessage(0).getScheduledTime().getTimeStep();
+		long transmittedTimeStep = outputBundle.getMessages(0).getScheduledTime().getTimeStep();
 		assertEquals(nextTimeStep, transmittedTimeStep);
 		verify(mockedMpi).aggregateAt(outputBundle, Constants.ROOT, Tag.SCHEDULE);
 	}
@@ -306,28 +306,28 @@ public class SchedulerTest {
 	@Test
 	public void testAnyProcessNeedsWarmUpFalseFalse() {
 		Bundle inputBundle = Bundle.newBuilder()
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false)))
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false))).build();
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false)))
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false))).build();
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("anyProcessNeedsWarmUp", scheduler, inputBundle);
-		assertFalse(outputBundle.getMessage(0).getWarmUp().getNeeded());
+		assertFalse(outputBundle.getMessages(0).getWarmUp().getNeeded());
 	}
 
 	@Test
 	public void testAnyProcessNeedsWarmUpFalseTrueFalse() {
 		Bundle inputBundle = Bundle.newBuilder()
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false)))
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(true)))
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false))).build();
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false)))
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(true)))
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(false))).build();
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("anyProcessNeedsWarmUp", scheduler, inputBundle);
-		assertTrue(outputBundle.getMessage(0).getWarmUp().getNeeded());
+		assertTrue(outputBundle.getMessages(0).getWarmUp().getNeeded());
 	}
 
 	@Test
 	public void testAnyProcessNeedsWarmUpTrue() {
 		Bundle inputBundle = Bundle.newBuilder()
-				.addMessage(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(true))).build();
+				.addMessages(MpiMessage.newBuilder().setWarmUp(WarmUpMessage.newBuilder().setNeeded(true))).build();
 		Bundle outputBundle = (Bundle) AccessPrivates.callPrivateMethodOn("anyProcessNeedsWarmUp", scheduler, inputBundle);
-		assertTrue(outputBundle.getMessage(0).getWarmUp().getNeeded());
+		assertTrue(outputBundle.getMessages(0).getWarmUp().getNeeded());
 	}
 
 	@Test

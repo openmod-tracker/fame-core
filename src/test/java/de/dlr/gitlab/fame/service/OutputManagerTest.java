@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -11,6 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
+import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent;
@@ -51,15 +52,15 @@ public class OutputManagerTest {
 
 		setup = mock(Setup.class);
 		when(setup.getOutputInterval()).thenReturn(outputInterval);
-		when(setup.getOutputActiveClassNames()).thenReturn(new ArrayList<>());
-		when(setup.getOutputComplexDisabled()).thenReturn(false);
+		when(setup.getOutputAgents()).thenReturn(new ArrayList<>());
+		when(setup.isOutputComplex()).thenReturn(true);
 
-		outputManager.setOutputParameters(setup);
+		outputManager.setOutputParameters(setup, Collections.emptyList());
 	}
 
 	@Test
 	public void setOutputParameters_bufferManagerInitialised() {
-		verify(bufferManager).setBufferParameters(any(), any(), any(), eq(false));
+		verify(bufferManager).setBufferParameters(any(), any(), any(), eq(true));
 	}
 
 	@Test
@@ -85,7 +86,7 @@ public class OutputManagerTest {
 	/** Initialises {@link #outputManager} without OutputSerialiser */
 	private void initPassiveOutputManager() {
 		outputManager = new OutputManager(mpi, bufferManager, null);
-		outputManager.setOutputParameters(setup);
+		outputManager.setOutputParameters(setup, Collections.emptyList());
 		when(mpi.isInputOutputProcess()).thenReturn(false);
 	}
 

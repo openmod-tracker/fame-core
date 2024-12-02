@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 
 SPDX-License-Identifier: Apache-2.0 -->
 # Welcome
@@ -47,7 +47,7 @@ Thank you for your intention to contribute.
 
 ### Environment
 It is recommended to use a current Eclipse version to compile FAME-Core code.
-We recommend Java 8 (64 bit) to run FAME applications and rely on [Maven](https://maven.apache.org/) for building the stack.
+We recommend Java 11 (64 bit) to run FAME applications and rely on [Maven](https://maven.apache.org/) for building the stack.
 
 ### Coding
 Please follow the [Coding Conventions](https://gitlab.com/fame-framework/wiki/-/wikis/Coding%20conventions) and [Testing Conventions](https://gitlab.com/fame-framework/wiki/-/wikis/Testing-Conventions) while coding.
@@ -56,7 +56,7 @@ Please follow the [Coding Conventions](https://gitlab.com/fame-framework/wiki/-/
 Please, check the following points before submitting a pull request:
 1. Please fill in the [Contributor License Agreement](CLA.md) and send it to [fame@dlr.de](mailto:fame@dlr.de).
 1. Ensure there is a corresponding issue to your code contribution.
-1. Make sure your code is based on the latest version of the *main* branch and that there are no conflicts. In case of conflicts: fix them first.
+1. Make sure your code is based on the latest version of the *dev* branch and that there are no conflicts. In case of conflicts: fix them first.
 1. Make sure that existing unit tests are all successful. Add new unit tests that cover your code contributions and ensure that your code works as intended. In case an error occurred that you don't know how to solve, ask for help from the main developers.
 1. Update the version number of the project in `pom.xml`. Follow conventions of [semantic versioning 2.0.0](https://semver.org/).
 1. Update `CHANGELOG.md` reflecting on the code changes made. Follow the changelog [style guide](https://github.com/vweevers/common-changelog).
@@ -72,3 +72,4 @@ Please, check the following points before submitting a pull request:
 * Ulrich Frey
 * Benjamin Fuchs
 * A. Achraf El Ghazi
+* Felix Nitsch

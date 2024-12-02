@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -42,48 +42,12 @@ public class GroupBuilderTest {
 	}
 
 	@Test
-	public void setName() {
-		GroupBuilder returnValue = builder.setName("MyName");
-		assertEquals(builder, returnValue);
-		verify(builder.build(), times(1)).setName("MyName");
-	}
-
-	@Test
-	public void setName_FailNull() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(null));
-	}
-
-	@Test
-	public void setName_FailEmpty() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.setName(""));
-	}
-
-	@Test
-	public void setName_FailIllegal() {
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("class"));
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("0"));
-		assertThrowsFatalMessage(ElementBuilder.NAME_ILLEGAL, () -> builder.setName("false"));
-	}
-
-	@Test
-	public void list() {
-		GroupBuilder returnValue = builder.list();
-		assertEquals(builder, returnValue);
-		verify(builder.build(), times(1)).setIsList(true);
-	}
-
-	@Test
-	public void list_defaultFalse() {
-		verify(builder.build(), times(1)).setIsList(false);
-	}
-
-	@Test
-	public void add_Emtpy() {
+	public void add_nothing_returnsBuilder() {
 		assertEquals(builder.add(), builder);
 	}
 
 	@Test
-	public void add_NotUnique() {
+	public void add_nameNotUnique_throws() {
 		builder.add(mockElement("NameA"), mockElement("OtherName"));
 		assertThrowsFatalMessage(GroupBuilder.NAME_NOT_UNIQUE, () -> builder.add(mockElement("NameA")));
 	}
@@ -100,7 +64,7 @@ public class GroupBuilderTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void add() {
+	public void add_multiple_addsAll() {
 		builder.add(mockElement("NameA"), mockElement("NameB"));
 		Group group = builder.build();
 		verify(group, times(1)).setInnerElements(any(ArrayList.class));
@@ -109,28 +73,28 @@ public class GroupBuilderTest {
 	}
 
 	@Test
-	public void addAs_NotUnqiue() {
+	public void addAs_nameNotUnqiue_throws() {
 		builder.add(mockElement("NameA"), mockElement("OtherName"));
 		TreeElement element = mock(TreeElement.class);
 		assertThrowsFatalMessage(GroupBuilder.NAME_NOT_UNIQUE, () -> builder.addAs("NameA", element));
 	}
 
 	@Test
-	public void addAs_NameNull() {
+	public void addAs_nameNull_throws() {
 		TreeElement element = mock(TreeElement.class);
 		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.addAs(null, element));
 	}
 
 	@Test
-	public void addAs_NameEmpty() {
+	public void addAs_nameEmpty_throws() {
 		TreeElement element = mock(TreeElement.class);
 		assertThrowsFatalMessage(ElementBuilder.NAME_NEEDED, () -> builder.addAs("", element));
 	}
 
 	@Test
-	public void addAs() {
+	public void addAs_valid_addsCopy() {
 		TreeElement innerGroup = mock(TreeElement.class);
-		TreeElement copiedInnerGroup = mock(TreeElement.class);		
+		TreeElement copiedInnerGroup = mock(TreeElement.class);
 		when(innerGroup.deepCopy()).thenReturn(copiedInnerGroup);
 		when(copiedInnerGroup.get()).thenReturn(copiedInnerGroup);
 		builder.addAs("NewName", innerGroup);
@@ -142,11 +106,13 @@ public class GroupBuilderTest {
 	@Test
 	public void buildTree() {
 		builder.setName("SomeName");
-		builder.setList();
+		builder.list();
+		builder.optional();
 		builder.add(mockElement("NameA"), mockElement("NameB"));
 		Tree tree = builder.buildTree();
 		verify(tree).setName(null);
 		verify(tree).setIsList(true);
+		verify(tree).setIsOptional(true);
 		verify(innerElements.get(0)).setParent(tree);
 		verify(innerElements.get(1)).setParent(tree);
 	}

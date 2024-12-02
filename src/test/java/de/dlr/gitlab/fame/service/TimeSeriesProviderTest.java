@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.data.TimeSeries;
+import de.dlr.gitlab.fame.service.TimeSeriesProvider.MissingSeriesException;
 
 /**
  * Test cases for {@link TimeSeriesProvider}

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.scheduling;
@@ -12,7 +12,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek */
 public class Schedule {
-	public static final String ERR_SCHEDULED_TO_PAST = "Actions can only be scheduled for the future.";
+	static final String ERR_SCHEDULED_TO_PAST = "Actions can only be scheduled for the future.";
 
 	private final TimeStamp initialTime;
 	private final TimeStamp finalTime;

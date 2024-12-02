@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -71,7 +71,7 @@ public class DataProviderTest {
 	@Test
 	public void getFields() {
 		@SuppressWarnings("unchecked") List<NestedField> fieldListMock = (List<NestedField>) mock(List.class);
-		when(agentDaoMock.getFieldList()).thenReturn(fieldListMock);
+		when(agentDaoMock.getFieldsList()).thenReturn(fieldListMock);
 		assertEquals(fieldListMock, dataProvider.getFields());
 	}
 
@@ -96,11 +96,11 @@ public class DataProviderTest {
 
 	/** adds given double values to be returned by {@link #fieldMock} */
 	private void setupDoubleFieldMock(double... values) {
-		when(fieldMock.getDoubleValueCount()).thenReturn(values.length);
+		when(fieldMock.getDoubleValuesCount()).thenReturn(values.length);
 		for (int i = 0; i < values.length; i++) {
-			when(fieldMock.getDoubleValue(i)).thenReturn(values[i]);
+			when(fieldMock.getDoubleValues(i)).thenReturn(values[i]);
 		}
-		when(fieldMock.getDoubleValueList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
+		when(fieldMock.getDoubleValuesList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
 	}
 
 	/** retrieves the given Type from the {@link #dataProvider} using {@link #mockDetail} and {@link #fieldMock} */
@@ -158,11 +158,11 @@ public class DataProviderTest {
 
 	/** sets given int value to be returned by {@link #fieldMock} or no value if Null is given */
 	private void setIntFieldMock(int... values) {
-		when(fieldMock.getIntValueCount()).thenReturn(values.length);
+		when(fieldMock.getIntValuesCount()).thenReturn(values.length);
 		for (int i = 0; i < values.length; i++) {
-			when(fieldMock.getIntValue(i)).thenReturn(values[i]);
+			when(fieldMock.getIntValues(i)).thenReturn(values[i]);
 		}
-		when(fieldMock.getIntValueList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
+		when(fieldMock.getIntValuesList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
 	}
 
 	@Test
@@ -191,13 +191,13 @@ public class DataProviderTest {
 
 	/** sets given String values to be returned by {@link #fieldMock} or no value if Null is given */
 	private void setStringFieldMock(String... values) {
-		when(fieldMock.getStringValueCount()).thenReturn(values.length);
+		when(fieldMock.getStringValuesCount()).thenReturn(values.length);
 		for (int i = 0; i < values.length; i++) {
-			when(fieldMock.getStringValue(i)).thenReturn(values[i]);
+			when(fieldMock.getStringValues(i)).thenReturn(values[i]);
 		}
 		ProtocolStringList listMock = mock(ProtocolStringList.class);
 		when(listMock.stream()).thenReturn(Arrays.asList(values).stream());
-		when(fieldMock.getStringValueList()).thenReturn(listMock);
+		when(fieldMock.getStringValuesList()).thenReturn(listMock);
 	}
 
 	@Test
@@ -214,6 +214,14 @@ public class DataProviderTest {
 		List<String> result = retrieve(ProtocolStringList.class).stream().collect(Collectors.toList());
 		assertThat(result, hasItems("La", "Le", "Lu"));
 		assertEquals(3, result.size());
+	}
+	
+	@Test
+	public void getValue_StringSet_returnsString() {
+		String value = "MyValue";
+		setParameter(Type.STRINGSET, false);
+		setStringFieldMock(value);
+		assertEquals(value, retrieve(String.class));
 	}
 
 	@Test
@@ -295,11 +303,11 @@ public class DataProviderTest {
 
 	/** sets given long value to be returned by {@link #fieldMock} or no value if Null is given */
 	private void setLongFieldMock(long... values) {
-		when(fieldMock.getLongValueCount()).thenReturn(values.length);
+		when(fieldMock.getLongValuesCount()).thenReturn(values.length);
 		for (int i = 0; i < values.length; i++) {
-			when(fieldMock.getLongValue(i)).thenReturn(values[i]);
+			when(fieldMock.getLongValues(i)).thenReturn(values[i]);
 		}
-		when(fieldMock.getLongValueList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
+		when(fieldMock.getLongValuesList()).thenReturn(Arrays.asList(ArrayUtils.toObject(values)));
 	}
 
 	@Test

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.input;
@@ -10,20 +10,19 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.google.common.io.Files;
 import com.google.protobuf.InvalidProtocolBufferException;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
-import de.dlr.gitlab.fame.service.FileConstants;
 
 /** Reads given input file
  *
  * @author Christoph Schimeczek */
 public abstract class FileReader {
-	static final String ERR_INPUT_FILE_NOT_FOUND = "Could not find input file at: ";
+	static final String ERR_INPUT_FILE_NOT_FOUND = "Could not find input file: ";
 	static final String ERR_READ_ERROR = "Reading failed for file: ";
 	static final String ERR_PARSER_ERROR = "Could not parse content of input file: ";
-	static final String WARN_DEPRECATED = "This input file was created with an old version of FAME-Io. Consider upgrading to `fameio>=2.0.0`.";
+	static final String ERR_NO_HEADER = "Cannot read input file: If the input file was create by FAME-Io, version <1.6 was used but requires FAME-Io version >= 3.0.";
+	static final String ERR_OLD_HEADER = "Cannot read input file: This input file was created with a old version of FAME-Io. FAME-Io version >= 3.0 is required.";
 
 	private static Logger logger = LoggerFactory.getLogger(FileReader.class);
 
@@ -38,37 +37,48 @@ public abstract class FileReader {
 			return parseByteInput(inputAsBytes);
 		} catch (InvalidProtocolBufferException e) {
 			throw Logging.logFatalException(logger, ERR_PARSER_ERROR + inputFileName);
-		} catch (FileNotFoundException e) {
-			throw Logging.logFatalException(logger, ERR_INPUT_FILE_NOT_FOUND + inputFileName);
 		} catch (IOException e) {
 			throw Logging.logFatalException(logger, ERR_READ_ERROR + inputFileName);
 		}
 	}
 
-	/** Reads first (or only) DataStorage in given file. If file has no header, reads all bytes. If header is present, read only
-	 * bytes of the first data storage
+	/** Reads first (or only) DataStorage in given file. Throws errors if file has no or deprecated header.
 	 * 
 	 * @param inputFile to be read
 	 * @return one DataStorage read from specified file
 	 * @throws IOException if an I/O error occurs
-	 * @throws FileNotFoundException if file was not found */
-	private static byte[] readFirstDataStorageInFile(File inputFile) throws IOException, FileNotFoundException {
+	 * @throws InvalidProtocolBufferException if file could not be parsed in total
+	 * @throws RuntimeException if file has no or deprecated header */
+	private static byte[] readFirstDataStorageInFile(File inputFile) throws IOException {
 		try (FileInputStream fileStream = new FileInputStream(inputFile)) {
-			byte[] firstBytes = readHeaderBytes(fileStream);
-			if (FileConstants.isFileHeader(firstBytes)) {
-				int messageLength = readMessageLength(fileStream);
-				return readMessage(messageLength, fileStream);
-			}
+			ensureSupportedHeader(fileStream);
+			int messageLength = readMessageLength(fileStream);
+			return readMessage(messageLength, fileStream);
+		} catch (FileNotFoundException e) {
+			throw Logging.logFatalException(logger, ERR_INPUT_FILE_NOT_FOUND + inputFile.getAbsolutePath());
 		}
-		logger.warn(WARN_DEPRECATED);
-		return Files.toByteArray(inputFile);
 	}
 
-	/** @param fileStream to read the header from - reading position will be advanced
+	/** Ensures that the header on the file matches the latest header
+	 * 
+	 * @throws RuntimeException if no header is found or the header is no longer supported */
+	private static void ensureSupportedHeader(FileInputStream fileStream) throws IOException {
+		byte[] firstBytes = readHeaderBytes(fileStream);
+		int headerVersion = FileConstants.getHeaderVersion(firstBytes);
+		if (headerVersion == 0) {
+			throw new RuntimeException(ERR_NO_HEADER);
+		} else if (headerVersion < FileConstants.LATEST_HEADER_VERSION) {
+			throw new RuntimeException(ERR_OLD_HEADER);
+		}
+	}
+
+	/** Reads header bytes from given file stream advancing its reading position
+	 * 
+	 * @param fileStream to read the header from
 	 * @return first header bytes of given fileStream
 	 * @throws IOException if an I/O error occurs */
 	private static byte[] readHeaderBytes(FileInputStream fileStream) throws IOException {
-		byte[] headerBytes = new byte[FileConstants.FILE_HEADER.length];
+		byte[] headerBytes = new byte[FileConstants.HEADER_LENGTH];
 		fileStream.read(headerBytes);
 		return headerBytes;
 	}

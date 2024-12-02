@@ -1,15 +1,15 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.data;
 
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static org.junit.Assert.assertEquals;
+import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Builder;
-import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao.Row;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
@@ -25,9 +25,8 @@ public class TimeSeriesTest {
 	public void setup() {
 		logChecker.clear();
 		builder.clear();
-		builder.addRow(Row.newBuilder().setTimeStep(-10L).setValue(-20.0))
-				.addRow(Row.newBuilder().setTimeStep(0L).setValue(-10.0))
-				.addRow(Row.newBuilder().setTimeStep(10L).setValue(30.0));
+		builder.addAllTimeSteps(Arrays.asList(new Long[] {-10L, 0L, 10L}));
+		builder.addAllValues(Arrays.asList(new Double[] {-20.0, -10.0, 30.0}));
 		builder.setSeriesId(seriesId);
 		builder.setSeriesName(seriesName);
 		timeSeries = new TimeSeries(builder.build());
@@ -36,7 +35,7 @@ public class TimeSeriesTest {
 
 	@Test
 	public void constructor_duplicateTimes_raises() {
-		builder.addRow(Row.newBuilder().setTimeStep(0L).setValue(5.0));
+		builder.addTimeSteps(0L).addValues(5.0);
 		assertThrowsFatalMessage(TimeSeries.ERR_DUPLICATION, () -> new TimeSeries(builder.build()));
 	}
 
@@ -75,61 +74,61 @@ public class TimeSeriesTest {
 	}
 
 	@Test
-	public void getValueLowerEqual_onTime_returnsExactValue() {
-		assertEquals(-20.0, timeSeries.getValueLowerEqual(new TimeStamp(-10L)), 1E-12);
-		assertEquals(-10.0, timeSeries.getValueLowerEqual(new TimeStamp(0L)), 1E-12);
-		assertEquals(30.0, timeSeries.getValueLowerEqual(new TimeStamp(10L)), 1E-12);
+	public void getValueEarlierEqual_onTime_returnsExactValue() {
+		assertEquals(-20.0, timeSeries.getValueEarlierEqual(new TimeStamp(-10L)), 1E-12);
+		assertEquals(-10.0, timeSeries.getValueEarlierEqual(new TimeStamp(0L)), 1E-12);
+		assertEquals(30.0, timeSeries.getValueEarlierEqual(new TimeStamp(10L)), 1E-12);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueLowerEqual_betweenTimes_returnsEarlier() {
-		assertEquals(-20.0, timeSeries.getValueLowerEqual(new TimeStamp(-5L)), 1E-12);
-		assertEquals(-10.0, timeSeries.getValueLowerEqual(new TimeStamp(1L)), 1E-12);
+	public void getValueEarlierEqual_betweenTimes_returnsEarlier() {
+		assertEquals(-20.0, timeSeries.getValueEarlierEqual(new TimeStamp(-5L)), 1E-12);
+		assertEquals(-10.0, timeSeries.getValueEarlierEqual(new TimeStamp(1L)), 1E-12);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueLowerEqual_beforeFirst_returnsFirst() {
-		assertEquals(-20.0, timeSeries.getValueLowerEqual(new TimeStamp(-15L)), 1E-12);
+	public void getValueEarlierEqual_beforeFirst_returnsFirst() {
+		assertEquals(-20.0, timeSeries.getValueEarlierEqual(new TimeStamp(-15L)), 1E-12);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 	}
 
 	@Test
-	public void getValueLowerEqual_afterLast_returnsLast() {
-		assertEquals(30.0, timeSeries.getValueLowerEqual(new TimeStamp(15L)), 1E-12);
+	public void getValueEarlierEqual_afterLast_returnsLast() {
+		assertEquals(30.0, timeSeries.getValueEarlierEqual(new TimeStamp(15L)), 1E-12);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueHigherEqual_onTime_returnsExactValue() {
-		assertEquals(-20.0, timeSeries.getValueHigherEqual(new TimeStamp(-10L)), 1E-12);
-		assertEquals(-10.0, timeSeries.getValueHigherEqual(new TimeStamp(0L)), 1E-12);
-		assertEquals(30.0, timeSeries.getValueHigherEqual(new TimeStamp(10L)), 1E-12);
+	public void getValueLaterEqual_onTime_returnsExactValue() {
+		assertEquals(-20.0, timeSeries.getValueLaterEqual(new TimeStamp(-10L)), 1E-12);
+		assertEquals(-10.0, timeSeries.getValueLaterEqual(new TimeStamp(0L)), 1E-12);
+		assertEquals(30.0, timeSeries.getValueLaterEqual(new TimeStamp(10L)), 1E-12);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueHigherEqualbetweenTimes_returnsNext() {
-		assertEquals(-10.0, timeSeries.getValueHigherEqual(new TimeStamp(-5L)), 1E-12);
-		assertEquals(30.0, timeSeries.getValueHigherEqual(new TimeStamp(1L)), 1E-12);
+	public void getValueLaterEqualbetweenTimes_returnsNext() {
+		assertEquals(-10.0, timeSeries.getValueLaterEqual(new TimeStamp(-5L)), 1E-12);
+		assertEquals(30.0, timeSeries.getValueLaterEqual(new TimeStamp(1L)), 1E-12);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueHigherEqual_beforeFirst_returnsFirst() {
-		assertEquals(-20.0, timeSeries.getValueHigherEqual(new TimeStamp(-15L)), 1E-12);
+	public void getValueLaterEqual_beforeFirst_returnsFirst() {
+		assertEquals(-20.0, timeSeries.getValueLaterEqual(new TimeStamp(-15L)), 1E-12);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
-	public void getValueHigherEqual_afterLast_returnsLast() {
-		assertEquals(30.0, timeSeries.getValueHigherEqual(new TimeStamp(15L)), 1E-12);
+	public void getValueLaterEqual_afterLast_returnsLast() {
+		assertEquals(30.0, timeSeries.getValueLaterEqual(new TimeStamp(15L)), 1E-12);
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_LOWER);
 		logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
@@ -142,22 +141,22 @@ public class TimeSeriesTest {
 	@Test
 	public void getValueX_extrapolationAfterMaximumCount_notLogged() {
 		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
-			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			timeSeries.getValueLaterEqual(new TimeStamp(15L));
 			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 		}
 		logChecker.clear();
-		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		timeSeries.getValueLaterEqual(new TimeStamp(15L));
 		logChecker.assertLogsDoNotContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 	}
 
 	@Test
 	public void getValueX_extrapolationAtMaximumCount_logsError() {
 		for (int i = 0; i < TimeSeries.MAX_WARNING_COUNT; i++) {
-			timeSeries.getValueHigherEqual(new TimeStamp(15L));
+			timeSeries.getValueLaterEqual(new TimeStamp(15L));
 			logChecker.assertLogsContain(TimeSeries.WARN_EXTRAPOLATING_HIGHER);
 		}
 		logChecker.clear();
-		timeSeries.getValueHigherEqual(new TimeStamp(15L));
+		timeSeries.getValueLaterEqual(new TimeStamp(15L));
 		logChecker.assertLogsContain(TimeSeries.ERR_TOO_MANY_EXTRAPOLATIONS);
 	}
 }

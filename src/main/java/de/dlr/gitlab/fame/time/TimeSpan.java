@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.time;
@@ -7,16 +7,23 @@ import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.time.Constants.Interval;
+import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
+import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 
 /** Immutable representation of a duration of simulation time
  * 
  * @author Christoph Schimeczek */
-public class TimeSpan {
-	public static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
+public class TimeSpan implements Portable {
+	static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
 
 	private static Logger logger = LoggerFactory.getLogger(TimeSpan.class);
-	protected final long steps;
+	/** Number of time steps that this {@link TimeSpan} represents */
+	protected long steps;
+
+	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
+	public TimeSpan() {}
 
 	/** Create {@link TimeSpan} based on specified number of simulation steps
 	 * 
@@ -74,12 +81,22 @@ public class TimeSpan {
 	public int hashCode() {
 		return Objects.hash(steps);
 	}
-	
+
 	/** Returns String representation of TimeSpan, see {@link Formatter#formatTimeSpan(long)}
 	 * 
 	 * @return formatted String */
 	@Override
 	public String toString() {
 		return Formatter.formatTimeSpan(steps);
+	}
+
+	@Override
+	public void addComponentsTo(ComponentCollector collector) {
+		collector.storeLongs(steps);
+	}
+
+	@Override
+	public void populate(ComponentProvider provider) {
+		steps = provider.nextLong();
 	}
 }

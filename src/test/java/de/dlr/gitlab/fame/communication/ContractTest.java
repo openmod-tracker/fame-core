@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication;
@@ -38,8 +38,8 @@ public class ContractTest {
 		when(proto.getFirstDeliveryTime()).thenReturn(firstTime);
 		when(proto.getDeliveryIntervalInSteps()).thenReturn(steps);
 		when(proto.getExpirationTime()).thenReturn(expiration);
-		when(proto.getFieldCount()).thenReturn(fields.length);
-		when(proto.getFieldList()).thenReturn(Arrays.asList(fields));
+		when(proto.getFieldsCount()).thenReturn(fields.length);
+		when(proto.getFieldsList()).thenReturn(Arrays.asList(fields));
 		return proto;
 	}
 
@@ -111,20 +111,20 @@ public class ContractTest {
 	private NestedField mockField(String name, Class<?> valueType, NestedField... innerFields) {
 		NestedField field = mock(NestedField.class);
 		when(field.getFieldName()).thenReturn(name);
-		when(field.getFieldCount()).thenReturn(innerFields.length);
-		when(field.getFieldList()).thenReturn(Arrays.asList(innerFields));
+		when(field.getFieldsCount()).thenReturn(innerFields.length);
+		when(field.getFieldsList()).thenReturn(Arrays.asList(innerFields));
 		if (innerFields.length == 0) {
 			if (valueType == Integer.class) {
-				when(field.getIntValueList()).thenReturn(Arrays.asList(1));
+				when(field.getIntValuesList()).thenReturn(Arrays.asList(1));
 			} else if (valueType == Double.class) {
-				when(field.getDoubleValueList()).thenReturn(Arrays.asList(2.0));
+				when(field.getDoubleValuesList()).thenReturn(Arrays.asList(2.0));
 			} else if (valueType == String.class) {
 				ProtocolStringList list = mock(ProtocolStringList.class);
 				when(list.get(0)).thenReturn("3");
 				when(list.size()).thenReturn(1);
-				when(field.getStringValueList()).thenReturn(list);
+				when(field.getStringValuesList()).thenReturn(list);
 			} else if (valueType == Long.class) {
-				when(field.getLongValueList()).thenReturn(Arrays.asList(4L));
+				when(field.getLongValuesList()).thenReturn(Arrays.asList(4L));
 			} else {
 				throw new RuntimeException("Not allowed.");
 			}
@@ -155,8 +155,8 @@ public class ContractTest {
 	public void constructor_payloadIsTimeSeries_throws() {
 		NestedField field = mock(NestedField.class);
 		when(field.getFieldName()).thenReturn("Irrelevant");
-		when(field.getFieldCount()).thenReturn(0);
-		when(field.getFieldList()).thenReturn(Collections.emptyList());
+		when(field.getFieldsCount()).thenReturn(0);
+		when(field.getFieldsList()).thenReturn(Collections.emptyList());
 		when(field.hasSeriesId()).thenReturn(true);
 		when(field.getSeriesId()).thenReturn(0);
 		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, field);
@@ -167,10 +167,10 @@ public class ContractTest {
 	public void constructor_payloadFieldAmbiguous_throws() {
 		NestedField field = mock(NestedField.class);
 		when(field.getFieldName()).thenReturn("Irrelevant");
-		when(field.getFieldCount()).thenReturn(0);
-		when(field.getFieldList()).thenReturn(Collections.emptyList());
-		when(field.getIntValueList()).thenReturn(Arrays.asList(1));
-		when(field.getDoubleValueList()).thenReturn(Arrays.asList(2.0));
+		when(field.getFieldsCount()).thenReturn(0);
+		when(field.getFieldsList()).thenReturn(Collections.emptyList());
+		when(field.getIntValuesList()).thenReturn(Arrays.asList(1));
+		when(field.getDoubleValuesList()).thenReturn(Arrays.asList(2.0));
 		ProtoContract mock = mockProto(0, 1, Products.ProductA.name(), 0, 0, 100L, field);
 		assertThrowsFatalMessage(Contract.INCORRECT_PAYLOAD, () -> new Contract(mock, 99L, Products.NoProduct));
 	}

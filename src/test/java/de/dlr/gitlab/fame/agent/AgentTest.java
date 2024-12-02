@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -19,7 +19,6 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.agent.Agent.WarmUpStatus;
 import de.dlr.gitlab.fame.agent.MessageManager.MessageManagementException;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
-import de.dlr.gitlab.fame.communication.Constants.MessageContext;
 import de.dlr.gitlab.fame.communication.Contract;
 import de.dlr.gitlab.fame.communication.message.DataItem;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
@@ -44,7 +43,6 @@ public class AgentTest {
 	}
 
 	private DummyAgent agent;
-	private ChannelManager mockChannelManager;
 	private ContractManager mockContractManager;
 	private ActionManager mockActionManager;
 	private MessageManager mockMessageManager;
@@ -64,8 +62,6 @@ public class AgentTest {
 		agent = new DummyAgent(agentDaoMock, mockLocalServices);
 		logChecker.clear();
 
-		mockChannelManager = mock(ChannelManager.class);
-		AccessPrivates.setPrivateField("channelManager", agent, mockChannelManager);
 		mockContractManager = mock(ContractManager.class);
 		AccessPrivates.setPrivateField("contractManager", agent, mockContractManager);
 		mockActionManager = mock(ActionManager.class);
@@ -75,41 +71,29 @@ public class AgentTest {
 	}
 
 	@Test
-	public void testToString() {
+	public void toString_returnsCorrectString() {
 		assertEquals("Agent(DummyAgent, " + id + ")", agent.toString());
 	}
 
 	@Test
-	public void testOpenChannel() {
-		agent.openChannel(MessageContext.NONE);
-		verify(mockChannelManager, times(1)).openChannel(MessageContext.NONE);
-	}
-
-	@Test
-	public void testCloseChannel() {
-		agent.closeChannel(MessageContext.NONE);
-		verify(mockChannelManager, times(1)).closeChannel(MessageContext.NONE);
-	}
-
-	@Test
-	public void testGetId() {
+	public void getId_returnsId() {
 		assertEquals(id, agent.getId());
 	}
 
 	@Test
-	public void constructor_registers_agent() {
+	public void constructor_registersAgent() {
 		verify(mockLocalServices, times(1)).registerAgent(agent);
 	}
 
 	@Test
-	public void testNow() {
+	public void now_returnsCurrentTimeStamp() {
 		TimeStamp time = new TimeStamp(76L);
 		when(mockLocalServices.getCurrentTime()).thenReturn(time);
 		assertEquals(time, agent.now());
 	}
 
 	@Test
-	public void testGetNextRandom() {
+	public void getNextRandom_returnsRngForAgent() {
 		Random rng = mock(Random.class);
 		when(mockLocalServices.getNewRandomNumberGeneratorForAgent(id)).thenReturn(rng);
 		Random result = agent.getNextRandomNumberGenerator();
@@ -117,29 +101,35 @@ public class AgentTest {
 	}
 
 	@Test
-	public void testExecuteWarmUpAndReportNeed() {
+	public void executeWarmUpAndReportNeed_returnsCompleted() {
 		TimeStamp currentTime = new TimeStamp(0);
 		assertEquals(WarmUpStatus.COMPLETED, agent.executeWarmUp(currentTime));
 		assertTrue(agent.warmedUp);
 	}
 
 	@Test
-	public void testSendMessageToNoPayload() {
+	public void sendMessageTo_noPayload_forwardedToLocalServices() {
 		long receiver = 88L;
 		agent.sendMessageTo(receiver);
 		verify(mockLocalServices).sendMessage(eq(id), eq(receiver), eq(null), any(DataItem[].class));
 	}
 
 	@Test
-	public void testAddContract() {
+	public void addContract_contractAddedToContractManager() {
 		Contract contract = mock(Contract.class);
 		agent.addContract(contract);
 		verify(mockContractManager, times(1)).addContract(contract);
+	}
+
+	@Test
+	public void addContract_contractAddedToMessageManager() {
+		Contract contract = mock(Contract.class);
+		agent.addContract(contract);
 		verify(mockMessageManager, times(1)).registerContract(contract);
 	}
 
 	@Test
-	public void executeActionsNoFollowUp() {
+	public void executeActions_noFollowUpAction_logsInfo() {
 		TimeStamp time = new TimeStamp(666);
 		when(mockLocalServices.getCurrentTime()).thenReturn(time);
 		mockContractManagerReturn();
@@ -157,7 +147,7 @@ public class AgentTest {
 	}
 
 	@Test
-	public void executeActionsWithFollowUp() {
+	public void executeActions_withFollowUpAction_actionsAdded() {
 		TimeStamp time = new TimeStamp(666);
 		when(mockLocalServices.getCurrentTime()).thenReturn(time);
 		PlannedAction mockActionA = mock(PlannedAction.class);

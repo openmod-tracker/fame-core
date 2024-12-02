@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.data;
@@ -19,10 +19,12 @@ public class DataEntry implements Comparable<DataEntry> {
 		this.value = value;
 	}
 
+	/** @return time step of this {@link DataEntry} */
 	public long getTimeStep() {
 		return timeStep;
 	}
 
+	/** @return value assigned to the associated time */
 	public double getValue() {
 		return value;
 	}

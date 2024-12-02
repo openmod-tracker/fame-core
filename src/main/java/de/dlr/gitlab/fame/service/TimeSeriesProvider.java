@@ -1,18 +1,32 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import java.util.Map;
-import de.dlr.gitlab.fame.agent.exception.MissingSeriesException;
 import de.dlr.gitlab.fame.data.TimeSeries;
 
 /** Provides {@link TimeSeries} on this process to other components
  * 
  * @author Christoph Schimeczek, Marc Deissenroth */
 public class TimeSeriesProvider {
-	public static final String MISSING_SERIES = "TimeSeries not found for ID: ";
+	static final String MISSING_SERIES = "TimeSeries not found for ID: ";
+
 	private final Map<Integer, TimeSeries> mapOfSeries;
+
+	/** An Exception hinting that a {@link TimeSeries} could not be provided
+	 * 
+	 * @author Christoph Schimeczek */
+	public static class MissingSeriesException extends Exception {
+		private static final long serialVersionUID = 1L;
+
+		/** Create new {@link MissingSeriesException}
+		 * 
+		 * @param message associated with this Exception */
+		public MissingSeriesException(String message) {
+			super(message);
+		}
+	}
 
 	/** Construct a {@link TimeSeriesProvider}
 	 * 

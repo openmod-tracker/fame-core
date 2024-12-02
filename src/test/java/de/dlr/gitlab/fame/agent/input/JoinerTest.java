@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -107,7 +107,7 @@ public class JoinerTest {
 		for (NestedField innerField : innerFields) {
 			fields.add(innerField);
 		}
-		when(field.getFieldList()).thenReturn(fields);
+		when(field.getFieldsList()).thenReturn(fields);
 		return field;
 	}
 
@@ -124,7 +124,7 @@ public class JoinerTest {
 		doReturn(value).when(dataProviderMock).getValue(eq(param), any(NestedField.class));
 		when(param.getAddress()).thenReturn(address);
 		when(param.getInnerElements()).thenReturn(Collections.emptyList());
-		when(param.isPropagatedMandatory()).thenReturn(mandatory);
+		when(param.isOptional()).thenReturn(!mandatory);
 		when(param.isList()).thenReturn(false);
 		when(param.getName()).thenReturn(getNameFromAddress(address));
 		return param;
@@ -176,7 +176,7 @@ public class JoinerTest {
 	private Group mockGroup(String name, boolean mandatory, boolean isList, TreeElement... elementsToAdd) {
 		Group group = mock(Group.class);
 		when(group.getName()).thenReturn(name);
-		when(group.isPropagatedMandatory()).thenReturn(mandatory);
+		when(group.isOptional()).thenReturn(!mandatory);
 		when(group.isList()).thenReturn(isList);
 		ArrayList<TreeElement> innerElements = new ArrayList<>();
 		for (TreeElement element : elementsToAdd) {

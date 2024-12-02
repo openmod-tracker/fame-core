@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication;
@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.communication.message.ContractData;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.protobuf.Contracts.ProtoContract;
@@ -20,7 +21,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 public class Contract {
 	static final String SERIES_NOT_ALLOWED = "TIME_SERIES not supported for Contract payload.";
 	static final String INCORRECT_PAYLOAD = "More than one data type on single field of Contract payload.";
-	public static final String ADDRESS_SEPARATOR = ".";
+
+	static final String ADDRESS_SEPARATOR = ".";
 
 	private final long contractId;
 	private final long senderId;
@@ -31,6 +33,11 @@ public class Contract {
 	private final TimeStamp expirationTime;
 	private final Map<String, List<?>> data;
 
+	/** Create new {@link Contract}
+	 * 
+	 * @param protoType protobuf representation of the {@link Contract} to be created
+	 * @param contractId unique ID of the {@link Contract} to be created
+	 * @param product to which this {@link Contract} refers */
 	public Contract(ProtoContract protoType, long contractId, Enum<?> product) {
 		this.contractId = contractId;
 		this.product = product;
@@ -39,16 +46,16 @@ public class Contract {
 		firstDeliveryTime = new TimeStamp(protoType.getFirstDeliveryTime());
 		deliveryInterval = new TimeSpan(protoType.getDeliveryIntervalInSteps());
 		expirationTime = new TimeStamp(protoType.getExpirationTime());
-		data = protoType.getFieldCount() == 0 ? Collections.emptyMap() : new HashMap<>();
-		extractFieldData("", protoType.getFieldList());
+		data = protoType.getFieldsCount() == 0 ? Collections.emptyMap() : new HashMap<>();
+		extractFieldData("", protoType.getFieldsList());
 	}
 
 	/** Adds (nested) information from list of NestedField to given dataContainer under the specified path */
 	private void extractFieldData(String path, List<NestedField> innerFields) {
 		for (NestedField field : innerFields) {
 			String elementPath = path + field.getFieldName();
-			if (field.getFieldCount() > 0) {
-				extractFieldData(elementPath + ADDRESS_SEPARATOR, field.getFieldList());
+			if (field.getFieldsCount() > 0) {
+				extractFieldData(elementPath + ADDRESS_SEPARATOR, field.getFieldsList());
 			} else {
 				data.put(elementPath, getValueList(field));
 			}
@@ -60,10 +67,10 @@ public class Contract {
 		if (field.hasSeriesId()) {
 			throw new RuntimeException(SERIES_NOT_ALLOWED);
 		}
-		List<?> values = replaceFirstIfSecondIsNotEmpty(Collections.EMPTY_LIST, field.getIntValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getStringValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getDoubleValueList());
-		values = replaceFirstIfSecondIsNotEmpty(values, field.getLongValueList());
+		List<?> values = replaceFirstIfSecondIsNotEmpty(Collections.EMPTY_LIST, field.getIntValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getStringValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getDoubleValuesList());
+		values = replaceFirstIfSecondIsNotEmpty(values, field.getLongValuesList());
 		return values;
 	}
 
@@ -79,14 +86,17 @@ public class Contract {
 		return first;
 	}
 
+	/** @return unique ID of this {@link Contract} */
 	public long getContractId() {
 		return contractId;
 	}
 
+	/** @return ID of {@link Agent} that sends the Product in this {@link Contract} */
 	public long getSenderId() {
 		return senderId;
 	}
 
+	/** @return ID of {@link Agent} that receives the Product in this {@link Contract} */
 	public long getReceiverId() {
 		return receiverId;
 	}

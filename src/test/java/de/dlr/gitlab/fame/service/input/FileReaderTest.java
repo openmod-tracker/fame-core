@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.input;
@@ -15,15 +15,20 @@ import org.mockito.MockedConstruction;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 
 public class FileReaderTest {
-	public final String inputFileNoHeaderPath = "./src/test/resources/inputData/InputDataNoHeader.bin";
+	final String inputFileNoHeaderPath = "./src/test/resources/inputData/InputDataNoHeader.bin";
+	public final String inputFileOldHeaderPath = "./src/test/resources/inputData/InputDataOldHeader.bin";
 	public final String inputFileHeaderPath = "./src/test/resources/inputData/InputDataHeader.bin";
 	private final String corruptFilePath = "./src/test/resources/inputData/corrupt.bin";
 	private final String illegalPath = "KK:/illegal/path/missing.pb";
 
 	@Test
-	public void read_fileWithoutHeaders_returnsInput() {
-		DataStorage data = FileReader.read(inputFileNoHeaderPath);
-		assertNotNull(data);
+	public void read_fileWithoutHeaders_throws() {
+		assertThrowsFatalMessage(FileReader.ERR_NO_HEADER, () -> FileReader.read(inputFileNoHeaderPath));
+	}
+
+	@Test
+	public void read_fileWithOldHeaders_throws() {
+		assertThrowsFatalMessage(FileReader.ERR_OLD_HEADER, () -> FileReader.read(inputFileOldHeaderPath));
 	}
 
 	@Test

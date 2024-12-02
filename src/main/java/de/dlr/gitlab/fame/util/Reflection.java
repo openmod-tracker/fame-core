@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <amiris@dlr.de>
+// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.util;
@@ -17,6 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.AgentAbility;
+import de.dlr.gitlab.fame.communication.message.DataItem;
+import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.service.output.ComplexIndex;
 
@@ -26,10 +28,16 @@ import de.dlr.gitlab.fame.service.output.ComplexIndex;
 public class Reflection {
 	static final String AGENT_PACKAGE_NAME = "de.dlr.gitlab.fame.agent";
 	static final String MESSAGE_PACKAGE_NAME = "de.dlr.gitlab.fame.communication.message";
-	static final String PORTABLE_PACKAGE_NAME = null;
+	static final String PORTABLE_PACKAGE_NAME = "de.dlr.gitlab.fame.time";
 
+	/** Type of class a {@link Reflection} refers to */
 	public enum ReflectionType {
-		AGENT, COMMUNICATION, PORTABLE
+		/** {@link Reflection} refers to classes derived from {@link Agent} or {@link AgentAbility} */
+		AGENT,
+		/** {@link Reflection} refers to classes derived from {@link DataItem} */
+		COMMUNICATION,
+		/** {@link Reflection} refers to classes derived from {@link Portable} */
+		PORTABLE
 	};
 
 	public static final String ERR_ILLEGAL_PACKAGE = "Invalide package name: ";
