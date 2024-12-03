@@ -186,7 +186,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         <artifactId>maven-javadoc-plugin</artifactId>
         <version>3.11.1</version>
         <configuration>
-          <source>8</source>
+          <outputDirectory>${project.build.directory}/site</outputDirectory>
         </configuration>
         <executions>
           <execution>
