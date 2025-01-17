@@ -60,7 +60,7 @@ public class MessageTransfer {
 		assertCorrectSendMessageCount(tickCount);
 		assertCorrectReceiveMessageCount(tickCount);
 
-		mpi.finalize();
+		mpi.invokeFinalize();
 	}
 
 	private static void setupAddessBook() {

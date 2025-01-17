@@ -66,7 +66,7 @@ public class SimulationSetup {
 		// Assert Correct Contracts!
 		notary.setInitialContracts(input.getContractPrototypes());
 
-		mpi.finalize();
+		mpi.invokeFinalize();
 	}
 
 	private static void assertCorrectConfig(SimulationParam config) {

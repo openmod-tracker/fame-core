@@ -33,7 +33,7 @@ public class FameRunner {
 		simulator.warmUp();
 		simulator.run();
 
-		mpi.finalize();
+		mpi.invokeFinalize();
 		System.exit(0);
 	}
 

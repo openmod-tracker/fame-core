@@ -3,6 +3,10 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.2) - TBA
+### Fixed
+- Fixed buggy dependency by updating to fame-mpi v1.0.2 #141 (@dlr-cjs)
+
 ## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.1) - 2024-12-03
 ### Fixed
 - Fixed vulnerability in protobuf 3.25.4 inherited from FAME-Protobuf v2.0.2 #139 (@dlr-cjs)
