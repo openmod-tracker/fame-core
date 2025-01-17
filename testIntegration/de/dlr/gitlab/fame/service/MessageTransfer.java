@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import de.dlr.gitlab.fame.agent.Agent;
 import de.dlr.gitlab.fame.agent.DummyAgent;
 import de.dlr.gitlab.fame.communication.message.MessageBuilder;
@@ -19,7 +19,6 @@ import de.dlr.gitlab.fame.mpi.MpiFacade.MpiMode;
 import de.dlr.gitlab.fame.mpi.MpiInstantiator;
 import de.dlr.gitlab.fame.mpi.MpiManager;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
-import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class MessageTransfer {
 	public static final int AGENT_COUNT = 7;
@@ -41,14 +40,18 @@ public class MessageTransfer {
 
 		AddressBook addressBook = new AddressBook(mpiManager);
 		PostOffice postOffice = new PostOffice(mpiManager, messageBuilder, commTracking, addressBook);
+		LocalServices localServices = new LocalServices(mock(Scheduler.class), postOffice, mock(OutputManager.class),
+				mock(Notary.class), mockSeriesProvider, null, addressBook);
 
 		for (Long agentId : globalAddressBook.get(mpiManager.getRank())) {
-			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build());
+			DummyAgent agent = new DummyAgent(AgentDao.newBuilder().setId(agentId).setClassName("DummyAgent").build(),
+					localServices);
 			localAgents.add(agent);
 			postOffice.registerAgent(agent);
+
 		}
 		addressBook.synchroniseAddressBookUpdates();
-		assertAddressBooksAreSychnronized(postOffice);
+		assertAddressBooksAreSychnronized(addressBook);
 
 		int tickCount = 10;
 		for (int tick = 0; tick < tickCount; tick++) {
@@ -70,12 +73,10 @@ public class MessageTransfer {
 		globalAddressBook.add(new ArrayList<Long>());
 	}
 
-	private static void assertAddressBooksAreSychnronized(PostOffice postOffice) {
-		@SuppressWarnings("unchecked") HashMap<Long, Integer> processIdByAgent = (HashMap<Long, Integer>) AccessPrivates
-				.getPrivateFieldOf("processIdByAgent", postOffice);
+	private static void assertAddressBooksAreSychnronized(AddressBook addressbook) {
 		for (int processId = 0; processId < mpiManager.getProcessCount(); processId++) {
 			for (Long agentId : globalAddressBook.get(processId)) {
-				assert ((int) processIdByAgent.get(agentId)) == processId : "AddressBook not synchronised!";
+				assertEquals(processId, addressbook.getProcessId(agentId));
 			}
 		}
 	}
