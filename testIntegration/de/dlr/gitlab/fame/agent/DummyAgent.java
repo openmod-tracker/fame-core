@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
 
-import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import de.dlr.gitlab.fame.agent.input.DataProvider;
 import de.dlr.gitlab.fame.communication.message.Message;
@@ -17,8 +16,8 @@ public class DummyAgent extends Agent {
 	private int numerOfReceivedMessages = 0;
 	private int numerOfSentMessages = 0;
 	
-	public DummyAgent(AgentDao dao) {
-		super(new DataProvider(dao, null, mock(LocalServices.class)));
+	public DummyAgent(AgentDao dao, LocalServices localServices) {
+		super(new DataProvider(dao, null, localServices));
 	}
 
 	protected void execute(TimeStamp currentTime, ArrayList<Message> incomingMessages) {
