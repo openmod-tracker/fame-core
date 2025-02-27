@@ -27,7 +27,8 @@ public class RuntimeProperties {
 	RuntimeProperties(Properties properties) {
 		this.properties = properties;
 		try {
-			properties.load(getClass().getClassLoader().getResourceAsStream("fame.properties"));
+			var inputStream = getClass().getClassLoader().getResourceAsStream("fame.properties");
+			properties.load(inputStream);
 		} catch (IOException | NullPointerException e) {
 			logger.error(ERR_NOT_FOUND);
 		}

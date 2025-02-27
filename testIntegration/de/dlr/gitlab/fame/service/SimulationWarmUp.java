@@ -72,6 +72,6 @@ public class SimulationWarmUp {
 		if (warmUpTick > 1 || numberOfAgentsWithWarmUp > 0) {
 			System.out.println("Warm-up completed as expected after " + warmUpTick + " ticks.");
 		}
-		mpi.finalize();
+		mpi.invokeFinalize();
 	}
 }
