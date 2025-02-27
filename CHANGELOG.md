@@ -1,9 +1,9 @@
-<!-- SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+<!-- SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
-## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.2) - TBA
+## [2.0.2](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.2) - 2025-02-27
 ### Fixed
 - Fixed buggy dependency by updating to fame-mpi v1.0.2 #141 (@dlr-cjs)
 
