@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -13,7 +13,9 @@ import de.dlr.gitlab.fame.protobuf.Execution.ExecutionData.VersionData;
  * 
  * @author Christoph Schimeczek */
 public class RuntimeProperties {
-	static final String ERR_NOT_FOUND = "Could not find FAME version properties - version Strings not logged to output.";
+	static final String ERR_VERSION_NOT_FOUND = "Could not find FAME version properties - versions not logged to output.";
+	static final String ERR_VERSION_MISFORMAT = "Illegal character in FAME version properties - versions not logged to output.";
+	static final String ERR_IO = "Unknown error when reading FAME version properties - versions not logged to output.";
 
 	private static final Logger logger = LoggerFactory.getLogger(RuntimeProperties.class);
 
@@ -29,11 +31,15 @@ public class RuntimeProperties {
 		try {
 			var inputStream = getClass().getClassLoader().getResourceAsStream("fame.properties");
 			properties.load(inputStream);
-		} catch (IOException | NullPointerException e) {
-			logger.error(ERR_NOT_FOUND);
+		} catch (NullPointerException e) {
+			logger.error(ERR_VERSION_NOT_FOUND);
+		} catch (IOException e) {
+			logger.error(ERR_IO);
+		} catch (IllegalArgumentException e) {
+			logger.error(ERR_VERSION_MISFORMAT);
 		}
 		for (String name : System.getProperties().stringPropertyNames()) {
-			this.properties.setProperty(name, System.getProperty(name));
+			properties.setProperty(name, System.getProperty(name));
 		}
 	}
 
