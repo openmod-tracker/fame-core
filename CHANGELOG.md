@@ -6,6 +6,7 @@ SPDX-License-Identifier: CC0-1.0 -->
 ## [2.0.2](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.2) - 2025-02-27
 ### Fixed
 - Fixed buggy dependency by updating to fame-mpi v1.0.2 #141 (@dlr-cjs)
+- Fixed buggy test of RuntimeProperties #143 (@dlr-cjs)
 
 ## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.1) - 2024-12-03
 ### Fixed
