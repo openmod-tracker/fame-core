@@ -73,7 +73,7 @@ unittestAndSpotbugs:jdk11:
   image: maven:3-eclipse-temurin-11
   after_script:
     - 'mvn spotbugs:spotbugs'
-    - "cat target/spotbugsXml.xml"
+    - "cat target/spotbugsXml.xml" | grep -o '<BugInstance' | wc -l
 
 
 .compatibility:
