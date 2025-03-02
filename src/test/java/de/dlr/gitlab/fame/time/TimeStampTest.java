@@ -162,57 +162,57 @@ public class TimeStampTest {
 
 	@Test
 	public void testGetStep_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).getStep());
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).getStep());
 	}
 
 	@Test
 	public void testToString_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).toCalendar());
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).toCalendar());
 	}
 
 	@Test
 	public void testLaterBy_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterBy(new TimeSpan(1)));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).laterBy(new TimeSpan(1)));
 	}
 
 	@Test
 	public void testLaterByOne_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).laterByOne());
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).laterByOne());
 	}
 
 	@Test
 	public void testEarlierBy_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).earlierBy(new TimeSpan(1)));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).earlierBy(new TimeSpan(1)));
 	}
 
 	@Test
 	public void testIsLessEqualTo_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessEqualTo(simulationBegin));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).isLessEqualTo(simulationBegin));
 	}
 
 	@Test
 	public void testIsLessThan_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isLessThan(simulationBegin));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).isLessThan(simulationBegin));
 	}
 
 	@Test
 	public void testIsGreaterEqualTo_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterEqualTo(simulationBegin));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).isGreaterEqualTo(simulationBegin));
 	}
 
 	@Test
 	public void testIsGreaterThan_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).isGreaterThan(simulationBegin));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).isGreaterThan(simulationBegin));
 	}
 
 	@Test
 	public void testNextTimeOfDay_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0)));
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).nextTimeOfDay(new TimeOfDay(0, 0, 0)));
 	}
 
 	@Test
 	public void testHashCode_FailWhenInvalid() {
-		assertThrowsFatalMessage(TimeStamp.ERROR_INVALID, () -> (new TimeStamp()).hashCode());
+		assertThrowsFatalMessage(TimeStamp.ERR_INVALID, () -> (new TimeStamp()).hashCode());
 	}
 
 	@Test
@@ -274,6 +274,15 @@ public class TimeStampTest {
 		timeStamp.populate(mockProvider);
 		verify(mockProvider, times(1)).nextLong();
 		assertEquals(76L, timeStamp.getStep());
+	}
+
+	@Test
+	public void populate_multipleCalls_throws() {
+		TimeStamp timeStamp = new TimeStamp();
+		ComponentProvider mockProvider = mock(ComponentProvider.class);
+		when(mockProvider.nextLong()).thenReturn(76L).thenReturn(99L);
+		timeStamp.populate(mockProvider);
+		assertThrowsFatalMessage(TimeStamp.ERR_OVERRIDE, () -> timeStamp.populate(mockProvider));
 	}
 
 	@Test
