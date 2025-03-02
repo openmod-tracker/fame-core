@@ -33,6 +33,9 @@ public class Contract {
 	private final TimeStamp expirationTime;
 	private final Map<String, List<?>> data;
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Create new {@link Contract}
 	 * 
 	 * @param protoType protobuf representation of the {@link Contract} to be created

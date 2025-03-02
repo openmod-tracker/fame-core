@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -16,11 +16,9 @@ import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.service.output.AllColumnBuffer;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
-/**
- * Dummy implementation of an agent for testing purposes
+/** Dummy implementation of an agent for testing purposes
  * 
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class SpecialAgent extends Agent {
 	private static Tree parameters = Make.newTree().add(Make.newSeries("DummySeries")).buildTree();
 

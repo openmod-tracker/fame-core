@@ -2,8 +2,11 @@
 <FindBugsFilter xmlns="https://github.com/spotbugs/filter/4.8.4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://github.com/spotbugs/filter/4.8.4 https://raw.githubusercontent.com/spotbugs/spotbugs/4.8.4/spotbugs/etc/findbugsfilter.xsd">
   <Match>
     <Or>
-	  <Source name="~testIntegration/..*"/>
 	  <Source name="~.*Test.java"/>
+	  <Source name="~.*SpecialAgent.java"/>
+	  <Source name="~.*Dummy.*.java"/>
+	  <Package name="~de.dlr.gitlab.fame.reflection.*"/>
+	  <Package name="~de.dlr.gitlab.fame.testUtils.*"/>
 	</Or>
   </Match>
 </FindBugsFilter>

@@ -58,6 +58,9 @@ public class Reflection {
 	private static Logger logger = LoggerFactory.getLogger(Reflection.class);
 	private final ArrayList<Reflections> reflectionList = new ArrayList<>();
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Creates a {@link Reflection} for the specified list of package names; the given List is not modified; the FAME-specific
 	 * package names are added to the given list, depending on the specified {@link ReflectionType}; if the given List is empty or
 	 * null, only FAME's base packages are used

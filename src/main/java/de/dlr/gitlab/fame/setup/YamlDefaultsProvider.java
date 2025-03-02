@@ -34,6 +34,9 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 
 	private final Map<String, Object> defaults;
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Creates a new {@link YamlDefaultsProvider} to read the given file and extract default values
 	 * 
 	 * @param file to read the command-line defaults from */

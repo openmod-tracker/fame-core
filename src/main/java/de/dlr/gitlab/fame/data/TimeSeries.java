@@ -30,6 +30,9 @@ public class TimeSeries {
 	private final int id;
 	private final int extrapolation_index_high;
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Construct a {@link TimeSeries} from its protobuf {@link TimeSeriesDao representation}
 	 * 
 	 * @param rawData protobuf representation of a TimeSeries */

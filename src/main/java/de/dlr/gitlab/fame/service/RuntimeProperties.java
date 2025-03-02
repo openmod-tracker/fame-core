@@ -24,6 +24,9 @@ public class RuntimeProperties {
 
 	static final String MISSING_PLACEHOLDER = "n/a";
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Create a new RuntimeProperties object
 	 * 
 	 * @param properties to store FAME properties in
