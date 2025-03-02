@@ -4,6 +4,7 @@
 package de.dlr.gitlab.fame.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,19 +26,32 @@ public class RuntimeProperties {
 
 	/** Create a new RuntimeProperties object
 	 * 
-	 * @param properties to be store FAME properties in */
-	RuntimeProperties(Properties properties) {
+	 * @param properties to store FAME properties in
+	 * @param classLoader to load property files with */
+	RuntimeProperties(Properties properties, ClassLoader classLoader) {
 		this.properties = properties;
-		try {
-			var inputStream = getClass().getClassLoader().getResourceAsStream("fame.properties");
-			properties.load(inputStream);
-		} catch (NullPointerException e) {
+		storeFameProperties(classLoader);
+		storeSystemProperties();
+	}
+
+	/** Load "fame.properties" resource file and save its content to {@link #properties} */
+	private void storeFameProperties(ClassLoader classLoader) {
+		InputStream inputStream = classLoader.getResourceAsStream("fame.properties");
+		if (inputStream == null) {
 			logger.error(ERR_VERSION_NOT_FOUND);
-		} catch (IOException e) {
-			logger.error(ERR_IO);
-		} catch (IllegalArgumentException e) {
-			logger.error(ERR_VERSION_MISFORMAT);
+		} else {
+			try {
+				properties.load(inputStream);
+			} catch (IOException e) {
+				logger.error(ERR_IO);
+			} catch (IllegalArgumentException e) {
+				logger.error(ERR_VERSION_MISFORMAT);
+			}
 		}
+	}
+
+	/** Load system properties and save them to {@link #properties} */
+	private void storeSystemProperties() {
 		for (String name : System.getProperties().stringPropertyNames()) {
 			properties.setProperty(name, System.getProperty(name));
 		}
@@ -45,7 +59,7 @@ public class RuntimeProperties {
 
 	/** Create a new RuntimeProperties object */
 	RuntimeProperties() {
-		this(new Properties());
+		this(new Properties(), RuntimeProperties.class.getClassLoader());
 	}
 
 	/** Get value for property with given name

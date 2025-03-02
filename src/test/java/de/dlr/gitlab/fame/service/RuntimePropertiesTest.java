@@ -6,6 +6,7 @@ package de.dlr.gitlab.fame.service;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -24,26 +25,30 @@ public class RuntimePropertiesTest {
 	}
 
 	@Test
-	public void constructor_error_logsError() throws IOException {
-		Properties mockProperties = mock(Properties.class);
-		doThrow(new IOException()).when(mockProperties).load(any(InputStream.class));
-		new RuntimeProperties(mockProperties);
-		logChecker.assertLogsContain(RuntimeProperties.ERR_IO);
-	}
-
-	@Test
 	public void constructor_notFound_logsError() throws IOException {
 		Properties mockProperties = mock(Properties.class);
 		doThrow(new NullPointerException()).when(mockProperties).load(any(InputStream.class));
-		new RuntimeProperties(mockProperties);
+		new RuntimeProperties(mockProperties, mock(ClassLoader.class));
 		logChecker.assertLogsContain(RuntimeProperties.ERR_VERSION_NOT_FOUND);
+	}
+
+	@Test
+	public void constructor_error_logsError() throws IOException {
+		Properties mockProperties = mock(Properties.class);
+		ClassLoader mockLoader = mock(ClassLoader.class);
+		when(mockLoader.getResourceAsStream(any(String.class))).thenReturn(mock(InputStream.class));
+		doThrow(new IOException()).when(mockProperties).load(any(InputStream.class));
+		new RuntimeProperties(mockProperties, mockLoader);
+		logChecker.assertLogsContain(RuntimeProperties.ERR_IO);
 	}
 
 	@Test
 	public void constructor_illegalCharacter_logsError() throws IOException {
 		Properties mockProperties = mock(Properties.class);
+		ClassLoader mockLoader = mock(ClassLoader.class);
+		when(mockLoader.getResourceAsStream(any(String.class))).thenReturn(mock(InputStream.class));		
 		doThrow(new IllegalArgumentException()).when(mockProperties).load(any(InputStream.class));
-		new RuntimeProperties(mockProperties);
+		new RuntimeProperties(mockProperties, mockLoader);
 		logChecker.assertLogsContain(RuntimeProperties.ERR_VERSION_MISFORMAT);
 	}
 
