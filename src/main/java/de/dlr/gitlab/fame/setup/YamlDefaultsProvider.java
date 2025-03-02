@@ -108,7 +108,7 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 		String result = null;
 		if (spec != null) {
 			String cmd = spec.qualifiedName(".").replaceAll("<main class>", "");
-			String qualifiedName = cmd == "" ? cmd : cmd + "." + key;
+			String qualifiedName = (cmd.isEmpty() ? cmd : cmd + "." + key);
 			if (!qualifiedName.isBlank()) {
 				result = getDefault(defaults, qualifiedName.split("\\."));
 			}
