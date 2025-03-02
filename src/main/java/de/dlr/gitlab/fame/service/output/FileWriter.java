@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.output;
@@ -120,7 +120,7 @@ public final class FileWriter {
 	private static void createParentFolders(String file) {
 		Path folderPath = Paths.get(file).toAbsolutePath().getParent();
 		if (folderPath == null) {
-			throw new RuntimeException(ERR_FOLDER_CREATE + folderPath);
+			throw new RuntimeException(ERR_FOLDER_CREATE + file);
 		}
 		if (!Files.exists(folderPath)) {
 			try {
