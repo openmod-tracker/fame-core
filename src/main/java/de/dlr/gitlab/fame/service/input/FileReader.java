@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.input;
@@ -19,10 +19,13 @@ import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
  * @author Christoph Schimeczek */
 public abstract class FileReader {
 	static final String ERR_INPUT_FILE_NOT_FOUND = "Could not find input file: ";
+	static final String ERR_HEADER_SHORT = "Cannot read input file: File was too short to contain a header.";
 	static final String ERR_READ_ERROR = "Reading failed for file: ";
 	static final String ERR_PARSER_ERROR = "Could not parse content of input file: ";
 	static final String ERR_NO_HEADER = "Cannot read input file: If the input file was create by FAME-Io, version <1.6 was used but requires FAME-Io version >= 3.0.";
 	static final String ERR_OLD_HEADER = "Cannot read input file: This input file was created with a old version of FAME-Io. FAME-Io version >= 3.0 is required.";
+	static final String ERR_LENGTH_DATA_SHORT = "Cannot read input file: Message length indicator too short. File is corrupted.";
+	static final String ERR_MESSAGE_TOO_SHORT = "Cannot read input file: Message is too short. File is corrupted.";
 
 	private static Logger logger = LoggerFactory.getLogger(FileReader.class);
 
@@ -79,7 +82,10 @@ public abstract class FileReader {
 	 * @throws IOException if an I/O error occurs */
 	private static byte[] readHeaderBytes(FileInputStream fileStream) throws IOException {
 		byte[] headerBytes = new byte[FileConstants.HEADER_LENGTH];
-		fileStream.read(headerBytes);
+		int readByteCount = fileStream.read(headerBytes);
+		if (readByteCount < FileConstants.HEADER_LENGTH) {
+			throw new RuntimeException(ERR_HEADER_SHORT);
+		}
 		return headerBytes;
 	}
 
@@ -88,7 +94,10 @@ public abstract class FileReader {
 	 * @throws IOException if an I/O error occurs */
 	private static int readMessageLength(FileInputStream fileStream) throws IOException {
 		byte[] messageLengthBytes = new byte[FileConstants.MESSAGE_LENGTH_BYTE_COUNT];
-		fileStream.read(messageLengthBytes);
+		int readByteCount = fileStream.read(messageLengthBytes);
+		if (readByteCount < FileConstants.MESSAGE_LENGTH_BYTE_COUNT) {
+			throw new RuntimeException(ERR_LENGTH_DATA_SHORT);
+		}
 		return ByteBuffer.wrap(messageLengthBytes).getInt();
 	}
 
@@ -98,7 +107,10 @@ public abstract class FileReader {
 	 * @throws IOException if an I/O error occurs */
 	private static byte[] readMessage(int messageLength, FileInputStream fileStream) throws IOException {
 		byte[] message = new byte[messageLength];
-		fileStream.read(message);
+		int readByteCount = fileStream.read(message);
+		if (readByteCount < messageLength) {
+			throw new RuntimeException(ERR_MESSAGE_TOO_SHORT);
+		}
 		return message;
 	}
 
