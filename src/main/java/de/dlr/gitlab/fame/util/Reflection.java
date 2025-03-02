@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.util;
@@ -48,7 +48,7 @@ public class Reflection {
 	public static final String ERR_MULTI_USE = ": annotation was used more than once in class: ";
 	public static final String ERR_BROKEN_CODE = " enum could not be read. Check for compilation errors in enclosing class: ";
 
-	public static final HashMap<ReflectionType, String> FAME_PACKAGES = new HashMap<>();
+	private static final HashMap<ReflectionType, String> FAME_PACKAGES = new HashMap<>();
 	static {
 		FAME_PACKAGES.put(ReflectionType.AGENT, AGENT_PACKAGE_NAME);
 		FAME_PACKAGES.put(ReflectionType.COMMUNICATION, MESSAGE_PACKAGE_NAME);
