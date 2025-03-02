@@ -1,9 +1,10 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.setup;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,7 +103,7 @@ public class Setup implements Runnable {
 	}
 
 	public List<String> getOutputAgents() {
-		return outputAgents;
+		return Collections.unmodifiableList(outputAgents);
 	}
 
 	public boolean isTrackExchange() {
