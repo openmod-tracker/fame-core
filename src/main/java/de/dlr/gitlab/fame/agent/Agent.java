@@ -45,7 +45,7 @@ public abstract class Agent implements AgentAbility {
 	};
 
 	/** Logger for {@link Agent} class */
-	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
+	protected static final Logger logger = LoggerFactory.getLogger(Agent.class);
 	private final long id;
 	private final LocalServices localServices;
 	private final ActionManager actionManager = new ActionManager();
