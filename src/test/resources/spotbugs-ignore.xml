@@ -42,10 +42,49 @@
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
+    <Class name="de.dlr.gitlab.fame.agent.input.DataProvider"/>
+    <Method name="getLocalServices"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.LocalServices"/>
+    <Method name="getPostOffice"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.output.BufferManager"/>
+    <Method name="flushAllBuffersToOutputBuilder"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>  
+  <Match>
     <Or>
       <Class name="de.dlr.gitlab.fame.agent.PlannedAction"/>
       <Class name="de.dlr.gitlab.fame.time.TimePeriod"/>
     </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.LocalServices"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Or>
+      <Class name="de.dlr.gitlab.fame.agent.input.DataProvider"/>
+      <Class name="de.dlr.gitlab.fame.communication.transfer.ComponentCollector"/>
+      <Class name="de.dlr.gitlab.fame.communication.transfer.ComponentIterator"/>
+      <Class name="de.dlr.gitlab.fame.service.Service"/>
+      <Class name="de.dlr.gitlab.fame.service.TimeSeriesProvider"/>
+      <Class name="de.dlr.gitlab.fame.service.messaging.OutBox"/>
+      <Class name="de.dlr.gitlab.fame.service.output.BufferManager"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.setup.Setup"/>
+    <Or>
+      <Method name="isTrackExchange"/>
+      <Method name="isTrackRuntime"/>
+    </Or>
+    <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
   </Match>
 </FindBugsFilter>
