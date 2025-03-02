@@ -7,6 +7,8 @@ package de.dlr.gitlab.fame.data;
  * 
  * @author Christoph Schimeczek */
 public class DataEntry implements Comparable<DataEntry> {
+	static final String ERR_HASHED = "HashCode not designed for class DataEntry";
+
 	final long timeStep;
 	final double value;
 
@@ -53,5 +55,10 @@ public class DataEntry implements Comparable<DataEntry> {
 		}
 		var otherEntry = (DataEntry) other;
 		return this.timeStep == otherEntry.timeStep && this.value == otherEntry.value;
+	}
+
+	@Override
+	public int hashCode() {
+		throw new IllegalAccessError(ERR_HASHED);
 	}
 }
