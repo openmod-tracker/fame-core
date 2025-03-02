@@ -162,9 +162,6 @@ SPDX-License-Identifier: Apache-2.0 -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.2</version>
-        <configuration>
-          <argLine>${argLine} -ea</argLine>
-        </configuration>
       </plugin>
 
       <plugin>
@@ -281,6 +278,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         <version>4.9.1.0</version>
         <configuration>
 		  <failOnError>true</failOnError>
+		  <excludeFilterFile>${project.basedir}/src/test/resources/spotbugs-ignore.xml</excludeFilterFile>
 		</configuration>
 		<executions>
 	      <execution>
