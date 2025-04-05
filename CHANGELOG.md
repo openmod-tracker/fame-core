@@ -3,7 +3,7 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
-## [2.0.3](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.3) - tba
+## [2.0.3](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.3) - 2025-04-05
 ### Added
 - Add static code analysis to CI pipeline #142 (@dlr-cjs)
 
