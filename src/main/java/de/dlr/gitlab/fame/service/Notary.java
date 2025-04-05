@@ -33,6 +33,9 @@ public class Notary extends Service {
 	private final HashMap<Class<? extends Agent>, List<Enum<?>>> instantiableAgentProducts;
 	private final ArrayList<Class<? extends Agent>> instantiableAgents;
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+
 	/** Constructs a new {@link Notary}
 	 * 
 	 * @param mpi MpiManager to coordinate inter-process communication

@@ -59,10 +59,10 @@ public class FullRuntimeTracking implements RuntimeTracking {
 
 	@Override
 	public void endTick() {
-		for (Long agentA : durationTotalInTickPerAgent.keySet()) {
-			for (Long agentB : durationTotalInTickPerAgent.keySet()) {
-				long overlap = Math.min(durationTotalInTickPerAgent.get(agentA), durationTotalInTickPerAgent.get(agentB));
-				durationOverlapBetweenAgents.recordInteraction(agentA, agentB, overlap);
+		for (var entryA : durationTotalInTickPerAgent.entrySet()) {
+			for (var entryB : durationTotalInTickPerAgent.entrySet()) {
+				long overlap = Math.min(entryA.getValue(), entryB.getValue());
+				durationOverlapBetweenAgents.recordInteraction(entryA.getKey(), entryB.getKey(), overlap);
 			}
 		}
 		durationTotalInTickPerAgent.clear();

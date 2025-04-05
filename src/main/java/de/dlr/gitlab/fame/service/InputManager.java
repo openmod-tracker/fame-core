@@ -10,9 +10,6 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import de.dlr.gitlab.fame.agent.Agent;
-import de.dlr.gitlab.fame.communication.message.DataItem;
-import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.logging.Logging;
 import de.dlr.gitlab.fame.mpi.Constants;
@@ -23,10 +20,10 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.AgentDao;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.SimulationParam;
 import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Model.ModelData;
-import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.protobuf.Mpi.Bundle;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
 import de.dlr.gitlab.fame.service.input.FileReader;
+import de.dlr.gitlab.fame.service.input.JavaPackageNames;
 
 /** Reads input files on root and distributes data to other processes
  * 
@@ -38,30 +35,6 @@ public class InputManager extends Service {
 	private DataStorage allData;
 	private InputData inputData;
 	private ModelData modelData;
-
-	/** Contains lists of Java packages names that contain {@link Agent}s, {@link DataItem}s and {@link Portable}s */
-	public class JavaPackageNames {
-		private final JavaPackages javaPackages;
-
-		private JavaPackageNames(ModelData modelData) {
-			this.javaPackages = modelData.getPackageDefinition();
-		}
-
-		/** @return Names of all packages that may contain {@link Agent}s for this simulation */
-		public List<String> getAgentPackages() {
-			return javaPackages.getAgentsList();
-		}
-
-		/** @return Names of all packages that may contain {@link DataItem}s for this simulation */
-		public List<String> getDataItemPackages() {
-			return javaPackages.getDataItemsList();
-		}
-
-		/** @return Names of all packages that may contain {@link Portable}s for this simulation */
-		public List<String> getPortablePackages() {
-			return javaPackages.getPortablesList();
-		}
-	}
 
 	/** Create new InputManager connected to a given {@link MpiManager}
 	 * 

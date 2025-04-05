@@ -1,11 +1,12 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.setup;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,7 @@ import picocli.CommandLine.Model.PositionalParamSpec;
  * 
  * @author Christoph Schimeczek */
 public class YamlDefaultsProvider implements IDefaultValueProvider {
-	static final String ERR_CANNOT_READ_FILE = "Could not access command-line defaults in file: ";
+	static final String ERR_CANNOT_READ_FILE = "Could not access command-line defaults in file. Ensure file exists and is UTF-8 encoded: ";
 	static final String ERR_DISALLOWED_COMPLEX = "Expected primitive or list, but found complex value: ";
 	static final String WARN_NO_CHILDREN = "Could not access defaults for subcommand: ";
 	static final String INFO_NO_FILE = "No command-line defaults file found.";
@@ -32,6 +33,9 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 	static Logger logger = LoggerFactory.getLogger(YamlDefaultsProvider.class);
 
 	private final Map<String, Object> defaults;
+
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
 
 	/** Creates a new {@link YamlDefaultsProvider} to read the given file and extract default values
 	 * 
@@ -52,8 +56,8 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 	 * @throws RuntimeException if file cannot be opened for any reason */
 	private FileReader getReader(File file) {
 		try {
-			return new FileReader(file);
-		} catch (FileNotFoundException e) {
+			return new FileReader(file, StandardCharsets.UTF_8);
+		} catch (IOException e) {
 			throw new RuntimeException(ERR_CANNOT_READ_FILE + file.toString());
 		}
 	}
@@ -108,7 +112,7 @@ public class YamlDefaultsProvider implements IDefaultValueProvider {
 		String result = null;
 		if (spec != null) {
 			String cmd = spec.qualifiedName(".").replaceAll("<main class>", "");
-			String qualifiedName = cmd == "" ? cmd : cmd + "." + key;
+			String qualifiedName = (cmd.isEmpty() ? cmd : cmd + "." + key);
 			if (!qualifiedName.isBlank()) {
 				result = getDefault(defaults, qualifiedName.split("\\."));
 			}

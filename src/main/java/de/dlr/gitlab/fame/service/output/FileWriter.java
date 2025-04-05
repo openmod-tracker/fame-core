@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service.output;
@@ -52,7 +52,7 @@ public final class FileWriter {
 		ensureFileNameNotEmpty(outputFile);
 		Path outputFilePath = Paths.get(outputFile.trim());
 		ensureNoDirectory(outputFilePath);
-		String fileName = outputFilePath.getFileName().toString();
+		String fileName = extractFileName(outputFilePath);
 		fileName = appendFileEndingIfMissing(fileName);
 		fileName = prependTimeStampIfRequested(fileName, setup.isAddTimeStamp());
 		Path parent = outputFilePath.getParent();
@@ -72,6 +72,15 @@ public final class FileWriter {
 		if (Files.isDirectory(filePath)) {
 			throw new IllegalArgumentException(ERR_FILE_IS_DIR);
 		}
+	}
+
+	/** @return name of file without path */
+	static String extractFileName(Path outputFilePath) {
+		Path fileNamePath = outputFilePath.getFileName();
+		if (fileNamePath != null) {
+			return fileNamePath.toString();
+		}
+		throw new IllegalArgumentException(ERR_MISSING_FILE_NAME);
 	}
 
 	/** @return given fileName with an appended proper file ending if it was missing */
@@ -110,6 +119,9 @@ public final class FileWriter {
 	/** Creates all folders - if they do not yet exist - to store the output file in */
 	private static void createParentFolders(String file) {
 		Path folderPath = Paths.get(file).toAbsolutePath().getParent();
+		if (folderPath == null) {
+			throw new RuntimeException(ERR_FOLDER_CREATE + file);
+		}
 		if (!Files.exists(folderPath)) {
 			try {
 				Path dir = Files.createDirectories(folderPath);

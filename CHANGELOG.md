@@ -3,15 +3,22 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [2.0.3](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.3) - 2025-04-05
+### Added
+- Add static code analysis to CI pipeline #142 (@dlr-cjs)
+
+### Fixed
+- Fix several bugs indicated by static code analysis #142 (@dlr-cjs)
+
 ## [2.0.2](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.2) - 2025-02-27
 ### Fixed
-- Fixed buggy dependency by updating to fame-mpi v1.0.2 #141 (@dlr-cjs)
-- Fixed buggy test of RuntimeProperties #143 (@dlr-cjs)
+- Fix buggy dependency by updating to fame-mpi v1.0.2 #141 (@dlr-cjs)
+- Fix buggy test of RuntimeProperties #143 (@dlr-cjs)
 
 ## [2.0.1](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.1) - 2024-12-03
 ### Fixed
-- Fixed vulnerability in protobuf 3.25.4 inherited from FAME-Protobuf v2.0.2 #139 (@dlr-cjs)
-- Fixed wrong target folder for javadoc creation #140 (@dlr-cjs)
+- Fix vulnerability in protobuf 3.25.4 inherited from FAME-Protobuf v2.0.2 #139 (@dlr-cjs)
+- Fix wrong target folder for javadoc creation #140 (@dlr-cjs)
 
 ## [2.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.0) - 2024-12-02
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_

@@ -1,9 +1,10 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import org.slf4j.Logger;
@@ -254,8 +255,8 @@ public class Scheduler extends Service {
 	/** Returns the set of local {@link Agent agents} that haven't yet completed their warm-up phase
 	 * 
 	 * @return the set of local {@link Agent agents} that haven't yet completed their warm-up phase */
-	public ArrayList<Agent> getRemainingAgentsForWarmUp() {
-		return agentsForWarmUp;
+	public List<Agent> getRemainingAgentsForWarmUp() {
+		return Collections.unmodifiableList(agentsForWarmUp);
 	}
 
 	/** @return runtime statistics */

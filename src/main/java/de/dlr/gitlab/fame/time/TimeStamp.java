@@ -15,14 +15,15 @@ import de.dlr.gitlab.fame.logging.Logging;
  * 
  * @author Ulrich Frey, Benjamin Fuchs, Christoph Schimeczek */
 public final class TimeStamp implements Comparable<TimeStamp>, Portable {
-	static final String ERROR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
+	static final String ERR_INVALID = "You constructed an invalid TimeStamp! Only use Constructor TimeStamp(long)!";
+	static final String ERR_OVERRIDE = "You may not override the value of an initialised TimeStamp";
 	static final String ERR_NOT_POSITIVE = "Multipliers must be a positive integer!";
 	private static Logger logger = LoggerFactory.getLogger(TimeStamp.class);
 
 	/** Represents the latest time that can be addressed in the simulation, i.e. July 14th 292,471,210,677 13h54m8s */
 	public static final TimeStamp LATEST = new TimeStamp(Long.MAX_VALUE);
 	private long step;
-	boolean isValid = true;
+	boolean isInitialised = true;
 
 	/** Constructs a {@link TimeStamp} that represents the specified number of simulation steps
 	 * 
@@ -33,8 +34,8 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 
 	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
 	public TimeStamp() {
-		isValid = false;
-	};
+		isInitialised = false;
+	}
 
 	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
 	@Override
@@ -45,16 +46,19 @@ public final class TimeStamp implements Comparable<TimeStamp>, Portable {
 	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
 	@Override
 	public void populate(ComponentProvider provider) {
+		if (isInitialised) {
+			throw new RuntimeException(ERR_OVERRIDE);
+		}
 		step = provider.nextLong();
-		isValid = true;
+		isInitialised = true;
 	}
 
 	/** Returns the number if simulation steps equivalent to this {@link TimeStamp}
 	 * 
 	 * @return simulation time step */
 	public long getStep() {
-		if (!isValid) {
-			throw new RuntimeException(ERROR_INVALID);
+		if (!isInitialised) {
+			throw new RuntimeException(ERR_INVALID);
 		}
 		return step;
 	}

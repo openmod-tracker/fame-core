@@ -34,6 +34,9 @@ public class PortableUidManager {
 	private HashMap<Class<? extends Portable>, Integer> mapClassToId;
 	private ArrayList<Constructor<? extends Portable>> constructorsById;
 
+	/** Prevents Finalizer attacks according to CERT Rule OBJ-11 */
+	protected final void finalize() throws Throwable {}
+	
 	/** Create new {@link PortableUidManager}
 	 * 
 	 * @param portablePackageNames packages to be scanned for {@link Portable} classes */
