@@ -1,9 +1,10 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.setup;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +52,7 @@ public class Setup implements Runnable {
 			description = Help.TRACK_RUNTIME) private boolean trackRuntime = Defaults.TRACK_RUNTIME;
 
 	static Logger logger = LoggerFactory.getLogger(Setup.class);
-	static final String WARN_PARALLEL_DISALLOWED = "Tracking option disabled, as it is only allowed in mode=SINGLE_CORE: ";
+	static final String WARN_PARALLEL_DISALLOWED = " was disabled, as it is only allowed in mode=SINGLE_CORE.";
 
 	/** Constructs a new {@link Setup} with default parameter values */
 	public Setup() {}
@@ -102,13 +103,13 @@ public class Setup implements Runnable {
 	}
 
 	public List<String> getOutputAgents() {
-		return outputAgents;
+		return Collections.unmodifiableList(outputAgents);
 	}
 
 	public boolean isTrackExchange() {
 		if (mpiMode != MpiMode.SINGLE_CORE && trackExchange) {
 			trackExchange = false;
-			logger.warn(WARN_PARALLEL_DISALLOWED + "--track-exchange");
+			logger.warn("--track-exchange" + WARN_PARALLEL_DISALLOWED);
 		}
 		return trackExchange;
 	}
@@ -116,7 +117,7 @@ public class Setup implements Runnable {
 	public boolean isTrackRuntime() {
 		if (mpiMode != MpiMode.SINGLE_CORE && trackRuntime) {
 			trackRuntime = false;
-			logger.warn(WARN_PARALLEL_DISALLOWED + "--track-runtime");
+			logger.warn("--track-runtime" + WARN_PARALLEL_DISALLOWED);
 		}
 		return trackRuntime;
 	}

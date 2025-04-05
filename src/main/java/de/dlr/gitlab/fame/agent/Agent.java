@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -45,7 +45,7 @@ public abstract class Agent implements AgentAbility {
 	};
 
 	/** Logger for {@link Agent} class */
-	protected static Logger logger = LoggerFactory.getLogger(Agent.class);
+	protected static final Logger logger = LoggerFactory.getLogger(Agent.class);
 	private final long id;
 	private final LocalServices localServices;
 	private final ActionManager actionManager = new ActionManager();

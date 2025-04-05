@@ -55,6 +55,21 @@ public class FileWriterTest {
 	}
 
 	@Test
+	public void extractFileName_emptyPath_throws() {
+		assertThrowsMessage(IllegalArgumentException.class, FileWriter.ERR_MISSING_FILE_NAME,
+				() -> FileWriter.extractFileName(mock(Path.class)));
+	}
+
+	@Test
+	public void extractFileName_nonEmptyPath_returnsFilename() {
+		Path mockedPath = mock(Path.class);
+		String expected = "SomeString";
+		when(mockedPath.getFileName()).thenReturn(mockedPath);
+		when(mockedPath.toString()).thenReturn("SomeString");
+		assertEquals(expected, FileWriter.extractFileName(mockedPath));
+	}
+
+	@Test
 	public void FileWriter_overrideExistingFile() throws IOException {
 		initialiseSetup(WORKING_PATH + fileName, false);
 		FileWriter fileWriter = new FileWriter(mockSetup);

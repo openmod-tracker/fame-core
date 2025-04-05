@@ -26,8 +26,8 @@ import de.dlr.gitlab.fame.protobuf.Input.InputData.TimeSeriesDao;
 import de.dlr.gitlab.fame.protobuf.Model.ModelData;
 import de.dlr.gitlab.fame.protobuf.Model.ModelData.JavaPackages;
 import de.dlr.gitlab.fame.protobuf.Storage.DataStorage;
-import de.dlr.gitlab.fame.service.InputManager.JavaPackageNames;
 import de.dlr.gitlab.fame.service.input.FileReader;
+import de.dlr.gitlab.fame.service.input.JavaPackageNames;
 import de.dlr.gitlab.fame.testUtils.MpiMock;
 
 public class InputManagerTest {

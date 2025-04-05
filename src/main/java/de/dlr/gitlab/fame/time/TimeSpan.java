@@ -17,13 +17,17 @@ import de.dlr.gitlab.fame.logging.Logging;
  * @author Christoph Schimeczek */
 public class TimeSpan implements Portable {
 	static final String ERR_NOT_POSITIVE = "TimeSpans can only be 0 or positive.";
+	static final String ERR_OVERRIDE = "You may not override the value of an initialised TimeSpan";
 
 	private static Logger logger = LoggerFactory.getLogger(TimeSpan.class);
 	/** Number of time steps that this {@link TimeSpan} represents */
 	protected long steps;
+	boolean isInitialised = true;
 
 	/** <b>Do not use this</b> -- required for use in {@link Portable}s */
-	public TimeSpan() {}
+	public TimeSpan() {
+		isInitialised = false;
+	}
 
 	/** Create {@link TimeSpan} based on specified number of simulation steps
 	 * 
@@ -91,12 +95,16 @@ public class TimeSpan implements Portable {
 	}
 
 	@Override
-	public void addComponentsTo(ComponentCollector collector) {
+	public final void addComponentsTo(ComponentCollector collector) {
 		collector.storeLongs(steps);
 	}
 
 	@Override
-	public void populate(ComponentProvider provider) {
+	public final void populate(ComponentProvider provider) {
+		if (isInitialised) {
+			throw new RuntimeException(ERR_OVERRIDE);
+		}
 		steps = provider.nextLong();
+		isInitialised = true;
 	}
 }

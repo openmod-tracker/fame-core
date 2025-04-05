@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter xmlns="https://github.com/spotbugs/filter/4.8.4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://github.com/spotbugs/filter/4.8.4 https://raw.githubusercontent.com/spotbugs/spotbugs/4.8.4/spotbugs/etc/findbugsfilter.xsd">
+  <Match>
+    <Or>
+	  <Source name="~.*Test.java"/>
+	  <Source name="~.*SpecialAgent.java"/>
+	  <Source name="~.*Dummy.*.java"/>
+	  <Package name="~de.dlr.gitlab.fame.reflection.*"/>
+	  <Package name="~de.dlr.gitlab.fame.testUtils.*"/>
+	</Or>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.agent.PlannedAction"/>
+    <Method name="getTimeStamp"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.communication.Contract"/>
+    <Or>
+      <Method name="getFirstDeliveryTime"/>
+      <Method name="getDeliveryInterval"/>
+      <Method name="getExpirationTime"/>
+      <Method name="getNextTimeOfDeliveryAfter"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.scheduling.Schedule"/>
+    <Or>
+      <Method name="getCurrentTime"/>
+      <Method name="getInitialTime"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.time.TimePeriod"/>
+    <Or>
+      <Method name="getStartTime"/>
+      <Method name="getLastTime"/>
+      <Method name="getDuration"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.agent.input.DataProvider"/>
+    <Method name="getLocalServices"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.LocalServices"/>
+    <Method name="getPostOffice"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.output.BufferManager"/>
+    <Method name="flushAllBuffersToOutputBuilder"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>  
+  <Match>
+    <Or>
+      <Class name="de.dlr.gitlab.fame.agent.PlannedAction"/>
+      <Class name="de.dlr.gitlab.fame.time.TimePeriod"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.service.LocalServices"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Or>
+      <Class name="de.dlr.gitlab.fame.agent.input.DataProvider"/>
+      <Class name="de.dlr.gitlab.fame.communication.transfer.ComponentCollector"/>
+      <Class name="de.dlr.gitlab.fame.communication.transfer.ComponentIterator"/>
+      <Class name="de.dlr.gitlab.fame.service.Service"/>
+      <Class name="de.dlr.gitlab.fame.service.TimeSeriesProvider"/>
+      <Class name="de.dlr.gitlab.fame.service.messaging.OutBox"/>
+      <Class name="de.dlr.gitlab.fame.service.output.BufferManager"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="de.dlr.gitlab.fame.setup.Setup"/>
+    <Or>
+      <Method name="isTrackExchange"/>
+      <Method name="isTrackRuntime"/>
+    </Or>
+    <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
+  </Match>
+</FindBugsFilter>

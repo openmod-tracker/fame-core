@@ -30,7 +30,8 @@ public class TimeOfDay extends TimeSpan {
 	 * @param minute of hours (0..59)
 	 * @param second of minute (0..59) */
 	public TimeOfDay(int hour, int minute, int second) {
-		super(hour * Constants.STEPS_PER_HOUR + minute * Constants.STEPS_PER_MINUTE + second * Constants.STEPS_PER_SECOND);
+		super(hour * Constants.STEPS_PER_HOUR + minute * Constants.STEPS_PER_MINUTE
+				+ second * (long) Constants.STEPS_PER_SECOND);
 		if (steps >= Constants.STEPS_PER_DAY) {
 			Logging.logAndThrowFatal(logger, TOO_BIG);
 		}

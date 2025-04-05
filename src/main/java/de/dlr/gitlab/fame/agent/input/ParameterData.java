@@ -32,7 +32,7 @@ public class ParameterData {
 	private final HashMap<String, Object> data;
 
 	/** Indicates that data is missing */
-	public class MissingDataException extends Exception {
+	public static class MissingDataException extends Exception {
 		private static final long serialVersionUID = 1L;
 
 		/** Create new {@link MissingDataException}

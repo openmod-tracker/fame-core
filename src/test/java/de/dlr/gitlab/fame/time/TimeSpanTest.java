@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.time;
 
+import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsFatalMessage;
 import static de.dlr.gitlab.fame.testUtils.ExceptionTesting.assertThrowsMessage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -20,7 +21,6 @@ import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
 import de.dlr.gitlab.fame.time.Constants.Interval;
 
 public class TimeSpanTest {
-
 	@Test
 	public void constructor_negative_throws() {
 		assertThrowsMessage(IllegalArgumentException.class, TimeSpan.ERR_NOT_POSITIVE, () -> new TimeSpan(-1));
@@ -141,16 +141,16 @@ public class TimeSpanTest {
 			formatterMock.verify(() -> Formatter.formatTimeSpan(anyLong()), times(1));
 		}
 	}
-	
+
 	@Test
 	public void addComponentsTo_storesSteps() {
-		long value = 7584L; 
+		long value = 7584L;
 		ComponentCollector collector = mock(ComponentCollector.class);
 		TimeSpan timeSpan = new TimeSpan(value);
 		timeSpan.addComponentsTo(collector);
 		verify(collector, times(1)).storeLongs(value);
 	}
-	
+
 	@Test
 	public void populate_setsStoredSteps() {
 		long value = 7584L;
@@ -160,5 +160,13 @@ public class TimeSpanTest {
 		timeSpan.populate(provider);
 		assertEquals(value, timeSpan.getSteps());
 	}
-	
+
+	@Test
+	public void populate_multipleCalls_throws() {
+		TimeSpan timeSpan = new TimeSpan();
+		ComponentProvider provider = mock(ComponentProvider.class);
+		when(provider.nextLong()).thenReturn(72L).thenReturn(99L);
+		timeSpan.populate(provider);
+		assertThrowsFatalMessage(TimeSpan.ERR_OVERRIDE, () -> timeSpan.populate(provider));
+	}
 }
