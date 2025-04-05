@@ -2,6 +2,10 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+# Define default image: Maven with Java 11
+default:
+  image: maven:3-eclipse-temurin-11
+
 variables:
   # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
   # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
@@ -12,17 +16,19 @@ variables:
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
 
 # Cache downloaded dependencies and plugins between builds.
-# To keep cache across branches add 'key: "$CI_JOB_NAME"'
 cache:
-  paths:
-    - .m2/repository
+  key: $CI_COMMIT_REF_SLUG # reuse cache throughout all pipelines of the same branch
+  paths: [".m2/repository"]
+
 
 stages:
   - changelog
   - lint
-  - test  
+  - analysis
+  - test
   - compatibility
   - deploy
+
 
 # Ensure CHANGELOG.md was updated
 changelog:
@@ -33,59 +39,42 @@ changelog:
     - 'echo "Base is: $CI_MERGE_REQUEST_DIFF_BASE_SHA"'
     - CHANGELOG_CHANGED=$(git diff --name-only $CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD CHANGELOG.md)
     - 'if [[ "CHANGELOG.md" == $CHANGELOG_CHANGED ]]; then exit 0; else echo "No changes found in CHANGELOG.md compared to target branch."; exit 1; fi'
-  only:
-    - merge_requests
+  only: [merge_requests]
 
-# Include reuse-test to check if all files comply with the reuse software requirements: https://reuse.software/dev/
+
+# Check if all files comply with the REUSE software requirements: https://reuse.software/dev/
 reuse:
   stage: lint
   image:
     name: fsfe/reuse:latest
     entrypoint: [""]
   cache: [] # do not use cached files here, as those will be assessed by the reuse linter
-  before_script: [] # do not load default environment
-  script:
-    - reuse lint
-  only:
-    - merge_requests
-    - main
-    - dev
+  script: ["reuse lint"]
+  only: [merge_requests, main, dev]
 
-.test:
+# Perform static code analysis
+spotbugs:defaultVersion:
+  stage: analysis
+  script: ["mvn validate compile spotbugs:check"]
+  only: [merge_requests, main, dev]
+
+# Run unit tests and extract coverage using default java version
+unittestAndCoverage:defaultVersion:
   stage: test
-  only:
-    - merge_requests
-    - main
-    - dev
-
-unittestAndCoverage:jdk11:
-  extends: .test
   script:
     - 'mvn validate'
     - 'mvn $MAVEN_CLI_OPTS test'
   after_script:
     - "cat target/site/jacoco/index.html | grep -o 'Total[^%]*%' | grep -o '[0-9.,]* of [0-9.,]*' | sed 's/[,.]//g' | sed 's/ of / /g' | awk '{printf \"COVERAGE::%.2f\\n\", ((1.0 - ($1 / $2)) *100)}'"
   coverage: '/COVERAGE::\d+\.\d+/'
-  image: maven:3-eclipse-temurin-11
-
-unittestAndSpotbugs:jdk11:
-  extends: .test
-  image: maven:3-eclipse-temurin-11
-  script:
-    - 'mvn validate'
-    - 'mvn $MAVEN_CLI_OPTS test'
-    - 'mvn spotbugs:check'
+  only: [merge_requests, main, dev]
 
 
+# Check compatibility of build and unit tests with higher java versions
 .compatibility:
   stage: compatibility
-  script:
-    - 'mvn validate'
-    - 'mvn $MAVEN_CLI_OPTS test'
-  only:
-    - merge_requests
-    - main
-    - dev
+  script: ["mvn validate", "mvn $MAVEN_CLI_OPTS test"]
+  only: [merge_requests, main, dev]
 
 compatibility:jdk17:
   extends: .compatibility
@@ -96,28 +85,21 @@ compatibility:jdk21:
   image: maven:3-eclipse-temurin-21
 
 
+# Deploy using default Java version
 .deploy:
   stage: deploy
-  image: maven:3-eclipse-temurin-11
-  only:
-    - main
+  only: [main]
 
 javadoc:
   extends: .deploy
-  script:
-    - 'mvn javadoc:javadoc'
+  script: ["mvn javadoc:javadoc"]
   artifacts:
-    paths:
-      - target/site/apidocs
+    paths: [target/site/apidocs]
 
-
+# Publish Javadoc
 pages:
   stage: .post
-  script:
-    - mkdir public
-    - cp -r target/site/apidocs/* public
+  script: ["mkdir public", "cp -r target/site/apidocs/* public"]
   artifacts:
-    paths:
-      - public
-  only:
-    - main
+    paths: [public]
+  only: [main]
