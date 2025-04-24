@@ -46,7 +46,7 @@ public class MessageManager {
 	/** ContractId -> ProductInContract */
 	private final HashMap<Long, Enum<?>> productByContractId = new HashMap<>();
 	/** Trigger -> ListOfMessagesWithAssociatedInputs */
-	private final HashMap<Enum<?>, ArrayList<Message>> messagesWithProduct = new HashMap<>();
+	private final HashMap<Enum<?>, ArrayList<Message>> messagesByProduct = new HashMap<>();
 	/** InputProduct -> RequiredByTrigger(s) */
 	private final HashMap<Enum<?>, ArrayList<Enum<?>>> triggersForInput = new HashMap<>();
 	/** Trigger -> ListOfRequiredInputProducts */
@@ -63,7 +63,7 @@ public class MessageManager {
 	 * or equal to the given current time.
 	 * 
 	 * @return {@link ArrayList} of Messages according to the scheduling trigger valid for times <= currentTime
-	 * @throws MessageManagementException if no message valid before the currentTime arrived for the given trigger */
+	 * @throws MessageManagementException if no required message valid before the currentTime arrived for the given trigger */
 	ArrayList<Message> getMessagesForTrigger(Enum<?> trigger, TimeStamp currentTime) throws MessageManagementException {
 		ArrayList<Message> messagesToReturn = new ArrayList<>();
 		if (requiresInput(trigger)) {
@@ -79,12 +79,12 @@ public class MessageManager {
 	}
 
 	/** Retrieves all Messages for the given Product received for delivery times before given current time and moves them from
-	 * {@link #messagesWithProduct} to the given target List
+	 * {@link #messagesByProduct} to the given target List
 	 * 
 	 * @throws MessageManagementException if no messages can be found for the given trigger and time */
 	private void extractMessagesOfProductBeforeCurrentTime(Enum<?> trigger, TimeStamp now, List<Message> target)
 			throws MessageManagementException {
-		ArrayList<Message> messagesForProduct = messagesWithProduct.get(trigger);
+		ArrayList<Message> messagesForProduct = messagesByProduct.get(trigger);
 		int messageCount = 0;
 		if (messagesForProduct != null && !messagesForProduct.isEmpty()) {
 			messageCount = extractMessagesBeforeCurrentTime(messagesForProduct, now, target);
@@ -123,8 +123,8 @@ public class MessageManager {
 	private void addMessageSlotIfTrigger(Enum<?> trigger) {
 		List<Enum<?>> requiredInputs = inputNeededByTrigger.get(trigger);
 		if (requiredInputs != null && !requiredInputs.isEmpty()) {
-			if (!messagesWithProduct.containsKey(trigger)) {
-				messagesWithProduct.put(trigger, new ArrayList<Message>());
+			if (!messagesByProduct.containsKey(trigger)) {
+				messagesByProduct.put(trigger, new ArrayList<Message>());
 			}
 		}
 	}
@@ -164,7 +164,7 @@ public class MessageManager {
 	private boolean storeMessageToTriggers(Message message, List<Enum<?>> triggers) {
 		boolean messageUsed = false;
 		for (Enum<?> trigger : triggers) {
-			ArrayList<Message> messageStorage = messagesWithProduct.get(trigger);
+			ArrayList<Message> messageStorage = messagesByProduct.get(trigger);
 			if (messageStorage != null) {
 				messageStorage.add(messageUsed ? message.deepCopy() : message);
 				warnOnOverflow(messageStorage, trigger);

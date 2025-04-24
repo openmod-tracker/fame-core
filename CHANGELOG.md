@@ -3,6 +3,11 @@
 SPDX-License-Identifier: CC0-1.0 -->
 # Changelog
 
+## [3.0.0](https://gitlab.com/fame-framework/fame-core/-/releases/v3.0.0) - tba
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
+### Changed
+- **Breaking**: Upgrade `slf4j-api` to 2.x #146 (@dlr-cjs)
+
 ## [2.0.3](https://gitlab.com/fame-framework/fame-core/-/releases/v2.0.3) - 2025-04-05
 ### Added
 - Add static code analysis to CI pipeline #142 (@dlr-cjs)
