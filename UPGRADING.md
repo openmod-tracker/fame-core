@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ## [3.0.0]
 ### Upgraded slf4j-api dependency
-This version uses newer slf4j-api version 2.x.
+This version of FAME-Core uses the newer "slf4j-api" version 2.x.
 If you use a logging library in your project, e.g. [logback](https://logback.qos.ch) or [log4j2](https://logging.apache.org/log4j), make sure it is compatible with the newer slf4j version.
 The deprecated logging library [log4j](https://logging.apache.org/log4j/1.x) is no longer supported.
 If you were using the log4j library, you need to migrate to another library (e.g. logback or log4j2).
