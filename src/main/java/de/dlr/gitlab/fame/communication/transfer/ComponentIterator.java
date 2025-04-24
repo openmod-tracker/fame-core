@@ -27,6 +27,7 @@ public class ComponentIterator<U> {
 	 * the next reading position. Thus, continued calls to {@link #next()} will iterate through the list until reaching the end of
 	 * the list.
 	 * 
+	 * @return next value of this iterator
 	 * @throws NoSuchElementException if no more elements exist */
 	public U next() {
 		readPosition++;
@@ -53,6 +54,7 @@ public class ComponentIterator<U> {
 	 * change the iterator reading position. Thus, continued calls to {@link #previewNext()} will return the same list element and
 	 * not stop.
 	 * 
+	 * @return next value of this iterator
 	 * @throws NoSuchElementException if next element does not exist */
 	public U previewNext() {
 		int nextPosition = readPosition + 1;
