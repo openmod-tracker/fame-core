@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.util;
@@ -13,11 +13,11 @@ public final class Util {
 		throw new IllegalStateException(NO_INSTANCE + getClass().getCanonicalName());
 	}
 
-	/** In case the given Object is null: throws RuntimeException by concatenating given message part(s) 
+	/** In case the given Object is null: throws RuntimeException by concatenating given message part(s)
 	 * 
 	 * @param objectToTest to be tested for existence
 	 * @param messageParts any number of objects (e.g. Strings) to be transformed to a single String
-	 * @throws RuntimeException if the given object is null */  
+	 * @throws RuntimeException if the given object is null */
 	public static void ensureNotNull(Object objectToTest, Object... messageParts) {
 		if (objectToTest == null) {
 			StringBuilder builder = new StringBuilder();
