@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.transfer.portablesA;
@@ -9,11 +9,9 @@ import de.dlr.gitlab.fame.communication.transfer.ComposerTest;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 import de.dlr.gitlab.fame.data.TimeSeries;
 
-/**
- * Dummy object for testing of {@link Portable} - contains only portable-"primitive" types 
+/** Dummy object for testing of {@link Portable} - contains only portable-"primitive" types
  * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public class DummyPortablePrimitives implements Portable {
 	public int count;
 	public boolean[] booleans;

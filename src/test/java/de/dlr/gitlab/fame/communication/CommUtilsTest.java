@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication;
@@ -212,7 +212,7 @@ public class CommUtilsTest {
 		assertEquals(1, result.size());
 		assertEquals(2, input.size());
 	}
-	
+
 	@Test
 	public void extractMessagesContaining_oneSome_extractsMatching() {
 		ArrayList<Message> input = makeMessagesWithDummyPortable(true, true, false);
@@ -220,7 +220,7 @@ public class CommUtilsTest {
 		assertEquals(2, result.size());
 		assertEquals(1, input.size());
 	}
-	
+
 	@Test
 	public void extractMessagesContaining_allFound_extractsAll() {
 		ArrayList<Message> input = makeMessagesWithDummyPortable(true, true, true);

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.communication.transfer.portablesA;
@@ -7,11 +7,9 @@ import de.dlr.gitlab.fame.communication.transfer.ComponentCollector;
 import de.dlr.gitlab.fame.communication.transfer.ComponentProvider;
 import de.dlr.gitlab.fame.communication.transfer.Portable;
 
-/**
- * Dummy object for testing of {@link Portable}
+/** Dummy object for testing of {@link Portable}
  * 
- * @author Christoph Schimeczek, Marc Deissenroth
- */
+ * @author Christoph Schimeczek, Marc Deissenroth */
 public class DummyPortableEmpty implements Portable {
 
 	/** adds no components */

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -12,16 +12,14 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.service.TimeSeriesProvider.MissingSeriesException;
 
-/**
- * Test cases for {@link TimeSeriesProvider}
+/** Test cases for {@link TimeSeriesProvider}
  *
- * @author Christoph Schimeczek
- */
+ * @author Christoph Schimeczek */
 public class TimeSeriesProviderTest {
 	private final int numberOfTestCases = 5;
 	private TimeSeriesProvider timeSeriesProvider;
 	private Map<Integer, TimeSeries> mapOfSeries;
-	
+
 	@Before
 	public void setup() {
 		mapOfSeries = createNewMap(numberOfTestCases);
@@ -44,8 +42,8 @@ public class TimeSeriesProviderTest {
 			assertEquals(mapOfSeries.get(timeSeriesId), result);
 		}
 	}
-	
-	@Test (expected = MissingSeriesException.class)
+
+	@Test(expected = MissingSeriesException.class)
 	public void testGetSeriesByIdMissingId() throws MissingSeriesException {
 		timeSeriesProvider.getSeriesById(numberOfTestCases + 10);
 	}
