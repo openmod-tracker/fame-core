@@ -46,7 +46,7 @@ public class RuntimePropertiesTest {
 	public void constructor_illegalCharacter_logsError() throws IOException {
 		Properties mockProperties = mock(Properties.class);
 		ClassLoader mockLoader = mock(ClassLoader.class);
-		when(mockLoader.getResourceAsStream(any(String.class))).thenReturn(mock(InputStream.class));		
+		when(mockLoader.getResourceAsStream(any(String.class))).thenReturn(mock(InputStream.class));
 		doThrow(new IllegalArgumentException()).when(mockProperties).load(any(InputStream.class));
 		new RuntimeProperties(mockProperties, mockLoader);
 		logChecker.assertLogsContain(RuntimeProperties.ERR_VERSION_MISFORMAT);

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.reflection.doubleEnum;
@@ -13,5 +13,7 @@ public class GrandSon extends Child {
 	}
 
 	@Dummy
-	public enum GrandSonEnum {MotherA}
+	public enum GrandSonEnum {
+		MotherA
+	}
 }

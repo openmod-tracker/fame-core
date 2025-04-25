@@ -60,6 +60,7 @@ Please, check the following points before submitting a pull request:
 1. Make sure that existing unit tests are all successful. Add new unit tests that cover your code contributions and ensure that your code works as intended. In case an error occurred that you don't know how to solve, ask for help from the main developers.
 1. Update the version number of the project in `pom.xml`. Follow conventions of [semantic versioning 2.0.0](https://semver.org/).
 1. Update `CHANGELOG.md` reflecting on the code changes made. Follow the changelog [style guide](https://github.com/vweevers/common-changelog).
+1. Apply formatting with spotless: `mvn spotless:apply`
 1. If breaking changes occur: add hints on how to upgrade to `UPGRADING.md`.
 
 ### Pull request

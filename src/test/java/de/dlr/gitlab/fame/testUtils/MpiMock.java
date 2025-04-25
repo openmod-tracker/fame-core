@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.testUtils;
@@ -24,15 +24,17 @@ public class MpiMock {
 		when(mockedMpiManager.getProcessCount()).thenReturn(1);
 		when(mockedMpiManager.getRank()).thenReturn(0);
 		when(mockedMpiManager.broadcast(any(Bundle.class), anyInt())).thenAnswer(AdditionalAnswers.returnsArgAt(0));
-		when(mockedMpiManager.aggregateAll(any(Bundle.class), any(Tag.class))).thenAnswer(AdditionalAnswers.returnsArgAt(0));		
-		when(mockedMpiManager.aggregateAt(any(Bundle.class), anyInt(), any(Tag.class))).thenAnswer(AdditionalAnswers.returnsArgAt(0)); 
+		when(mockedMpiManager.aggregateAll(any(Bundle.class), any(Tag.class)))
+				.thenAnswer(AdditionalAnswers.returnsArgAt(0));
+		when(mockedMpiManager.aggregateAt(any(Bundle.class), anyInt(), any(Tag.class)))
+				.thenAnswer(AdditionalAnswers.returnsArgAt(0));
 		when(mockedMpiManager.individualAllToAll(any(), any(Tag.class))).thenAnswer(
-			new Answer() {
-				public Object answer(InvocationOnMock invocation) {
-					List<Object> objects = invocation.getArgument(0);
-					return objects.get(0);
-				}
-			});
+				new Answer() {
+					public Object answer(InvocationOnMock invocation) {
+						List<Object> objects = invocation.getArgument(0);
+						return objects.get(0);
+					}
+				});
 		return mockedMpiManager;
 	}
 }

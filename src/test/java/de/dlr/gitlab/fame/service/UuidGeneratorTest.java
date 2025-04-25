@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.service;
@@ -9,22 +9,21 @@ import org.junit.Test;
 import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 
 public class UuidGeneratorTest {
-	
-	
+
 	@Test
 	public void testConstructor0() {
 		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 0);
 		long processIdOffset = (long) AccessPrivates.getPrivateFieldOf("processIdOffset", uuidManager);
 		assertEquals(UuidGenerator.ADDRESS_SPACE, processIdOffset);
 	}
-	
+
 	@Test
 	public void testConstructor4() {
 		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 4);
 		long processIdOffset = (long) AccessPrivates.getPrivateFieldOf("processIdOffset", uuidManager);
 		assertEquals(5L * UuidGenerator.ADDRESS_SPACE, processIdOffset);
 	}
-	
+
 	@Test
 	public void testGenerateNext() {
 		UuidGenerator uuidManager = (UuidGenerator) AccessPrivates.usePrivateConstructorOn(UuidGenerator.class, 0);

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.reflection.packA;
@@ -18,12 +18,12 @@ public interface AbilityA extends AgentAbility {
 	public enum AbilityAColumns {
 		ColumnA1, ColumnA2
 	}
-	
+
 	public enum AbilityASubindex {
 		K, V
 	}
 
 	public static final ComplexIndex<AbilityASubindex> complexIndexAbilityA = ComplexIndex.build(AbilityAColumns.ColumnA1,
 			AbilityASubindex.class);
-	
+
 }

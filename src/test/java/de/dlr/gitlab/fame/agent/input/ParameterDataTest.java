@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent.input;
@@ -196,9 +196,9 @@ public class ParameterDataTest {
 		List<ParameterData> result = parameterData.getOptionalGroupList("Outer.Inner");
 		assertEquals(2, result.size());
 		assertEquals("Outer.Inner.0.", result.get(0).parentPath);
-		assertEquals("Outer.Inner.1.", result.get(1).parentPath);		
+		assertEquals("Outer.Inner.1.", result.get(1).parentPath);
 	}
-	
+
 	@Test
 	public void get_AnyFailMissing() {
 		String invalidPath = "Any.Path";

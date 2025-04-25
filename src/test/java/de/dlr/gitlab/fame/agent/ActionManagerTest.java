@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 German Aerospace Center <fame@dlr.de>
+// SPDX-FileCopyrightText: 2025 German Aerospace Center <fame@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
 package de.dlr.gitlab.fame.agent;
@@ -18,7 +18,10 @@ import de.dlr.gitlab.fame.testUtils.AccessPrivates;
 import de.dlr.gitlab.fame.testUtils.LogChecker;
 
 public class ActionManagerTest {
-	private enum Dummy{None, One, Two};
+	private enum Dummy {
+		None, One, Two
+	}
+
 	private ActionManager actionManager;
 	private LogChecker logChecker = new LogChecker(ActionManager.class);
 	private int functionCallCounterA;
@@ -31,33 +34,31 @@ public class ActionManagerTest {
 		functionCallCounterA = 0;
 		functionCallCounterB = 0;
 	}
-	
+
 	private void dummyA(ArrayList<Message> m, List<Contract> a) {
 		functionCallCounterA++;
 	};
-	
+
 	private void dummyB(ArrayList<Message> m, List<Contract> a) {
 		functionCallCounterB++;
 	};
-	
+
 	@Test
 	public void testConfigure() {
 		actionManager.configure(Dummy.One, this::dummyA);
-		@SuppressWarnings("unchecked")
-		HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = 
-		 (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates.getPrivateFieldOf("reasonToAction", actionManager);
+		@SuppressWarnings("unchecked") HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates
+				.getPrivateFieldOf("reasonToAction", actionManager);
 		assertTrue(reasonToAction.containsKey(Dummy.One));
-		reasonToAction.get(Dummy.One).accept(null, null); 
+		reasonToAction.get(Dummy.One).accept(null, null);
 		assertEquals(1, functionCallCounterA);
 	}
-	
+
 	@Test
 	public void testConfigureDifferentEnums() {
 		actionManager.configure(Dummy.One, this::dummyA);
 		actionManager.configure(Dummy.Two, this::dummyB);
-		@SuppressWarnings("unchecked")
-		HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = 
-		 (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates.getPrivateFieldOf("reasonToAction", actionManager);
+		@SuppressWarnings("unchecked") HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates
+				.getPrivateFieldOf("reasonToAction", actionManager);
 		assertTrue(reasonToAction.containsKey(Dummy.One));
 		assertTrue(reasonToAction.containsKey(Dummy.Two));
 		reasonToAction.get(Dummy.One).accept(null, null);
@@ -65,20 +66,19 @@ public class ActionManagerTest {
 		assertEquals(1, functionCallCounterA);
 		assertEquals(1, functionCallCounterB);
 	}
-	
+
 	@Test
 	public void testConfigureOverrideEnums() {
 		actionManager.configure(Dummy.One, this::dummyA);
 		actionManager.configure(Dummy.One, this::dummyB);
-		@SuppressWarnings("unchecked")
-		HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = 
-		 (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates.getPrivateFieldOf("reasonToAction", actionManager);
+		@SuppressWarnings("unchecked") HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>> reasonToAction = (HashMap<Enum<?>, BiConsumer<ArrayList<Message>, List<Contract>>>) AccessPrivates
+				.getPrivateFieldOf("reasonToAction", actionManager);
 		reasonToAction.get(Dummy.One).accept(null, null);
 		assertEquals(0, functionCallCounterA);
 		assertEquals(1, functionCallCounterB);
 		logChecker.assertLogsContain(ActionManager.OVERRIDE);
 	}
-	
+
 	@Test
 	public void testExecute() {
 		actionManager.configure(Dummy.One, this::dummyA);
@@ -86,7 +86,7 @@ public class ActionManagerTest {
 		action.accept(null, null);
 		assertEquals(1, functionCallCounterA);
 	}
-	
+
 	@Test
 	public void testExecuteNoMethod() {
 		BiConsumer<ArrayList<Message>, List<Contract>> action = actionManager.getActionFor(Dummy.One);

@@ -37,7 +37,7 @@ public class SpecialAgent extends Agent {
 	public SpecialAgent(DataProvider dataProvider) {
 		super(dataProvider);
 		ParameterData inputData = parameters.join(dataProvider);
-		
+
 		Random random = new Random(getId());
 		this.targetId = random.nextInt(AGENT_COUNT);
 		try {

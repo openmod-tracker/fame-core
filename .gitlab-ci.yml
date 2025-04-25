@@ -43,13 +43,19 @@ changelog:
 
 
 # Check if all files comply with the REUSE software requirements: https://reuse.software/dev/
-reuse:
+lint:reuse:
   stage: lint
   image:
     name: fsfe/reuse:latest
     entrypoint: [""]
   cache: [] # do not use cached files here, as those will be assessed by the reuse linter
   script: ["reuse lint"]
+  only: [merge_requests, main, dev]
+
+lint:spotless:
+  stage: lint
+  dependencies: []
+  script: ["mvn spotless:check"]
   only: [merge_requests, main, dev]
 
 # Perform static code analysis
