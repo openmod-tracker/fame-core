@@ -7,6 +7,7 @@ SPDX-License-Identifier: CC0-1.0 -->
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)_
 ### Changed
 - **Breaking**: Upgrade `slf4j-api` to 2.x #146 (@dlr-cjs)
+- Migrate publishing server to Sonatype #148 (@dlr-cjs)
 
 ### Added
 - Add `spotless` to CI to enforce code formatting standards #145 (@dlr-cjs)
